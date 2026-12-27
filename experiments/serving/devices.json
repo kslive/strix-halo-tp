@@ -1,0 +1,386 @@
+{
+  "deepseek-v41-flash": [
+    {
+      "samples": 620,
+      "span_s": 154.75,
+      "max_gap_s": 0.25,
+      "gpu_busy_pct": 97.42,
+      "available_min_gib": 15.32,
+      "gtt_peak_gib": 105.1,
+      "temperature_peak_c": 76,
+      "sensor_mean_w": 109.78,
+      "lan_bytes": 134197,
+      "rdma_bytes": [
+        23934446776,
+        23275325952,
+        23934898091,
+        23275329024
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "samples": 620,
+      "span_s": 154.75,
+      "max_gap_s": 0.251,
+      "gpu_busy_pct": 89.08,
+      "available_min_gib": 19.76,
+      "gtt_peak_gib": 99.84,
+      "temperature_peak_c": 67,
+      "sensor_mean_w": 104.45,
+      "lan_bytes": 134267,
+      "rdma_bytes": [
+        23932751024,
+        23273737728,
+        23933251499,
+        23273737728
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "qwen4-35b-a3b": [
+    {
+      "samples": 208,
+      "span_s": 51.75,
+      "max_gap_s": 0.25,
+      "gpu_busy_pct": 94.04,
+      "available_min_gib": 94.22,
+      "gtt_peak_gib": 27.48,
+      "temperature_peak_c": 72,
+      "sensor_mean_w": 116.32,
+      "lan_bytes": 2822537,
+      "rdma_bytes": [
+        4557144064,
+        4398014464,
+        4557135872,
+        4398014464
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "samples": 208,
+      "span_s": 51.75,
+      "max_gap_s": 0.25,
+      "gpu_busy_pct": 92.17,
+      "available_min_gib": 93.29,
+      "gtt_peak_gib": 26.85,
+      "temperature_peak_c": 65,
+      "sensor_mean_w": 109.48,
+      "lan_bytes": 2837367,
+      "rdma_bytes": [
+        4559192064,
+        4399419392,
+        4559175680,
+        4399419392
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "qwen4-35b-a3b-uncensored": [
+    {
+      "samples": 204,
+      "span_s": 50.75,
+      "max_gap_s": 0.25,
+      "gpu_busy_pct": 94.48,
+      "available_min_gib": 94.9,
+      "gtt_peak_gib": 26.85,
+      "temperature_peak_c": 72,
+      "sensor_mean_w": 116.4,
+      "lan_bytes": 2820595,
+      "rdma_bytes": [
+        4482285568,
+        4353368064,
+        4482293760,
+        4353368064
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "samples": 204,
+      "span_s": 50.75,
+      "max_gap_s": 0.25,
+      "gpu_busy_pct": 92.98,
+      "available_min_gib": 94.11,
+      "gtt_peak_gib": 26.23,
+      "temperature_peak_c": 66,
+      "sensor_mean_w": 108.23,
+      "lan_bytes": 2832025,
+      "rdma_bytes": [
+        4479533056,
+        4351320064,
+        4479541248,
+        4351320064
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "qwen38-27b": [
+    {
+      "samples": 760,
+      "span_s": 189.75,
+      "max_gap_s": 0.25,
+      "gpu_busy_pct": 99.49,
+      "available_min_gib": 82.71,
+      "gtt_peak_gib": 38.06,
+      "temperature_peak_c": 84,
+      "sensor_mean_w": 133.26,
+      "lan_bytes": 1083087,
+      "rdma_bytes": [
+        9534472192,
+        8963923456,
+        9534472192,
+        8963923456
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "samples": 760,
+      "span_s": 189.75,
+      "max_gap_s": 0.251,
+      "gpu_busy_pct": 99.4,
+      "available_min_gib": 82.13,
+      "gtt_peak_gib": 38.06,
+      "temperature_peak_c": 72,
+      "sensor_mean_w": 111.42,
+      "lan_bytes": 1082705,
+      "rdma_bytes": [
+        9535217664,
+        8965109248,
+        9535176704,
+        8965109248
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "qwen38-flash-next-q2": [
+    {
+      "samples": 292,
+      "span_s": 72.75,
+      "max_gap_s": 0.25,
+      "gpu_busy_pct": 97.72,
+      "available_min_gib": 94.98,
+      "gtt_peak_gib": 26.8,
+      "temperature_peak_c": 79,
+      "sensor_mean_w": 133.92,
+      "lan_bytes": 1062180,
+      "rdma_bytes": [
+        5870931968,
+        5248546816,
+        5870923776,
+        5248548864
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "samples": 292,
+      "span_s": 72.75,
+      "max_gap_s": 0.251,
+      "gpu_busy_pct": 89.93,
+      "available_min_gib": 93.61,
+      "gtt_peak_gib": 26.8,
+      "temperature_peak_c": 72,
+      "sensor_mean_w": 111.85,
+      "lan_bytes": 1062180,
+      "rdma_bytes": [
+        5869559808,
+        5248563200,
+        5869555712,
+        5248571392
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "qwen38-flash-next-q4": [
+    {
+      "samples": 336,
+      "span_s": 83.75,
+      "max_gap_s": 0.25,
+      "gpu_busy_pct": 98.63,
+      "available_min_gib": 74.86,
+      "gtt_peak_gib": 46.82,
+      "temperature_peak_c": 77,
+      "sensor_mean_w": 130.91,
+      "lan_bytes": 1118918,
+      "rdma_bytes": [
+        5998612480,
+        5361266688,
+        5998612480,
+        5361266688
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "samples": 336,
+      "span_s": 83.75,
+      "max_gap_s": 0.251,
+      "gpu_busy_pct": 91.29,
+      "available_min_gib": 73.5,
+      "gtt_peak_gib": 46.82,
+      "temperature_peak_c": 67,
+      "sensor_mean_w": 111.48,
+      "lan_bytes": 1119222,
+      "rdma_bytes": [
+        5998526464,
+        5360820224,
+        5998526464,
+        5360861184
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "muse-glimmer-15-30b": [
+    {
+      "samples": 304,
+      "span_s": 75.75,
+      "max_gap_s": 0.251,
+      "gpu_busy_pct": 99.21,
+      "available_min_gib": 99.76,
+      "gtt_peak_gib": 22.16,
+      "temperature_peak_c": 75,
+      "sensor_mean_w": 101.96,
+      "lan_bytes": 536925,
+      "rdma_bytes": [
+        10068074496,
+        9116241920,
+        10068127744,
+        9116192768
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "samples": 304,
+      "span_s": 75.75,
+      "max_gap_s": 0.251,
+      "gpu_busy_pct": 98.68,
+      "available_min_gib": 98.51,
+      "gtt_peak_gib": 22.16,
+      "temperature_peak_c": 72,
+      "sensor_mean_w": 104.12,
+      "lan_bytes": 536925,
+      "rdma_bytes": [
+        10081579008,
+        9130792448,
+        10081603584,
+        9130739200
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "glm53-flash": [
+    {
+      "samples": 772,
+      "span_s": 192.75,
+      "max_gap_s": 0.251,
+      "gpu_busy_pct": 98.9,
+      "available_min_gib": 10.25,
+      "gtt_peak_gib": 111.12,
+      "temperature_peak_c": 83,
+      "sensor_mean_w": 122.33,
+      "lan_bytes": 3789311,
+      "rdma_bytes": [
+        43485216768,
+        43432822784,
+        43485216768,
+        43432822784
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "samples": 772,
+      "span_s": 192.75,
+      "max_gap_s": 0.251,
+      "gpu_busy_pct": 96.54,
+      "available_min_gib": 10.54,
+      "gtt_peak_gib": 110.05,
+      "temperature_peak_c": 75,
+      "sensor_mean_w": 110.06,
+      "lan_bytes": 3790175,
+      "rdma_bytes": [
+        43472322560,
+        43419958272,
+        43472322560,
+        43419958272
+      ],
+      "rdma_rx_lost": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

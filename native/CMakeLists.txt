@@ -58,3 +58,8 @@ if(BUILD_TESTING)
     add_test(NAME scan_results COMMAND streams --history)
     set_tests_properties(scan_fragments scan_results PROPERTIES TIMEOUT 20)
 endif()
+
+option(STRIX_ROUTER "Build the optional loopback router (needs Boost.Beast headers)" OFF)
+if(STRIX_ROUTER)
+    add_subdirectory(router)
+endif()

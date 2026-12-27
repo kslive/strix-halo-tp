@@ -32,7 +32,7 @@ Each model links to its settings and raw timings. The source links open the engi
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | **32.91** | [Gufo](engines/gufo/engine.patch) |
 <!-- /models -->
 
-[Single vs pair, latency and accuracy](RESULTS.md) · [397B and MiniMax archive](ARCHIVE.md)
+[Single vs pair](RESULTS.md) · [Eight models on the C++ API](experiments/serving/) · [397B and MiniMax archive](ARCHIVE.md)
 
 ## DeepSeek V4.1 Flash 1214
 
@@ -46,12 +46,14 @@ Each model links to its settings and raw timings. The source links open the engi
 <!-- deepseek -->
 At 1M context the median across 20 short answers was **38.35 tok/s**. Rates over total decode time were **58.11** on code, **34.90** on prose and **41.54 tok/s** overall. Median time to first token was 252 ms.
 
-A [repeat through the local API](experiments/stream-languages/#deepseek-full) on the same prompts reached **39.87 tok/s** (+3.97% over the original median). Adding a C++ stream scanner gave **39.75 tok/s**. All 20 pairs matched. This test does not isolate the cause of the change since the first run.
+A [repeat through the local API](experiments/stream-languages/#deepseek-full) on the same prompts reached **39.87 tok/s** (+3.97% over the original median). Adding a C++ stream scanner gave **39.75 tok/s**. All 20 pairs matched.
+
+A [router comparison](experiments/stream-languages/#router-pair) on the same running engine gave **39.55 tok/s** with Rust and **39.41 tok/s** with C++. C++ won 9 of 20 pairs. The test found no consistent decode gain from changing routers.
 <!-- /deepseek -->
 
 The model [recovered three records in order](models/deepseek-v41-flash/retrieval.json) from 1,045,271 input tokens. It took **15 min 39 s** to start that answer. On a separate set of [eight JavaScript repairs](experiments/repair/), Off and Low each solved **7/8**. Max solved **5/8** at an 8,192-token limit.
 
-[Raw 1M run](models/deepseek-v41-flash/speed-1m.json) · [C++ loader](experiments/deepseek-load/) · [Reasoning levels](experiments/effort/)
+[Raw 1M run](models/deepseek-v41-flash/speed-1m.json) · [C++ loader](experiments/deepseek-load/) · [C++ router](native/router/) · [Reasoning levels](experiments/effort/)
 
 ## Reproduce a run
 

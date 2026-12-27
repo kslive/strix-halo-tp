@@ -1,6 +1,8 @@
 // Content-addressed URLs prevent a stale screenshot hiding a newly measured model.
 #include "pages.hpp"
 #include "replay.hpp"
+#include "routes.hpp"
+#include "serving.hpp"
 namespace st::pages {
 Text region(Text doc,View tag,View body){
     auto open="<!-- "+Text(tag)+" -->",close="<!-- /"+Text(tag)+" -->";
@@ -60,18 +62,27 @@ Text highlights(bool ru,const Entry& ds,const Focus& f){
     auto pair=scan::full_comparison();
     auto direct=fmt(pair.direct.central(),ru),scanner=fmt(pair.scanner.central(),ru);
     auto delta=fmt(100*(pair.direct.central()/ds.pair.central()-1),ru);
+    auto routes=st::routes::published();
+    auto old=fmt(median(routes.all.samples[0].rates),ru),now=fmt(median(routes.all.samples[1].rates),ru);
+    auto wins=std::to_string(routes.all.wins),pairs=std::to_string(routes.all.changes.size());
     if(ru)return "При окне 1М медиана по 20 коротким ответам составила **"+med+
         " ток/с**. По суммарному времени генерации получаем **"+code+"** на коде, **"+prose+
         "** на текстах и **"+all+" ток/с** на всём наборе. Медиана до первого токена составила "+ms+" мс.\n\n"+
         "При [повторе через локальный API](experiments/stream-languages/#deepseek-full) на тех же заданиях получили **"+direct+
         " ток/с** (+"+delta+"% к исходной медиане). С дополнительным разбором потока на C++ вышло **"+scanner+
-        " ток/с**. Все 20 пар ответов совпали. Причину разницы с исходным замером этот тест не устанавливает.";
+        " ток/с**. Все 20 пар ответов совпали.\n\n"+
+        "[Сравнение роутеров](experiments/stream-languages/#router-pair) на одном запущенном движке дало **"+old+
+        " ток/с** через Rust и **"+now+" ток/с** через C++. C++ выиграл "+wins+" из "+pairs+
+        " пар. Устойчивого ускорения генерации при смене роутера не обнаружили.";
     return "At 1M context the median across 20 short answers was **"+med+
         " tok/s**. Rates over total decode time were **"+code+"** on code, **"+prose+
         "** on prose and **"+all+" tok/s** overall. Median time to first token was "+ms+" ms.\n\n"+
         "A [repeat through the local API](experiments/stream-languages/#deepseek-full) on the same prompts reached **"+direct+
         " tok/s** (+"+delta+"% over the original median). Adding a C++ stream scanner gave **"+scanner+
-        " tok/s**. All 20 pairs matched. This test does not isolate the cause of the change since the first run.";
+        " tok/s**. All 20 pairs matched.\n\n"+
+        "A [router comparison](experiments/stream-languages/#router-pair) on the same running engine gave **"+old+
+        " tok/s** with Rust and **"+now+" tok/s** with C++. C++ won "+wins+" of "+pairs+
+        " pairs. The test found no consistent decode gain from changing routers.";
 }
 }
 void publish(bool edit){
@@ -91,7 +102,14 @@ void publish(bool edit){
     auto& results=files.page("RESULTS.md");
     results=region(region(results,"results",times),"quality",checks);
     auto& history=files.page("ARCHIVE.md");history=region(history,"archive",archive());
+    auto devices=json(root()/"experiments/serving/devices.json");
+    auto serving_data=json(root()/"experiments/serving/streams.json");
     for(bool ru:{false,true}){
+        auto check=serving::render(list,serving_data,ru);
+        require(check.answers==150&&check.comparisons==70,"incomplete service run");
+        auto& current=files.page(ru?"experiments/serving/README.ru.md":"experiments/serving/README.md");
+        current=region(region(current,"speeds",check.speeds),"split",check.split);
+        current=region(current,"devices",serving::hardware(list,devices,ru));
         Text suffix=ru?"-ru":"";
         auto& doc=files.page(ru?"README.ru.md":"README.md");
         doc=region(region(doc,"models",table(list,ru)),"deepseek",highlights(ru,ds,f));

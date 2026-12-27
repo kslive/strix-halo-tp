@@ -14,6 +14,9 @@ BIN=$PWD/native/build
 
 | Program | Use |
 | :-- | :-- |
+| [`station-router`](router/) | Optional loopback API with a FIFO queue, model readiness checks and streaming. Build with `-DSTRIX_ROUTER=ON`. |
+| [`serving`](src/serving.cpp) | Recompute the [post-deployment results](../experiments/serving/) for all eight models. Use `--ru` for the Russian tables. |
+| [`routes`](cli/routes.cpp) | Compare two endpoints on one resident engine or [check the saved measurements](#compare-two-routers). |
 | `pages` | Check both front pages, active and archived results, engine digests and speed charts. Use `--write` to rebuild from measured streams. |
 | [`bench`](src/bench.cpp) | Run paired, smoke, budget or quality suites with the [fixed prompts](../bench/prompts.json) and [24 checks](../bench/fixed24.json). Use `--plan` to print the public request bodies without contacting a server. |
 | [`events`](events/) | Copy an SSE stream to stdout unchanged and record output and timing flags on stderr. |
@@ -47,6 +50,7 @@ These commands work offline with the files in the repository. The prefix check a
 native/build/pages --check
 native/build/report --all
 native/build/streams --history
+native/build/routes --published
 native/build/streams --verify
 native/build/report glm-prefix check
 ~~~
@@ -68,3 +72,17 @@ native/build/measure 19561 deepseek-v41-flash < native/requests.jsonl > results.
 The C++ client sends one request at a time to a loopback port using libcurl. It disables proxies and redirects. A complete stream needs a finish reason, token count and terminal marker. Timing starts immediately before the HTTP transfer. The rate uses the server completion count minus one and the time between the first and last nonempty deltas. The first request warms the model. The next ten prompts repeat in reverse for twenty measured requests.
 
 Each input line has a short `task` and an OpenAI-compatible `body`. Expected token count, `expect`, `contains`, `tool` and `sha256` checks are optional. The digest covers visible text and assembled tool names and arguments, excluding reasoning text. A row failing a check sets a nonzero exit status. The output contains no answer text. Timings use seconds.
+
+## Compare two routers
+
+[Results and design](../experiments/stream-languages/#router-pair) · [Capture source](cli/routes.cpp) · [Statistics](src/routes.cpp)
+
+For a live comparison, send both loopback endpoints to the **same running engine**. Keep the model resident and dedicate the endpoints to this experiment. Each endpoint must implement `/status` with its own completion timestamp, idle state, empty queue, current model ID and null running job. Set the ports and model ID to your local values. The output path must be new.
+
+~~~sh
+native/build/routes --control 18080 --candidate 18081 --model deepseek-v41-flash \
+    --family deepseek --blocks 1 --out pair.json
+native/build/routes --report pair.json
+~~~
+
+The client warms both routes, checks the resident ID and captures two passes of ten prompts. A block makes 40 measured calls. Model identity and process continuity should also be checked at the engine. A route change, busy endpoint, format error or digest mismatch fails the run. Only use complete captures from successful runs. `--published` checks the committed data file against its SHA-256 digest before recomputing the estimates.

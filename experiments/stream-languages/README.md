@@ -2,9 +2,37 @@
 
 [C++ scanner](worker.cpp) · [Client](../../native/cli/streams.cpp) · [Checks](../../native/src/replay.cpp) · [Raw timings](results.json) · [Original experiment](https://github.com/kslive/strix-halo-tp/tree/584afea15dec56ac16a25a527279e187d4ee1fdf/experiments/stream-languages)
 
-**The C++ scanner saved 0.626–0.662 ms per 320-token answer compared with Python.** This is a small fraction of a response that takes several seconds to generate. The fastest live client varied by model. We kept the existing API.
+**The C++ scanner saved 0.626–0.662 ms per 320-token answer compared with Python.** This is a small fraction of a response that takes several seconds to generate. The fastest live client varied by model. The [router test](#router-pair) measures the server side separately.
 
 ![Time spent scanning response chunks](../../assets/stream-languages.svg)
+
+## Router pair
+
+**Switching the router alone gave no reliable speedup.** With one copy of DeepSeek V4.1 Flash loaded on the pair, C++ won 9 of 20 comparisons. All 20 visible answers matched. The model was already using the C++ Gufo engine and DSpark on both routes.
+
+[C++ router](../../native/router/) · [Raw rows](router-pair.json) · [Capture](../../native/cli/routes.cpp) · [Analysis](../../native/src/routes.cpp) · [Checks](../../native/tests/check_routes.cpp)
+
+| Router | All, median | All, pooled | Code, median | Prose, median | Median first token |
+| :-- | --: | --: | --: | --: | --: |
+| Previous Rust service | 39.55 | 42.55 | 59.81 | 37.70 | 247 ms |
+| C++ service | 39.41 | 42.27 | 59.99 | 38.20 | 246 ms |
+
+Rates are in tokens per second. The four code prompts and six prose prompts each ran twice. The median paired change was **−0.32%**. The pooled rate changed by **−0.66%**, with a 95% prompt bootstrap interval of **−3.16% to +1.28%**. The sample covers ten distinct prompts. A small effect in either direction remains plausible.
+
+### How to check
+
+Run these commands from the repository root after [building the tools](../../native/). They need no running model.
+
+~~~sh
+native/build/routes --published
+native/build/routes --report experiments/stream-languages/router-pair.json
+~~~
+
+Both routers shared the same two running engine processes, model weights, 1M context setting and sampling parameters. The C++ client warmed each route once, then alternated which route saw each prompt first. The return pass reversed both prompt order and route order within each prompt. The client checked both routers for a busy queue or a changed model and compared completion timestamps before and after each request. Responses were captured with arrival times and parsed after the transfer. The client compared visible text digests in memory. The file retains timings, counts and match flags. Reply text and digests were discarded.
+
+For each of the 40 responses, the rate is 319 divided by the time between the first and last token of a 320-token answer. Pooled throughput uses the sum of those times. The analysis resamples whole prompts with replacement 50,000 times, preserving both orders in each draw. A separate two-sided check swaps route labels within each prompt across all 1,024 assignments. It gives p = 0.8203 for the absolute difference in total decode time under exchangeable labels.
+
+To compare your own two local endpoints, use [the paired client](../../native/#compare-two-routers). The measured C++ candidate preceded a shutdown fix in the deployed service. A joint run with a different engine or freshly loaded weights is a separate experiment.
 
 ## DeepSeek full
 

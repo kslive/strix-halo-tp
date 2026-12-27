@@ -32,6 +32,8 @@
 
 [Reasoning effort on eight models](experiments/effort/) · Off through max, the underlying engine levels, exact-output checks and an OMP configuration snippet.
 
+[Eight models through the C++ API](experiments/serving/) · 150 answers, separate code and prose rates, and the number of replies above 50 tok/s. [Two routers, one loaded DeepSeek](experiments/stream-languages/#router-pair) isolates the effect of replacing the server.
+
 [![Runtime experiment across four models](assets/stream-languages.svg)](experiments/stream-languages/)
 
 [Python, Rust and C++ on four running models](experiments/stream-languages/) · 80 matching replies. C++ saved **0.63–0.66 ms per complete answer** scanning event boundaries. No consistent decode gain across models.
