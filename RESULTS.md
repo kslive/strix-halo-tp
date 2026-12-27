@@ -4,7 +4,7 @@
 
 ## One stream on two machines
 
-[![Median decode by model](assets/throughput.svg)](README.md#models)
+[![Median decode by model](assets/throughput-va8e4dafe6a3c.svg)](README.md#models)
 
 Four of the six profiles with paired and single-host measurements gained at least 25%. Each Qwen4 variant lost two standard exact-match checks on the pair. DeepSeek and Flash Next Q4 lack a comparable single-host measurement.
 

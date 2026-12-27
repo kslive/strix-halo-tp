@@ -1,4 +1,4 @@
-![Strix Halo TP. Два компьютера MS-S1 MAX генерируют один ответ.](assets/strix-halo-ru.svg)
+![Strix Halo TP. Два компьютера MS-S1 MAX генерируют один ответ.](assets/strix-halo-ru-vacf6053addc1.svg)
 
 <div align="center">
 
@@ -12,8 +12,8 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru.svg">
-    <img alt="Медианная скорость восьми моделей, включая DeepSeek V4.1 Flash с окном 1М." src="assets/throughput-ru.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v3c419b1b76d9.svg">
+    <img alt="Медианная скорость восьми моделей, включая DeepSeek V4.1 Flash с окном 1М." src="assets/throughput-ru-ve91dfd8bec67.svg">
   </picture>
 </a>
 
@@ -38,8 +38,8 @@
 
 <a href="models/deepseek-v41-flash/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small-ru.svg">
-    <img alt="Скорость DeepSeek с окном 1М на коде и текстах, отдельный замер загрузчика C++." src="assets/deepseek-1214-ru.svg">
+    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small-ru-v616a3364e908.svg">
+    <img alt="Скорость DeepSeek с окном 1М на коде и текстах, отдельный замер загрузчика C++." src="assets/deepseek-1214-ru-vf76d5659b39f.svg">
   </picture>
 </a>
 

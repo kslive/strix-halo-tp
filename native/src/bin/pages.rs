@@ -644,6 +644,61 @@ fn compact_detail(m: &Entry, f: &Focus, ru: bool) -> String {
     svg.finish()
 }
 
+// Relative URLs on the default branch can be cached longer than the rendered README.
+// Use the image bytes to name every front-page illustration, including narrow sources.
+fn current_asset(doc: &str, stem: &str) -> Result<String> {
+    let base = format!("assets/{stem}");
+    let mut names = BTreeSet::new();
+    for (index, _) in doc.match_indices(&base) {
+        let Some((name, _)) = doc[index..].split_once(".svg") else {
+            continue;
+        };
+        let suffix = &name[base.len()..];
+        if suffix.is_empty()
+            || suffix
+                .strip_prefix("-v")
+                .is_some_and(|h| h.len() == 12 && h.bytes().all(|v| v.is_ascii_hexdigit()))
+        {
+            names.insert(format!("{name}.svg"));
+        }
+    }
+    ensure!(
+        names.len() == 1,
+        "missing or inconsistent illustration {stem}"
+    );
+    names.pop_first().context("missing illustration")
+}
+
+fn fingerprinted(stem: &str, svg: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let hash = hex::encode(Sha256::digest(svg.as_bytes()));
+    format!("assets/{stem}-v{}.svg", &hash[..12])
+}
+fn publish_figure(
+    doc: &mut String,
+    stem: &str,
+    body: &str,
+    also: &[&str],
+    write: bool,
+) -> Result<()> {
+    let path = fingerprinted(stem, body);
+    update(&path, body, write)?;
+    let previous = current_asset(doc, stem)?;
+    if previous != path {
+        ensure!(write, "stale image address for {stem}");
+        *doc = doc.replace(&previous, &path);
+        println!("updated {previous} to {path}");
+    }
+    for file in also {
+        let content = read(file)?;
+        let old = current_asset(&content, stem)?;
+        if old != path {
+            ensure!(write, "unexpected asset URL in {file}");
+            update(file, &content.replace(&old, &path), write)?;
+        }
+    }
+    Ok(())
+}
 fn group(n: u64) -> String {
     let mut s = n.to_string();
     let mut i = s.len();
@@ -859,12 +914,6 @@ fn main() -> Result<()> {
         let tail = tr(ru, "", "-ru");
         let path = tr(ru, "README.md", "README.ru.md");
         let doc = region(&read(path)?, "models", &table(&list, ru)?)?;
-        let chart = format!("assets/throughput{tail}.svg");
-        let details = format!("assets/deepseek-1214{tail}.svg");
-        ensure!(
-            doc.contains(&chart) && doc.contains(&details),
-            "missing overview chart"
-        );
         let med = fmt(ds.pair.median, ru);
         let code = fmt(f.code, ru);
         let prose = fmt(f.prose, ru);
@@ -879,17 +928,42 @@ fn main() -> Result<()> {
                 "At 1M context the median across 20 short answers was **{med} tok/s**. Rates over total decode time were **{code}** on code, **{prose}** on prose and **{pooled} tok/s** overall. Median time to first token was {first} ms."
             )
         };
-        let doc = region(&doc, "deepseek", &ds_text)?;
-        let mobile_chart = format!("assets/throughput-small{tail}.svg");
-        let mobile_detail = format!("assets/deepseek-1214-small{tail}.svg");
-        ensure!(
-            doc.contains(&mobile_chart) && doc.contains(&mobile_detail),
-            "missing narrow artwork"
-        );
-        update(&mobile_chart, &compact(&list, ru), edit)?;
-        update(&mobile_detail, &compact_detail(ds, &f, ru), edit)?;
-        update(&chart, &overview(&list, ru), edit)?;
-        update(&details, &detail(ds, &f, ru), edit)?;
+        let mut doc = region(&doc, "deepseek", &ds_text)?;
+        let cover = format!("strix-halo{tail}");
+        let cover_text = read(&current_asset(&doc, &cover)?)?;
+        publish_figure(&mut doc, &cover, &cover_text, &[], edit)?;
+        publish_figure(
+            &mut doc,
+            &format!("throughput{tail}"),
+            &overview(&list, ru),
+            if ru { &[] } else { &["RESULTS.md"] },
+            edit,
+        )?;
+        publish_figure(
+            &mut doc,
+            &format!("deepseek-1214{tail}"),
+            &detail(ds, &f, ru),
+            if ru {
+                &[]
+            } else {
+                &["models/deepseek-v41-flash/README.md"]
+            },
+            edit,
+        )?;
+        publish_figure(
+            &mut doc,
+            &format!("throughput-small{tail}"),
+            &compact(&list, ru),
+            &[],
+            edit,
+        )?;
+        publish_figure(
+            &mut doc,
+            &format!("deepseek-1214-small{tail}"),
+            &compact_detail(ds, &f, ru),
+            &[],
+            edit,
+        )?;
         update(path, &doc, edit)?;
     }
     navigation::verify(Path::new(ROOT))?;
@@ -914,6 +988,16 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn changed_image_changes_url() {
+        let x = fingerprinted("throughput", "x");
+        let y = fingerprinted("throughput", "y");
+        assert_ne!(x, y);
+        let page = format!(
+            "<source srcset=\"assets/throughput-small-v0123456789ab.svg\"><img src=\"{x}\">"
+        );
+        assert_eq!(current_asset(&page, "throughput").unwrap(), x);
+    }
     #[test]
     fn no_partial_edit() {
         assert!(region("incomplete", "models", "x").is_err());

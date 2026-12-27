@@ -1,4 +1,4 @@
-![Strix Halo TP. Two MS-S1 MAX computers sharing one generation.](assets/strix-halo.svg)
+![Strix Halo TP. Two MS-S1 MAX computers sharing one generation.](assets/strix-halo-vbbb0dd61bfc1.svg)
 
 <div align="center">
 
@@ -12,8 +12,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small.svg">
-    <img alt="Median tokens per second on eight models, including DeepSeek V4.1 Flash at 1M context." src="assets/throughput.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-v6516c1fb2e34.svg">
+    <img alt="Median tokens per second on eight models, including DeepSeek V4.1 Flash at 1M context." src="assets/throughput-va8e4dafe6a3c.svg">
   </picture>
 </a>
 
@@ -38,8 +38,8 @@ Each model links to its settings and raw timings. The source links open the engi
 
 <a href="models/deepseek-v41-flash/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small.svg">
-    <img alt="DeepSeek at 1M. Code and prose speeds, plus a separate test of the C++ loader." src="assets/deepseek-1214.svg">
+    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small-vaf71ddf24c89.svg">
+    <img alt="DeepSeek at 1M. Code and prose speeds, plus a separate test of the C++ loader." src="assets/deepseek-1214-v0362c2512506.svg">
   </picture>
 </a>
 
