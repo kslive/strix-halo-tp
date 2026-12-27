@@ -53,6 +53,8 @@ How much faster is a second Strix Halo when both machines generate the **same re
 
 Two builds on the **same pair** went from **22.37 to 24.82 tok/s (+10.95%)**. All 20 timed responses improved. The output digests and lengths matched for all 76 requests. [See the per-prompt comparison, source changes and the seven remaining standard-mode misses](models/qwen35-397b-a17b/#same-hardware-two-builds).
 
+A separate [dense weight experiment](experiments/q397-dense/) changed 375 matrices. Pooled decode was **24.72 → 27.28 tok/s** with Q4_0. It was faster on 18/20 requests, with 0/20 identical outputs. Scores on the reasoning checks went from 24/24 to 22/24. The main table keeps the original weights.
+
 ## What changed per model
 
 The first link opens a model recipe. The middle column jumps to the implementation. Gains are end-to-end comparisons of the listed profiles. Several changes run together, so a percentage in the chart cannot be credited to one kernel.
@@ -158,6 +160,7 @@ python3 models/minimax-m31-flash/report.py
 python3 experiments/gufo-width/report.py
 python3 experiments/iq3-s/report.py
 python3 experiments/q8-0/report.py
+python3 experiments/q397-dense/report.py
 python3 experiments/gufo-prefetch/report.py
 python3 experiments/dflash-graphs/report.py
 python3 experiments/minimax-graphs/report.py

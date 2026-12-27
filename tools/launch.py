@@ -3,6 +3,7 @@
 
 import argparse
 from contextlib import ExitStack
+import hashlib
 import ipaddress
 import json
 import os
@@ -18,6 +19,23 @@ import m31
 
 SOCKETS = ("link.sock", "control.sock")
 BUILD = Path(__file__).resolve().parents[1] / "build"
+
+
+DENSE = {
+    "q4_0": (4282152448, "bc43d6f2c3c24c5c38fdabf8bc562561c3339da0bc5effdfdca8887f77b468a9"),
+    "q5_0": (5233735168, "0e03131ca0ad4aa41463e5029297aee2dcc318013a7b76c4c7261d5fac8e00f4"),
+}
+
+
+def verify_dense(path, size, expected):
+    if path.is_symlink() or not path.is_file() or path.stat().st_size != size:
+        raise ValueError(f"missing dense overlay or wrong size for {path.name}")
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while chunk := stream.read(4 << 20):
+            digest.update(chunk)
+    if digest.hexdigest() != expected:
+        raise ValueError(f"dense overlay checksum failed for {path.name}")
 
 
 def profile(name):
@@ -154,6 +172,19 @@ def resolve(args):
                 prefetch not in range(7) or width is not None):
             raise ValueError("use the prefetch experiment by itself on the Qwen4 35B RX4 pair")
         env["STRIX_Q4_PREFETCH"] = str(prefetch)
+    dense = getattr(args, "q397_dense", None)
+    scope = getattr(args, "q397_scope", None)
+    if dense is not None or scope is not None:
+        if (args.role != "http" or args.model != "qwen35-397b-a17b" or
+                dense not in ("reference", "q5_0", "q4_0") or
+                scope not in (None, "all", "mixed", "mixer") or
+                (dense == "reference" and scope is not None) or
+                getattr(args, "experimental_graphs", None) is not None):
+            raise ValueError("use the Qwen3.5 397B HTTP dense experiment on its own")
+        env["GGML_MS_ALIAS106"] = "1"
+        if dense != "reference":
+            env["STRIX_Q397_DENSE"] = str(root / "derived" / f"q397-{dense}.gguf")
+            env["STRIX_Q397_SCOPE"] = scope or "all"
     graphs = getattr(args, "experimental_graphs", None)
     if graphs is not None:
         if (args.role != "http" or args.model != "qwen35-397b-a17b" or
@@ -190,6 +221,15 @@ def preflight(root, runtime, args, argv):
             with library.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
                 if image.find(marker) < 0:
                     raise ValueError("apply experiments/dflash-graphs patches before rebuilding " + name)
+    dense = getattr(args, "q397_dense", None)
+    if dense is not None:
+        import mmap
+        library = Path(argv[0]).parent / "libllama.so.1"
+        with library.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
+            if image.find(b"STRIX_Q397_DENSE") < 0:
+                raise ValueError("apply experiments/q397-dense/loader.patch before rebuilding llama-qwen")
+        if dense != "reference":
+            verify_dense(root / "derived" / f"q397-{dense}.gguf", *DENSE[dense])
     if getattr(args, "minimax_graphs", None) is not None:
         import mmap
         for name, marker in (("libllama.so.1", b"GGML_MS_WIDTH167"),
@@ -263,6 +303,10 @@ def main():
                         help="Qwen4 35B RX4 only, apply the prefetch patch and use the same setting on both ranks")
     parser.add_argument("--experimental-width", choices=[100, 180], type=int,
                         help="Qwen4 rank 0 only, requires the optional width patch")
+    parser.add_argument("--q397-dense", choices=["reference", "q5_0", "q4_0"],
+                        help="397B HTTP only, requires the dense overlay loader patch")
+    parser.add_argument("--q397-scope", choices=["all", "mixed", "mixer"],
+                        help="select which tensors to replace when loading a dense overlay")
     parser.add_argument("--experimental-graphs", choices=["shared", "per-width"],
                         help="397B HTTP only, requires the DFlash experiment patches")
     parser.add_argument("--run", action="store_true", help="execute instead of printing the launch plan")

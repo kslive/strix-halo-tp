@@ -1,0 +1,96 @@
+diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
+--- a/src/llama-model-loader.cpp
++++ b/src/llama-model-loader.cpp
+@@ -786,6 +786,23 @@
+             paths.push_back(fname);
+         }
+ 
++        // Optional compact copies of dense matrices only. This experiment is
++        // specific to the five-part 397B checkpoint. Never apply to its draft.
++        const char * dense_path = std::getenv("STRIX_Q397_DENSE");
++        const bool dense = dense_path && *dense_path && arch_name=="qwen35moe" && n_backbone==5;
++        std::string dense_mode;
++        size_t dense_count=0, dense_bytes=0, dense_old=0, dense_seen=0;
++        if (dense) {
++            const auto leaf=fname.substr(fname.find_last_of("/\\")+1);
++            const char * mode=std::getenv("STRIX_Q397_SCOPE");
++            dense_mode=mode ? mode : "all";
++            if (leaf!="Qwen3.5-397B-A17B-UD-IQ4_XS-00001-of-00005.gguf" || paths.size()!=5 ||
++                n_split!=5 || (dense_mode!="all" && dense_mode!="mixed" && dense_mode!="mixer")) {
++                throw std::runtime_error("dense pilot requires the original five Qwen3.5 397B UD-IQ4_XS shards");
++            }
++            paths.emplace_back(dense_path);
++        }
++
+         if (paths.size() > UINT16_MAX) {
+             throw std::runtime_error("too many model files");
+         }
+@@ -831,6 +848,22 @@
+                 throw std::runtime_error(format("%s: failed to load GGUF split from %s", __func__, fname_split));
+             }
+ 
++            const bool is_dense = dense && idx==n_backbone;
++            uint32_t dense_type=0;
++            if (is_dense) {
++                auto read_dense_key = [&](const char * name) -> uint32_t {
++                    auto pos=gguf_find_key(ctx_gguf.get(),name);
++                    if (pos<0 || gguf_get_kv_type(ctx_gguf.get(),pos)!=GGUF_TYPE_UINT32) {
++                        throw std::runtime_error("missing dense pilot metadata");
++                    }
++                    return gguf_get_val_u32(ctx_gguf.get(),pos);
++                };
++                dense_type=read_dense_key("strix.dense.type");
++                if (read_dense_key("strix.dense.version")!=1 || gguf_get_n_tensors(ctx_gguf.get())!=375 ||
++                    (dense_type!=GGML_TYPE_Q4_0 && dense_type!=GGML_TYPE_Q5_0)) {
++                    throw std::runtime_error("unsupported dense pilot format");
++                }
++            }
+             bool allow_override_tensor = false;
+             if (idx < n_backbone) {
+                 const int kid = gguf_find_key(ctx_gguf.get(), kv_split_no.c_str());
+@@ -871,6 +904,28 @@
+             for (ggml_tensor * cur = ggml_get_first_tensor(ctx); cur; cur = ggml_get_next_tensor(ctx, cur)) {
+                 const std::string tensor_name = cur->name;
+                 auto it = weights_map.find(tensor_name);
++                if (is_dense) {
++                    const auto * prev = it==weights_map.end() ? nullptr : it->second.tensor;
++                    const auto pos=tensor_name.find('.',4);
++                    const auto suffix=pos==std::string::npos ? std::string() : tensor_name.substr(pos+1);
++                    const bool mixer=suffix=="attn_gate.weight" || suffix=="ssm_out.weight";
++                    const bool shared=suffix=="ffn_gate_shexp.weight" || suffix=="ffn_up_shexp.weight" ||
++                                      suffix=="ffn_down_shexp.weight" || suffix=="attn_output.weight";
++                    const bool projection=suffix=="attn_qkv.weight" || suffix=="attn_q.weight" ||
++                                          suffix=="attn_k.weight" || suffix=="attn_v.weight";
++                    if (tensor_name.rfind("blk.",0)!=0 || (!mixer && !shared && !projection) || !prev ||
++                        prev->type!=GGML_TYPE_Q8_0 || uint32_t(cur->type)!=dense_type ||
++                        !ggml_are_same_shape(prev,cur) || ggml_nelements(prev)<=2000000 ||
++                        prev->ne[2]!=1 || prev->ne[3]!=1 || it->second.idx>=n_backbone_files) {
++                        throw std::runtime_error("dense pilot target, type or dimensions do not match");
++                    }
++                    ++dense_seen;
++                    if ((dense_mode=="mixed" && projection) || (dense_mode=="mixer" && !mixer)) continue;
++                    ++dense_count;
++                    dense_bytes+=ggml_nbytes(cur);
++                    dense_old+=ggml_nbytes(prev);
++                    allow_override_tensor=true;
++                }
+                 if (it != weights_map.end()) {
+                     // only override tensors of the model, not of another extra shard
+                     if (!allow_override_tensor || it->second.idx >= n_backbone_files) {
+@@ -887,6 +942,16 @@
+             }
+         }
+ 
++        if (dense) {
++            const size_t want = dense_mode=="all" ? 375 : dense_mode=="mixed" ? 285 : 90;
++            const size_t bytes = dense_mode=="all" ? 8088453120ULL :
++                dense_mode=="mixed" ? 4335ULL*1024*1024 : 3060ULL*1024*1024;
++            if (dense_count!=want || dense_old!=bytes || dense_seen!=375 || dense_bytes>=dense_old) {
++                throw std::runtime_error("incomplete dense pilot or wrong original weight set");
++            }
++            LLAMA_LOG_INFO("%s: STRIX dense %s count=%zu old=%zu new=%zu\n",
++                __func__,dense_mode.c_str(),dense_count,dense_old,dense_bytes);
++        }
+         if (n_skipped > 0) {
+             // the external table can only replace one tensor of the numbered set
+             int declared_tensors = 0;

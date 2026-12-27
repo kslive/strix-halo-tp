@@ -1,0 +1,103 @@
+{
+  "base": 189724437504,
+  "tensors": [
+    {
+      "name": "attn_gate.weight",
+      "bytes": 1604321280,
+      "q4_0_rms": 0.0842163,
+      "q5_0_rms": 0.0424535
+    },
+    {
+      "name": "attn_k.weight",
+      "bytes": 33423360,
+      "q4_0_rms": 0.0869309,
+      "q5_0_rms": 0.043857
+    },
+    {
+      "name": "attn_output.weight",
+      "bytes": 534773760,
+      "q4_0_rms": 0.0853127,
+      "q5_0_rms": 0.0430348
+    },
+    {
+      "name": "attn_q.weight",
+      "bytes": 1069547520,
+      "q4_0_rms": 0.0843183,
+      "q5_0_rms": 0.0425202
+    },
+    {
+      "name": "attn_qkv.weight",
+      "bytes": 2406481920,
+      "q4_0_rms": 0.0843873,
+      "q5_0_rms": 0.0425373
+    },
+    {
+      "name": "attn_v.weight",
+      "bytes": 33423360,
+      "q4_0_rms": 0.0856616,
+      "q5_0_rms": 0.043202
+    },
+    {
+      "name": "ffn_down_shexp.weight",
+      "bytes": 267386880,
+      "q4_0_rms": 0.0921605,
+      "q5_0_rms": 0.0465071
+    },
+    {
+      "name": "ffn_gate_shexp.weight",
+      "bytes": 267386880,
+      "q4_0_rms": 0.1128628,
+      "q5_0_rms": 0.0576
+    },
+    {
+      "name": "ffn_up_shexp.weight",
+      "bytes": 267386880,
+      "q4_0_rms": 0.0992041,
+      "q5_0_rms": 0.0502672
+    },
+    {
+      "name": "ssm_out.weight",
+      "bytes": 1604321280,
+      "q4_0_rms": 0.0848629,
+      "q5_0_rms": 0.0428
+    }
+  ],
+  "overlays": [
+    {
+      "type": "q4_0",
+      "scope": "all",
+      "bytes": 185918106624,
+      "saved": 3806330880
+    },
+    {
+      "type": "q4_0",
+      "scope": "mixed",
+      "bytes": 187585342464,
+      "saved": 2139095040
+    },
+    {
+      "type": "q4_0",
+      "scope": "mixer",
+      "bytes": 188214488064,
+      "saved": 1509949440
+    },
+    {
+      "type": "q5_0",
+      "scope": "all",
+      "bytes": 186869689344,
+      "saved": 2854748160
+    },
+    {
+      "type": "q5_0",
+      "scope": "mixed",
+      "bytes": 188120116224,
+      "saved": 1604321280
+    },
+    {
+      "type": "q5_0",
+      "scope": "mixer",
+      "bytes": 188591975424,
+      "saved": 1132462080
+    }
+  ]
+}

@@ -25,12 +25,28 @@ def settings(family, thinking, budget):
     return dict(chat_template_kwargs={"enable_thinking": False})
 
 
-def request(model, family, task, budget=128):
+def q397_tasks():
+    """Order after warm-up for the paired 397B experiments."""
+    keys = list(spotcheck.prompts())
+    extra = ["tool", "calc", "schema", "caps", "think_calc", "ctx_620", "ctx_620"]
+    return FIXED + FIXED[::-1] + extra + keys + ["think_" + k for k in keys]
+
+
+def records():
+    rows = (f"{i:05d} value {((i*787+761)%1000000):06d}\n" for i in range(620))
+    return ("Read this sequence of numbered records. Find the code for record 417. "
+            "Return just the code, nothing else.\n" + "".join(rows)
+            + "Question: what is the code for 417? Return only the digits.")
+
+
+def request(model, family, task, budget=128, *, q397=False):
     thinking = task.startswith("think_")
     key = task.removeprefix("think_")
     limit = 320
     if key == "warm":
         prompt, limit = P["warm"], 26
+    elif q397 and key == "ctx_620":
+        prompt = records()
     elif key in P["fixed"]:
         prompt = P["fixed"][key]
     elif key in P["test"]:
@@ -40,6 +56,11 @@ def request(model, family, task, budget=128):
     if family == "minimax":
         limits = {"warm": 128, "tool": 768, "schema": 768, "calc": 1024, "caps": 512}
         limit = limits.get(key, 1024 if key.startswith("spot_") else limit)
+    if q397:
+        if family != "qwen":
+            raise ValueError("the 397B benchmark requires Qwen settings")
+        limits = {"tool": 210, "calc": 160, "schema": 128, "caps": 128}
+        limit = 1024 if thinking else limits.get(key, limit)
     body = dict(model=model, messages=[dict(role="user", content=prompt)], stream=True,
                 stream_options=dict(include_usage=True), max_tokens=limit, temperature=0)
     if key == "tool":
@@ -103,7 +124,7 @@ def sample(lines, task, limit, start, now=time.monotonic):
     if key.startswith("spot_"):
         private = dict(output=result, calls=calls, done=True, finish=finish)
         row["valid"] = spotcheck.grade(key, private)["valid"]
-    if key in P["test"] or key == "warm":
+    if key in P["test"] or key in ("warm", "ctx_620"):
         row["valid"] = test_reply(key, result, list(calls.values()), finish)
     return row
 
@@ -120,6 +141,8 @@ def test_reply(key, text, calls, finish):
             return False
         if key == "warm":
             return value.strip(".").upper() == "OK"
+        if key == "ctx_620":
+            return value == f"{(417*787+761)%1000000:06d}"
         if key == "calc":
             return value.strip(".") == "44"
         if key == "schema":
@@ -162,7 +185,7 @@ def main():
     parser.add_argument("--model", required=True, help="served model alias")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--family", choices=["qwen", "glm", "muse", "minimax"], required=True)
-    parser.add_argument("--suite", choices=["speed", "quality", "smoke", "budget"], default="speed")
+    parser.add_argument("--suite", choices=["speed", "quality", "smoke", "budget", "q397"], default="speed")
     parser.add_argument("--budget", type=int, help="MiniMax reasoning budget (speed uses 0, other suites default to 128)")
     parser.add_argument("--out", type=Path, required=True, help="new JSON Lines file")
     a = parser.parse_args()
@@ -170,7 +193,11 @@ def main():
         a.budget = 0 if a.suite == "speed" else 128
     if a.family == "minimax" and a.suite == "speed" and a.budget != 0:
         parser.error("Use --budget 0 for the visible-only speed comparison")
-    if a.suite == "budget":
+    if a.suite == "q397":
+        if a.family != "qwen":
+            parser.error("--suite q397 needs --family qwen")
+        tasks = q397_tasks()
+    elif a.suite == "budget":
         if a.family != "minimax" or a.budget < 0:
             parser.error("Budget comparisons require --family minimax and a nonnegative budget")
         tasks = ["calc", "tool", "schema"] + list(spotcheck.prompts())
@@ -186,14 +213,18 @@ def main():
     rows = []
     with a.out.open("x", encoding="utf-8") as out:
         for name in ["warm"] + tasks:
-            row = measure(a.port, name, request(a.model, a.family, name, a.budget))
+            row = measure(a.port, name, request(a.model, a.family, name, a.budget, q397=a.suite == "q397"))
             if a.family == "minimax":
                 row["reasoning_budget"] = None if name.startswith("think_") else a.budget
             print(json.dumps(row), file=out, flush=True)
             print(name, row["tokens"], row["rate"], row.get("valid", ""), flush=True)
             if name != "warm":
                 rows.append(row)
-    if a.suite == "speed":
+    if a.suite == "q397":
+        print(json.dumps(summary(rows[:20]), indent=2))
+        for label, group in (("controls", rows[20:27]), ("standard", rows[27:51]), ("thinking", rows[51:])):
+            print(label, sum(r["valid"] for r in group), "/", len(group))
+    elif a.suite == "speed":
         print(json.dumps(summary(rows), indent=2))
     elif a.suite == "budget":
         for label, group in (("controls", rows[:3]), ("strict", rows[3:])):

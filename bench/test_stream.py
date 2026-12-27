@@ -21,6 +21,25 @@ def read(deltas, task="py_cache", tokens=320, finish="length", complete=True):
 
 
 class StreamTest(unittest.TestCase):
+    def test_397_sequence(self):
+        names = ["warm"] + stream.q397_tasks()
+        self.assertEqual(len(names), 76)
+        self.assertEqual(names[1:21], stream.FIXED + stream.FIXED[::-1])
+        self.assertEqual(names[21:28], ["tool", "calc", "schema", "caps", "think_calc", "ctx_620", "ctx_620"])
+        requests = [stream.request("q", "qwen", k, q397=True) for k in names]
+        limits = [26] + [320]*20 + [210, 160, 128, 128, 1024, 320, 320] + [112]*24 + [1024]*24
+        self.assertEqual([x["max_tokens"] for x in requests], limits)
+        for name, body in zip(names, requests):
+            self.assertEqual(body["chat_template_kwargs"]["enable_thinking"], name.startswith("think_"))
+        self.assertEqual(requests[26], requests[27])
+        value = f"{(417*787+761)%1000000:06d}"
+        self.assertIn(f"00417 value {value}\n", requests[26]["messages"][0]["content"])
+        for text, ok in [(value, True), (value+".", False), ("", False)]:
+            row = read([{"content": text or "x"}], "ctx_620", tokens=1, finish="stop")
+            self.assertIs(row["valid"], ok)
+        with self.assertRaises(ValueError):
+            stream.request("q", "minimax", "py_cache", q397=True)
+
     def test_minimax_budgets(self):
         for budget in (0, 128):
             for name, limit in [("warm", 128), ("tool", 768), ("calc", 1024),

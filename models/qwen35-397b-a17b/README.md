@@ -50,6 +50,12 @@ The [IQ3_S microbenchmark](../../experiments/iq3-s/) includes seven optional pat
 
 The [Q8_0 dense projection experiment](../../experiments/q8-0/) tested six more shaders. A 6.50% reduction on one buffer fell to 0.60% when we rotated builds across seven trials with twelve buffers. Both benchmarks and 1,320 timing records are included. The reference build stays unchanged.
 
+## Dense precision
+
+In a [second experiment](../../experiments/q397-dense/) the loader can substitute **375 dense weight matrices**. We kept routed experts and DFlash at the same precision. The experimental Q5_0 overlay reached 26.56 tok/s and Q4_0 reached 27.28 tok/s pooled, against 24.72 for the matching Q8_0 control. Their thinking-mode scores were 22/24 and 22/24. The [converter](../../experiments/q397-dense/convert.cpp), [loader](../../experiments/q397-dense/loader.patch) and [full 76-request procedure](../../experiments/q397-dense/#reproduce) are available separately.
+
+![Decode and quality by matrix format](../../assets/q397-dense.svg)
+
 ## Reproduce
 
 | Input | Source revision | Files |

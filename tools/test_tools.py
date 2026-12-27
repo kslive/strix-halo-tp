@@ -154,6 +154,46 @@ class TestRoles(unittest.TestCase):
         _, _, _, env = launch.resolve(config("qwen4-35b-a3b-uncensored", "rank1"))
         self.assertNotIn("GUFO_MS_TP_TOOL42", env)
 
+    def test_dense_checksum(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            x = Path(tmp) / "a"
+            y = Path(tmp) / "link"
+            x.write_bytes(b"overlay")
+            y.symlink_to(x)
+            h = hashlib.sha256(x.read_bytes()).hexdigest()
+            launch.verify_dense(x, 7, h)
+            for path, n, sha in [(x, 6, h), (x, 7, "0"*64), (y, 7, h), (Path(tmp)/"absent", 1, h)]:
+                with self.assertRaises(ValueError):
+                    launch.verify_dense(path, n, sha)
+
+    def test_q397_dense(self):
+        name = "qwen35-397b-a17b"
+        q = config(name, "http")
+        default = launch.resolve(q)
+        self.assertNotIn("STRIX_Q397_DENSE", default[3])
+        self.assertNotIn("GGML_MS_ALIAS106", default[3])
+        for kind in ("reference", "q4_0", "q5_0"):
+            for scope in ([None] if kind == "reference" else [None, "all", "mixer", "mixed"]):
+                q.q397_dense, q.q397_scope = kind, scope
+                root, runtime, argv, env = launch.resolve(q)
+                self.assertEqual(default[:3], (root, runtime, argv))
+                self.assertEqual(env["GGML_MS_ALIAS106"], "1")
+                if kind != "reference":
+                    self.assertEqual(env["STRIX_Q397_DENSE"], str(root / "derived" / f"q397-{kind}.gguf"))
+                    self.assertEqual(env["STRIX_Q397_SCOPE"], scope or "all")
+                else:
+                    self.assertNotIn("STRIX_Q397_DENSE", env)
+        for mod, rank, kind, scope, policy in [
+            (name, "rpc0", "q5_0", None, None), (name, "http", "q5", None, None),
+            (name, "http", None, "mixed", None), (name, "http", "reference", "mixer", None),
+            (name, "http", "q5_0", "mixer", "shared"), (name, "http", "q4_0", "other", None),
+            ("minimax-m31-flash", "http", "q5_0", None, None),
+        ]:
+            q = config(mod, rank)
+            q.q397_dense, q.q397_scope, q.experimental_graphs = kind, scope, policy
+            with self.assertRaises(ValueError):
+                launch.resolve(q)
+
     def test_minimax_graphs(self):
         name = "minimax-m31-flash"
         p = config(name, "http")
