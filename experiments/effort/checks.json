@@ -1,0 +1,810 @@
+[
+  {
+    "model": "qwen4-35b-a3b",
+    "runs": [
+      {
+        "test": "product",
+        "effort": "off",
+        "status": 200,
+        "exact": true,
+        "reasoning": false,
+        "reason_chars": 0,
+        "tokens": 3,
+        "seconds": 0.81,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "minimal",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 22,
+        "tokens": 23,
+        "seconds": 0.77,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 22,
+        "tokens": 23,
+        "seconds": 0.3,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "medium",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 29,
+        "tokens": 29,
+        "seconds": 0.72,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "high",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 29,
+        "tokens": 29,
+        "seconds": 0.39,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "xhigh",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 29,
+        "tokens": 29,
+        "seconds": 0.65,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "max",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 29,
+        "tokens": 29,
+        "seconds": 0.28,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "tool",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 19,
+        "tokens": 33,
+        "seconds": 0.8,
+        "finish": "tool_calls",
+        "answer_chars": 0
+      }
+    ]
+  },
+  {
+    "model": "qwen4-35b-a3b-uncensored",
+    "runs": [
+      {
+        "test": "product",
+        "effort": "off",
+        "status": 200,
+        "exact": false,
+        "reasoning": false,
+        "reason_chars": 0,
+        "tokens": 5,
+        "seconds": 0.79,
+        "finish": "stop",
+        "answer_chars": 7
+      },
+      {
+        "test": "product",
+        "effort": "minimal",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 22,
+        "tokens": 23,
+        "seconds": 0.71,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 22,
+        "tokens": 23,
+        "seconds": 0.25,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "medium",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 29,
+        "tokens": 29,
+        "seconds": 0.89,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "high",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 29,
+        "tokens": 29,
+        "seconds": 0.28,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "xhigh",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 28,
+        "tokens": 25,
+        "seconds": 0.9,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "max",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 28,
+        "tokens": 25,
+        "seconds": 0.41,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "tool",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": false,
+        "reason_chars": 0,
+        "tokens": 28,
+        "seconds": 0.87,
+        "finish": "tool_calls",
+        "answer_chars": 0
+      }
+    ]
+  },
+  {
+    "model": "qwen38-27b",
+    "runs": [
+      {
+        "test": "product",
+        "effort": "off",
+        "status": 200,
+        "exact": true,
+        "reasoning": false,
+        "reason_chars": 0,
+        "tokens": 3,
+        "seconds": 0.55,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "minimal",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 100,
+        "tokens": 71,
+        "seconds": 1.52,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 100,
+        "tokens": 71,
+        "seconds": 1.6,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "medium",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 90,
+        "tokens": 56,
+        "seconds": 1.39,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "high",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 177,
+        "tokens": 82,
+        "seconds": 2.33,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "xhigh",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 177,
+        "tokens": 82,
+        "seconds": 2.33,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "max",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 177,
+        "tokens": 82,
+        "seconds": 2.49,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "tool",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 106,
+        "tokens": 56,
+        "seconds": 1.93,
+        "finish": "tool_calls",
+        "answer_chars": 0
+      }
+    ]
+  },
+  {
+    "model": "qwen38-flash-next-q2",
+    "runs": [
+      {
+        "test": "product",
+        "effort": "off",
+        "status": 200,
+        "exact": true,
+        "reasoning": false,
+        "reason_chars": 0,
+        "tokens": 3,
+        "seconds": 0.73,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "minimal",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 158,
+        "tokens": 62,
+        "seconds": 1.85,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 158,
+        "tokens": 62,
+        "seconds": 1.91,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "medium",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 90,
+        "tokens": 56,
+        "seconds": 1.14,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "high",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 158,
+        "tokens": 62,
+        "seconds": 1.8,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "xhigh",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 158,
+        "tokens": 62,
+        "seconds": 1.87,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "max",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 158,
+        "tokens": 62,
+        "seconds": 2.09,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "tool",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 138,
+        "tokens": 63,
+        "seconds": 1.87,
+        "finish": "tool_calls",
+        "answer_chars": 0
+      }
+    ]
+  },
+  {
+    "model": "qwen38-flash-next-q4",
+    "runs": [
+      {
+        "test": "product",
+        "effort": "off",
+        "status": 200,
+        "exact": false,
+        "reasoning": false,
+        "reason_chars": 0,
+        "tokens": 3,
+        "seconds": 0.86,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "minimal",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 27,
+        "tokens": 29,
+        "seconds": 1.14,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 27,
+        "tokens": 29,
+        "seconds": 1.31,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "medium",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 106,
+        "tokens": 55,
+        "seconds": 1.68,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "high",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 175,
+        "tokens": 79,
+        "seconds": 2.42,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "xhigh",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 175,
+        "tokens": 79,
+        "seconds": 2.04,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "max",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 175,
+        "tokens": 79,
+        "seconds": 2.35,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "tool",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 138,
+        "tokens": 63,
+        "seconds": 1.99,
+        "finish": "tool_calls",
+        "answer_chars": 0
+      }
+    ]
+  },
+  {
+    "model": "muse-glimmer-15-30b",
+    "runs": [
+      {
+        "test": "product",
+        "effort": "off",
+        "status": 200,
+        "exact": true,
+        "reasoning": false,
+        "reason_chars": 0,
+        "tokens": 1,
+        "seconds": 0.53,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "minimal",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 101,
+        "tokens": 43,
+        "seconds": 1.14,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 101,
+        "tokens": 43,
+        "seconds": 1.23,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "medium",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 511,
+        "tokens": 153,
+        "seconds": 3.23,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "high",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 724,
+        "tokens": 213,
+        "seconds": 5.07,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "xhigh",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 410,
+        "tokens": 130,
+        "seconds": 2.35,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "max",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 410,
+        "tokens": 130,
+        "seconds": 2.52,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "tool",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 96,
+        "tokens": 71,
+        "seconds": 9.05,
+        "finish": "tool_calls",
+        "answer_chars": 0
+      }
+    ]
+  },
+  {
+    "model": "glm53-flash",
+    "runs": [
+      {
+        "test": "product",
+        "effort": "off",
+        "status": 200,
+        "exact": false,
+        "reasoning": false,
+        "reason_chars": 0,
+        "tokens": 14,
+        "seconds": 0.9,
+        "finish": "stop",
+        "answer_chars": 22
+      },
+      {
+        "test": "product",
+        "effort": "minimal",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 22,
+        "tokens": 18,
+        "seconds": 0.7,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 22,
+        "tokens": 18,
+        "seconds": 0.69,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "medium",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 22,
+        "tokens": 18,
+        "seconds": 0.77,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "high",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 22,
+        "tokens": 18,
+        "seconds": 0.76,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "xhigh",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 107,
+        "tokens": 46,
+        "seconds": 1.26,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "max",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 107,
+        "tokens": 46,
+        "seconds": 1.26,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "tool",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": false,
+        "reason_chars": 0,
+        "tokens": 16,
+        "seconds": 1.58,
+        "finish": "tool_calls",
+        "answer_chars": 0
+      }
+    ]
+  },
+  {
+    "model": "deepseek-v41-flash",
+    "runs": [
+      {
+        "test": "product",
+        "effort": "off",
+        "status": 200,
+        "exact": true,
+        "reasoning": false,
+        "reason_chars": 0,
+        "tokens": 1,
+        "seconds": 0.33,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "minimal",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 68,
+        "tokens": 24,
+        "seconds": 0.77,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 68,
+        "tokens": 24,
+        "seconds": 0.81,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "medium",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 46,
+        "tokens": 19,
+        "seconds": 0.7,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "high",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 46,
+        "tokens": 19,
+        "seconds": 0.69,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "xhigh",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 46,
+        "tokens": 19,
+        "seconds": 0.7,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "product",
+        "effort": "max",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 64,
+        "tokens": 25,
+        "seconds": 0.77,
+        "finish": "stop",
+        "answer_chars": 3
+      },
+      {
+        "test": "tool",
+        "effort": "low",
+        "status": 200,
+        "exact": true,
+        "reasoning": true,
+        "reason_chars": 110,
+        "tokens": 65,
+        "seconds": 1.84,
+        "finish": "tool_calls",
+        "answer_chars": 0
+      }
+    ]
+  }
+]

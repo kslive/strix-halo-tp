@@ -12,7 +12,7 @@ How much faster is a second Strix Halo when both machines generate the **same re
 
 **Inside the engines**　[Qwen C++ / HIP](engines/gufo/engine.patch#L1225)　·　[GLM HIP](experiments/glm-q6/rows.patch#L19)　·　[Q8 HIP checks](experiments/q8-rows/check.cpp)　·　[RDMA C++](engines/gufo/rx4.patch)　·　[Stream test](experiments/stream-languages/)
 
-The GPU kernels and the fast communication path are compiled. Python prepares models, starts the two processes and collects the numbers. Our HIP changes live in patch files against pinned upstream revisions.
+C++ and HIP run the models. Rust manages the pair, routes requests and collects telemetry. [The live stream observer](native/events/) combines a C++ scanner with Rust. [Native CLI tools](native/) prepare selected builds and launch the two ranks. The original Python recipes remain available for reproducing historical measurements.
 
 | Fastest fixed-length run | Largest measured gain | Largest model in this table |
 | :-- | :-- | :-- |
@@ -48,6 +48,8 @@ The GPU kernels and the fast communication path are compiled. Python prepares mo
 [![Code and prose rates on two GPUs, with a separate comparison of startup times](assets/deepseek-1214.svg)](models/deepseek-v41-flash/)
 
 [DeepSeek 1214](models/deepseek-v41-flash/) reached **57.75 tok/s on code**, **35.12 on prose** and **41.65 overall** across twenty 320-token responses. Median speed was 38.98 tok/s. All runs used both stations. A [C++ loader change](experiments/deepseek-load/) cut mean startup from 158.80 to 67.70 s. [Raw timings](models/deepseek-v41-flash/speed.json) · [Rust reproduction tools](native/) · [Both ranks](models/deepseek-v41-flash/preset.json)
+
+**[1M context](models/deepseek-v41-flash/speed-1m.json)** · **58.11 tok/s** on code, **34.90** on prose, **41.54** pooled. The same 20 short answers matched the 131K run. A separate [1,045,271-token retrieval test](models/deepseek-v41-flash/retrieval.json) recovered 3/3 records in order. It took **15 min 39 s** to start the answer.
 
 ### Which draft was faster for MiniMax?
 
@@ -113,9 +115,13 @@ The first link opens a model recipe. The middle column jumps to the implementati
 
 [397B Vulkan experiments](experiments/iq3-s/) · Seven IQ3_S kernel variations passed the bitwise checks. The timing runs explain why the reference kernel stayed in use.
 
-[Qwen4 35B · C++ and Rust in the RDMA loop](experiments/rdma-ready/) · 125.84 and 123.95 tok/s, with controls at 123.68 and 124.84. Eight runs including the controls. All 160 timed outputs matched.
+[Qwen4 35B · C++ and Rust in the RDMA loop](experiments/rdma-ready/) · Eleven runs, **220 matched responses**. C++ led once and Rust led once. The control remains deployed.
+
+[![Qwen4 35B RDMA polling. The ordering changed on repeat.](assets/rdma-repeats.svg)](experiments/rdma-ready/)
 
 ### Client runtime test
+
+[Reasoning effort on eight models](experiments/effort/) · Off through max, the underlying engine levels, exact-output checks and an OMP configuration snippet.
 
 [![Runtime experiment across four models](assets/stream-languages.svg)](experiments/stream-languages/)
 

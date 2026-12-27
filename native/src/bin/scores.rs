@@ -67,30 +67,49 @@ fn main() -> Result<()> {
             .map(str::to_string)
             .collect();
     tasks.extend(tasks.clone().into_iter().rev());
-    let full = load("models/deepseek-v41-flash/speed.json")?;
-    ensure!(full["context"] == 131072 && full["spec"] == "dspark" && full["thinking"] == false);
-    let response = check("DeepSeek 131k", &full, 320, &tasks)?;
-    for (label, group) in [
-        ("code", "py ts rust go"),
-        ("prose", "en ru"),
-        ("English", "en"),
-        ("Russian", "ru"),
+    for (source, ctx, label) in [
+        (
+            "models/deepseek-v41-flash/speed.json",
+            131072,
+            "DeepSeek 131k",
+        ),
+        (
+            "models/deepseek-v41-flash/speed-1m.json",
+            1048576,
+            "DeepSeek 1M",
+        ),
     ] {
-        let part: Vec<Sample> = response
-            .iter()
-            .filter(|r| {
-                group
-                    .split_whitespace()
-                    .any(|k| r.task.split_once('_').unwrap().0 == k)
-            })
-            .cloned()
-            .collect();
-        let hits = part.iter().filter(|s| s.rate >= 50.0).count();
-        line!(
-            "  {label:9} {:7.3} tok/s   {hits:2}/{} at 50+",
-            rate(&part)?,
-            part.len()
-        );
+        let full = load(source)?;
+        ensure!(full["context"] == ctx && full["spec"] == "dspark" && full["thinking"] == false);
+        let response = check(label, &full, 320, &tasks)?;
+        if ctx == 1048576 {
+            ensure!(
+                response.iter().all(|r| r.same == Some(true)),
+                "1M output changed"
+            );
+        }
+        for (label, group) in [
+            ("code", "py ts rust go"),
+            ("prose", "en ru"),
+            ("English", "en"),
+            ("Russian", "ru"),
+        ] {
+            let part: Vec<Sample> = response
+                .iter()
+                .filter(|r| {
+                    group
+                        .split_whitespace()
+                        .any(|k| r.task.split_once('_').unwrap().0 == k)
+                })
+                .cloned()
+                .collect();
+            let hits = part.iter().filter(|s| s.rate >= 50.0).count();
+            line!(
+                "  {label:9} {:7.3} tok/s   {hits:2}/{} at 50+",
+                rate(&part)?,
+                part.len()
+            );
+        }
     }
     let mut seen = std::collections::BTreeSet::new();
     for run in tests {
@@ -115,7 +134,10 @@ fn main() -> Result<()> {
         );
     }
     ensure!(
-        (0..7).all(|m| seen.contains(&(m, 1))) && seen.contains(&(0, 2)),
+        (0..7).all(|m| seen.contains(&(m, 1)))
+            && (0..=2).all(|m| seen.contains(&(m, 2)))
+            && seen.contains(&(0, 3))
+            && seen.len() == 11,
         "missing policy or control"
     );
     Ok(())

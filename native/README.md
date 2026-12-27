@@ -13,7 +13,7 @@ BIN=$PWD/native/target/release
 
 | Program | Use |
 | :-- | :-- |
-| `scores` | Recompute the DeepSeek pilot and 20-request series, plus eight Qwen4 RDMA runs. Checks request ordering, timing and lengths. No GPU or model files needed. |
+| `scores` | Recompute the DeepSeek pilot and both 20-request series, plus eleven Qwen4 RDMA runs. Checks request ordering, timing and lengths. No GPU or model files needed. |
 | `weights` | Print download commands, locate runtime inputs or verify the pinned contents of all model files. |
 | `prepare` | Fetch the pinned engine commits and verify and apply the patch layers. Accepts an optional local Git mirror with one directory per engine. |
 | `pair` | Preview or start either rank in the DeepSeek loader and Qwen4 RDMA experiments. |
@@ -23,7 +23,7 @@ BIN=$PWD/native/target/release
 "$BIN/weights" paths deepseek-v41-flash "$ROOT"
 "$BIN/weights" verify deepseek-v41-flash "$ROOT"
 "$BIN/prepare" --out work/example gufo-rx4 muse
-"$BIN/pair" deepseek-v41-flash rank0 --root "$ROOT" --rail "$RAIL" --context 131072 --build build/deepseek
+"$BIN/pair" deepseek-v41-flash rank0 --root "$ROOT" --rail "$RAIL" --context 1048576 --build build/deepseek
 ~~~
 
 `plan` prints commands for the Hugging Face CLI. `verify` reads each file in full, including the Git object header for files pinned by Git blob ID. It uses standard Rust digest libraries. `pair` defaults to preview and runs only with `--run`. It checks input sizes and private session-file permissions during launch. Run `weights verify` separately after transfer or replacement.

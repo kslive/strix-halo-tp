@@ -1,0 +1,14 @@
+[package]
+name = "strix-events"
+version = "0.1.0"
+license = "MIT"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[dependencies]
+memchr = "2"
+serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
+
+[build-dependencies]
+cc = "1"

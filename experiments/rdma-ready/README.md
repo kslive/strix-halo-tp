@@ -1,8 +1,8 @@
 # RDMA completion polling on Qwen4 35B
 
-[Model and baseline](../../models/qwen4-35b-a3b/) · [C++ transport patch](policy.patch) · [C++ reader](strix_ready.hpp) · [Rust reader](ready.rs) · [Eight runs](runs.json)
+[Model and baseline](../../models/qwen4-35b-a3b/) · [C++ transport patch](policy.patch) · [C++ reader](strix_ready.hpp) · [Rust reader](ready.rs) · [Eleven runs](runs.json)
 
-**The C++ burst reached 125.84 tok/s.** The two controls ran at 123.68 and 124.84 tok/s. Against the initial control the burst gained 1.74%, with 12 wins on 20 paired requests. Against the final control the difference was 0.80%. The Rust burst reached 123.95 tok/s. This first pass does not establish a sustained improvement.
+**C++ led the first pass. Rust led the repeat.** The C++ burst ran at 125.84 and 123.66 tok/s. Rust reached 123.95 and 125.51 tok/s. Three controls ranged from 123.68 to 124.84 tok/s. The ordering changed, so the deployed preset keeps mode 0.
 
 ## Where the change runs
 
@@ -34,8 +34,20 @@ Ten single-client prompts, then the same ten in reverse. Each result contains 32
 | 5 | 1 | 117.36 | **122.74** | 176.28 | 102.08 | 195.02 | 67.7 | 7/20 |
 | 6 | 1 | 121.12 | **124.87** | 179.08 | 103.90 | 206.01 | 68.7 | 10/20 |
 | 0 | 2 | 119.71 | **124.84** | 179.21 | 103.84 | 199.68 | 76.1 | — |
+| 1 | 2 | 116.62 | **123.66** | 174.98 | 103.43 | 215.70 | 74.9 | 5/20 |
+| 2 | 2 | 119.94 | **125.51** | 185.13 | 103.33 | 215.63 | 70.0 | 10/20 |
+| 0 | 3 | 119.12 | **123.81** | 172.43 | 104.22 | 184.89 | 75.9 | — |
 
-All 160 timed outputs matched the first control by task and position. Both controls also ran the structured output and quality checks. Enabling Rust at build time is required for 2 and 5. Confirm the logged mode on both ranks before accepting a measurement.
+All 220 timed outputs matched the first control by task and position. This includes the 20 reference outputs. Three controls and the C++ repeat also ran structured output and quality checks. Enabling Rust at build time is required for 2 and 5. Confirm the logged mode on both ranks before accepting a measurement.
+
+| Mode | Round | Formats | Direct | Thinking | Matches incl. warm-ups |
+| --: | --: | --: | --: | --: | --: |
+| 0 | 1 | 3/4 | 6/24 | 21/24 | 75/75 |
+| 0 | 2 | 3/4 | 6/24 | 21/24 | 75/75 |
+| 1 | 2 | 3/4 | 6/24 | 21/24 | 75/75 |
+| 0 | 3 | 3/4 | 6/24 | 21/24 | 75/75 |
+
+The last column counts identical outputs against the original run. A repeated mistake is a match. Formats, direct answers and thinking are scored independently.
 
 ## Reproduce
 

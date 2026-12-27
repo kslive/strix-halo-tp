@@ -6,6 +6,17 @@
 
 **Code sustained 57.75 tok/s.** Seven of eight code responses broke 50 tok/s. All twelve prose responses stayed below that mark. Averaging the three bars would give a misleading number, so each overall rate uses the measured decode time for every prompt.
 
+## The 1M window
+
+| Allocated context | Code, tok/s | Prose, tok/s | Overall | Median | Median first token | Responses ≥50 |
+| :-- | --: | --: | --: | --: | --: | --: |
+| [131,072](speed.json) | 57.75 | 35.12 | **41.65** | 38.98 | 258 ms | 7/20 |
+| [1,048,576](speed-1m.json) | **58.11** | 34.90 | **41.54** | 38.35 | 252 ms | 8/20 |
+
+At 1M all eight code responses exceeded 50 tok/s. Prose ranged from 30.66 to 38.73. The 20 timed outputs matched the smaller window. All 76 checks including warm-ups and quality cases matched. These are short prompts in a large allocation.
+
+With a [real long input](retrieval.json) of **1,045,271 tokens**, the model returned all three requested synthetic records in order. The first token took **15 min 39 s**. At 121,286 input tokens the same kind of check took 66.66 s to start. One success at each length measures retrieval on that sample. Plan for prefill separately from the decode figures above.
+
 ## One user, two GPUs
 
 Two 128 GB Ryzen AI Max+ 395 hosts, one Radeon 8060S per host, Gufo HIP tensor parallelism, RDMA and a DSpark draft. Both ranks had the same seven model shards. The [manifest](weights.json) pins the separate draft and optional vision projection. All nine local files were verified on each host, 340,688,805,085 bytes per copy. The text test made no vision requests. There is no single-host speed baseline for this checkpoint.
@@ -55,11 +66,11 @@ MODEL=deepseek-v41-flash
 # After fetching the pinned files on both machines
 "$BIN/weights" verify "$MODEL" "$ROOT"
 "$BIN/pair" "$MODEL" "$RANK" --root "$ROOT" --rail "$RAIL" \
-  --build "$PWD/build/deepseek" --context 131072 --read-slice 1 --run
+  --build "$PWD/build/deepseek" --context 1048576 --read-slice 1 --run
 ~~~
 
 Set `RANK=rank0` on A and `RANK=rank1` on B. Launch A first. Omit `--run` to print the command without starting an engine. The public alias is `deepseek-v41-flash` and the API listener is on loopback port 19561. The internal alias used for the measurements was normalized. The transport is explicitly RDMA. Check device windows on both ranks and the draft placement in the startup log.
 
-Use `--context 32768` for the pilot, add `--no-draft` on both ranks for the target-only control, and keep the draft enabled for the loader comparison. For the speed series use the ten fixed [prompts](../../bench/prompts.json) in the order stored in [speed.json](speed.json) after one warm-up. Send the task as a user message with `stream=true`, usage enabled, temperature 0 and `max_tokens=320`. Request `chat_template_kwargs.enable_thinking=true` and `reasoning_effort=low` for the thinking checks.
+Use `--context 131072` for the smaller full run, `--context 32768` for the pilot, add `--no-draft` on both ranks for the target-only control, and keep the draft enabled for the loader comparison. For the speed series use the ten fixed [prompts](../../bench/prompts.json) in the order stored in [speed.json](speed.json) after one warm-up. Send the task as a user message with `stream=true`, usage enabled, temperature 0 and `max_tokens=320`. Request `chat_template_kwargs.enable_thinking=true` and `reasoning_effort=low` for the thinking checks.
 
 Run `native/target/release/scores` to recompute the pooled and median speeds offline.

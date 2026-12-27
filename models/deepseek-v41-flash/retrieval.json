@@ -1,0 +1,31 @@
+{
+  "model": "deepseek-v41-flash",
+  "task": "ordered retrieval of three synthetic records",
+  "thinking": false,
+  "tests": [
+    {
+      "context": 131072,
+      "prompt_tokens": 121286,
+      "completion_tokens": 10,
+      "matches": 3,
+      "expected": 3,
+      "ordered": true,
+      "exact": true,
+      "finish": "stop",
+      "first_seconds": 66.66202,
+      "elapsed_seconds": 66.90644
+    },
+    {
+      "context": 1048576,
+      "prompt_tokens": 1045271,
+      "completion_tokens": 10,
+      "matches": 3,
+      "expected": 3,
+      "ordered": true,
+      "exact": true,
+      "finish": "stop",
+      "first_seconds": 939.16759,
+      "elapsed_seconds": 939.45614
+    }
+  ]
+}

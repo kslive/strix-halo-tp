@@ -74,7 +74,7 @@ fn main() -> Result<()> {
     let mut args = std::env::args().skip(1);
     let Some(name) = args.next().filter(|v| v != "--help") else {
         println!(
-            "pair MODEL rank0|rank1 --root DATA --rail DEVICE [--build BUILD] [--rocm DIR] [--policy 0..6] [--read-slice 0|1] [--context 32768|131072] [--no-draft] [--run]"
+            "pair MODEL rank0|rank1 --root DATA --rail DEVICE [--build BUILD] [--rocm DIR] [--policy 0..6] [--read-slice 0|1] [--context 32768|131072|1048576] [--no-draft] [--run]"
         );
         return Ok(());
     };
@@ -137,7 +137,10 @@ fn main() -> Result<()> {
         ensure!(s == "0" || s == "1", "unknown read mode");
         role.env.insert("STRIX_READ_SLICE".into(), s.into());
         if let Some(ctx) = opt("--context") {
-            ensure!(matches!(ctx, "32768" | "131072"), "unsupported context");
+            ensure!(
+                matches!(ctx, "32768" | "131072" | "1048576"),
+                "unsupported context"
+            );
             replace(&mut role.args, "--context", ctx.into())?;
         }
         if opt("--no-draft").is_some() {

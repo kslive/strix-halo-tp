@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="336" viewBox="0 0 1040 336" role="img" aria-labelledby="title desc">
+<title id="title">Qwen4 35B on two Strix Halo systems. RDMA polling repeats.</title>
+<desc id="desc">The ordering changed between runs. Axis from 122 to 126 tokens per second.</desc>
+<rect width="1040" height="336" rx="20" fill="#101825"/>
+<g font-family="system-ui, -apple-system, sans-serif" fill="#f3f6fe">
+<text x="34" y="46" font-weight="700" font-size="26">Qwen4 35B</text><text x="208" y="45" fill="#acbed6" font-size="19">RDMA polling · two GPUs</text>
+<text x="998" y="45" text-anchor="end" fill="#acbed6" font-size="17">20 responses per run · tok/s</text>
+<path d="M296 82v174" stroke="#304058" stroke-dasharray="3 5"/><text x="296" y="279" text-anchor="middle" fill="#a3b6cd" font-size="16">122</text>
+<path d="M450 82v174" stroke="#304058" stroke-dasharray="3 5"/><text x="450" y="279" text-anchor="middle" fill="#a3b6cd" font-size="16">123</text>
+<path d="M604 82v174" stroke="#304058" stroke-dasharray="3 5"/><text x="604" y="279" text-anchor="middle" fill="#a3b6cd" font-size="16">124</text>
+<path d="M758 82v174" stroke="#304058" stroke-dasharray="3 5"/><text x="758" y="279" text-anchor="middle" fill="#a3b6cd" font-size="16">125</text>
+<path d="M912 82v174" stroke="#304058" stroke-dasharray="3 5"/><text x="912" y="279" text-anchor="middle" fill="#a3b6cd" font-size="16">126</text>
+<text x="35" y="113" font-size="21" font-weight="600">Control</text><path d="M555 106H733" stroke="#c2d3e6" opacity=".72" stroke-width="3"/><circle cx="555" cy="106" r="8" stroke="#c2d3e6" stroke-width="3" fill="#101825"/><text fill="#c2d3e6" x="538" y="112" text-anchor="end" font-size="17">123.68</text>
+<circle cx="733" cy="106" r="8" stroke="#c2d3e6" stroke-width="3" fill="#c2d3e6"/><text fill="#c2d3e6" x="750" y="112" text-anchor="start" font-size="17">124.84</text>
+<circle cx="575" cy="106" r="8" stroke="#c2d3e6" stroke-width="3" fill="#101825"/><circle cx="575" cy="106" r="3" fill="#c2d3e6"/><text fill="#c2d3e6" x="583" y="89" text-anchor="middle" font-size="17">123.81</text>
+<text x="35" y="175" font-size="21" font-weight="600">C++ probes</text><path d="M551 168H887" stroke="#63bbff" opacity=".72" stroke-width="3"/><circle cx="887" cy="168" r="8" stroke="#63bbff" stroke-width="3" fill="#101825"/><text fill="#63bbff" x="904" y="174" text-anchor="start" font-size="17">125.84</text>
+<circle cx="551" cy="168" r="8" stroke="#63bbff" stroke-width="3" fill="#63bbff"/><text fill="#63bbff" x="534" y="174" text-anchor="end" font-size="17">123.66</text>
+<text x="35" y="237" font-size="21" font-weight="600">Rust probes</text><path d="M596 230H837" stroke="#60e0b0" opacity=".72" stroke-width="3"/><circle cx="596" cy="230" r="8" stroke="#60e0b0" stroke-width="3" fill="#101825"/><text fill="#60e0b0" x="579" y="236" text-anchor="end" font-size="17">123.95</text>
+<circle cx="837" cy="230" r="8" stroke="#60e0b0" stroke-width="3" fill="#60e0b0"/><text fill="#60e0b0" x="854" y="236" text-anchor="start" font-size="17">125.51</text>
+<text x="34" y="314" fill="#a3b6cd" font-size="16">Open circle · first run      Solid · repeat      Dot inside · final control</text>
+<text x="997" y="314" text-anchor="end" fill="#ebf2ff" font-size="16">No consistent lead</text>
+</g></svg>
