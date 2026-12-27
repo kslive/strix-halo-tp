@@ -2,6 +2,8 @@
 
 [Results](../../README.md) · [Weights](weights.json) · [Settings](preset.json) · [C++ loader](../../experiments/deepseek-load/) · [Raw speed data](speed.json) · [Quality checks](checks.json)
 
+[Latest deployment check and HIP profile](../../experiments/deepseek-pair/) · **39.54 tok/s median** at 1M on 20 short answers. The GPU profile breaks down 131 verification cycles per rank.
+
 ![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214-v0362c2512506.svg)
 
 **Code sustained 57.75 tok/s.** Seven of eight code responses broke 50 tok/s. All twelve prose responses stayed below that mark. Averaging the three bars would give a misleading number, so each overall rate uses the measured decode time for every prompt.

@@ -5,6 +5,7 @@
 #include "serving.hpp"
 #include "readers.hpp"
 #include "transfers.hpp"
+#include "ds_pair.hpp"
 namespace st::pages {
 Text region(Text doc,View tag,View body){
     auto open="<!-- "+Text(tag)+" -->",close="<!-- /"+Text(tag)+" -->";
@@ -109,6 +110,14 @@ void publish(bool edit){
     for(bool ru:{false,true}){
         auto check=serving::render(list,serving_data,ru);
         require(check.answers==150&&check.comparisons==70,"incomplete service run");
+        auto& pair_page=files.page(ru?"experiments/deepseek-pair/README.ru.md":"experiments/deepseek-pair/README.md");
+        auto pair=pair_report(json(root()/"experiments/deepseek-pair/throughput.json"),
+                              json(root()/"experiments/deepseek-pair/phases.json"),ru);
+        require(pair.answers==210,"incomplete DeepSeek trials");
+        pair_page=region(region(pair_page,"transfer",pair.transfer),"width",pair.width);
+        pair_page=region(region(pair_page,"verification",pair.second),"current",pair.current);
+        pair_page=region(pair_page,"cycles",pair.clocks);
+        files.image(pair_page,ru?"ds-cycle-ru":"ds-cycle",pair.chart);
         auto& probe=files.page(ru?"experiments/strix-control/README.ru.md":"experiments/strix-control/README.md");
         auto exchange=transfers(json(root()/"experiments/strix-control/runs.json"),ru);
         probe=region(probe,"transfers",exchange.table);

@@ -34,14 +34,15 @@ Launch::Launch(Words words,bool pair_format):
     args(std::move(words),{"--root","--build","--rocm","--rail","--nic","--local","--peer","--sockets",
         "--minimax-draft","--minimax-dspark-width","--minimax-graphs","--experimental-glm-q6","--experimental-glm-prefix",
         "--experimental-prefetch","--experimental-q8-rows","--experimental-cover","--experimental-width","--experimental-graphs",
-        "--q397-dense","--q397-draft","--q397-router","--q397-scope","--policy","--read-slice","--context"},{"--no-draft","--run"}),pair(pair_format){
+        "--q397-dense","--q397-draft","--q397-router","--q397-scope","--policy","--read-slice","--context","--ds-width","--ds-join"},
+         {"--no-draft","--ds-profile","--run"}),pair(pair_format){
     require(args.positional.size()==2,"expected model and role");
     model=args.positional[0];role=args.positional[1];
     require(!pair||model==q4||model==deep,"use launch for other presets");
     for(auto& [key,v]:args.flags){
         if(key.starts_with("--q397-"))require(model==big&&role=="http","397B options require its HTTP process");
         if(key.starts_with("--minimax-"))require(model==mini,"wrong MiniMax model");
-        if(one_of(key,{"--read-slice","--context","--no-draft"}))require(model==deep,"DeepSeek option");
+        if(one_of(key,{"--read-slice","--context","--no-draft","--ds-width","--ds-join","--ds-profile"}))require(model==deep,"DeepSeek option");
         if(key=="--sockets")require(model==glm,"GLM socket option");
     }
     data=absolute_path(args.need("--root"));rail=args.need("--rail");require(identifier(rail),"invalid RDMA device");
@@ -84,6 +85,23 @@ void Launch::overrides(){
         const auto mode=args.get("--read-slice","1");
         require(one_of(mode,{"0","1"}),"unsupported DeepSeek read mode");
         vars["STRIX_READ_SLICE"]=mode;markers.push_back("STRIX_READ_SLICE");
+        auto flag=[&](Text key,Text value="1"){vars[key]=value;markers.push_back(key);};
+        if(args.has("--ds-width")){
+            auto n=args.need("--ds-width");
+            require(!args.has("--no-draft")&&one_of(n,{"0","1","2","3","4","5"}),"invalid draft policy");
+            flag("STRIX_DSPARK_WIDTH",n);
+        }
+        if(args.has("--ds-join")){
+            auto choice=args.need("--ds-join");
+            require(one_of(choice,{"off","dual","fast","both","pin","all"}),"invalid exchange choice");
+            if(one_of(choice,{"dual","both","all"}))flag("STRIX_TP_DUAL_JOIN");
+            if(one_of(choice,{"fast","both","all"}))flag("GUFO_MS_TP_FAST_JOIN");
+            if(one_of(choice,{"pin","all"}))flag("GUFO_MS_TP_PIN");
+        }
+        if(args.has("--ds-profile")){
+            require(!args.has("--no-draft"),"profile expects draft verification");
+            flag("STRIX_STAGE_CYCLES");
+        }
         if(args.has("--context")){
             auto n=args.need("--context");require(one_of(n,{"32768","131072","1048576"}),"unsupported context");
             set("--context",n);

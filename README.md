@@ -51,6 +51,8 @@ A [repeat through the local API](experiments/stream-languages/#deepseek-full) on
 A [router comparison](experiments/stream-languages/#router-pair) on the same running engine gave **39.55 tok/s** with Rust and **39.41 tok/s** with C++. C++ won 9 of 20 pairs. The test found no consistent decode gain from changing routers.
 <!-- /deepseek -->
 
+[Latest check](experiments/deepseek-pair/) · **39.54 tok/s** on the deployed API. Seven of eight code answers and zero of twelve prose answers reached 50 tok/s.
+
 The model [recovered three records in order](models/deepseek-v41-flash/retrieval.json) from 1,045,271 input tokens. It took **15 min 39 s** to start that answer. On a separate set of [eight JavaScript repairs](experiments/repair/), Off and Low each solved **7/8**. Max solved **5/8** at an 8,192-token limit.
 
 [Raw 1M run](models/deepseek-v41-flash/speed-1m.json) · [C++ loader](experiments/deepseek-load/) · [C++ router](native/router/) · [Reasoning levels](experiments/effort/)

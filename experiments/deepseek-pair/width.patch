@@ -1,0 +1,38 @@
+diff --git a/src/models/deepseek41flash/runtime/v41_session.cpp b/src/models/deepseek41flash/runtime/v41_session.cpp
+--- a/src/models/deepseek41flash/runtime/v41_session.cpp
++++ b/src/models/deepseek41flash/runtime/v41_session.cpp
+@@ -25,6 +25,7 @@
+ #include "model.h"
+ #include "native_internal.h"
+ #include "prompt_lookup.hpp"
++#include "strix_width.hpp"
+ #include "tp.h"
+ #include "tp_dspark.h"
+ #include "v41_dspark.h"
+@@ -684,6 +685,8 @@
+ /* Whether a learned cycle drafts: while a draft is expected to save more
+  * time than it costs, and otherwise on probes that re-measure the saving. */
+ bool learned_drafts(ds41_session* s) {
++  if (s->engine->tp && strix_width::mode())
++    return true;
+   auto& p = s->policy;
+   if (p.gain_ms > p.draft_ms || ++p.plain >= p.probe)
+     return true;
+@@ -1033,7 +1036,16 @@
+     float accept[DS41_DSPARK_BLOCK] = {};
+     for (uint32_t i = 0; i < c.tail; i++)
+       accept[i] = acceptance(c.confidence[i], c.margin[i]);
+-    c.tail = best_width(s, accept, c.tail, true, &c.gain);
++    const auto selected = s->engine->tp ? strix_width::mode() : 0u;
++    if (selected) {
++      static_assert(DS41_DSPARK_BLOCK == 5);
++      if (std::getenv("STRIX_WIDTH_TRACE"))
++        std::fprintf(stderr, "TP_PROB %u %.5f %.5f %.5f %.5f %.5f\n", c.tail,
++                     accept[0], accept[1], accept[2], accept[3], accept[4]);
++      c.tail = strix_width::choose(selected, accept, c.tail, &c.gain);
++    } else {
++      c.tail = best_width(s, accept, c.tail, true, &c.gain);
++    }
+   } else if (c.learned) {
+     c.tail = 0;
+   } else if (c.stochastic) {

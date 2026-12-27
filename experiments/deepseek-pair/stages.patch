@@ -1,0 +1,192 @@
+diff --git a/src/models/deepseek41flash/runtime/v41_decode.cpp b/src/models/deepseek41flash/runtime/v41_decode.cpp
+--- a/src/models/deepseek41flash/runtime/v41_decode.cpp
++++ b/src/models/deepseek41flash/runtime/v41_decode.cpp
+@@ -40,6 +40,7 @@
+ #include "tp.h"
+ #include "v41_dspark.h"
+ 
++#include "strix_stage.hpp"
+ namespace {
+ 
+ constexpr uint32_t kHc = DS41_N_HC;
+@@ -1664,6 +1665,7 @@
+ }
+ bool attention(ds41_decoder* d, uint32_t il, uint32_t n, const Joint* joint) {
+   d->attn_chained = false;
++  strix_stage::clock.mark(strix_stage::layer_start);
+   const ds41_layer_weights* l = &d->engine->weights->layer[il];
+   const uint32_t ratio = ds41_layer_compress_ratio(il);
+   const float* freq = layer_freq(d, il);
+@@ -1708,6 +1710,7 @@
+   }
+   if (!start_mix(d))
+     return false;
++  strix_stage::clock.mark(strix_stage::qkv);
+   /* A single batch on the matrix cores also gets qr as FP16 rows for q_b
+    * (rounded as the dense kernel would stage them), in o: idle until the
+    * attention writes it. */
+@@ -1737,6 +1740,7 @@
+            : !linear(d, wqb, d->qr, d->q, n))
+     return false;
+ 
++  strix_stage::clock.mark(strix_stage::qb);
+   if (ratio && ds41_layer_is_kv_source(il)) {
+     CopyQueue pending;
+     if (!linear(d, l->attn_compressor_kv, d->xn, d->ckv, n) ||
+@@ -1849,6 +1853,7 @@
+       return false;
+   }
+ 
++  strix_stage::clock.mark(strix_stage::index);
+   /* A single batch on the matrix cores leaves its output as FP16 rows in o
+    * when the FP16 output projections take them (they round them so too). */
+   const ds41_tensor* wo_a = l->attn_output_a;
+@@ -1908,6 +1913,7 @@
+       !windows.flush())
+     return false;
+ 
++  strix_stage::clock.mark(strix_stage::attend);
+   /* Grouped LoRA output: group g maps head slice g of every token. A TP2
+    * rank holds the groups of its heads: it writes their rows of oa packed in
+    * its scratch and gathers the full oa, then o_b's output rows likewise. */
+@@ -1926,6 +1932,7 @@
+   };
+   /* o_b on the full oa (FP16 rows with oa_half), into attn_out. */
+   const auto output_b = [&](bool half) {
++  strix_stage::clock.mark(strix_stage::oa);
+     float* out = tp ? static_cast<float*>(tp_own(d)) : d->attn_out;
+     bool ok;
+     if (half) {
+@@ -2268,6 +2275,7 @@
+ }
+ 
+ bool moe(ds41_decoder* d, uint32_t il, uint32_t n) {
++  strix_stage::clock.mark(strix_stage::ob);
+   const ds41_weights* w = d->engine->weights;
+   const ds41_layer_weights* l = &w->layer[il];
+   const int used = (int)DS41_N_EXPERT_USED;
+@@ -2400,6 +2408,7 @@
+   const uint16_t* x16 =
+       d->xn_half ? d->xn_half : reinterpret_cast<const uint16_t*>(d->g6);
+   auto* mid16 = reinterpret_cast<uint16_t*>(d->u6);
++  strix_stage::clock.mark(strix_stage::router);
+   auto* mid16_own = tp ? reinterpret_cast<uint16_t*>(mid) : mid16;
+   bool mid_half = false;
+   if (f16_gate && !d->xn_half &&
+@@ -2600,6 +2609,7 @@
+   }
+   if (!gate || !up || !down)
+     return false;
++  strix_stage::clock.mark(strix_stage::shared);
+   /* The streamed tables map each expert index to its device weights; the
+    * resident path passes packed tensor bases instead. */
+   const void* const* gate_table =
+@@ -2657,6 +2667,7 @@
+             plan_tiles, tile_slots))
+       return false;
+   }
++  strix_stage::clock.mark(strix_stage::plan);
+   /* The streamed store already ran the resident experts' gate+up during the
+    * reads; finish with the rows the reads filled, in place of the zeros the
+    * overlapped launch left. A batch without reads keeps one full pass. */
+@@ -2735,6 +2746,7 @@
+   if (!mid_done &&
+       ds41_v41_swiglu(d->g6, d->u6, d->route_w, mid, rows, ff, kSwigluLimit))
+     return false;
++  strix_stage::clock.mark(strix_stage::gate);
+   /* A TP2 rank gathers the shared and routed SwiGLU rows, in one exchange
+    * when they fit one, and runs the shared expert's down projection. */
+   if (overlap) {
+@@ -2835,6 +2847,7 @@
+     if (!gathered || !linear(d, l->ffn_down_shexp, d->sm, d->sd, n))
+       return false;
+   }
++  strix_stage::clock.mark(strix_stage::mid);
+   /* Each (token, slot) row multiplies its own expert's down projection
+    * (the overlapped gathers already ran it). */
+   if (overlap) {
+@@ -2868,6 +2881,7 @@
+   } else {
+     return false;  // the loader admits only down types the FP16 kernel takes
+   }
++  strix_stage::clock.mark(strix_stage::down);
+   /* The routed rows (down6) and the shared output (sd) are summed by block()'s
+    * hc expand. A TP2 rank sums its output columns of them as the expand
+    * would and gathers the sums into sd, which the expand then takes with no
+@@ -4018,6 +4032,8 @@
+       logit_rows > n || (logit_rows > kLogitRows && !logits) ||
+       d->pos + n > d->context || d->spec_n)
+     return 1;
++  strix_stage::Reset strix_stage_scope;
++  strix_stage::clock.begin(n,d->engine->tp&&d->argmax_out&&logit_rows);
+   sync_views(d);
+   d->resident_logits = 0;
+   d->shared->selected_rows = 0;
+@@ -4140,6 +4156,7 @@
+           m, engram_host_rows(sh, ahead.set, slot));
+   }
+ 
++  strix_stage::clock.mark(strix_stage::setup);
+   /* Embedding, replicated over the hc residual streams; layer 0 pre-mix is
+    * one-hot. */
+   const ds41_tensor* embd = w->token_embd;
+@@ -4185,6 +4202,7 @@
+   ok = ok && ds41_v41_init_hc(d->xn, d->h, d->pre[0], kHc, kDim, n) == 0;
+   d->pass_end = kept ? DS41_N_LAYER : DS41_FIRST_DECODER_LAYER;
+   d->trace_tail = skip && kept <= kTraceRows ? kept : 0;
++  strix_stage::clock.mark(strix_stage::embed);
+   ok = ok && predict_first_layer(d, n);
+ 
+   const int prev = 0;
+@@ -4214,9 +4232,11 @@
+                                 (uint64_t)DS41_DSPARK_TARGET_LAYERS * kDim, kHc,
+                                 kDim, feature_rows) == 0;
+     }
++  strix_stage::clock.mark(strix_stage::features);
+     /* block() leaves this layer's FFN pre-mix in pre[prev]. */
+     ok = ok && block(d, il, prev, prev ^ 1, rows, nullptr, &mixed,
+                      next_layer(d, il, skip != 0));
++  strix_stage::clock.mark(strix_stage::final);
+     if (ok && layer_fn) {
+       ok = hipMemcpy(d->host_h.data(), d->h + (rows - 1) * hd,
+                      hd * sizeof(float), hipMemcpyDeviceToHost) == hipSuccess &&
+@@ -4241,6 +4261,7 @@
+                                    d->pre[prev] + (uint64_t)first * kHc,
+                                    f32(d, w->output_norm), d->xn, kHc, kDim,
+                                    DS41_RMS_EPS, logit_rows) == 0;
++  strix_stage::clock.mark(strix_stage::norm);
+     const bool select = d->draws && d->argmax_out && !logits && !d->engine->tp;
+     if (ok && select)
+       ok = head_select(d, *d->draws, logit_rows) &&
+@@ -4254,6 +4275,7 @@
+            (!d->engine->tp ||
+             tp_gather(d, own, d->logits, rows, DS41_N_VOCAB,
+                       ds41_tp_split::kVocabRows, sizeof(float)));
++  strix_stage::clock.mark(strix_stage::project);
+       if (ok && d->argmax_out) {
+         ok = (d->draws ? ds41_v41_draw_rows(d->logits, DS41_N_VOCAB, rows,
+                                             d->draws, d->row_argmax)
+@@ -4271,6 +4293,7 @@
+       if (ok && !d->argmax_out)
+         ok = lora_read_status(d, rows);
+     }
++  strix_stage::clock.mark(strix_stage::pick);
+     if (ok && d->argmax_out) {
+       ok = hipMemcpy(d->argmax_out, d->row_argmax, logit_rows * sizeof(int32_t),
+                      hipMemcpyDeviceToHost) == hipSuccess;
+@@ -4282,6 +4305,7 @@
+       }
+     }
+   }
++  strix_stage::clock.mark(strix_stage::read);
+   ok = ok && ((logit_rows && (logits || d->argmax_out || d->lora)) ||
+               hipDeviceSynchronize() == hipSuccess);
+   /* A TP2 rank's queued exchanges have all run once the stream drained. */
+@@ -4300,6 +4324,7 @@
+     d->pos = pos0;
+     return 1;
+   }
++  strix_stage::clock.finish();
+   d->resident_logits = logit_rows <= kLogitRows ? logit_rows : 0;
+   d->logits_row0 = 0;
+   d->logits_gen = ++d->shared->logits_gen;

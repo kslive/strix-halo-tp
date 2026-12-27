@@ -4,6 +4,8 @@
 
 ## DeepSeek
 
+[Deployed API and GPU profile](experiments/deepseek-pair/) · **39.54 tok/s median**, with 7 of 8 code answers above 50 tok/s. Includes HIP and DSpark patches and timings for both ranks.
+
 [![Eight code repairs on the paired model](assets/repair.svg)](experiments/repair/)
 
 [Code repair](experiments/repair/) · The model was given a broken JavaScript function and a contract. We kept the tests hidden and scored 35 answers in isolated WebAssembly runtimes.

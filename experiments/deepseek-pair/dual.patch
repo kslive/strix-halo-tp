@@ -1,0 +1,138 @@
+diff --git a/src/runtime/distributed/tp_all_reduce.cpp b/src/runtime/distributed/tp_all_reduce.cpp
+--- a/src/runtime/distributed/tp_all_reduce.cpp
++++ b/src/runtime/distributed/tp_all_reduce.cpp
+@@ -177,6 +177,9 @@
+   StagePartial(static_cast<const float*>(own), queued.send,
+                bytes / sizeof(float), queued.arrivals, queued.ready,
+                queued.arrived, queued.value, stream);
++  if (blocks.size() == 2 && std::getenv("STRIX_TP_DUAL_JOIN") &&
++      MsJoinPair(queued, own, blocks[0], blocks[1], bytes, rank, stream))
++    return true;
+   if (blocks.size() == 1 && blocks.front().offset == 0 &&
+       std::getenv("GUFO_MS_TP_FAST_JOIN")) {
+     const auto& b = blocks.front();
+diff --git a/src/runtime/distributed/tp_exchange_kernels.hpp b/src/runtime/distributed/tp_exchange_kernels.hpp
+--- a/src/runtime/distributed/tp_exchange_kernels.hpp
++++ b/src/runtime/distributed/tp_exchange_kernels.hpp
+@@ -59,6 +59,10 @@
+ void MsPrimeLocal(const void* ptr, std::size_t bytes, hipStream_t stream);
+ 
+ // Return false without enqueueing if the generic path is required.
++struct GatherBlock;
++bool MsJoinPair(const TpCommunicator::QueuedPartial& q, const void* own,
++                const GatherBlock& a, const GatherBlock& b, std::size_t bytes,
++                std::uint32_t rank, hipStream_t stream);
+ bool MsFastJoin(const TpCommunicator::QueuedPartial& q, const void* own,
+                 void* out, std::size_t rows, std::size_t cols0,
+                 std::size_t cols1, std::size_t element_bytes,
+diff --git a/src/runtime/distributed/tp_exchange_kernels.hip.cpp b/src/runtime/distributed/tp_exchange_kernels.hip.cpp
+--- a/src/runtime/distributed/tp_exchange_kernels.hip.cpp
++++ b/src/runtime/distributed/tp_exchange_kernels.hip.cpp
+@@ -1,6 +1,7 @@
+ #include "src/runtime/distributed/tp_exchange_kernels.hpp"
+ #include "src/runtime/distributed/ms_replay41.hpp"
+ 
++#include "src/runtime/distributed/tp_all_reduce.hpp"
+ #include <algorithm>
+ 
+ namespace gufo::distributed {
+@@ -253,13 +254,9 @@
+   }
+ }
+ 
+-// The same host-arrival protocol as MsWaitAddKernel. Each receiving
+-// workgroup acquires the release before reading from the peer's window.
+-// There is no assumption of simultaneous workgroup residency.
+-template <bool kGather>
+-__global__ __launch_bounds__(256) void MsFastFinishKernel(
+-    MsEntry q, const void* input, void* output, unsigned total,
+-    unsigned row_width, unsigned rank) {
++// Wait once per receiving workgroup. Each block consumes only the part
++// assigned to it, so no barrier spans independent workgroups.
++__device__ __forceinline__ bool MsJoinReady(const MsEntry& q) {
+   __shared__ int ok;
+   if (threadIdx.x == 0) {
+     const auto start = wall_clock64();
+@@ -281,7 +278,42 @@
+     if (blockIdx.x == 0 && q.ms_wait) *q.ms_wait = wall_clock64() - start;
+   }
+   __syncthreads();
+-  if (!ok) return;
++  return ok != 0;
++}
++
++struct MsJoinSlice {
++  uint4* out;
++  unsigned first, count, width, blocks;
++};
++
++// DeepSeek packs two independent matrices in a single TP exchange, with
++// optional padding between them. The 16-byte copies preserve every bit.
++__global__ __launch_bounds__(256) void MsJoinPairKernel(
++    MsEntry q, const uint4* own, MsJoinSlice a, MsJoinSlice b, unsigned rank) {
++  const bool second = blockIdx.x >= a.blocks;
++  const auto part = second ? b : a;
++  const unsigned block = blockIdx.x - (second ? a.blocks : 0u);
++  const unsigned stride = part.blocks * blockDim.x;
++  if (!MsJoinReady(q)) return;
++  for (unsigned i = block * blockDim.x + threadIdx.x; i < part.count;
++       i += stride) {
++    const unsigned row = i / part.width;
++    auto* out = part.out + i + row * part.width;
++    const auto peer = reinterpret_cast<const uint4*>(q.peer)[part.first + i];
++    const auto local = own[part.first + i];
++    out[rank * part.width] = local;
++    out[(1u - rank) * part.width] = peer;
++  }
++}
++
++// The same host-arrival protocol as MsWaitAddKernel. Each receiving
++// workgroup acquires the release before reading from the peer's window.
++// There is no assumption of simultaneous workgroup residency.
++template <bool kGather>
++__global__ __launch_bounds__(256) void MsFastFinishKernel(
++    MsEntry q, const void* input, void* output, unsigned total,
++    unsigned row_width, unsigned rank) {
++  if (!MsJoinReady(q)) return;
+   for (unsigned i = blockIdx.x * blockDim.x + threadIdx.x; i < total;
+        i += gridDim.x * blockDim.x) {
+     if constexpr (kGather) {
+@@ -546,6 +578,38 @@
+                      static_cast<const uint4*>(ptr),bytes/sizeof(uint4));
+ }
+ 
++bool MsJoinPair(const TpCommunicator::QueuedPartial& q, const void* own,
++                const GatherBlock& a, const GatherBlock& b, std::size_t bytes,
++                std::uint32_t rank, hipStream_t stream) {
++  if (rank > 1 || a.offset != 0 || !bytes || bytes > 524288 ||
++      !MsWindowReady(q, own, a.out) || !MsWindowReady(q, own, b.out))
++    return false;
++  auto slice = [&](const GatherBlock& x, MsJoinSlice& out) {
++    if (!x.rows || x.rows > 256 || !x.cols0 || x.cols0 > 262144 ||
++        x.cols0 != x.cols1 || (x.element_bytes != 2 && x.element_bytes != 4) ||
++        x.offset > bytes || (x.offset & 15u)) return false;
++    const auto width = x.cols0 * x.element_bytes;
++    const auto size = x.rows * width;
++    if ((width & 15u) || size > bytes - x.offset ||
++        !MsSeparate(own, bytes, x.out, 2 * size) ||
++        !MsSeparate(q.peer, bytes, x.out, 2 * size)) return false;
++    const auto count = static_cast<unsigned>(size / 16);
++    out = {static_cast<uint4*>(x.out), static_cast<unsigned>(x.offset / 16),
++           count, static_cast<unsigned>(width / 16),
++           std::min(16u, (count + kThreads - 1) / kThreads)};
++    return true;
++  };
++  MsJoinSlice left{}, right{};
++  if (!slice(a, left) || !slice(b, right) || left.count > right.first ||
++      (right.first + right.count) * 16u != bytes ||
++      !MsSeparate(a.out, 32u * left.count, b.out, 32u * right.count))
++    return false;
++  hipLaunchKernelGGL(MsJoinPairKernel, dim3(left.blocks + right.blocks),
++                     dim3(kThreads), 0, stream, q, static_cast<const uint4*>(own),
++                     left, right, rank);
++  return true;
++}
++
+ bool MsFastJoin(const TpCommunicator::QueuedPartial& q, const void* own,
+                 void* out, std::size_t rows, std::size_t cols0,
+                 std::size_t cols1, std::size_t element_bytes,
