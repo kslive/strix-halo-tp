@@ -1,0 +1,435 @@
+[
+  {
+    "level": "off",
+    "budget": 3072,
+    "scope": "full",
+    "results": [
+      {
+        "task": "ranges",
+        "index": 0,
+        "finish": "stop",
+        "tokens": 179,
+        "seconds": 3.362244,
+        "passed": 5,
+        "total": 5,
+        "failures": [],
+        "thinking": false
+      },
+      {
+        "task": "ttl",
+        "index": 1,
+        "finish": "stop",
+        "tokens": 264,
+        "seconds": 4.7345,
+        "passed": 5,
+        "total": 5,
+        "failures": [],
+        "thinking": false
+      },
+      {
+        "task": "stream",
+        "index": 2,
+        "finish": "stop",
+        "tokens": 431,
+        "seconds": 7.541775,
+        "passed": 5,
+        "total": 5,
+        "failures": [],
+        "thinking": false
+      },
+      {
+        "task": "versions",
+        "index": 3,
+        "finish": "stop",
+        "tokens": 422,
+        "seconds": 7.526228,
+        "passed": 5,
+        "total": 5,
+        "failures": [],
+        "thinking": false
+      },
+      {
+        "task": "scheduler",
+        "index": 4,
+        "finish": "stop",
+        "tokens": 374,
+        "seconds": 6.458664,
+        "passed": 6,
+        "total": 6,
+        "failures": [],
+        "thinking": false
+      },
+      {
+        "task": "csv",
+        "index": 5,
+        "finish": "stop",
+        "tokens": 307,
+        "seconds": 5.117181,
+        "passed": 7,
+        "total": 8,
+        "failures": [
+          5
+        ],
+        "thinking": false
+      },
+      {
+        "task": "pointer",
+        "index": 6,
+        "finish": "stop",
+        "tokens": 303,
+        "seconds": 5.392806,
+        "passed": 9,
+        "total": 9,
+        "failures": [],
+        "thinking": false
+      },
+      {
+        "task": "grid",
+        "index": 7,
+        "finish": "stop",
+        "tokens": 374,
+        "seconds": 6.776313,
+        "passed": 6,
+        "total": 6,
+        "failures": [],
+        "thinking": false
+      }
+    ]
+  },
+  {
+    "level": "low",
+    "budget": 3072,
+    "scope": "full",
+    "results": [
+      {
+        "task": "ranges",
+        "index": 0,
+        "finish": "stop",
+        "tokens": 489,
+        "seconds": 11.471065,
+        "passed": 5,
+        "total": 5,
+        "failures": [],
+        "thinking": true
+      },
+      {
+        "task": "ttl",
+        "index": 1,
+        "finish": "stop",
+        "tokens": 2115,
+        "seconds": 52.836516,
+        "passed": 4,
+        "total": 5,
+        "failures": [
+          4
+        ],
+        "thinking": true
+      },
+      {
+        "task": "stream",
+        "index": 2,
+        "finish": "stop",
+        "tokens": 2330,
+        "seconds": 55.989429,
+        "passed": 5,
+        "total": 5,
+        "failures": [],
+        "thinking": true
+      },
+      {
+        "task": "versions",
+        "index": 3,
+        "finish": "stop",
+        "tokens": 1358,
+        "seconds": 30.432022,
+        "passed": 5,
+        "total": 5,
+        "failures": [],
+        "thinking": true
+      },
+      {
+        "task": "scheduler",
+        "index": 4,
+        "finish": "stop",
+        "tokens": 1027,
+        "seconds": 25.095675,
+        "passed": 6,
+        "total": 6,
+        "failures": [],
+        "thinking": true
+      },
+      {
+        "task": "csv",
+        "index": 5,
+        "finish": "stop",
+        "tokens": 1684,
+        "seconds": 40.6097,
+        "passed": 8,
+        "total": 8,
+        "failures": [],
+        "thinking": true
+      },
+      {
+        "task": "pointer",
+        "index": 6,
+        "finish": "stop",
+        "tokens": 2935,
+        "seconds": 75.302392,
+        "passed": 9,
+        "total": 9,
+        "failures": [],
+        "thinking": true
+      },
+      {
+        "task": "grid",
+        "index": 7,
+        "finish": "stop",
+        "tokens": 868,
+        "seconds": 20.092546,
+        "passed": 6,
+        "total": 6,
+        "failures": [],
+        "thinking": true
+      }
+    ]
+  },
+  {
+    "level": "max",
+    "budget": 3072,
+    "scope": "full",
+    "results": [
+      {
+        "task": "ranges",
+        "index": 0,
+        "finish": "stop",
+        "tokens": 750,
+        "seconds": 17.735338,
+        "passed": 5,
+        "total": 5,
+        "failures": [],
+        "thinking": true
+      },
+      {
+        "task": "ttl",
+        "index": 1,
+        "finish": "length",
+        "tokens": 3072,
+        "seconds": 85.720768,
+        "passed": 0,
+        "total": 5,
+        "failures": null,
+        "thinking": true
+      },
+      {
+        "task": "stream",
+        "index": 2,
+        "finish": "length",
+        "tokens": 3072,
+        "seconds": 81.171838,
+        "passed": 0,
+        "total": 5,
+        "failures": null,
+        "thinking": true
+      },
+      {
+        "task": "versions",
+        "index": 3,
+        "finish": "stop",
+        "tokens": 2571,
+        "seconds": 60.519695,
+        "passed": 5,
+        "total": 5,
+        "failures": [],
+        "thinking": true
+      },
+      {
+        "task": "scheduler",
+        "index": 4,
+        "finish": "length",
+        "tokens": 3072,
+        "seconds": 77.030762,
+        "passed": 0,
+        "total": 6,
+        "failures": null,
+        "thinking": true
+      },
+      {
+        "task": "csv",
+        "index": 5,
+        "finish": "length",
+        "tokens": 3072,
+        "seconds": 76.248766,
+        "passed": 0,
+        "total": 8,
+        "failures": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "thinking": true
+      },
+      {
+        "task": "pointer",
+        "index": 6,
+        "finish": "length",
+        "tokens": 3072,
+        "seconds": 87.345362,
+        "passed": 0,
+        "total": 9,
+        "failures": null,
+        "thinking": true
+      },
+      {
+        "task": "grid",
+        "index": 7,
+        "finish": "stop",
+        "tokens": 1344,
+        "seconds": 32.865426,
+        "passed": 6,
+        "total": 6,
+        "failures": [],
+        "thinking": true
+      }
+    ]
+  },
+  {
+    "level": "max",
+    "budget": 8192,
+    "scope": "full",
+    "results": [
+      {
+        "task": "ranges",
+        "index": 0,
+        "finish": "stop",
+        "tokens": 750,
+        "seconds": 17.955087,
+        "passed": 5,
+        "total": 5,
+        "failures": [],
+        "thinking": true
+      },
+      {
+        "task": "ttl",
+        "index": 1,
+        "finish": "length",
+        "tokens": 8192,
+        "seconds": 216.619611,
+        "passed": 0,
+        "total": 5,
+        "failures": null,
+        "thinking": true
+      },
+      {
+        "task": "stream",
+        "index": 2,
+        "finish": "length",
+        "tokens": 8192,
+        "seconds": 212.180562,
+        "passed": 0,
+        "total": 5,
+        "failures": null,
+        "thinking": true
+      },
+      {
+        "task": "versions",
+        "index": 3,
+        "finish": "stop",
+        "tokens": 2571,
+        "seconds": 61.144761,
+        "passed": 5,
+        "total": 5,
+        "failures": [],
+        "thinking": true
+      },
+      {
+        "task": "scheduler",
+        "index": 4,
+        "finish": "stop",
+        "tokens": 4670,
+        "seconds": 108.658095,
+        "passed": 6,
+        "total": 6,
+        "failures": [],
+        "thinking": true
+      },
+      {
+        "task": "csv",
+        "index": 5,
+        "finish": "stop",
+        "tokens": 3417,
+        "seconds": 81.037882,
+        "passed": 8,
+        "total": 8,
+        "failures": [],
+        "thinking": true
+      },
+      {
+        "task": "pointer",
+        "index": 6,
+        "finish": "length",
+        "tokens": 8192,
+        "seconds": 212.647684,
+        "passed": 0,
+        "total": 9,
+        "failures": null,
+        "thinking": true
+      },
+      {
+        "task": "grid",
+        "index": 7,
+        "finish": "stop",
+        "tokens": 1344,
+        "seconds": 33.094772,
+        "passed": 6,
+        "total": 6,
+        "failures": [],
+        "thinking": true
+      }
+    ]
+  },
+  {
+    "level": "max",
+    "budget": 16384,
+    "scope": "truncated cases",
+    "results": [
+      {
+        "task": "ttl",
+        "index": 1,
+        "finish": "length",
+        "tokens": 16384,
+        "seconds": 408.871308,
+        "passed": 0,
+        "total": 5,
+        "failures": null,
+        "thinking": true
+      },
+      {
+        "task": "stream",
+        "index": 2,
+        "finish": "length",
+        "tokens": 16384,
+        "seconds": 389.044955,
+        "passed": 0,
+        "total": 5,
+        "failures": null,
+        "thinking": true
+      },
+      {
+        "task": "pointer",
+        "index": 6,
+        "finish": "length",
+        "tokens": 16384,
+        "seconds": 413.388764,
+        "passed": 0,
+        "total": 9,
+        "failures": null,
+        "thinking": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "name": "strix-repair",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node grade.mjs --check && node report.mjs && node smoke.mjs"
+  },
+  "dependencies": {
+    "quickjs-emscripten": "0.32.0"
+  }
+}

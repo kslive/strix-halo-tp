@@ -20,6 +20,12 @@ C++ и HIP выполняют вычисления на GPU. Rust управля
 
 **[Окно 1 048 576 токенов](models/deepseek-v41-flash/speed-1m.json)** · На коротких запросах получили **58,11 ток/с** на коде, **34,90** на текстах и **41,54** по общему времени. Совпали все 20 ответов. [Проверка с 1 045 271 входным токеном](models/deepseek-v41-flash/retrieval.json) вернула 3 из 3 записей в правильном порядке. До первого токена прошло **15 минут 39 секунд**.
 
+**Сколько исправлений прошло тесты?** В [восьми задачах на исправление кода](experiments/repair/) режимы Off и Low решили по **7 задач из 8**. В обоих случаях прошли **48 из 49 проверок**. Off затратил на весь набор 46,91 с и ошибся в CSV. Low затратил 311,83 с и ошибся при обновлении записи в кеше. Max при лимите 8192 токена решил 5 задач.
+
+[![Проверка восьми исправлений на DeepSeek](assets/repair.svg)](experiments/repair/)
+
+[Измеритель на Rust](native/src/bin/measure.rs) · [21 запрос](native/requests.jsonl) · [Клиент для macOS на Objective-C++](native/macos/)
+
 ## Что изменили в движках
 
 **Код движков**　[Qwen на C++ и HIP](engines/gufo/engine.patch#L1225)　·　[GLM на HIP](experiments/glm-q6/rows.patch#L19)　·　[Проверка ядер Q8](experiments/q8-rows/check.cpp)　·　[RDMA на C++](engines/gufo/rx4.patch)　·　[Тест языков](experiments/stream-languages/)

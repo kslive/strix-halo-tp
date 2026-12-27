@@ -6,6 +6,12 @@
 
 **Code sustained 57.75 tok/s.** Seven of eight code responses broke 50 tok/s. All twelve prose responses stayed below that mark. Averaging the three bars would give a misleading number, so each overall rate uses the measured decode time for every prompt.
 
+## Does the model return a working patch?
+
+[![Hidden tests passed per task and reasoning budget](../../assets/repair.svg)](../../experiments/repair/)
+
+The [repair experiment](../../experiments/repair/) graded 35 responses in isolated JavaScript runtimes. Off and Low each solved 7/8. Max stopped at the token limit in three cases even with 8,192 tokens. Repeating just those three cases at 16,384 tokens produced no complete patch. This small, local test covers one quantization and eight short functions. There is no matched cloud score.
+
 ## The 1M window
 
 | Allocated context | Code, tok/s | Prose, tok/s | Overall | Median | Median first token | Responses ≥50 |

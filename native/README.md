@@ -29,3 +29,20 @@ BIN=$PWD/native/target/release
 `plan` prints commands for the Hugging Face CLI. `verify` reads each file in full, including the Git object header for files pinned by Git blob ID. It uses standard Rust digest libraries. `pair` defaults to preview and runs only with `--run`. It checks input sizes and private session-file permissions during launch. Run `weights verify` separately after transfer or replacement.
 
 The C++ scanner and Rust stream reader in the [language experiment](../experiments/stream-languages/) measure a separate operation. Timing a local utility cannot establish model throughput.
+
+## Connect a paired client
+
+The [optional macOS launcher](macos/) uses Objective-C++ for argument handling and environment setup. The eight paired models share one profile. Inference runs on the Linux stations.
+
+## Time the stream
+
+[Source](src/bin/measure.rs) · [Request set](requests.jsonl) · [Server-side observer](events/)
+
+```bash
+cargo build --release --locked --manifest-path native/Cargo.toml --bin measure
+native/target/release/measure 19561 deepseek-v41-flash < native/requests.jsonl > results.jsonl
+```
+
+The Rust client takes a port and a model alias. It uses the system curl on loopback with proxying and curl configuration disabled, reads the stream incrementally and requires a finish reason, token count and terminal marker. Each request starts a new curl process. That overhead counts toward the first-token time. Rates use the intervals between the first and last nonempty deltas, with the server's completion count. The first request warms the model. The next ten prompts repeat in reverse for twenty measured requests.
+
+Each input line has a short `task` and an OpenAI-compatible `body`. Expected token count, `expect`, `contains`, `tool` and `sha256` checks are optional. The digest covers visible text and assembled tool names and arguments, excluding reasoning text. A row failing a check sets a nonzero exit status. The output contains no answer text. Timings use seconds.

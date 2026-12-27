@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 486" role="img" aria-labelledby="title detail">
+<title id="title">Eight JavaScript repairs on DeepSeek V4.1 Flash 1214</title>
+<desc id="detail">Off and Low each solved seven problems. Max solved three at 3072 tokens and five at 8192. The remaining outputs hit the limit.</desc>
+<rect width="1240" height="486" rx="26" fill="#101929"/>
+<g font-family="Inter, Segoe UI, sans-serif">
+<text x="40" y="47" text-anchor="start" fill="#90b8ff" font-size="17" font-weight="700">DEEPSEEK V4.1 FLASH 1214    /    UD-Q2_K_XL</text>
+<text x="40" y="94" text-anchor="start" fill="#f3f8ff" font-size="34" font-weight="700">Eight JavaScript repairs</text>
+<text x="1202" y="94" text-anchor="end" fill="#b7c8df" font-size="20" font-weight="500">49 hidden checks per run</text>
+<text x="40" y="145" text-anchor="start" fill="#aabbd1" font-size="18" font-weight="600">Effort</text>
+<text x="200" y="145" text-anchor="end" fill="#aabbd1" font-size="18" font-weight="600">Cap</text>
+<text x="273" y="145" text-anchor="middle" fill="#aabbd1" font-size="17" font-weight="600">Ranges</text>
+<text x="367" y="145" text-anchor="middle" fill="#aabbd1" font-size="17" font-weight="600">TTL</text>
+<text x="461" y="145" text-anchor="middle" fill="#aabbd1" font-size="17" font-weight="600">SSE</text>
+<text x="555" y="145" text-anchor="middle" fill="#aabbd1" font-size="17" font-weight="600">Versions</text>
+<text x="649" y="145" text-anchor="middle" fill="#aabbd1" font-size="17" font-weight="600">Queue</text>
+<text x="743" y="145" text-anchor="middle" fill="#aabbd1" font-size="17" font-weight="600">CSV</text>
+<text x="837" y="145" text-anchor="middle" fill="#aabbd1" font-size="17" font-weight="600">Pointer</text>
+<text x="931" y="145" text-anchor="middle" fill="#aabbd1" font-size="17" font-weight="600">Grid</text>
+<text x="1043" y="145" text-anchor="end" fill="#aabbd1" font-size="17" font-weight="600">Solved</text>
+<text x="1200" y="145" text-anchor="end" fill="#aabbd1" font-size="17" font-weight="600">Total time</text>
+<text x="40" y="195" text-anchor="start" fill="#eef5ff" font-size="22" font-weight="650">Off</text>
+<text x="200" y="195" text-anchor="end" fill="#c7d7f0" font-size="21" font-weight="500">3,072</text>
+<rect x="231" y="165" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="273" y="195" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">5/5</text>
+<rect x="325" y="165" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="367" y="195" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">5/5</text>
+<rect x="419" y="165" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="461" y="195" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">5/5</text>
+<rect x="513" y="165" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="555" y="195" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">5/5</text>
+<rect x="607" y="165" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="649" y="195" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">6/6</text>
+<rect x="701" y="165" width="84" height="45" rx="8" fill="#513c27"/>
+<text x="743" y="195" text-anchor="middle" fill="#f8c575" font-size="20" font-weight="650">7/8</text>
+<rect x="795" y="165" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="837" y="195" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">9/9</text>
+<rect x="889" y="165" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="931" y="195" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">6/6</text>
+<text x="1043" y="195" text-anchor="end" fill="#f6f9ff" font-size="23" font-weight="700">7/8</text>
+<text x="1200" y="195" text-anchor="end" fill="#e1e9ff" font-size="20" font-weight="600">46.91 s</text>
+<text x="40" y="254" text-anchor="start" fill="#eef5ff" font-size="22" font-weight="650">Low</text>
+<text x="200" y="254" text-anchor="end" fill="#c7d7f0" font-size="21" font-weight="500">3,072</text>
+<rect x="231" y="224" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="273" y="254" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">5/5</text>
+<rect x="325" y="224" width="84" height="45" rx="8" fill="#513c27"/>
+<text x="367" y="254" text-anchor="middle" fill="#f8c575" font-size="20" font-weight="650">4/5</text>
+<rect x="419" y="224" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="461" y="254" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">5/5</text>
+<rect x="513" y="224" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="555" y="254" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">5/5</text>
+<rect x="607" y="224" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="649" y="254" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">6/6</text>
+<rect x="701" y="224" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="743" y="254" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">8/8</text>
+<rect x="795" y="224" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="837" y="254" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">9/9</text>
+<rect x="889" y="224" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="931" y="254" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">6/6</text>
+<text x="1043" y="254" text-anchor="end" fill="#f6f9ff" font-size="23" font-weight="700">7/8</text>
+<text x="1200" y="254" text-anchor="end" fill="#e1e9ff" font-size="20" font-weight="600">311.83 s</text>
+<text x="40" y="313" text-anchor="start" fill="#eef5ff" font-size="22" font-weight="650">Max</text>
+<text x="200" y="313" text-anchor="end" fill="#c7d7f0" font-size="21" font-weight="500">3,072</text>
+<rect x="231" y="283" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="273" y="313" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">5/5</text>
+<rect x="325" y="283" width="84" height="45" rx="8" fill="#293950"/>
+<text x="367" y="313" text-anchor="middle" fill="#acb9d1" font-size="20" font-weight="650">cut</text>
+<rect x="419" y="283" width="84" height="45" rx="8" fill="#293950"/>
+<text x="461" y="313" text-anchor="middle" fill="#acb9d1" font-size="20" font-weight="650">cut</text>
+<rect x="513" y="283" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="555" y="313" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">5/5</text>
+<rect x="607" y="283" width="84" height="45" rx="8" fill="#293950"/>
+<text x="649" y="313" text-anchor="middle" fill="#acb9d1" font-size="20" font-weight="650">cut</text>
+<rect x="701" y="283" width="84" height="45" rx="8" fill="#293950"/>
+<text x="743" y="313" text-anchor="middle" fill="#acb9d1" font-size="20" font-weight="650">cut</text>
+<rect x="795" y="283" width="84" height="45" rx="8" fill="#293950"/>
+<text x="837" y="313" text-anchor="middle" fill="#acb9d1" font-size="20" font-weight="650">cut</text>
+<rect x="889" y="283" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="931" y="313" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">6/6</text>
+<text x="1043" y="313" text-anchor="end" fill="#f6f9ff" font-size="23" font-weight="700">3/8</text>
+<text x="1200" y="313" text-anchor="end" fill="#e1e9ff" font-size="20" font-weight="600">518.64 s</text>
+<text x="40" y="372" text-anchor="start" fill="#eef5ff" font-size="22" font-weight="650">Max</text>
+<text x="200" y="372" text-anchor="end" fill="#c7d7f0" font-size="21" font-weight="500">8,192</text>
+<rect x="231" y="342" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="273" y="372" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">5/5</text>
+<rect x="325" y="342" width="84" height="45" rx="8" fill="#293950"/>
+<text x="367" y="372" text-anchor="middle" fill="#acb9d1" font-size="20" font-weight="650">cut</text>
+<rect x="419" y="342" width="84" height="45" rx="8" fill="#293950"/>
+<text x="461" y="372" text-anchor="middle" fill="#acb9d1" font-size="20" font-weight="650">cut</text>
+<rect x="513" y="342" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="555" y="372" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">5/5</text>
+<rect x="607" y="342" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="649" y="372" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">6/6</text>
+<rect x="701" y="342" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="743" y="372" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">8/8</text>
+<rect x="795" y="342" width="84" height="45" rx="8" fill="#293950"/>
+<text x="837" y="372" text-anchor="middle" fill="#acb9d1" font-size="20" font-weight="650">cut</text>
+<rect x="889" y="342" width="84" height="45" rx="8" fill="#16423e"/>
+<text x="931" y="372" text-anchor="middle" fill="#69e7c2" font-size="20" font-weight="650">6/6</text>
+<text x="1043" y="372" text-anchor="end" fill="#f6f9ff" font-size="23" font-weight="700">5/8</text>
+<text x="1200" y="372" text-anchor="end" fill="#e1e9ff" font-size="20" font-weight="600">943.34 s</text>
+<rect x="40" y="410" width="1160" height="1" rx="0" fill="#34445e"/>
+<rect x="40" y="440" width="14" height="14" rx="4" fill="#69e7c2"/>
+<text x="64" y="453" text-anchor="start" fill="#d7e2f1" font-size="17" font-weight="500">Passed all checks</text>
+<rect x="330" y="440" width="14" height="14" rx="4" fill="#f8c575"/>
+<text x="354" y="453" text-anchor="start" fill="#d7e2f1" font-size="17" font-weight="500">Some checks failed</text>
+<rect x="668" y="440" width="14" height="14" rx="4" fill="#acb9d1"/>
+<text x="692" y="453" text-anchor="start" fill="#d7e2f1" font-size="17" font-weight="500">Output limit reached</text>
+</g></svg>

@@ -1,0 +1,723 @@
+[
+  [
+    "ranges",
+    "Merge overlapping half-open integer ranges. Touching endpoints are separate. Ignore empty or reversed ranges. Sort by start. Do not mutate input.",
+    "function solve(rows){rows.sort();let o=[];for(let p of rows){let q=o.at(-1);if(q&&p[0]<=q[1])q[1]=p[1];else o.push(p)}return o}",
+    [
+      [
+        [
+          [
+            7,
+            10
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            4,
+            9
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            2,
+            10
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            9,
+            11
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            5,
+            4
+          ]
+        ],
+        [
+          [
+            2,
+            5
+          ],
+          [
+            9,
+            12
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            3,
+            8
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        [
+          [
+            3,
+            8
+          ],
+          [
+            9,
+            10
+          ]
+        ]
+      ],
+      [
+        [],
+        []
+      ]
+    ]
+  ],
+  [
+    "ttl",
+    "LRU cache capacity input.n. Each input.ops entry is [time,key,ttl,value] for a write, [time,key] for a read. Times never decrease. Writes expire at time+ttl, ttl<=0 removes the key. Expire every stale entry before eviction. Each successful read refreshes recency only. Return read results, null for misses. Do not mutate input.",
+    "function solve(p){let m=new Map(),res=[];for(let [t,k,ttl,v] of p.ops){if(ttl){m.set(k,v);if(m.size>p.n)m.delete(m.keys().next().value)}else res.push(m.get(k)||null)}return res}",
+    [
+      [
+        {
+          "n": 2,
+          "ops": [
+            [
+              0,
+              "x",
+              9,
+              0
+            ],
+            [
+              1,
+              "y",
+              8,
+              3
+            ],
+            [
+              2,
+              "x"
+            ],
+            [
+              3,
+              "z",
+              2,
+              5
+            ],
+            [
+              3,
+              "y"
+            ],
+            [
+              3,
+              "x"
+            ],
+            [
+              5,
+              "z"
+            ]
+          ]
+        },
+        [
+          0,
+          null,
+          0,
+          null
+        ]
+      ],
+      [
+        {
+          "n": 2,
+          "ops": [
+            [
+              1,
+              "a",
+              6,
+              2
+            ],
+            [
+              2,
+              "b",
+              1,
+              3
+            ],
+            [
+              3,
+              "c",
+              9,
+              4
+            ],
+            [
+              4,
+              "a"
+            ],
+            [
+              5,
+              "b"
+            ],
+            [
+              6,
+              "a",
+              0,
+              3
+            ],
+            [
+              6,
+              "a"
+            ]
+          ]
+        },
+        [
+          2,
+          null,
+          null
+        ]
+      ],
+      [
+        {
+          "n": 1,
+          "ops": [
+            [
+              1,
+              "a",
+              2,
+              7
+            ],
+            [
+              2,
+              "a",
+              4,
+              false
+            ],
+            [
+              3,
+              "a"
+            ],
+            [
+              6,
+              "a"
+            ]
+          ]
+        },
+        [
+          false,
+          null
+        ]
+      ],
+      [
+        {
+          "n": 0,
+          "ops": [
+            [
+              0,
+              "",
+              1,
+              "x"
+            ],
+            [
+              0,
+              ""
+            ]
+          ]
+        },
+        [
+          null
+        ]
+      ],
+      [
+        {
+          "n": 2,
+          "ops": [
+            [
+              0,
+              "1",
+              9,
+              1
+            ],
+            [
+              1,
+              "2",
+              9,
+              2
+            ],
+            [
+              2,
+              "1",
+              9,
+              9
+            ],
+            [
+              3,
+              "3",
+              7,
+              3
+            ],
+            [
+              3,
+              "2"
+            ],
+            [
+              3,
+              "1"
+            ]
+          ]
+        },
+        [
+          null,
+          9
+        ]
+      ]
+    ]
+  ],
+  [
+    "stream",
+    "Parse SSE payloads across arbitrary text chunks. Both LF and CRLF line endings occur. Join multiple data fields with LF. Remove exactly one leading space after the colon. A data field without colon is empty. Ignore comments and other fields. Dispatch only on an empty line and discard an unfinished event at EOF. Ignore the exact payload [DONE] and everything following it.",
+    "function solve(chunks){return chunks.flatMap(s=>s.split('\\n').filter(l=>l.startsWith('data:')).map(l=>l.slice(5).trim()))}",
+    [
+      [
+        [
+          "da",
+          "ta: he",
+          "llo\r",
+          "\ndata: bye\r\n\r",
+          "\n"
+        ],
+        [
+          "hello\nbye"
+        ]
+      ],
+      [
+        [
+          "data\n\nx: a\n\n:hb\n\ndata:  x  \n\n"
+        ],
+        [
+          "",
+          " x  "
+        ]
+      ],
+      [
+        [
+          "data:a\n\n",
+          "data: b\n"
+        ],
+        [
+          "a"
+        ]
+      ],
+      [
+        [
+          "data:inline [DONE]\n\ndata: [DONE]\n\ndata:no\n\n"
+        ],
+        [
+          "inline [DONE]"
+        ]
+      ],
+      [
+        [
+          "data: A\ndata\nid: 3\ndata:B\n\n"
+        ],
+        [
+          "A\n\nB"
+        ]
+      ]
+    ]
+  ],
+  [
+    "versions",
+    "Return the greatest valid stable SemVer from a list of strings. Three dot-separated unsigned decimal components without redundant leading zeroes, optionally followed by + and dot-separated nonempty ASCII alphanumeric or hyphen metadata. Discard invalid strings and prereleases. Compare the three numbers without precision loss. Ignore metadata when ranking and keep the first spelling in a tie. Return null if none.",
+    "function solve(a){return a.filter(x=>x.split('.').length>=3&&!x.includes('-')).sort().pop()||null}",
+    [
+      [
+        [
+          "2.1.0",
+          "10.0.0",
+          "10.0.0-rc.1"
+        ],
+        "10.0.0"
+      ],
+      [
+        [
+          "1.2.3+first-build.07",
+          "1.2.3+other",
+          "01.2.9"
+        ],
+        "1.2.3+first-build.07"
+      ],
+      [
+        [
+          "1.8",
+          "v3.2.1",
+          "1.2.3+",
+          "8.02.1",
+          "9.0.0+a..b"
+        ],
+        null
+      ],
+      [
+        [
+          "9007199254740992.1.3",
+          "9007199254740993.0.2"
+        ],
+        "9007199254740993.0.2"
+      ],
+      [
+        [
+          "1.2.3",
+          "1.2.10",
+          "1.11.0+Z"
+        ],
+        "1.11.0+Z"
+      ]
+    ]
+  ],
+  [
+    "scheduler",
+    "Input is an object mapping task names to lists of prerequisites. Include tasks mentioned only in lists. Use each prerequisite once even when repeated. Return the lexicographically smallest valid topological order (JS default string comparison), or null if a cycle exists. No input mutation.",
+    "function solve(graph){let seen=new Set(),out=[];function add(n){if(seen.has(n))return;seen.add(n);for(const d of graph[n]||[])add(d);out.push(n)}Object.keys(graph).forEach(add);return out}",
+    [
+      [
+        {
+          "a": [
+            "x"
+          ],
+          "b": [],
+          "x": [
+            "c"
+          ]
+        },
+        [
+          "b",
+          "c",
+          "x",
+          "a"
+        ]
+      ],
+      [
+        {
+          "b": [
+            "a",
+            "a"
+          ],
+          "d": [
+            "c"
+          ],
+          "a": []
+        },
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ]
+      ],
+      [
+        {
+          "b": [
+            "b"
+          ]
+        },
+        null
+      ],
+      [
+        {
+          "a": [
+            "b"
+          ],
+          "b": [
+            "c"
+          ],
+          "c": [
+            "a"
+          ],
+          "d": []
+        },
+        null
+      ],
+      [
+        {
+          "p": [
+            "constructor",
+            "toString"
+          ],
+          "q": []
+        },
+        [
+          "constructor",
+          "q",
+          "toString",
+          "p"
+        ]
+      ],
+      [
+        {},
+        []
+      ]
+    ]
+  ],
+  [
+    "csv",
+    "Parse one CSV record. Commas split fields unless enclosed in double quotes, doubled quotes within a quoted field are one literal quote. Allow line breaks only inside quotes. Preserve all spaces. After a closing quote accept only a comma or end of record. Reject stray or unmatched double quotes by returning null. The empty record has one empty field.",
+    "function solve(s){return s.split(',').map(x=>x.trim().replace(/^\"|\"$/g,''))}",
+    [
+      [
+        "a,\"b,c\",d",
+        [
+          "a",
+          "b,c",
+          "d"
+        ]
+      ],
+      [
+        "\"a\"\"b\",  ,",
+        [
+          "a\"b",
+          "  ",
+          ""
+        ]
+      ],
+      [
+        "\"a\nb\",,2",
+        [
+          "a\nb",
+          "",
+          "2"
+        ]
+      ],
+      [
+        "\"bad\" x",
+        null
+      ],
+      [
+        "abc\"q",
+        null
+      ],
+      [
+        "a\nb",
+        null
+      ],
+      [
+        "\"ab",
+        null
+      ],
+      [
+        "",
+        [
+          ""
+        ]
+      ]
+    ]
+  ],
+  [
+    "pointer",
+    "Resolve a JSON Pointer p in an object d provided as {p,d}. Return [true,value] when found and [false] otherwise. Empty pointer denotes the document. Segments are slash-separated and decode ~0 to ~ and ~1 to /. Reject any other escape. Only own object properties and canonical nonnegative integer array indices may be read. An array's length is not an index. No input mutation.",
+    "function solve({p,d}){for(let k of p.split('/').slice(1))d=d&&d[k];return d?[true,d]:[false]}",
+    [
+      [
+        {
+          "d": {
+            "a/b": {
+              "~": null
+            }
+          },
+          "p": "/a~1b/~0"
+        },
+        [
+          true,
+          null
+        ]
+      ],
+      [
+        {
+          "d": [
+            1,
+            2
+          ],
+          "p": "/01"
+        },
+        [
+          false
+        ]
+      ],
+      [
+        {
+          "d": {
+            "~1": 0
+          },
+          "p": "/~01"
+        },
+        [
+          true,
+          0
+        ]
+      ],
+      [
+        {
+          "d": [],
+          "p": "/length"
+        },
+        [
+          false
+        ]
+      ],
+      [
+        {
+          "d": {},
+          "p": "/constructor"
+        },
+        [
+          false
+        ]
+      ],
+      [
+        {
+          "d": {
+            "~3": 5
+          },
+          "p": "/~3"
+        },
+        [
+          false
+        ]
+      ],
+      [
+        {
+          "d": false,
+          "p": ""
+        },
+        [
+          true,
+          false
+        ]
+      ],
+      [
+        {
+          "d": {
+            "a": 1
+          },
+          "p": "a"
+        },
+        [
+          false
+        ]
+      ],
+      [
+        {
+          "d": {
+            "": [
+              false
+            ]
+          },
+          "p": "//0"
+        },
+        [
+          true,
+          false
+        ]
+      ]
+    ]
+  ],
+  [
+    "grid",
+    "Each input is a rectangular nonempty array of strings containing S, G, . and #. Exactly one S and one G. Return the shortest number of up/down/left/right steps from S to G if at most one wall (#) may be crossed during the whole trip. Return -1 if impossible. No input mutation.",
+    "function solve(g){let q=[],seen=new Set();for(let i=0;i<g.length;i++)if(g[i].includes('S'))q.push([i,g[i].indexOf('S'),0,1]);while(q.length){let [y,x,d,b]=q.shift(),k=y+','+x;if(seen.has(k)||!g[y]?.[x])continue;seen.add(k);if(g[y][x]=='G')return d;if(g[y][x]=='#'&&--b<0)continue;for(let [i,j] of [[0,1],[0,-1],[1,0],[-1,0]])q.push([y+i,x+j,d+1,b])}return -1}",
+    [
+      [
+        [
+          "S#G"
+        ],
+        2
+      ],
+      [
+        [
+          "S##G"
+        ],
+        -1
+      ],
+      [
+        [
+          "S#..#G",
+          "...###"
+        ],
+        7
+      ],
+      [
+        [
+          "S.G"
+        ],
+        2
+      ],
+      [
+        [
+          "S##",
+          "##G"
+        ],
+        -1
+      ],
+      [
+        [
+          "S..#",
+          "##.#",
+          "..#G"
+        ],
+        5
+      ]
+    ]
+  ]
+]

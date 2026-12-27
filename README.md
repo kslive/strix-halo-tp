@@ -51,6 +51,12 @@ C++ and HIP run the models. Rust manages the pair, routes requests and collects 
 
 **[1M context](models/deepseek-v41-flash/speed-1m.json)** · **58.11 tok/s** on code, **34.90** on prose, **41.54** pooled. The same 20 short answers matched the 131K run. A separate [1,045,271-token retrieval test](models/deepseek-v41-flash/retrieval.json) recovered 3/3 records in order. It took **15 min 39 s** to start the answer.
 
+**How often did the code run?** [Eight repair tasks](experiments/repair/) gave Off and Low the same score of **7/8 functions** and **48/49 checks**. Off took 46.91 seconds for the set. Low took 311.83 seconds and failed a different check. Max finished five repairs at 8,192 tokens.
+
+[![DeepSeek repair results by task and reasoning level](assets/repair.svg)](experiments/repair/)
+
+[Stream benchmark in Rust](native/src/bin/measure.rs) · [21 replayable requests](native/requests.jsonl) · [Paired client for macOS](native/macos/)
+
 ### Which draft was faster for MiniMax?
 
 The main table uses the [latest DSpark repeat](models/minimax-m31-flash/) at **16.96 tok/s**. The first run below measured **16.82** with the same settings. The 20 timed responses matched across runs.[See which weights contribute to each step](models/minimax-m31-flash/#why-decode-is-still-expensive).
