@@ -4,6 +4,7 @@
 #include "routes.hpp"
 #include "serving.hpp"
 #include "readers.hpp"
+#include "transfers.hpp"
 namespace st::pages {
 Text region(Text doc,View tag,View body){
     auto open="<!-- "+Text(tag)+" -->",close="<!-- /"+Text(tag)+" -->";
@@ -108,6 +109,10 @@ void publish(bool edit){
     for(bool ru:{false,true}){
         auto check=serving::render(list,serving_data,ru);
         require(check.answers==150&&check.comparisons==70,"incomplete service run");
+        auto& probe=files.page(ru?"experiments/strix-control/README.ru.md":"experiments/strix-control/README.md");
+        auto exchange=transfers(json(root()/"experiments/strix-control/runs.json"),ru);
+        probe=region(probe,"transfers",exchange.table);
+        files.image(probe,ru?"strix-rdma-ru":"strix-rdma",exchange.chart,Words{ru?"LAB.ru.md":"LAB.md"});
         auto& longer=files.page(ru?"experiments/gufo-cover/long/README.ru.md":"experiments/gufo-cover/long/README.md");
         longer=region(longer,"readers",reader_table(json(root()/"experiments/gufo-cover/long/runs.json"),ru));
         auto& current=files.page(ru?"experiments/serving/README.ru.md":"experiments/serving/README.md");

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="552" viewBox="0 0 760 552" role="img" aria-labelledby="title desc"><title id="title">GPU exchange time</title><desc id="desc">Median time saved at each payload size. Positive values favour direct transfers.</desc><rect width="760" height="552" rx="18" fill="#121522"/><g font-family="Arial, Helvetica, sans-serif" fill="#f3f5ff"><text x="27" y="45" font-size="29" text-anchor="start" font-weight="600" fill="#f3f5ff">GPU exchange time</text>
+<text x="27" y="78" font-size="18" text-anchor="start" font-weight="600" fill="#aebad5">Median time saved with direct RDMA · four paired runs</text>
+<path d="M134 130v389" stroke="#2d3348" stroke-width="1"/><text x="134" y="118" font-size="16" text-anchor="middle" font-weight="600" fill="#aebad5">-20%</text>
+<path d="M214 130v389" stroke="#2d3348" stroke-width="1"/><text x="214" y="118" font-size="16" text-anchor="middle" font-weight="600" fill="#aebad5">-10%</text>
+<path d="M294 130v389" stroke="#bac7de" stroke-width="2"/><text x="294" y="118" font-size="16" text-anchor="middle" font-weight="600" fill="#aebad5">0%</text>
+<path d="M374 130v389" stroke="#2d3348" stroke-width="1"/><text x="374" y="118" font-size="16" text-anchor="middle" font-weight="600" fill="#aebad5">+10%</text>
+<path d="M454 130v389" stroke="#2d3348" stroke-width="1"/><text x="454" y="118" font-size="16" text-anchor="middle" font-weight="600" fill="#aebad5">+20%</text>
+<path d="M534 130v389" stroke="#2d3348" stroke-width="1"/><text x="534" y="118" font-size="16" text-anchor="middle" font-weight="600" fill="#aebad5">+30%</text>
+<path d="M614 130v389" stroke="#2d3348" stroke-width="1"/><text x="614" y="118" font-size="16" text-anchor="middle" font-weight="600" fill="#aebad5">+40%</text>
+<rect x="294.00" y="141" width="75.26" height="20" rx="4" fill="#57e5d1"/><text x="27" y="158" font-size="20" text-anchor="start" font-weight="600" fill="#f3f5ff">64 B</text>
+<text x="734" y="158" font-size="21" text-anchor="end" font-weight="600" fill="#57e5d1">+9.41%</text>
+<rect x="294.00" y="184" width="299.46" height="20" rx="4" fill="#57e5d1"/><text x="27" y="201" font-size="20" text-anchor="start" font-weight="600" fill="#f3f5ff">4 KiB</text>
+<text x="734" y="201" font-size="21" text-anchor="end" font-weight="600" fill="#57e5d1">+37.43%</text>
+<rect x="294.00" y="227" width="240.68" height="20" rx="4" fill="#57e5d1"/><text x="27" y="244" font-size="20" text-anchor="start" font-weight="600" fill="#f3f5ff">12 KiB</text>
+<text x="734" y="244" font-size="21" text-anchor="end" font-weight="600" fill="#57e5d1">+30.09%</text>
+<rect x="294.00" y="270" width="100.61" height="20" rx="4" fill="#57e5d1"/><text x="27" y="287" font-size="20" text-anchor="start" font-weight="600" fill="#f3f5ff">16 KiB</text>
+<text x="734" y="287" font-size="21" text-anchor="end" font-weight="600" fill="#57e5d1">+12.58%</text>
+<rect x="294.00" y="313" width="211.34" height="20" rx="4" fill="#57e5d1"/><text x="27" y="330" font-size="20" text-anchor="start" font-weight="600" fill="#f3f5ff">24 KiB</text>
+<text x="734" y="330" font-size="21" text-anchor="end" font-weight="600" fill="#57e5d1">+26.42%</text>
+<rect x="294.00" y="356" width="219.75" height="20" rx="4" fill="#57e5d1"/><text x="27" y="373" font-size="20" text-anchor="start" font-weight="600" fill="#f3f5ff">32 KiB</text>
+<text x="734" y="373" font-size="21" text-anchor="end" font-weight="600" fill="#57e5d1">+27.47%</text>
+<rect x="294.00" y="399" width="26.43" height="20" rx="4" fill="#57e5d1"/><text x="27" y="416" font-size="20" text-anchor="start" font-weight="600" fill="#f3f5ff">48 KiB</text>
+<text x="734" y="416" font-size="21" text-anchor="end" font-weight="600" fill="#57e5d1">+3.30%</text>
+<rect x="152.02" y="442" width="141.98" height="20" rx="4" fill="#ff9974"/><text x="27" y="459" font-size="20" text-anchor="start" font-weight="600" fill="#f3f5ff">96 KiB</text>
+<text x="734" y="459" font-size="21" text-anchor="end" font-weight="600" fill="#ff9974">-17.75%</text>
+<rect x="264.58" y="485" width="29.42" height="20" rx="4" fill="#ff9974"/><text x="27" y="502" font-size="20" text-anchor="start" font-weight="600" fill="#f3f5ff">256 KiB</text>
+<text x="734" y="502" font-size="21" text-anchor="end" font-weight="600" fill="#ff9974">-3.68%</text>
+</g></svg>

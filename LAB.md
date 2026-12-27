@@ -30,6 +30,12 @@
 
 [GLM dense Q6_K](experiments/glm-q6/) · Two HIP kernels saved a median of **9.12%** in isolation. The complete model went from **34.28 to 34.68 tok/s (+1.14%)** over two rounds. All 100 timed replies after the control matched it. [32-case heatmap](assets/glm-q6.svg)
 
+## GPU transfers
+
+[![Median time saved by direct transfers](assets/strix-rdma-v469555e5a629.svg)](experiments/strix-control/)
+
+[Strix control ring](experiments/strix-control/) · Direct RDMA reduced the median for 12 KiB by **30.09%**. At 96 KiB it took **17.75% longer**. The test covered one USB4 rail and 17,280 timed exchanges without a model.
+
 ## Client and reasoning settings
 
 [Reasoning effort on eight models](experiments/effort/) · Off through max, the underlying engine levels, exact-output checks and an OMP configuration snippet.

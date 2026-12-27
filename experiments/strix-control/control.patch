@@ -1,0 +1,97 @@
+diff --git a/src/dist_rdma.cpp b/src/dist_rdma.cpp
+index 6d19018..631591f 100644
+--- a/src/dist_rdma.cpp
++++ b/src/dist_rdma.cpp
+@@ -54,6 +54,7 @@
+ #include "strix/env_flags.hpp"
+ #include "strix/profile/decline.hpp"
+ #include "dist_rdma_protocol.hpp"
++#include "strix_control_ring.hpp"
+ 
+ #include <sys/socket.h>
+ #include <sys/types.h>
+@@ -1930,7 +1931,11 @@ private:
+         init.qp_type = IBV_QPT_RC;
+         qp_ = ibv_create_qp(host_.pd_, &init);
+         if (qp_ == nullptr) throw std::runtime_error("rdma gpu-direct: ibv_create_qp failed");
+-        if (init.cap.max_inline_data < sizeof(Header)) throw std::runtime_error("rdma gpu-direct: no 64-byte inline writes");
++        if (init.cap.max_inline_data < sizeof(Header)) {
++            control_ring_.initialize(queues.send);
++            control_mr_ = ibv_reg_mr(host_.pd_, control_ring_.data(), control_ring_.size_bytes(), 0);
++            if (!control_mr_) throw std::runtime_error("rdma gpu-direct: control registration failed");
++        }
+         ibv_qp_attr attr{};
+         attr.qp_state = IBV_QPS_INIT;
+         attr.port_num = 1;
+@@ -2014,20 +2019,28 @@ private:
+         ibv_recv_wr* bad = nullptr;
+         if (ibv_post_recv(qp_, &wr, &bad) != 0) throw std::runtime_error("rdma gpu-direct: ibv_post_recv failed");
+     }
+-    void post_inline(const void* data, std::uint32_t bytes, std::uint64_t remote, std::uint32_t rkey) {
++    void post_control(const void* data, std::uint32_t bytes, std::uint64_t remote, std::uint32_t rkey) {
+         ibv_sge sge{static_cast<std::uint64_t>(reinterpret_cast<uintptr_t>(data)), bytes, 0};
+         ibv_send_wr wr{};
+         wr.sg_list = &sge;
+         wr.num_sge = 1;
+         wr.opcode = IBV_WR_RDMA_WRITE;
+-        wr.send_flags = IBV_SEND_INLINE;  // unsignaled: the next signaled write retires it
++        if (control_mr_) {
++            const auto t = control_ring_.take(data, bytes);
++            sge.addr = static_cast<std::uint64_t>(reinterpret_cast<uintptr_t>(t.address));
++            sge.lkey = control_mr_->lkey;
++            wr.wr_id = t.id;
++            wr.send_flags = IBV_SEND_SIGNALED;
++        } else {
++            wr.send_flags = IBV_SEND_INLINE;
++        }
+         wr.wr.rdma.remote_addr = remote;
+         wr.wr.rdma.rkey = rkey;
+         ibv_send_wr* bad = nullptr;
+-        if (ibv_post_send(qp_, &wr, &bad) != 0) throw std::runtime_error("rdma gpu-direct: ibv_post_send (inline) failed");
++        if (ibv_post_send(qp_, &wr, &bad) != 0) throw std::runtime_error("rdma gpu-direct: ibv_post_send (control) failed");
+     }
+     void post_grant(std::uint64_t grant) {
+-        post_inline(&grant, 8, peer_inbox_ + kGrantOffset, peer_inbox_rkey_);
++        post_control(&grant, 8, peer_inbox_ + kGrantOffset, peer_inbox_rkey_);
+         grant_sent_ = grant;
+     }
+     // The payload as `parts` writes, each with the immediate (sequence low 24 bits << 8 | last << 7 | part); only the
+@@ -2142,6 +2155,11 @@ private:
+                 if (n < 0) throw std::runtime_error("ibv_poll_cq (send) failed");
+                 for (int i = 0; i < n; ++i) {
+                     if (wcs[i].status != IBV_WC_SUCCESS) throw std::runtime_error(std::string("send completion: ") + ibv_wc_status_str(wcs[i].status));
++                    if (strix::control::Ring::is_control(wcs[i].wr_id)) {
++                        control_ring_.complete(wcs[i].wr_id);
++                        did = true;
++                        continue;
++                    }
+                     if (wcs[i].wr_id > tx_done_) {
+                         tx_done_ = wcs[i].wr_id;
+                         rp::raise_flag(flags_host_[kTxDone], tx_done_);
+@@ -2179,7 +2197,7 @@ private:
+                         if (peer_grant >= s) {
+                             const hipError_t q = hipEventQuery(producer_[(s - 1) % kEvents]);
+                             if (q == hipSuccess) {
+-                                post_inline(&cur.header, sizeof(Header), peer_inbox_ + ((s - 1) % setup_.depth) * sizeof(Header), peer_inbox_rkey_);
++                                post_control(&cur.header, sizeof(Header), peer_inbox_ + ((s - 1) % setup_.depth) * sizeof(Header), peer_inbox_rkey_);
+                                 post_payload(s, cur.bytes, cur.tx_addr, cur.tx_lkey, cur.parts);
+                                 posted = true;
+                                 submitted = since = std::chrono::steady_clock::now();
+@@ -2247,6 +2265,8 @@ private:
+         if (recv_cq_) (void)ibv_destroy_cq(recv_cq_);
+         if (tx_mr_) (void)ibv_dereg_mr(tx_mr_);
+         if (rx_mr_) (void)ibv_dereg_mr(rx_mr_);
++        if (control_mr_) (void)ibv_dereg_mr(control_mr_);
++        control_mr_ = nullptr;
+         if (inbox_mr_) (void)ibv_dereg_mr(inbox_mr_);
+         qp_ = nullptr; send_cq_ = recv_cq_ = nullptr; tx_mr_ = rx_mr_ = inbox_mr_ = nullptr;
+         std::free(inbox_);
+@@ -2271,6 +2291,8 @@ private:
+     ibv_mr* tx_mr_ = nullptr;
+     ibv_mr* rx_mr_ = nullptr;
+     std::byte* inbox_ = nullptr;   // the peer's headers [0, depth * 64) and its grant word at kGrantOffset
++    strix::control::Ring control_ring_;
++    ibv_mr* control_mr_ = nullptr;
+     ibv_mr* inbox_mr_ = nullptr;
+     std::uint64_t* flags_host_ = nullptr;  // [kRxFlag] rx_flag, [kTxDone] tx_done: host-mapped, the streams wait on them
+     std::uint64_t* flags_dev_ = nullptr;

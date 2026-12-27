@@ -1,8 +1,12 @@
-# MiniMax M3.1 Flash · Strix HIP pilot
+# Strix HIP · GPU transport and the MiniMax pilot
+
+[Direct GPU transfers](../../experiments/strix-control/) · The optional C++ overlay supports devices with less than 64 bytes of inline capacity. It passed 17,280 timed exchanges on two Radeon 8060S GPUs. The results below cover the earlier host path.
+
+## MiniMax M3.1 Flash
 
 [Model and measurements](../../models/minimax-m31-flash/) · [Engine changes](engine.patch) · [Trellis changes](../strix-trellis/engine.patch) · [Build script](../../tools/build-strix.sh)
 
-The MiniMax benchmark in the main table uses the [Vulkan pair](../llama-minimax/). This experiment builds a separate HIP implementation for EXL3 on gfx1151. The checks below cover the program and interconnect. Model throughput will need a separate run with the EXL3 weights.
+The MiniMax benchmark in the archive uses the [Vulkan pair](../llama-minimax/). This experiment builds a separate HIP implementation for EXL3 on gfx1151. The checks below cover the program and interconnect. Model throughput will need a separate run with the EXL3 weights.
 
 ## Changes in this build
 
