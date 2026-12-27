@@ -9,12 +9,12 @@ jobs=${JOBS:-4}
 engine=${1:-help}
 if [[ ! "$jobs" =~ ^[1-9][0-9]*$ ]]; then echo "Invalid JOBS" >&2; exit 2; fi
 if [[ $engine == help || $engine == --help ]]; then
-    echo "Usage: tools/build.sh {llama-qwen|llama-minimax|gufo|laguna} [extra CMake options]"
+    echo "Usage: tools/build.sh {llama-qwen|llama-minimax|gufo|gufo-rx4|laguna} [extra CMake options]"
     exit 0
 fi
 shift
 case "$engine" in
-    llama-qwen|llama-minimax|gufo|laguna) ;;
+    llama-qwen|llama-minimax|gufo|gufo-rx4|laguna) ;;
     *) echo "Unknown engine" >&2; exit 2 ;;
 esac
 test -e "$src/$engine/CMakeLists.txt" || { echo "Run tools/prepare.py first" >&2; exit 1; }
@@ -39,7 +39,9 @@ common=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DGUFO_ENABLE_WARNINGS=OFF
     -DCMAKE_HIP_ARCHITECTURES=gfx1151 -DBUILD_TESTING=OFF -DGUFO_BUILD_TOOLS=OFF)
 G="$src/gufo"
 GB="$W/gufo"
-if [[ $engine == gufo ]]; then
+if [[ $engine == gufo || $engine == gufo-rx4 ]]; then
+    G="$src/$engine"
+    GB="$W/$engine"
     test -e "$src/muse/extension.cmake" || { echo "Prepare both gufo and muse" >&2; exit 1; }
     cmake -S "$G" -B "$GB" "${common[@]}" \
       -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DGUFO_DEVICE_DEBUG_INFO=OFF \

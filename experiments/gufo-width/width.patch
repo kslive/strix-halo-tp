@@ -1,0 +1,36 @@
+diff --git a/src/families/qwen/qwen4exp_engine/engine.cpp b/src/families/qwen/qwen4exp_engine/engine.cpp
+--- a/src/families/qwen/qwen4exp_engine/engine.cpp
++++ b/src/families/qwen/qwen4exp_engine/engine.cpp
+@@ -2222,6 +2222,32 @@
+                          code, static_cast<int>(rq.n), w, wr, wc);
+           if (mode[1]=='r') w=wr;
+           if (mode[1]=='c') w=wc;
++          // A local TP2 trial on greedy, unconstrained requests. Only
++          // change how many prefixes the existing verifier evaluates.
++          static const char* const policy56=std::getenv("GUFO_MS_TP_TEST56");
++          if (policy56 && mode[0]=='0' && mode[1]=='r') {
++            static const int code56 = std::atoi(policy56);
++            static constexpr std::array<double,9> cost56 =
++              {0, 14.381,15.630,16.850,17.780,19.480,20.560,21.660,23.007};
++            static constexpr std::array<double,9> smooth56 =
++              {0, 14.33,15.56,16.79,18.02,19.25,20.48,21.71,22.94};
++            table.one=code56>=101 && code56<=200 ? smooth56 : cost56;
++            for (int i=1;i<=8;++i)table.one[i]-=table.draft;
++            const double rr=rate.rate()*(d2_costs_.Draft(1)+d2_costs_.Verify(3,base)) /
++                            (measured.Draft(1)+measured.Verify(3,base));
++            const int bp = code56>=101 && code56<=200 ? code56-100 : code56;
++            if (code56==800) w=rq.n;
++            else if (bp>=45 && bp<=140)
++              w=ChooseDflash2WidthAtRate(rq.top.data(),rq.n,cal,measured,base,rr*bp*0.01,true);
++            if (trace) {
++              char line[384];
++              int m=std::snprintf(line,sizeof(line),"MS_D2_56 %d %d %d %.5f %u",
++                                  static_cast<int>(rq.n),wr,w,rr,unsigned(base));
++              for(int i=0;i<rq.n&&m>=0&&m<345;++i)
++                m+=std::snprintf(line+m,sizeof(line)-m," %.5f",cal.Estimate(rq.top[i]));
++              if(m>0&&static_cast<std::size_t>(m)<sizeof(line)) std::fprintf(stderr,"%s\n",line);
++            }
++          }
+         }
+       }
+     }

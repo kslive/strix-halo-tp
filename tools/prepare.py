@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check out a pinned public source tree and apply exactly one engine patch."""
+"""Check out a pinned public source tree and apply the pinned patches for one build."""
 import argparse
 import hashlib
 import json
@@ -15,9 +15,14 @@ LOCK = json.loads((ROOT / "engines/lock.json").read_text())
 def prepare(name, parent):
     pin = LOCK[name]
     out = parent / name
-    patch = ROOT / pin["patch"]
-    if hashlib.sha256(patch.read_bytes()).hexdigest() != pin["sha256"]:
-        raise ValueError(f"{name} patch checksum mismatch")
+    layers = [LOCK[pin["base"]], pin] if "base" in pin else [pin]
+    patches = []
+    for layer in layers:
+        patch = ROOT / layer["patch"]
+        if (layer["commit"] != pin["commit"] or layer["upstream"] != pin["upstream"]
+                or hashlib.sha256(patch.read_bytes()).hexdigest() != layer["sha256"]):
+            raise ValueError(f"{name} source or patch checksum mismatch")
+        patches.append(patch)
     if os.path.lexists(out):
         raise FileExistsError(f"Choose an empty destination. {out} already exists.")
     parent.mkdir(parents=True, exist_ok=True)
@@ -31,9 +36,10 @@ def prepare(name, parent):
         git("checkout", "--quiet", "--detach", "FETCH_HEAD")
         if git("rev-parse", "HEAD").strip() != pin["commit"]:
             raise ValueError(f"{name} unexpected source commit")
-        git("apply", "--check", "--whitespace=nowarn", str(patch))
-        git("apply", "--whitespace=nowarn", str(patch))
-        git("apply", "--check", "--reverse", "--whitespace=nowarn", str(patch))
+        for patch in patches:
+            git("apply", "--check", "--whitespace=nowarn", str(patch))
+            git("apply", "--whitespace=nowarn", str(patch))
+            git("apply", "--check", "--reverse", "--whitespace=nowarn", str(patch))
         Path(tmp).rename(out)
     print(f"{name}  {pin['commit']}  patched", flush=True)
 

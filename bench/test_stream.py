@@ -21,6 +21,16 @@ def read(deltas, task="py_cache", tokens=320, finish="length", complete=True):
 
 
 class StreamTest(unittest.TestCase):
+    def test_minimax_budgets(self):
+        for budget in (0, 128):
+            for name, limit in [("warm", 128), ("tool", 768), ("calc", 1024),
+                                ("spot_01", 1024), ("py_cache", 320)]:
+                body = stream.request("test", "minimax", name, budget)
+                self.assertEqual(body["reasoning_budget_tokens"], budget)
+                self.assertEqual(body["max_tokens"], limit)
+                self.assertEqual(body["reasoning_effort"], "low")
+        self.assertNotIn("reasoning_budget_tokens", stream.request("test", "minimax", "think_spot_01"))
+
     def test_usage_and_interval(self):
         r = read([{"content": "first"}, {"content": "middle"}, {"content": "last"}])
         self.assertEqual((r["first"], r["last"], r["seconds"]), (1, 3, 4))

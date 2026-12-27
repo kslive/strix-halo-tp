@@ -6,7 +6,8 @@ Start with the [build](BUILD.md) and [input files](WEIGHTS.md) on **each** host.
 
 | Engine | Host A | Host B | Model examples |
 | :-- | :-- | :-- | :-- |
-| Gufo + HIP | rank0 | rank1 | [Qwen4 35B](../models/qwen4-35b-a3b/), [Flash Next Q2](../models/qwen38-flash-next-q2/), [Muse](../models/muse-glimmer-15-30b/) |
+| Gufo RX4 + HIP | rank0 | rank1 | [Qwen4 35B](../models/qwen4-35b-a3b/), [Flash Next Q2](../models/qwen38-flash-next-q2/), [Flash Next Q4](../models/qwen38-flash-next-q4/) |
+| Gufo + HIP | rank0 | rank1 | [Qwen4 Uncensored](../models/qwen4-35b-a3b-uncensored/), [Qwen3.8 27B](../models/qwen38-27b/), [Muse](../models/muse-glimmer-15-30b/) |
 | Laguna + HIP | rank0 | rank1 | [GLM-5.3 Flash](../models/glm53-flash/) |
 | llama.cpp + Vulkan | rpc0 and http | rpc1 | [Qwen3.5 397B](../models/qwen35-397b-a17b/), [MiniMax M3.1 Flash](../models/minimax-m31-flash/) |
 
@@ -34,7 +35,7 @@ Every command below can be inspected first by **omitting** `--run`. Dry runs req
 
 ## 2a. Gufo and Muse
 
-The two ranks use the same private 64-byte token. Use a fresh path in a private directory on each host. Generate the token only on A, transfer it over authenticated SSH, then check on B that it is owned by the calling user and mode 600. Use the SSH alias for B in place of NODE_B. The example assumes the default data directory on both hosts.
+Choose the [matching build](BUILD.md#two-gufo-transports) for both hosts. The two ranks use the same private 64-byte token. Use a fresh path in a private directory on each host. Generate the token only on A, transfer it over authenticated SSH, then check on B that it is owned by the calling user and mode 600. Use the SSH alias for B in place of NODE_B. The example assumes the default data directory on both hosts.
 
 ~~~bash
 # A, once per pair. Start with empty conf directories.

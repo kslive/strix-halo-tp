@@ -40,6 +40,10 @@ The target and the standalone DFlash draft are distinct files. The helper adds t
 
 **Near the context limit.** A separate input with 260,842 tokens produced 320 output tokens at 11.94 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
+## Experimental Vulkan kernels
+
+The [IQ3_S microbenchmark](../../experiments/iq3-s/) includes seven optional patches, a bitwise output check and 532 timing rows. None was consistently faster than the reference. These kernels are separate from the published preset.
+
 ## Reproduce
 
 | Input | Source revision | Files |

@@ -16,6 +16,7 @@ This is the four-shard UD-Q4_K_XL build of Flash Next. Both stations hold the sa
 
 | Part of the engine | Implementation |
 | :-- | :-- |
+| [Four receive windows](../../engines/gufo/rx4.patch#L19) | This profile uses the RX4 transport on **both** ranks. It can post a receive one operation earlier after checking completion. Build `gufo-rx4` separately. |
 | [Rank scheduling](../../engines/gufo/engine.patch#L5697) | `GUFO_MS_TP_OVERLAP=1` fixes the overlap policy across both ranks. |
 | [Priming](../../engines/gufo/engine.patch#L5741) | `GUFO_MS_TP_PRIME=1` gates the priming path in the executor. |
 | [Candidate screening](../../engines/gufo/engine.patch#L6375) | `GUFO_MS_TP_SCREEN` and `GUFO_MS_TP_SCREEN34` select the two-rank candidate path. |
@@ -43,8 +44,8 @@ This checkpoint loads its own Q4 shards. The Q2 auxiliary conversion does not ap
 From the repository root, prepare each engine once per host. Skip the first lines for trees you already prepared. The [weight guide](../../docs/WEIGHTS.md) describes the additional conversion steps.
 
 ```sh
-python3 tools/prepare.py gufo muse
-bash tools/build.sh gufo
+python3 tools/prepare.py gufo-rx4 muse
+bash tools/build.sh gufo-rx4
 ```
 
 On each station, set `ROOT` to an owner-only directory outside the clone. Review the pinned download commands, fetch those files, then check every input.

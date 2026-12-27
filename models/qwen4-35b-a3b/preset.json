@@ -1,5 +1,5 @@
 {
-  "engine": "gufo",
+  "engine": "gufo-rx4",
   "family": "qwen",
   "alias": "qwen4-35b-a3b",
   "processes": {

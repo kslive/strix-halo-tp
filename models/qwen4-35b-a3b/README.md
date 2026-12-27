@@ -16,6 +16,7 @@ The two ranks each work on a slice of the draft output head. For eligible greedy
 
 | Part of the engine | Implementation |
 | :-- | :-- |
+| [Four receive windows](../../engines/gufo/rx4.patch#L19) | This profile uses the RX4 transport on **both** ranks. It can post a receive one operation earlier after checking completion. Build `gufo-rx4` separately. |
 | [Vocabulary projection](../../engines/gufo/engine.patch#L3306) | `GUFO_MS_TP_DRAFT_HEAD=replicate` enables the paired shortlist path for the draft head. The eligibility check excludes sampled and constrained requests. |
 | [Verification width](../../engines/gufo/engine.patch#L3366) | `GUFO_MS_TP_TABLE=0r` chooses a prefix length from the estimated verification cost and acceptance rate. A longer draft can waste work on a rejected suffix. |
 | [Narrow matrix products](../../engines/gufo/engine.patch#L10566) | `GUFO_MS_TP_NARROW=55aaaaaa1aaaaaaa` selects narrow kernels for eligible Q5_K and Q6_K submatrices in this mixed quantization. |
@@ -36,6 +37,8 @@ Keep the standard and Uncensored checkpoints in different directories. Their sha
 
 **Near the context limit.** A separate input with 1,045,294 tokens produced 320 output tokens at 89.58 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
+The [optional verifier experiment](../../experiments/gufo-width/) compares two alternative cost models with the same control on both Qwen4 variants. It includes a separate source patch and six sets of measurements.
+
 ## Reproduce
 
 | Input | Source revision | Files |
@@ -47,8 +50,8 @@ Keep the standard and Uncensored checkpoints in different directories. Their sha
 From the repository root, prepare each engine once per host. Skip the first lines for trees you already prepared. The [weight guide](../../docs/WEIGHTS.md) describes the additional conversion steps.
 
 ```sh
-python3 tools/prepare.py gufo muse
-bash tools/build.sh gufo
+python3 tools/prepare.py gufo-rx4 muse
+bash tools/build.sh gufo-rx4
 ```
 
 On each station, set `ROOT` to an owner-only directory outside the clone. Review the pinned download commands, fetch those files, then check every input.

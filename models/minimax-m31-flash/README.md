@@ -4,7 +4,7 @@
 
 **Experimental · two systems · 1,000,000 configured positions · Q4_0 K/V**
 
-The rate includes reasoning tokens. This profile is outside the fixed-length speed chart.
+The pilot includes both visible-only and reasoning runs. The results are kept separate from the main chart.
 
 ## What changed
 
@@ -20,6 +20,34 @@ This is an experimental MiniMax-specific llama.cpp build. It splits attention wo
 | [Large-context path](../../engines/llama-minimax/engine.patch#L2325) | `GGML_MS_MX_TILE=64` limits the query tile for eligible shapes at 65,536 or more KV positions. The short output tests did not exercise a 65K user prompt. |
 
 The experimental preset uses one million positions, a Q4_0 K/V cache and DSpark Q8_0 with two proposed tokens. Reasoning time must be reported separately.
+
+## Reasoning budget
+
+![MiniMax strict answers by category and median time to first visible text.](../../assets/minimax-budget.svg)
+
+We used the same DSpark build, two proposals, Q4_0 K/V and `reasoning_effort=low`. The 24 [short questions](../../bench/spotcheck.py) had the same order, input token counts, cached token counts and 1,024-token limit in both runs. The budget limits reasoning inside that response. Each setting was tested once. These numbers describe this small set of checks.
+
+| Budget | Arithmetic | Russian | Code | Data | Passed | First text | Full response |
+| --: | --: | --: | --: | --: | --: | --: | --: |
+| 0 | 1/6 | 3/6 | 0/6 | 6/6 | **10/24** | 1.53 s | 1.71 s |
+| 128 | 6/6 | 6/6 | 6/6 | 6/6 | **24/24** | 2.78 s | 2.95 s |
+
+Times are medians. **1.25 seconds** of extra wait to first text corresponded to 14 additional passes, including all six code questions. A separate arithmetic control failed at zero and passed at 128. The tool call and JSON control passed in both. These quality results use a larger output allowance than the standard 112-token check in the main table.
+
+At **zero** budget, a separate speed test completed 20 × 320 tokens with visible text and zero reported reasoning characters. Median **16.82 tok/s**, pooled **17.16 tok/s**, median time to first text **1.39 s**. There is no single-system control for this pilot. The speed figure belongs to the setting that missed 14 questions.
+
+[Numeric rows](budget.json) · [Summary code](report.py) · [Request parameters](../../bench/stream.py)
+
+```sh
+# From the repository root, offline
+python3 models/minimax-m31-flash/report.py
+
+# With both ranks and the HTTP server running
+python3 bench/stream.py --model minimax-m31-flash --family minimax --suite speed --budget 0 --out speed-0.jsonl
+for b in 0 128; do
+  python3 bench/stream.py --model minimax-m31-flash --family minimax --suite budget --budget "$b" --out "budget-$b.jsonl"
+done
+```
 
 ## What reached the user
 

@@ -8,13 +8,20 @@ The patches target Linux x86-64 on AMD Strix Halo. Use two matching source trees
 
 | Model | Prepare | Build |
 | :-- | :-- | :-- |
-| Qwen4 35B, Qwen3.8 27B and Flash Next Q4, Muse, DeepSeek | `python3 tools/prepare.py gufo muse` | `bash tools/build.sh gufo` |
-| Flash Next Q2 | Gufo + Muse and `llama-qwen` | Both builds, with the latter providing ggml for the converter |
+| Qwen4 35B, Flash Next Q4 | `python3 tools/prepare.py gufo-rx4 muse` | `bash tools/build.sh gufo-rx4` |
+| Flash Next Q2 | `python3 tools/prepare.py gufo-rx4 muse llama-qwen` | `bash tools/build.sh gufo-rx4` and `bash tools/build.sh llama-qwen` for the converter |
+| Qwen4 Uncensored, Qwen3.8 27B, Muse, DeepSeek | `python3 tools/prepare.py gufo muse` | `bash tools/build.sh gufo` |
 | GLM-5.3 Flash | `python3 tools/prepare.py gufo muse laguna` | Build Gufo first, then `bash tools/build.sh laguna` |
 | Qwen3.5 397B | `python3 tools/prepare.py llama-qwen` | `bash tools/build.sh llama-qwen` |
 | MiniMax M3.1 Flash | `python3 tools/prepare.py llama-minimax` | `bash tools/build.sh llama-minimax` |
 
 Run preparation once per tree. A nonempty destination stops the checkout. Use `--out` with the preparation tool and set `SRC_DIR` on the build command for an alternate location. Set `JOBS` for parallel compilation and `BUILD_DIR` for an alternate build root. Additional arguments after the engine go to CMake.
+
+## Two Gufo transports
+
+The standard build uses three receive windows. The [RX4 overlay](../engines/gufo/rx4.patch) makes the next receive eligible one step earlier. It changes the wire version. Keep the two binaries together in separate build directories and always use the same one on both ranks. A mixed pair will fail the handshake. `tools/launch.py` selects the binary from each preset.
+
+Preparation of `gufo-rx4` applies the base Gufo diff first, then the RX4 overlay in a separate checkout. If `work/muse` already exists, omit `muse` from the preparation command. The normal Gufo build is still the prerequisite for Laguna.
 
 ## Linux prerequisites
 
@@ -34,6 +41,7 @@ Gufo statically integrates the Muse extension. Laguna links a separate [transpor
 
 ```sh
 build/gufo/gufo --version
+build/gufo-rx4/gufo --version
 build/laguna/gufo --version
 build/llama-qwen/bin/llama-server --version
 build/llama-qwen/bin/ggml-rpc-server --help

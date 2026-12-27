@@ -1,0 +1,54 @@
+diff --git a/src/runtime/distributed/rdma_communicator.cpp b/src/runtime/distributed/rdma_communicator.cpp
+--- a/src/runtime/distributed/rdma_communicator.cpp
++++ b/src/runtime/distributed/rdma_communicator.cpp
+@@ -31,7 +31,7 @@
+ using Clock = std::chrono::steady_clock;
+ 
+ constexpr std::uint32_t kMagic = 0x47555443U;  // "GUTC"
+-constexpr std::uint32_t kVersion = 3;
++constexpr std::uint32_t kVersion = 0x4d530004u; // Local four-window protocol, never mix with 3.
+ constexpr std::uint32_t kReady = 0x47555244U;  // "GURD"
+ // Exchanges use the windows in turn. Three, because the add reading an
+ // overlapped exchange's partial may still be queued when the exchange after
+@@ -40,7 +40,9 @@
+ // writer's header and the partial follows at kHostDataOffset; a device window
+ // holds only the partial, which the completion's length and immediate
+ // describe.
+-constexpr std::size_t kWindows = 3;
++// The fourth window allows recycling the receive buffer one operation earlier.
++constexpr std::size_t kWindows = 4;
++static_assert(kWindows == 4);
+ constexpr std::uint32_t kGenericReceives = 4;
+ // Overlapped exchanges started and not yet finished, each with its own
+ // readiness event; queued exchanges not yet complete (a forward queues one
+@@ -1559,6 +1561,7 @@
+   /// stream of its own, which waits for the partial without waiting for the
+   /// work queued behind it; a queued exchange's GPU stages it and publishes
+   /// it, and learns of its arrival through the arrived flag.
++  bool ms_ahead_logged_{false};
+   void Work() {
+     const bool device = hipSetDevice(config_.hip_device) == hipSuccess;
+     for (;;) {
+@@ -1579,7 +1582,21 @@
+       if (!Usable(&finished.error)) {
+         // Reported as it is.
+       } else if (job.queued) {
+-        if (WaitReady(job.operation_id + 1, &finished.error)) {
++        // Operation k-1 being ready implies the consumer of k-3 has
++        // finished. With four windows k+1 maps to k-3. For queued jobs
++        // post that receive before polling k. Keep the same send fence,
++        // signal sequence and the normal transfer-time fallback.
++        const bool early = placement_ == Placement::kWindowSend &&
++            job.operation_id >= 3 &&
++            Flag<std::uint64_t>(kReadyOffset).load(std::memory_order_acquire) >= job.operation_id;
++        if ((!early || PostWindowsThrough(job.operation_id, &finished.error)) &&
++            WaitReady(job.operation_id + 1, &finished.error)) {
++          if (early && !ms_ahead_logged_) {
++            ms_ahead_logged_ = true;
++            std::fprintf(stderr,"MS_RX4 %llu %llu\n",
++               static_cast<unsigned long long>(job.operation_id),
++               static_cast<unsigned long long>(next_window_receive_));
++          }
+           using MsClock=std::chrono::steady_clock;
+           const bool probe=ms_device_ && job.operation_id < kMsMax;
+           const auto start=probe ? MsClock::now() : MsClock::time_point{};

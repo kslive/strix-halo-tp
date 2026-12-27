@@ -1,0 +1,17 @@
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq3_s.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq3_s.comp
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq3_s.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq3_s.comp
+@@ -23,10 +23,12 @@
+         const uint scale = (data_a[ibi].scales[ib32/2] >> (4 * (ib32 & 1))) & 0xF;
+         const float dscale = d * (1 + 2 * scale);
+         const uint qh = data_a[ibi].qh[ib32];
++        const uint qsigns = uint(data_a_packed16[ibi].signs[2 * ib32])
++                   | (uint(data_a_packed16[ibi].signs[2 * ib32 + 1]) << 16);
+         [[unroll]] for (uint ll = 0; ll < NL; ++ll) {
+             const uint l = l0 + ll;
+             const u8vec2 qs = unpack8(uint32_t(data_a_packed16[ibi].qs[4 * ib32 + l])).xy; // vec4 used due to #12147
+-            const uint sign = data_a[ibi].signs[4 * ib32 + l];
++            const uint sign = qsigns >> (8u*l);
+             const vec4 grid0 = vec4(unpack8(iq3s_grid[qs.x | ((qh << (8 - 2*l)) & 0x100)]));
+             const vec4 grid1 = vec4(unpack8(iq3s_grid[qs.y | ((qh << (7 - 2*l)) & 0x100)]));
+ 

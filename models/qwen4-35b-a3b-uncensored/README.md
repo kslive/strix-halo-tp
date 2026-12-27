@@ -36,6 +36,8 @@ Use the Uncensored source listed here even though its filenames look exactly lik
 
 **Near the context limit.** A separate input with 1,045,294 tokens produced 320 output tokens at 84.55 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
+The [optional verifier experiment](../../experiments/gufo-width/) compares two alternative cost models with the same control on both Qwen4 variants. It includes a separate source patch and six sets of measurements.
+
 ## Reproduce
 
 | Input | Source revision | Files |

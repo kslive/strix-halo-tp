@@ -46,16 +46,26 @@ The first link opens a model recipe. The middle column jumps to the implementati
 
 | Model | Source | Changes in the measured path |
 | :-- | :-- | :-- |
-| [Qwen4-35B-A3B](models/qwen4-35b-a3b/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L3306) | DFlash2 head split, narrow matmuls, DBlaze tool draft |
+| [Qwen4-35B-A3B](models/qwen4-35b-a3b/#what-changed) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L3306) | DFlash2 head split, narrow matmuls, DBlaze tool draft |
 | [Qwen4-35B-A3B Uncensored](models/qwen4-35b-a3b-uncensored/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L3306) | Paired DFlash2 verification, no tool-specific draft |
-| [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L5893) | Native Q2_0 routed experts and repacked auxiliary tensors |
-| [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L5697) | Overlapped decode and two-rank vocabulary screening |
+| [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/#what-changed) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5893) | Native Q2_0 routed experts and repacked auxiliary tensors |
+| [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/#what-changed) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5697) | Overlapped decode and two-rank vocabulary screening |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/#what-changed) | [Gufo + Muse · HIP](engines/muse/engine.patch#L231) | Packed KV tiles, paired output head and prompt handling |
 | [GLM-5.3 Flash](models/glm53-flash/#what-changed) | [Laguna · HIP](engines/laguna/engine.patch#L842) | Split expert routing, shared-branch overlap, custom Q4_K kernels |
 | [Qwen3.8-27B](models/qwen38-27b/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L635) | WMMA attention, transposed values and packed output projection |
 | [Qwen3.5-397B-A17B](models/qwen35-397b-a17b/#what-changed) | [llama.cpp · Vulkan](engines/llama-qwen/engine.patch#L421) | Local expert reads, cached reductions, graph reuse and DFlash |
 
-**In the lab**　[MiniMax M3.1 Flash](models/minimax-m31-flash/) shows why a faster stream can still deliver no answer. [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) has a pinned weight manifest. Neither has a matched 320-token series in the chart.
+## Inside the experiments
+
+[![MiniMax M3.1 Flash. 10 to 24 exact answers on the same 24 prompts. Median first visible text moved from 1.53 to 2.78 seconds.](assets/minimax-budget.svg)](models/minimax-m31-flash/#reasoning-budget)
+
+[MiniMax M3.1 Flash](models/minimax-m31-flash/#reasoning-budget) produced **16.82 tok/s** on 20 visible-only responses at zero reasoning budget. It missed all six code questions in a separate short test. A budget of 128 passed all six. [See the DSpark settings, source and trade-off](models/minimax-m31-flash/).
+
+[DeepSeek V4.1 Flash](models/deepseek-v41-flash/) has a pinned weight manifest. No speed claim yet.
+
+[Qwen4 verifier experiment](experiments/gufo-width/) · See why a faster median can still mean more time to generate all 6,400 tokens. Includes a separate source patch and six measured runs.
+
+[397B Vulkan experiments](experiments/iq3-s/) · Seven IQ3_S kernel variations passed the bitwise checks. The timing runs explain why the reference kernel stayed in use.
 
 ## How the two systems cooperate
 
@@ -85,10 +95,10 @@ The long-input column uses a separate run with 320 generated tokens. Quality com
 
 ## Engine patches
 
-[Six independent patches](engines/lock.json) pin the exact upstream commits and SHA-256 digests. The setup tool fetches the source, checks the revision, and verifies that the diff applies and can be reversed. Use a fresh directory for each run.
+The [source lock](engines/lock.json) pins six base patches and the four-window Gufo overlay by upstream commit and SHA-256 digest. The setup tool fetches the source, checks the revision, and verifies that the diff applies and can be reversed. Use a fresh directory for each run.
 
 ```sh
-python3 tools/prepare.py gufo muse laguna
+python3 tools/prepare.py gufo gufo-rx4 muse laguna
 python3 tools/prepare.py llama-qwen llama-minimax
 # Optional source only. This does not install a kernel module.
 python3 tools/prepare.py donnerkeule
@@ -97,6 +107,7 @@ python3 tools/prepare.py donnerkeule
 | Component | Purpose |
 | :-- | :-- |
 | [Gufo](engines/gufo/) | HIP kernels, tensor sharding, draft verification, distributed reductions |
+| [Gufo RX4](engines/gufo/rx4.patch) | An extra receive window for both Flash Next profiles and Qwen4 35B with DBlaze. Use matching binaries on the two ranks. |
 | [Muse](engines/muse/) | Glimmer extension, packed text attention, paired vocabulary projection |
 | [Laguna](engines/laguna/) | GLM-5.3 Flash sharding, custom link and batched quantized matrix operations |
 | [llama.cpp for Qwen](engines/llama-qwen/) | Vulkan, RPC communication, local expert loading and DFlash |
@@ -118,6 +129,9 @@ python3 bench/report.py --check
 python3 bench/test_stream.py
 python3 bench/spotcheck.py
 python3 tools/test_tools.py
+python3 models/minimax-m31-flash/report.py
+python3 experiments/gufo-width/report.py
+python3 experiments/iq3-s/report.py
 ```
 
 With a compatible server on loopback, send a sequential speed run. The client also supports `--suite smoke` and `--suite quality`. The output file must be new.

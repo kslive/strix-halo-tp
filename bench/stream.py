@@ -37,6 +37,9 @@ def request(model, family, task, budget=128):
         prompt, limit = P["test"][key], 256
     else:
         prompt, limit = spotcheck.prompts()[key], 1024 if thinking else 112
+    if family == "minimax":
+        limits = {"warm": 128, "tool": 768, "schema": 768, "calc": 1024, "caps": 512}
+        limit = limits.get(key, 1024 if key.startswith("spot_") else limit)
     body = dict(model=model, messages=[dict(role="user", content=prompt)], stream=True,
                 stream_options=dict(include_usage=True), max_tokens=limit, temperature=0)
     if key == "tool":
@@ -159,11 +162,19 @@ def main():
     parser.add_argument("--model", required=True, help="served model alias")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--family", choices=["qwen", "glm", "muse", "minimax"], required=True)
-    parser.add_argument("--suite", choices=["speed", "quality", "smoke"], default="speed")
-    parser.add_argument("--budget", type=int, default=128, help="MiniMax reasoning budget")
+    parser.add_argument("--suite", choices=["speed", "quality", "smoke", "budget"], default="speed")
+    parser.add_argument("--budget", type=int, help="MiniMax reasoning budget (speed uses 0, other suites default to 128)")
     parser.add_argument("--out", type=Path, required=True, help="new JSON Lines file")
     a = parser.parse_args()
-    if a.suite == "quality":
+    if a.budget is None:
+        a.budget = 0 if a.suite == "speed" else 128
+    if a.family == "minimax" and a.suite == "speed" and a.budget != 0:
+        parser.error("Use --budget 0 for the visible-only speed comparison")
+    if a.suite == "budget":
+        if a.family != "minimax" or a.budget < 0:
+            parser.error("Budget comparisons require --family minimax and a nonnegative budget")
+        tasks = ["calc", "tool", "schema"] + list(spotcheck.prompts())
+    elif a.suite == "quality":
         keys = list(spotcheck.prompts())
         tasks = keys + ["think_" + k for k in keys]
     elif a.suite == "smoke":
@@ -176,12 +187,17 @@ def main():
     with a.out.open("x", encoding="utf-8") as out:
         for name in ["warm"] + tasks:
             row = measure(a.port, name, request(a.model, a.family, name, a.budget))
+            if a.family == "minimax":
+                row["reasoning_budget"] = None if name.startswith("think_") else a.budget
             print(json.dumps(row), file=out, flush=True)
             print(name, row["tokens"], row["rate"], row.get("valid", ""), flush=True)
             if name != "warm":
                 rows.append(row)
     if a.suite == "speed":
         print(json.dumps(summary(rows), indent=2))
+    elif a.suite == "budget":
+        for label, group in (("controls", rows[:3]), ("strict", rows[3:])):
+            print(label, sum(r["valid"] for r in group), "/", len(group))
     else:
         for mode in ("standard", "thinking"):
             group = [r for r in rows if r["task"].startswith("think_") == (mode == "thinking")]

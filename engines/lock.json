@@ -6,6 +6,14 @@
     "sha256": "31cb00c32d77927c5d7ae173dbdcd36ff304b805b5e36f31beb3f0bcb03696cb",
     "license": "MIT"
   },
+  "gufo-rx4": {
+    "upstream": "https://github.com/gufo-org/gufo.git",
+    "commit": "b69ed7ec661604c1f813e79c78694ef02f7a9810",
+    "patch": "engines/gufo/rx4.patch",
+    "sha256": "e5f1e0c4b5ece51875429668af70fd20aa975c7283a0e3798143c5ad4981784c",
+    "license": "MIT",
+    "base": "gufo"
+  },
   "muse": {
     "upstream": "https://github.com/franzmoca/muse-glimmer-gufo-extension.git",
     "commit": "8c06dd01e9e1ddb32d46a93226816c7f84cbfc2d",

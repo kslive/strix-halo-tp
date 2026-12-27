@@ -1,5 +1,5 @@
 {
-  "engine": "gufo",
+  "engine": "gufo-rx4",
   "family": "qwen",
   "alias": "qwen38-flash-next-q4",
   "processes": {

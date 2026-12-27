@@ -16,6 +16,7 @@ Routed experts account for most of this model’s weight traffic. The preparatio
 
 | Part of the engine | Implementation |
 | :-- | :-- |
+| [Four receive windows](../../engines/gufo/rx4.patch#L19) | This profile uses the RX4 transport on **both** ranks. It can post a receive one operation earlier after checking completion. Build `gufo-rx4` separately. |
 | [Native expert path](../../engines/gufo/engine.patch#L5893) | Dispatch the routed down projection through the Q2_0 kernel. The paired gate and up projections have their own launch. |
 | [Format checks](../../engines/gufo/engine.patch#L6162) | The loader recognizes the Q2_0 expert triplet. Its packed layout stays intact. |
 | [Overlap](../../engines/gufo/engine.patch#L5697) | `GUFO_MS_TP_OVERLAP=1` selects the same decode schedule on both ranks. |
@@ -44,8 +45,8 @@ The downloaded GGUF alone is insufficient for this preset. Run the auxiliary con
 From the repository root, prepare each engine once per host. Skip the first lines for trees you already prepared. The [weight guide](../../docs/WEIGHTS.md) describes the additional conversion steps.
 
 ```sh
-python3 tools/prepare.py gufo muse llama-qwen
-bash tools/build.sh gufo
+python3 tools/prepare.py gufo-rx4 muse llama-qwen
+bash tools/build.sh gufo-rx4
 bash tools/build.sh llama-qwen
 ```
 

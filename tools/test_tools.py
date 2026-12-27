@@ -97,6 +97,23 @@ class TestRoles(unittest.TestCase):
         _, _, _, env = launch.resolve(config("qwen4-35b-a3b-uncensored", "rank1"))
         self.assertNotIn("GUFO_MS_TP_TOOL42", env)
 
+    def test_transport_builds(self):
+        for model in ["qwen4-35b-a3b", "qwen38-flash-next-q2", "qwen38-flash-next-q4",
+                      "qwen4-35b-a3b-uncensored", "qwen38-27b", "muse-glimmer-15-30b"]:
+            rx4 = model == "qwen4-35b-a3b" or model.startswith("qwen38-flash-next")
+            for role in ["rank0", "rank1"]:
+                _, _, argv, _ = launch.resolve(config(model, role))
+                self.assertEqual(Path(argv[0]).parent.name, "gufo-rx4" if rx4 else "gufo")
+
+    def test_experimental_width_is_opt_in(self):
+        args = config("qwen4-35b-a3b", "rank0")
+        self.assertNotIn("GUFO_MS_TP_TEST56", launch.resolve(args)[3])
+        args.experimental_width = 100
+        self.assertEqual(launch.resolve(args)[3]["GUFO_MS_TP_TEST56"], "100")
+        args.role = "rank1"
+        with self.assertRaises(ValueError):
+            launch.resolve(args)
+
     def test_wrong_role(self):
         with self.assertRaises(ValueError):
             launch.resolve(config("qwen35-397b-a17b", "rank1"))

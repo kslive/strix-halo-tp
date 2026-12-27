@@ -107,9 +107,17 @@ def resolve(args):
         binary = build / runtime / "bin" / executable
         mapping.update(nic=args.nic, paths=endpoints(args.nic, args.local, args.peer))
     else:
-        binary = build / ("laguna" if runtime == "laguna" else "gufo") / "gufo"
+        if runtime not in ("laguna", "gufo", "muse", "gufo-rx4"):
+            raise ValueError("unrecognized engine")
+        binary = build / ("gufo" if runtime == "muse" else runtime) / "gufo"
     argv = [str(binary)] + [item.format_map(mapping) for item in role["args"]]
     env = {k: v.format_map(mapping) for k, v in role["env"].items()}
+    width = getattr(args, "experimental_width", None)
+    if width is not None:
+        if (args.role != "rank0" or args.model not in
+                ("qwen4-35b-a3b", "qwen4-35b-a3b-uncensored") or width not in (100, 180)):
+            raise ValueError("the experimental width policy is for Qwen4 35B rank 0 only")
+        env["GUFO_MS_TP_TEST56"] = str(width)
     env["LD_LIBRARY_PATH"] = os.pathsep.join([str(binary.parent), str(build), str(args.rocm.expanduser().resolve() / "lib")])
     return root, runtime, argv, env
 
@@ -118,6 +126,11 @@ def preflight(root, runtime, args, argv):
     private(root, directory=True)
     if not os.access(argv[0], os.X_OK) or not Path(argv[0]).is_file():
         raise ValueError(f"build the executable first: {argv[0]}")
+    if args.experimental_width is not None:
+        import mmap
+        with Path(argv[0]).open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
+            if image.find(b"GUFO_MS_TP_TEST56") < 0:
+                raise ValueError("apply experiments/gufo-width/width.patch and rebuild first")
     for _, path, item in weights.entries(args.model, root):
         if not path.is_file() or path.stat().st_size != item["size"]:
             raise ValueError(f"run weights.py verify on this node, missing or wrong size: {path.name}")
@@ -156,6 +169,8 @@ def main():
     parser.add_argument("--local", help="this host's link-local IPv6 address")
     parser.add_argument("--peer", help="other host's link-local IPv6 address")
     parser.add_argument("--sockets", type=Path, help="private GLM socket directory on this machine")
+    parser.add_argument("--experimental-width", choices=[100, 180], type=int,
+                        help="Qwen4 rank 0 only, requires the optional width patch")
     parser.add_argument("--run", action="store_true", help="execute instead of printing the launch plan")
     args = parser.parse_args()
     os.umask(0o077)
