@@ -43,6 +43,12 @@ The GPU kernels and the fast communication path are compiled. Python prepares mo
 
 </details>
 
+### DeepSeek V4.1 Flash 1214
+
+[![Code and prose rates on two GPUs, with a separate comparison of startup times](assets/deepseek-1214.svg)](models/deepseek-v41-flash/)
+
+[DeepSeek 1214](models/deepseek-v41-flash/) reached **57.75 tok/s on code**, **35.12 on prose** and **41.65 overall** across twenty 320-token responses. Median speed was 38.98 tok/s. All runs used both stations. A [C++ loader change](experiments/deepseek-load/) cut mean startup from 158.80 to 67.70 s. [Raw timings](models/deepseek-v41-flash/speed.json) · [Rust reproduction tools](native/) · [Both ranks](models/deepseek-v41-flash/preset.json)
+
 ### Which draft was faster for MiniMax?
 
 The main table uses the [latest DSpark repeat](models/minimax-m31-flash/) at **16.96 tok/s**. The first run below measured **16.82** with the same settings. The 20 timed responses matched across runs.[See which weights contribute to each step](models/minimax-m31-flash/#why-decode-is-still-expensive).
@@ -89,7 +95,7 @@ The first link opens a model recipe. The middle column jumps to the implementati
 
 [MiniMax verification graphs](experiments/minimax-graphs/) · Reusing graphs raised pooled speed by **23.16%** at the same confidence cutoff. A fixed proposal limit of two still won the test.
 
-[DeepSeek V4.1 Flash](models/deepseek-v41-flash/) has a pinned weight manifest. No speed claim yet.
+[DeepSeek 1214 · selective weight loading](experiments/deepseek-load/) · Both ranks skipped the peer’s data on 46,080 expert ranges each. Startup reads fell from about 396 to 205 GB across the two hosts.
 
 [Qwen4 verifier experiment](experiments/gufo-width/) · See why a faster median can still mean more time to generate all 6,400 tokens. The [Uncensored repeat](experiments/gufo-width/#uncensored-repeat) shrank the apparent gain from 1.58% to **0.13%**. Eight runs and the patch are included.
 
@@ -106,6 +112,8 @@ The first link opens a model recipe. The middle column jumps to the implementati
 [Qwen4 prefetch](experiments/gufo-prefetch/) · Six side-stream variants matched the control on 234 requests. The best pooled result was only 0.10% above the original.
 
 [397B Vulkan experiments](experiments/iq3-s/) · Seven IQ3_S kernel variations passed the bitwise checks. The timing runs explain why the reference kernel stayed in use.
+
+[Qwen4 35B · C++ and Rust in the RDMA loop](experiments/rdma-ready/) · 125.84 and 123.95 tok/s, with controls at 123.68 and 124.84. Eight runs including the controls. All 160 timed outputs matched.
 
 ### Client runtime test
 

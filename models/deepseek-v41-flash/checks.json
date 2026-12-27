@@ -1,0 +1,395 @@
+{
+  "format": "UD-Q2_K_XL",
+  "context": 131072,
+  "spec": "dspark",
+  "modes": {
+    "direct": {
+      "limit": 112
+    },
+    "low": {
+      "limit": 1024
+    }
+  },
+  "checks": [
+    {
+      "task": "tool",
+      "valid": true,
+      "tokens": 57,
+      "finish": "tool_calls"
+    },
+    {
+      "task": "calc",
+      "valid": false,
+      "tokens": 17,
+      "finish": "stop"
+    },
+    {
+      "task": "schema",
+      "valid": true,
+      "tokens": 10,
+      "finish": "stop"
+    },
+    {
+      "task": "caps",
+      "valid": true,
+      "tokens": 11,
+      "finish": "stop"
+    },
+    {
+      "task": "think_calc",
+      "valid": true,
+      "tokens": 29,
+      "finish": "stop"
+    },
+    {
+      "task": "ctx_620",
+      "valid": true,
+      "tokens": 2,
+      "finish": "stop"
+    },
+    {
+      "task": "ctx_620",
+      "valid": true,
+      "tokens": 2,
+      "finish": "stop"
+    }
+  ],
+  "items": [
+    {
+      "task": "spot_01",
+      "valid": false,
+      "tokens": 1,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_02",
+      "valid": true,
+      "tokens": 1,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_03",
+      "valid": true,
+      "tokens": 2,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_04",
+      "valid": false,
+      "tokens": 1,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_05",
+      "valid": false,
+      "tokens": 1,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_06",
+      "valid": true,
+      "tokens": 1,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_07",
+      "valid": false,
+      "tokens": 1,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_08",
+      "valid": true,
+      "tokens": 3,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_09",
+      "valid": true,
+      "tokens": 2,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_10",
+      "valid": true,
+      "tokens": 1,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_11",
+      "valid": true,
+      "tokens": 4,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_12",
+      "valid": false,
+      "tokens": 1,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_13",
+      "valid": true,
+      "tokens": 1,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_14",
+      "valid": false,
+      "tokens": 1,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_15",
+      "valid": false,
+      "tokens": 1,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_16",
+      "valid": true,
+      "tokens": 1,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_17",
+      "valid": false,
+      "tokens": 1,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_18",
+      "valid": false,
+      "tokens": 2,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_19",
+      "valid": true,
+      "tokens": 13,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_20",
+      "valid": true,
+      "tokens": 6,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_21",
+      "valid": true,
+      "tokens": 11,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_22",
+      "valid": true,
+      "tokens": 6,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_23",
+      "valid": true,
+      "tokens": 2,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "spot_24",
+      "valid": true,
+      "tokens": 7,
+      "finish": "stop",
+      "reason_chars": 0
+    },
+    {
+      "task": "think_spot_01",
+      "valid": true,
+      "tokens": 25,
+      "finish": "stop",
+      "reason_chars": 60
+    },
+    {
+      "task": "think_spot_02",
+      "valid": true,
+      "tokens": 35,
+      "finish": "stop",
+      "reason_chars": 109
+    },
+    {
+      "task": "think_spot_03",
+      "valid": true,
+      "tokens": 35,
+      "finish": "stop",
+      "reason_chars": 83
+    },
+    {
+      "task": "think_spot_04",
+      "valid": true,
+      "tokens": 47,
+      "finish": "stop",
+      "reason_chars": 157
+    },
+    {
+      "task": "think_spot_05",
+      "valid": true,
+      "tokens": 59,
+      "finish": "stop",
+      "reason_chars": 174
+    },
+    {
+      "task": "think_spot_06",
+      "valid": true,
+      "tokens": 38,
+      "finish": "stop",
+      "reason_chars": 116
+    },
+    {
+      "task": "think_spot_07",
+      "valid": true,
+      "tokens": 40,
+      "finish": "stop",
+      "reason_chars": 135
+    },
+    {
+      "task": "think_spot_08",
+      "valid": true,
+      "tokens": 50,
+      "finish": "stop",
+      "reason_chars": 136
+    },
+    {
+      "task": "think_spot_09",
+      "valid": true,
+      "tokens": 118,
+      "finish": "stop",
+      "reason_chars": 372
+    },
+    {
+      "task": "think_spot_10",
+      "valid": true,
+      "tokens": 43,
+      "finish": "stop",
+      "reason_chars": 108
+    },
+    {
+      "task": "think_spot_11",
+      "valid": true,
+      "tokens": 161,
+      "finish": "stop",
+      "reason_chars": 470
+    },
+    {
+      "task": "think_spot_12",
+      "valid": true,
+      "tokens": 79,
+      "finish": "stop",
+      "reason_chars": 223
+    },
+    {
+      "task": "think_spot_13",
+      "valid": true,
+      "tokens": 76,
+      "finish": "stop",
+      "reason_chars": 178
+    },
+    {
+      "task": "think_spot_14",
+      "valid": true,
+      "tokens": 72,
+      "finish": "stop",
+      "reason_chars": 198
+    },
+    {
+      "task": "think_spot_15",
+      "valid": true,
+      "tokens": 71,
+      "finish": "stop",
+      "reason_chars": 135
+    },
+    {
+      "task": "think_spot_16",
+      "valid": true,
+      "tokens": 65,
+      "finish": "stop",
+      "reason_chars": 152
+    },
+    {
+      "task": "think_spot_17",
+      "valid": true,
+      "tokens": 30,
+      "finish": "stop",
+      "reason_chars": 108
+    },
+    {
+      "task": "think_spot_18",
+      "valid": true,
+      "tokens": 84,
+      "finish": "stop",
+      "reason_chars": 173
+    },
+    {
+      "task": "think_spot_19",
+      "valid": true,
+      "tokens": 94,
+      "finish": "stop",
+      "reason_chars": 240
+    },
+    {
+      "task": "think_spot_20",
+      "valid": true,
+      "tokens": 64,
+      "finish": "stop",
+      "reason_chars": 183
+    },
+    {
+      "task": "think_spot_21",
+      "valid": true,
+      "tokens": 63,
+      "finish": "stop",
+      "reason_chars": 184
+    },
+    {
+      "task": "think_spot_22",
+      "valid": true,
+      "tokens": 116,
+      "finish": "stop",
+      "reason_chars": 287
+    },
+    {
+      "task": "think_spot_23",
+      "valid": true,
+      "tokens": 47,
+      "finish": "stop",
+      "reason_chars": 152
+    },
+    {
+      "task": "think_spot_24",
+      "valid": true,
+      "tokens": 69,
+      "finish": "stop",
+      "reason_chars": 181
+    }
+  ]
+}

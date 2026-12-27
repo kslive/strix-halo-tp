@@ -1,0 +1,274 @@
+{
+  "name": "DeepSeek V4.1 Flash 1214",
+  "format": "UD-Q2_K_XL",
+  "nodes": 2,
+  "temperature": 0,
+  "thinking": false,
+  "matched_against": "target-only, or a previous bit-matching run",
+  "runs": [
+    {
+      "label": "Target only",
+      "spec": "off",
+      "context": 32768,
+      "match": [
+        7,
+        7,
+        7
+      ],
+      "load_seconds": 313.28,
+      "pooled": 25.331,
+      "speed": [
+        {
+          "task": "py_cache",
+          "prompt": 39,
+          "first": 0.24909,
+          "last": 5.24195,
+          "tokens": 128,
+          "rate": 25.43629,
+          "seconds": 5.35728,
+          "same": true
+        },
+        {
+          "task": "ru_weather",
+          "prompt": 57,
+          "first": 0.29816,
+          "last": 5.33271,
+          "tokens": 128,
+          "rate": 25.22567,
+          "seconds": 5.37066,
+          "same": true
+        }
+      ],
+      "checks": [
+        {
+          "task": "warm",
+          "tokens": 1,
+          "same": true,
+          "valid": true
+        },
+        {
+          "task": "calc",
+          "tokens": 17,
+          "same": true,
+          "valid": false
+        },
+        {
+          "task": "tool",
+          "tokens": 57,
+          "same": true,
+          "valid": true
+        },
+        {
+          "task": "schema",
+          "tokens": 10,
+          "same": true,
+          "valid": true
+        },
+        {
+          "task": "caps",
+          "tokens": 11,
+          "same": true,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "label": "DSpark trace",
+      "spec": "dspark",
+      "context": 32768,
+      "match": [
+        7,
+        7,
+        7
+      ],
+      "load_seconds": 190.23,
+      "pooled": 45.191,
+      "speed": [
+        {
+          "task": "py_cache",
+          "prompt": 39,
+          "first": 0.23815,
+          "last": 2.30214,
+          "tokens": 128,
+          "rate": 61.53148,
+          "seconds": 2.30286,
+          "same": true
+        },
+        {
+          "task": "ru_weather",
+          "prompt": 57,
+          "first": 0.27089,
+          "last": 3.82743,
+          "tokens": 128,
+          "rate": 35.70886,
+          "seconds": 3.82841,
+          "same": true
+        }
+      ],
+      "checks": [
+        {
+          "task": "warm",
+          "tokens": 1,
+          "same": true,
+          "valid": true
+        },
+        {
+          "task": "calc",
+          "tokens": 17,
+          "same": true,
+          "valid": false
+        },
+        {
+          "task": "tool",
+          "tokens": 57,
+          "same": true,
+          "valid": true
+        },
+        {
+          "task": "schema",
+          "tokens": 10,
+          "same": true,
+          "valid": true
+        },
+        {
+          "task": "caps",
+          "tokens": 11,
+          "same": true,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "label": "DSpark control",
+      "spec": "dspark",
+      "context": 32768,
+      "match": [
+        7,
+        7,
+        7
+      ],
+      "load_seconds": 129.093,
+      "pooled": 46.825,
+      "speed": [
+        {
+          "task": "py_cache",
+          "prompt": 39,
+          "first": 0.23991,
+          "last": 2.17503,
+          "tokens": 128,
+          "rate": 65.62904,
+          "seconds": 2.17564,
+          "same": true
+        },
+        {
+          "task": "ru_weather",
+          "prompt": 57,
+          "first": 0.27499,
+          "last": 3.76432,
+          "tokens": 128,
+          "rate": 36.39664,
+          "seconds": 3.76536,
+          "same": true
+        }
+      ],
+      "checks": [
+        {
+          "task": "warm",
+          "tokens": 1,
+          "same": true,
+          "valid": true
+        },
+        {
+          "task": "calc",
+          "tokens": 17,
+          "same": true,
+          "valid": false
+        },
+        {
+          "task": "tool",
+          "tokens": 57,
+          "same": true,
+          "valid": true
+        },
+        {
+          "task": "schema",
+          "tokens": 10,
+          "same": true,
+          "valid": true
+        },
+        {
+          "task": "caps",
+          "tokens": 11,
+          "same": true,
+          "valid": true
+        }
+      ]
+    },
+    {
+      "label": "DSpark sliced",
+      "spec": "dspark",
+      "context": 32768,
+      "match": [
+        7,
+        7,
+        7
+      ],
+      "load_seconds": 61.152,
+      "pooled": 46.552,
+      "speed": [
+        {
+          "task": "py_cache",
+          "prompt": 39,
+          "first": 0.23697,
+          "last": 2.15855,
+          "tokens": 128,
+          "rate": 66.0915,
+          "seconds": 2.15912,
+          "same": true
+        },
+        {
+          "task": "ru_weather",
+          "prompt": 57,
+          "first": 0.27045,
+          "last": 3.80516,
+          "tokens": 128,
+          "rate": 35.9294,
+          "seconds": 3.80597,
+          "same": true
+        }
+      ],
+      "checks": [
+        {
+          "task": "warm",
+          "tokens": 1,
+          "same": true,
+          "valid": true
+        },
+        {
+          "task": "calc",
+          "tokens": 17,
+          "same": true,
+          "valid": false
+        },
+        {
+          "task": "tool",
+          "tokens": 57,
+          "same": true,
+          "valid": true
+        },
+        {
+          "task": "schema",
+          "tokens": 10,
+          "same": true,
+          "valid": true
+        },
+        {
+          "task": "caps",
+          "tokens": 11,
+          "same": true,
+          "valid": true
+        }
+      ]
+    }
+  ]
+}

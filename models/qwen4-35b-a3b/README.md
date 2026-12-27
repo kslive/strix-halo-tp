@@ -105,3 +105,7 @@ Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup an
 ```sh
 python3 bench/stream.py --model qwen4-35b-a3b --family qwen --port 8080 --suite speed --out qwen4-35b-a3b.jsonl
 ```
+
+## Polling the peer's ready flag
+
+[The RDMA experiment](../../experiments/rdma-ready/) compares acquire probes in C++ and Rust, clock reads and CPU yields. Mode 1 reached 125.84 tok/s and the Rust variant reached 123.95 tok/s. The two controls measured 123.68 and 124.84 tok/s. The table above keeps the deployed build until a repeat shows a durable improvement.

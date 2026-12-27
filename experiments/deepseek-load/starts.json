@@ -1,0 +1,190 @@
+[
+  {
+    "trial": 1,
+    "sliced": false,
+    "draft_rank": 1,
+    "ready_s": 129.093,
+    "upload_s": [
+      43.359,
+      122.864
+    ],
+    "sampled_read_gb": [
+      195.38,
+      200.3
+    ],
+    "rows": [
+      null,
+      null
+    ],
+    "checks": [
+      7,
+      7,
+      7
+    ],
+    "pooled": 46.825,
+    "speed": [
+      {
+        "task": "py_cache",
+        "first": 0.23991,
+        "last": 2.17503,
+        "same": true,
+        "tokens": 128,
+        "rate": 65.62904
+      },
+      {
+        "task": "ru_weather",
+        "first": 0.27499,
+        "last": 3.76432,
+        "same": true,
+        "tokens": 128,
+        "rate": 36.39664
+      }
+    ]
+  },
+  {
+    "trial": 2,
+    "sliced": true,
+    "draft_rank": 1,
+    "ready_s": 61.152,
+    "upload_s": [
+      23.475,
+      54.816
+    ],
+    "sampled_read_gb": [
+      99.94,
+      104.86
+    ],
+    "rows": [
+      [
+        46080,
+        191138365440,
+        95757533184,
+        0
+      ],
+      [
+        46080,
+        191138365440,
+        95758319616,
+        0
+      ]
+    ],
+    "checks": [
+      7,
+      7,
+      7
+    ],
+    "pooled": 46.552,
+    "speed": [
+      {
+        "task": "py_cache",
+        "first": 0.23697,
+        "last": 2.15855,
+        "same": true,
+        "tokens": 128,
+        "rate": 66.0915
+      },
+      {
+        "task": "ru_weather",
+        "first": 0.27045,
+        "last": 3.80516,
+        "same": true,
+        "tokens": 128,
+        "rate": 35.9294
+      }
+    ]
+  },
+  {
+    "trial": 3,
+    "sliced": true,
+    "draft_rank": 1,
+    "ready_s": 74.251,
+    "upload_s": [
+      23.467,
+      68.144
+    ],
+    "sampled_read_gb": [
+      99.95,
+      104.86
+    ],
+    "rows": [
+      [
+        46080,
+        191138365440,
+        95757533184,
+        0
+      ],
+      [
+        46080,
+        191138365440,
+        95758319616,
+        0
+      ]
+    ],
+    "checks": [
+      7,
+      7,
+      7
+    ],
+    "pooled": 48.008,
+    "speed": [
+      {
+        "task": "py_cache",
+        "first": 0.23616,
+        "last": 2.18012,
+        "same": true,
+        "tokens": 128,
+        "rate": 65.33055
+      },
+      {
+        "task": "ru_weather",
+        "first": 0.28536,
+        "last": 3.63221,
+        "same": true,
+        "tokens": 128,
+        "rate": 37.94616
+      }
+    ]
+  },
+  {
+    "trial": 4,
+    "sliced": false,
+    "draft_rank": 0,
+    "ready_s": 188.516,
+    "upload_s": [
+      43.279,
+      186.31
+    ],
+    "sampled_read_gb": [
+      200.3,
+      195.38
+    ],
+    "rows": [
+      null,
+      null
+    ],
+    "checks": [
+      7,
+      7,
+      7
+    ],
+    "pooled": 48.594,
+    "speed": [
+      {
+        "task": "py_cache",
+        "first": 0.23696,
+        "last": 2.16254,
+        "same": true,
+        "tokens": 128,
+        "rate": 65.95421
+      },
+      {
+        "task": "ru_weather",
+        "first": 0.27479,
+        "last": 3.57614,
+        "same": true,
+        "tokens": 128,
+        "rate": 38.46919
+      }
+    ]
+  }
+]

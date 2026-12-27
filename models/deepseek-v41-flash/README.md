@@ -1,9 +1,65 @@
 # DeepSeek V4.1 Flash 1214 · UD-Q2_K_XL
 
-[All models](../../README.md) · [Weight manifest](weights.json) · [Gufo changes](../../engines/gufo/engine.patch)
+[Results](../../README.md) · [Weights](weights.json) · [Settings](preset.json) · [C++ loader](../../experiments/deepseek-load/) · [Raw speed data](speed.json) · [Quality checks](checks.json)
 
-**Preparation only.** No inference speed or single-system gain has been measured for this checkpoint yet. The Gufo build includes the DeepSeek extension. This does not establish that the full checkpoint fits.
+![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214.svg)
 
-The [manifest](weights.json) lists seven target shards, the DSpark draft and the optional vision projection. Model and draft have different upstream publishers. Keep their source revisions separate.
+**Code sustained 57.75 tok/s.** Seven of eight code responses broke 50 tok/s. All twelve prose responses stayed below that mark. Averaging the three bars would give a misleading number, so each overall rate uses the measured decode time for every prompt.
 
-The first required checks are matching weights on both machines, a successful load with memory headroom, visible output and short exact-match checks. A row in the main chart also requires a complete fixed-length speed series.
+## One user, two GPUs
+
+Two 128 GB Ryzen AI Max+ 395 hosts, one Radeon 8060S per host, Gufo HIP tensor parallelism, RDMA and a DSpark draft. Both ranks had the same seven model shards. The [manifest](weights.json) pins the separate draft and optional vision projection. All nine local files were verified on each host, 340,688,805,085 bytes per copy. The text test made no vision requests. There is no single-host speed baseline for this checkpoint.
+
+| 131,072 context · thinking off | Requests | Output tokens | Pooled tok/s | Range | ≥50 tok/s |
+| :-- | --: | --: | --: | --: | --: |
+| Python, TypeScript, Go and Rust | 8 | 2,560 | **57.75** | 49.68–66.92 | 7 |
+| English prose | 8 | 2,560 | 33.88 | 29.79–39.21 | 0 |
+| Russian prose | 4 | 1,280 | 37.89 | 35.64–39.76 | 0 |
+| **All** | **20** | **6,400** | **41.65** | **29.79–66.92** | **7** |
+
+Median request speed was **38.98 tok/s**. Median time to the first token was **258 ms** with the engine already loaded. The first ten prompts produced 41.46 tok/s and the reverse pass produced 41.84 tok/s. Every response reached 320 tokens, all with temperature zero. There was no simultaneous client. The 131,072 setting is allocated context. These speed tests used short inputs.
+
+## What made it faster?
+
+| Change | Baseline | With change | Comparison |
+| :-- | --: | --: | :-- |
+| DSpark · Python code | 25.44 tok/s | **61.53 tok/s** | Same 128-token answer |
+| DSpark · Russian weather text | 25.23 tok/s | **35.71 tok/s** | Same 128-token answer |
+| DSpark · both combined | 25.33 tok/s | **45.19 tok/s** | Two text streams, 254 token intervals |
+| [Read the local part of each expert row](../../experiments/deepseek-load/) | 158.80 s | **67.70 s** | Mean start to API readiness, two runs per mode |
+
+The [short pilot](pilot.json) used a 32,768 context. The first DSpark run included diagnostics. Both ranks used the same target and output limits as the target-only run. Visible answers, tool calls, output lengths and pass/fail results matched for all seven requests. The arithmetic reply included extra words in both configurations and failed the strict format check. The loader experiment measures a separate phase. Its benefit is quicker startup, especially on the second host. The short decode trials did not show a consistent additional gain from reading less data.
+
+## Exact checks
+
+| Six questions per group | Direct | Low effort |
+| :-- | --: | --: |
+| Arithmetic | 3 | 6 |
+| Russian instructions | 4 | 6 |
+| Predict code or SQL results | 2 | 6 |
+| Data extraction | 6 | 6 |
+| **Total** | **15 / 24** | **24 / 24** |
+| Output tokens including reasoning | 71 | 1,581 |
+
+The [questions and grader](../../bench/spotcheck.py) cover short, verifiable tasks. Direct replies had a 112-token budget and low-effort replies had 1,024 tokens. No answer hit either cap. Direct tool calling and schema tests passed. These checks do not establish parity with any hosted model or measure success editing a software repository.
+
+## Run it
+
+Build the [two experimental overlays](../../experiments/deepseek-load/#build) on top of the pinned Gufo RX4 tree. Follow [RUN](../../docs/RUN.md) for private control links, permissions and the shared 64-byte session file. Pick the actual RDMA rail on each machine. Use a private, absolute path for `ROOT`.
+
+~~~bash
+cargo build --manifest-path native/Cargo.toml --release --locked --bins
+BIN=$PWD/native/target/release
+MODEL=deepseek-v41-flash
+"$BIN/weights" plan "$MODEL" "$ROOT"
+# After fetching the pinned files on both machines
+"$BIN/weights" verify "$MODEL" "$ROOT"
+"$BIN/pair" "$MODEL" "$RANK" --root "$ROOT" --rail "$RAIL" \
+  --build "$PWD/build/deepseek" --context 131072 --read-slice 1 --run
+~~~
+
+Set `RANK=rank0` on A and `RANK=rank1` on B. Launch A first. Omit `--run` to print the command without starting an engine. The public alias is `deepseek-v41-flash` and the API listener is on loopback port 19561. The internal alias used for the measurements was normalized. The transport is explicitly RDMA. Check device windows on both ranks and the draft placement in the startup log.
+
+Use `--context 32768` for the pilot, add `--no-draft` on both ranks for the target-only control, and keep the draft enabled for the loader comparison. For the speed series use the ten fixed [prompts](../../bench/prompts.json) in the order stored in [speed.json](speed.json) after one warm-up. Send the task as a user message with `stream=true`, usage enabled, temperature 0 and `max_tokens=320`. Request `chat_template_kwargs.enable_thinking=true` and `reasoning_effort=low` for the thinking checks.
+
+Run `native/target/release/scores` to recompute the pooled and median speeds offline.
