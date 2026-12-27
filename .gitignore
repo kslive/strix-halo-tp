@@ -1,0 +1,15 @@
+/work/
+/build/
+/out/
+/weights/
+__pycache__/
+*.py[cod]
+*.so*
+*.o
+*.log
+*.pem
+*.key
+*.gguf
+*.safetensors
+.env*
+.DS_Store

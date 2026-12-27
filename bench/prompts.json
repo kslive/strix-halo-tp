@@ -1,0 +1,45 @@
+{
+  "fixed": {
+    "py_cache": "Implement a generic Python LRU cache with a thread-safe get, put and delete API, TTL support and unit tests. Use type hints. Return just the Python module.",
+    "en_sky": "Explain why the sky is blue in daylight and why sunsets are red. Write a coherent essay in English with at least 600 words, no title or lists.",
+    "ts_queue": "Write a complete TypeScript implementation of a concurrency-limited async task queue with cancellation, retries, and typed results. Include a short example and tests. Output code only.",
+    "en_shop": "Write a literary short story in English, at least 650 words, about a retired cartographer returning to the corner bookshop of her childhood. Show the setting through action. No headings.",
+    "ru_rail": "Напиши статью на 600 слов о том, как организовано движение поездов по однопутной железной дороге. Добавь конкретный пример расписания. Пиши связным текстом без заголовков.",
+    "go_pool": "Write production Go code for a bounded worker pool that accepts jobs with a context, stops cleanly, preserves input order and propagates errors. Include table driven tests. Only output Go.",
+    "en_city": "Write a thoughtful essay in English (at least 600 words, no lists or subheadings) about the effects of remote work on cities and local businesses. Use specific examples.",
+    "rust_csv": "Implement a small CSV reader in Rust using only the standard library. Support quoted fields, doubled quotes, embedded line breaks, errors with line numbers, and tests. Return a complete source file with no explanations.",
+    "en_clock": "Write a clear explanation in English of how an ordinary mechanical watch works, from the mainspring to the hands. Aim for 600 words in connected prose, no headings or bullets.",
+    "ru_weather": "Объясни русскоязычному читателю, как метеорологи составляют прогнозы погоды на три дня и почему они могут меняться. Дай практический пример. Напиши не менее 600 слов без списков."
+  },
+  "warm": "Reply with the single word OK.",
+  "test": {
+    "calc": "A box starts with 32 pieces. I use 9, then I add 3 packs of 7 pieces each. How many pieces are left? Reply with only the final integer.",
+    "tool": "Call check_stock exactly once to check item AX-381 in warehouse 7. Call the tool now without any other text.",
+    "caps": "Sort the keys R4, W5, R2, F6 in alphabetical order and return them separated by commas. Output only the keys.",
+    "schema": "Return only JSON without markdown. Set \"name\" to \"Mira\" and \"days\" to the number of days in February 2024."
+  },
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "check_stock",
+        "description": "Look up stock for one item at a warehouse.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "sku": {
+              "type": "string"
+            },
+            "warehouse": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sku",
+            "warehouse"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,3627 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 85e156a740a8eb56176e01fbd28a0d70d705908a..fdcfc2bfb2a094305259b8603e6672e6fdd8966f 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,3 +1,7 @@
++set(STRIX_LAG_LINK "" CACHE FILEPATH "Path to libms_lag_rd.so")
++if(NOT EXISTS "${STRIX_LAG_LINK}")
++  message(FATAL_ERROR "Build the GLM transport first and set STRIX_LAG_LINK")
++endif()
+ cmake_minimum_required(VERSION 3.21)
+ project(gufo LANGUAGES C CXX)
+ if (NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$")
+@@ -1062,3 +1066,7 @@ endif()
+ if (BUILD_TESTING)
+   include(cmake/Checks.cmake)
+ endif()
++
++target_sources(gufo PRIVATE src/models/glm53_flash/kernels/rocm/qk23.hip)
++target_include_directories(gufo PRIVATE "${CMAKE_SOURCE_DIR}")
++target_link_options(gufo PRIVATE "-Wl,--wrap=_ZN4gufo3hip26LaunchBatchedQuantGEMMFp32ENS_4core8GgmlTypeEPKvPKfPfmmmP12ihipStream_t")
+diff --git a/src/models/glm53_flash/CMakeLists.txt b/src/models/glm53_flash/CMakeLists.txt
+index 41f660ee14c358f3b327c262417b163c4293580b..1b48ccb611f45fd25482b6ca58e5dfbbeee3bebb 100644
+--- a/src/models/glm53_flash/CMakeLists.txt
++++ b/src/models/glm53_flash/CMakeLists.txt
+@@ -20,6 +20,7 @@ if(ENGINE_ENABLE_HIP)
+   # Decode matvec over the vendored DS4 mmvq tier (covers Q6_K, Q8_0, IQ2_XXS
+   # and IQ2_S). Same dialect and feature macros as the tier it links.
+   add_library(gufo_glm53_flash_rocm STATIC kernels/rocm/matvec.hip.cpp
++    kernels/rocm/ms_lag_slice.hip.cpp
+     kernels/rocm/mhc.hip.cpp
+     kernels/rocm/kda.hip.cpp
+     kernels/rocm/dsa.hip.cpp
+@@ -28,6 +29,7 @@ if(ENGINE_ENABLE_HIP)
+     kernels/rocm/router.hip.cpp
+     kernels/rocm/embed.hip.cpp)
+   set_source_files_properties(kernels/rocm/matvec.hip.cpp
++    kernels/rocm/ms_lag_slice.hip.cpp
+     kernels/rocm/mhc.hip.cpp
+     kernels/rocm/kda.hip.cpp
+     kernels/rocm/dsa.hip.cpp
+@@ -58,5 +60,5 @@ if(ENGINE_ENABLE_HIP)
+     ${CMAKE_SOURCE_DIR})
+   target_link_libraries(gufo_glm53_flash_engine PUBLIC
+     gufo_glm53_flash_rocm gufo_qwen38_flash_next gufo_core hip::host
+-    roc::hipblas)
++    roc::hipblas "${STRIX_LAG_LINK}")
+ endif()
+diff --git a/src/models/glm53_flash/engine.cpp b/src/models/glm53_flash/engine.cpp
+index 028f6b51f1763470d4b67f406870d8b6f9c8a53d..13776720034f6ec00b0474513fd29d35454284b4 100644
+--- a/src/models/glm53_flash/engine.cpp
++++ b/src/models/glm53_flash/engine.cpp
+@@ -1,7 +1,11 @@
++#include "src/models/qwen/hip/ms_gl_draft.hpp"
+ #include "src/models/glm53_flash/engine.hpp"
+ 
+ #include <algorithm>
+ #include <array>
++#include <chrono>
++#include <cstdio>
++#include <cstdlib>
+ #include <cmath>
+ #include <cstring>
+ #include <limits>
+@@ -20,6 +24,40 @@ namespace qfn = qwen38_flash_next;
+ 
+ // Two 4096-row banks of the NPU pair path; larger chunks were slower.
+ constexpr std::uint32_t kPrefillChunk = 4096;
++using MsClock = std::chrono::steady_clock;
++static int MsDraftPlan() {
++  const char* text = std::getenv("GUFO_MS_GL_ADAPT");
++  if (!text) return 0;
++  for (int n : {50,65,75,90,120,150,180,210}) {
++    if (std::to_string(n) == text) return n;
++  }
++  throw std::invalid_argument("unsupported GLM speculation budget");
++}
++// A proposal only changes how many candidates the *target* examines.
++// Verification, rollback and the sampler see the unchanged prefix.
++static std::size_t MsChoosePrefix(int plan, std::span<const float> confidence) {
++  if (confidence.empty()) return 0;
++  double probability = 1.0, expected = 1.0, best_rate = 1.0;
++  std::size_t extent = 0;
++  for (const float v : confidence) {
++    if (!std::isfinite(v) || v < 0 || v > 1.00001F) return 1;
++  }
++  for (std::size_t i=0;i<confidence.size();++i) {
++    probability *= std::min<double>(1,confidence[i]);
++    if (plan < 100) {
++      if (probability * 100 < plan) break;
++      extent = i + 1;
++    } else {
++      expected += probability;
++      const double cost = 1.0 + (i + 1) * (plan / 1000.0);
++      if (expected > best_rate * cost) {
++        best_rate = expected / cost;
++        extent = i+1;
++      }
++    }
++  }
++  return std::max<std::size_t>(extent,1);
++}
+ // A history draft needs this many matching tokens; shorter matches are noise.
+ constexpr std::uint32_t kHistoryMinMatch = qfn::LookupIndex::kGram;
+ constexpr std::uint32_t kHistoryMinDraft = 2;
+@@ -28,6 +66,22 @@ constexpr std::uint32_t kHistoryMinDraft = 2;
+ constexpr float kPlainBelow = 0.8F;
+ constexpr std::uint32_t kProbeEvery = 6;
+ 
++// Only the draft scheduling policy differs. The target still verifies each
++// proposed token, performs the normal rollback, and supplies every sample.
++struct MsSchedule14 { int stride; unsigned max_tail; unsigned min_tail; };
++static MsSchedule14 MsSchedule() {
++  const char* text=std::getenv("GUFO_MS_GL_POLICY14");
++  if (!text)return {6,7,2};
++  const std::string v(text);
++  if (v=="all")return {1,7,2};
++  if (v=="cap")return {1,5,2};
++  if (v=="pace")return {2,5,2};
++  if (v=="probe")return {3,7,2};
++  if (v=="more")return {1,5,3};
++  if (v=="lean")return {1,4,2};
++  throw std::invalid_argument("unsupported GLM proposal setting");
++}
++
+ constexpr std::array<char, 8> kSnapshotMagic{'G', 'L', 'M', 'S',
+                                              'E', 'S', 'S', '1'};
+ 
+@@ -187,6 +241,7 @@ std::shared_ptr<Model> Model::Load(const std::string& model_path,
+       AssignError(error_msg, "draft limit exceeds the drafter's block size");
+       return nullptr;
+     }
++    if(hip::MsOpt20()&1) exec.ms_path20=options.dflash_model_path;
+     exec.dflash_layers = info.target_layers;
+     m->dflash_window_ = std::min(info.sliding_window, options.max_context);
+     exec.dflash_rows = m->dflash_window_;
+@@ -357,6 +412,18 @@ bool Session::DflashInject(std::uint32_t rows, std::string* error_msg) {
+   if (features == nullptr || exec.DflashRows() < rows) {
+     return true;
+   }
++  struct Guard20 {
++    hip::MsInject20 prev;
++    ~Guard20() { hip::ms_gl_inject20=prev; }
++  } guard{hip::ms_gl_inject20};
++  if((hip::MsOpt20()&1) && rows<=8) {
++    hip::ms_gl_inject20={&exec,session_.get(),
++      [](void* a,void* b,const void* weight,const float* input,float* output,
++         int n,hipStream_t stream) {
++        static_cast<rocm::Executor*>(a)->DraftFeatures20(
++          *static_cast<rocm::Executor::Session*>(b),weight,input,output,n,stream);
++      }};
++  }
+   if (!dflash_->executor->InjectTargetContextDevice(
+           features, exec.DflashPosition(), rows)) {
+     AssignError(error_msg, "drafter context injection failed");
+@@ -382,6 +449,7 @@ std::size_t Session::AllocatedBytes() const noexcept {
+ void Session::ResetDraftPolicy() {
+   accepted_ema_ = static_cast<float>(model_->options_.max_draft_tokens);
+   plain_steps_ = 0;
++  ms_tune16_ = MsTune16{};
+ }
+ 
+ void Session::SetCancellationCheck(std::function<bool()> check) {
+@@ -535,6 +603,48 @@ bool Session::DecodeImpl(std::size_t max_tokens,
+     return true;
+   }
+   const bool sampled = sampler.config().uses_random_sampling();
++  static const int ms_plan = MsDraftPlan();
++  static const bool ms_trace = std::getenv("GUFO_MS_TP_TIMING") != nullptr;
++  const auto ms_before = ms_trace ? MsClock::now() : MsClock::time_point{};
++  // Drafting can propose a shorter prefix even for a request with a
++  // reasoning budget. Only the original target sampler may commit a token.
++  static const bool ms_check = std::getenv("GUFO_MS_GL_VERIFY") != nullptr;
++  const auto& ms_config = sampler.config();
++  const bool ms_plain = !sampled && ms_config.temperature == 0.0F &&
++      !ms_config.penalties_enabled() && !ms_config.constraint;
++  const bool ms_confident = ms_plan > 0 && ms_plain && forced_width_ < 0 &&
++      DflashReady() && !model_->dflash_model_->GetDFlashConfig().is_v1;
++  if (ms_plan && (ms_trace || ms_check)) {
++    static thread_local unsigned previous = ~0U;
++    const unsigned flags = static_cast<unsigned>(ms_confident) |
++        (static_cast<unsigned>(ms_plain)<<1) |
++        (static_cast<unsigned>(ms_config.can_use_unmodified_argmax())<<2) |
++        (static_cast<unsigned>(!!ms_config.reasoning_budget)<<3) |
++        (static_cast<unsigned>(!!ms_config.constraint)<<4) |
++        (static_cast<unsigned>(ms_config.penalties_enabled())<<5) |
++        (static_cast<unsigned>(sampled)<<6) |
++        (static_cast<unsigned>(DflashReady())<<7) |
++        (static_cast<unsigned>(forced_width_>=0)<<8);
++    if (previous != flags) {
++      std::fprintf(stderr,"MS_GL_POLICY %d %u\n",ms_plan,flags);
++      previous = flags;
++    }
++  }
++  static const auto tuning=MsSchedule();
++  // Preserve user-controlled width, stochastic sampling, grammars and penalties.
++  const bool ms_auto=ms_plain && !ms_plan && forced_width_<0 &&
++        std::getenv("GUFO_MS_GL_POLICY14");
++  static const unsigned ms_policy16=[]()->unsigned {
++    const char* p=std::getenv("GUFO_MS_GL_TUNE16");
++    if(!p) return 0u;
++    if(*p>='1' && *p<='3' && p[1]=='\0') return static_cast<unsigned>(*p-'0');
++    throw std::invalid_argument("unsupported GLM proposal selector");
++  }();
++  const bool ms_tune=ms_auto && ms_policy16 && DflashReady() &&
++        !model_->dflash_model_->GetDFlashConfig().is_v1;
++  unsigned ms_default16=0;
++  const auto stride=ms_auto?static_cast<unsigned>(tuning.stride):kProbeEvery;
++  std::vector<float> ms_confidence;
+   const auto base = static_cast<std::uint32_t>(tokens_.size());
+   std::vector<std::int32_t> chain{anchor};
+   std::vector<qfn::MtpProposal> proposals;
+@@ -560,14 +670,23 @@ bool Session::DecodeImpl(std::size_t max_tokens,
+     } else if (DflashReady() && cap > 1 &&
+                (forced ? forced_width_ > 0
+                        : accepted_ema_ >= kPlainBelow ||
+-                             ++plain_steps_ % kProbeEvery == 0)) {
+-      const auto wanted =
++                             ++plain_steps_ % stride == 0)) {
++      auto wanted =
++          ms_confident ? static_cast<std::uint32_t>(cap - 1) :
+           forced ? std::min<std::uint32_t>(
+                        static_cast<std::uint32_t>(forced_width_),
+                        static_cast<std::uint32_t>(cap - 1))
+                  : std::clamp<std::uint32_t>(
+                        static_cast<std::uint32_t>(std::ceil(accepted_ema_)) + 1,
+-                       2, static_cast<std::uint32_t>(cap - 1));
++                       cap > 2 ? 2U : 1U, static_cast<std::uint32_t>(cap - 1));
++      if(ms_auto) {
++        const auto room=std::min(tuning.max_tail,static_cast<unsigned>(cap-1));
++        wanted=std::clamp(wanted,std::min(room,tuning.min_tail),room);
++      }
++      if(ms_tune) {
++        ms_default16=wanted;
++        wanted=std::min<unsigned>(tuning.max_tail,static_cast<unsigned>(cap-1));
++      }
+       const auto selector =
+           model_->dflash_model_->GetDFlashConfig().selector_top_k;
+       std::uint64_t draft_rng = 0;
+@@ -582,9 +701,22 @@ bool Session::DecodeImpl(std::size_t max_tokens,
+         }
+       }
+       try {
++        static const bool ms_joint=std::getenv("GUFO_MS_GL_DRAFT")!=nullptr;
++        struct Clear {
++          hip::MsGlHead prior;
++          ~Clear(){hip::ms_gl_head=prior;}
++        } clear{hip::ms_gl_head};
++        if(ms_joint) hip::ms_gl_head={&exec,session_.get(),
++          [](void* a,void* b,const void* weight,const float* input,float* logits,
++             float* scores,unsigned* ids,int rows,hipStream_t stream) {
++            static_cast<rocm::Executor*>(a)->DraftScores(
++                 *static_cast<rocm::Executor::Session*>(b),weight,input,
++                 logits,scores,ids,rows,stream);
++          }};
+         drafted = dflash_->executor->ForwardBlock(
+             anchor, base, wanted, sampled ? sampler.config().temperature : 0.0F,
+-            uniforms, nullptr, sampled ? &candidate_ids : nullptr,
++            uniforms, (ms_confident||ms_tune) ? &ms_confidence : nullptr,
++            sampled ? &candidate_ids : nullptr,
+             sampled ? &candidate_probabilities : nullptr);
+       } catch (const std::exception&) {
+         drafted.clear();
+@@ -608,6 +740,14 @@ bool Session::DecodeImpl(std::size_t max_tokens,
+           }
+         }
+       }
++      if (complete && ms_confident && ms_confidence.size() == drafted.size())
++        drafted.resize(MsChoosePrefix(ms_plan, ms_confidence));
++      if(complete && ms_tune) {
++        const auto n=ms_confidence.size()==drafted.size()
++           ?ms_tune16_.Select(ms_confidence,ms_default16,ms_policy16)
++           :std::min<std::size_t>(ms_default16,drafted.size());
++        drafted.resize(n);
++      }
+       if (complete) {
+         for (const auto token : drafted) {
+           chain.push_back(static_cast<std::int32_t>(token));
+@@ -618,6 +758,11 @@ bool Session::DecodeImpl(std::size_t max_tokens,
+     }
+   }
+ 
++  if(ms_trace && ms_auto) {
++    std::fprintf(stderr,"MS_FLOW14 %u %u %u %u %u\n",stride,tuning.max_tail,
++       tuning.min_tail,unsigned(accepted_ema_<kPlainBelow),unsigned(drafted_by_model));
++  }
++  const auto ms_proposed = ms_trace ? MsClock::now() : MsClock::time_point{};
+   const auto k = static_cast<std::uint32_t>(chain.size());
+   const auto vocab = model_->VocabSize();
+   const bool speculative = k > 1;
+@@ -637,22 +782,51 @@ bool Session::DecodeImpl(std::size_t max_tokens,
+     return false;
+   }
+ 
++  const auto ms_forward = ms_trace ? MsClock::now() : MsClock::time_point{};
+   sampler.Accept(static_cast<sampling::TokenId>(anchor));
+   std::uint32_t keep = 1;
+   std::optional<std::int32_t> correction;
+   if (speculative) {
+     std::vector<std::int32_t> greedy;
+-    if (gpu_greedy) {
+-      greedy = exec.ArgmaxRows(k);
+-    } else {
++    // CanSelectArgmax tests pending/forced tokens for the current
++    // history. A negative decision always falls back to original sampling.
++    const bool ms_try = (ms_plan > 0 || (ms_auto && (hip::MsOpt20()&4))) && ms_plain && !gpu_greedy &&
++                        ms_config.reasoning_budget != nullptr;
++    bool ms_loaded = false;
++    auto read_verify = [&] {
++      if (ms_loaded) return true;
+       verify_logits_.resize(static_cast<std::size_t>(k) * vocab);
+       if (!exec.ReadLogitRows(0, k, verify_logits_.data())) {
+         AssignError(error_msg, "verification readback failed");
+         return false;
+       }
++      ms_loaded = true;
++      return true;
++    };
++    if (gpu_greedy || ms_try) {
++      greedy = exec.ArgmaxRows(k);
++      if (greedy.size() != k) {
++        AssignError(error_msg, "incomplete greedy scores");
++        return false;
++      }
+     }
+     while (keep < k) {
+-      if (gpu_greedy) {
++      const bool ms_allowed = ms_try && greedy[keep-1]>=0 &&
++          static_cast<std::size_t>(greedy[keep-1]) < vocab &&
++          sampler.CanSelectArgmax(static_cast<sampling::TokenId>(greedy[keep-1]));
++      if ((ms_check || (hip::MsOpt20()&8)) && ms_allowed) {
++        if (!read_verify()) return false;
++        auto shadow = sampler;
++        const auto row = std::span<const float>(verify_logits_)
++            .subspan(static_cast<std::size_t>(keep-1)*vocab,vocab);
++        if (shadow.Sample(row) !=
++            static_cast<sampling::TokenId>(greedy[keep-1])) {
++          AssignError(error_msg, "verification argmax mismatch");
++          return false;
++        }
++        std::fprintf(stderr,"MS_GL_ARG %u %u OK\n",k,keep);
++      }
++      if (gpu_greedy || ms_allowed) {
+         const std::int32_t prediction = greedy[keep - 1];
+         if (is_stop(prediction)) {
+           result->stop = true;
+@@ -665,6 +839,7 @@ bool Session::DecodeImpl(std::size_t max_tokens,
+         ++keep;
+         continue;
+       }
++      if (!read_verify()) return false;
+       const auto row =
+           std::span<const float>(verify_logits_)
+               .subspan(static_cast<std::size_t>(keep - 1) * vocab, vocab);
+@@ -723,6 +898,28 @@ bool Session::DecodeImpl(std::size_t max_tokens,
+   if (!DflashInject(keep, error_msg)) {
+     return false;
+   }
++  if(ms_tune && drafted_by_model && ms_confidence.size()+1>=k) {
++    ms_tune16_.Update(ms_confidence,k,keep,result->stop);
++    if(ms_trace) {
++      std::fprintf(stderr,"MS_TUNE16 %u %u %zu %u %u %d %.5f",ms_policy16,
++          ms_default16,ms_confidence.size(),k,keep,int(result->stop),ms_tune16_.Rate());
++      for(const auto p:ms_confidence)std::fprintf(stderr," %.5f",p);
++      std::fprintf(stderr,"\n");
++    }
++  }
++  if (ms_trace) {
++    const auto us = [](const auto delay) {
++      return static_cast<long long>(
++          std::chrono::duration_cast<std::chrono::microseconds>(delay).count());
++    };
++    std::fprintf(stderr, "MS_TIMING %u %u %lld %lld %lld\n", k, keep,
++                 us(ms_proposed-ms_before), us(ms_forward-ms_proposed),
++                 us(MsClock::now()-ms_forward));
++    if (ms_confident && drafted_by_model && k>1 && !ms_confidence.empty())
++      std::fprintf(stderr,"MS_GL_WIDTH %d %u %u %zu %.4f %.4f\n",ms_plan,
++                   k,keep,ms_confidence.size(),ms_confidence.front(),
++                   ms_confidence[std::min<std::size_t>(k-2,ms_confidence.size()-1)]);
++  }
+   if (correction) {
+     // Evaluate the residual as the next cycle's anchor, preserving the actual
+     // draw: resampling the target would be biased.
+diff --git a/src/models/glm53_flash/engine.hpp b/src/models/glm53_flash/engine.hpp
+index 075696ffee6cca975101b3d80c21291c792e139c..c54f3a70ea86260e80f9b9740fc470634f227af2 100644
+--- a/src/models/glm53_flash/engine.hpp
++++ b/src/models/glm53_flash/engine.hpp
+@@ -11,6 +11,7 @@
+ #include <vector>
+ 
+ #include "src/core/sampling.hpp"
++#include "src/models/glm53_flash/ms_tune16.hpp"
+ #include "src/core/session_mode.hpp"
+ #include "src/models/glm53_flash/kernels/rocm/executor.hpp"
+ #include "src/models/qwen/tokenizer.hpp"
+@@ -217,6 +218,7 @@ private:
+   bool speculative_{false};
+   float accepted_ema_{static_cast<float>(kMaxDraftTokens)};
+   std::uint32_t plain_steps_{0};
++  MsTune16 ms_tune16_{};
+   int forced_width_{-1};
+   SpeculativeStats stats_;
+   bool valid_{true};
+diff --git a/src/models/glm53_flash/kernels/rocm/executor.cpp b/src/models/glm53_flash/kernels/rocm/executor.cpp
+index 229dbf9c714637a2bf2111fe8d37c4c86dc6ab1d..bf52190b64d43d5ea274bf07892d9b4fb4595eae 100644
+--- a/src/models/glm53_flash/kernels/rocm/executor.cpp
++++ b/src/models/glm53_flash/kernels/rocm/executor.cpp
+@@ -1,4 +1,17 @@
++#include "src/models/qwen/hip/ops/gemm.hpp"
++#include "src/models/qwen/hip/kernels/dflash_kernels.hpp"
+ #include "src/models/glm53_flash/kernels/rocm/executor.hpp"
++#include "src/models/glm53_flash/kernels/rocm/ms_gl_tile.hpp"
++#include "src/models/qwen/hip/ms_gl_draft.hpp"
++#include "ms_lag_link.hpp"
++#include "ms_upload17.hpp"
++#include "ms_lag_slice.hpp"
++#include <cerrno>
++#include <charconv>
++#include <sys/socket.h>
++#include <sys/time.h>
++#include <stdexcept>
++#include <cstring>
+ 
+ #include <fcntl.h>
+ #include <hipblas/hipblas.h>
+@@ -25,6 +38,11 @@ extern "C" int ds4_mmq_init(int device);
+ 
+ namespace gufo::models::glm53_flash::rocm {
+ 
++int MsRoute19(const float*,const float*,float,int*,float*,int*,int,int,bool,hipStream_t);
++int MsCombine19(const int*,const float*,const float*,const float*,float*,hipStream_t,int);
++int MsRoute21(const float*,const float*,float,int*,float*,int*,int,int,bool,hipStream_t);
++int MsCombine21(const int*,const float*,const float*,const float*,float*,hipStream_t,int);
++
+ namespace {
+ 
+ using core::GgmlType;
+@@ -153,10 +171,43 @@ struct Executor::Scratch {
+   std::uint32_t* host_counts{};
+   std::int32_t* host_tiles{};
+   std::uint32_t tile_capacity{0};
+-  long long score_stride{0};
++  std::size_t score_capacity{0};
+   std::vector<void*> all;
+ };
+ 
++int MsDirectConv(const float* packed, const float* old, int rank,
++                 float* q0,float* k0,float* v0,float* q,float* k,float* v,
++                 float* h,const float* cq,const float* ck,const float* cv,
++                 hipStream_t stream,int tokens);
++int MsThreeQ6(const void* a,const void* b,const void* c,const float* x,
++              float* y,int n,void* scratch,hipStream_t stream);
++int MsKdaOwn(const float*,const float*,const float*,const float*,const float*,
++             const float*,float*,float*,hipStream_t,int,int);
++int MsKdaOutput(float*,const float*,const float*,float*,hipStream_t,int,int);
++int MsKdaPrime(const void*,std::size_t,hipStream_t);
++int MsQuant18(const float*,void*,int,int,hipStream_t);
++int MsPacked18(const void*,const void*,float*,int,int,int,hipStream_t);
++int MsFactors22(const void*,void*,float*,float*,float*,int,int,hipStream_t);
++int MsDecay22(const float*,const float*,const float*,const float*,float*,float*,hipStream_t,int,int);
++int MsKdaOutput22(float*,const float*,const float*,float*,hipStream_t,int,int);
++#include "ms_lag_session.inc"
++void Executor::DraftFeatures20(Session& state,const void* w,const float* x,
++          float* out,int rows,hipStream_t stream) {
++  if(!ms_||ms_->rank||!(ms_->opt20&1)||ms_->saved_session!=state.id)
++    throw std::logic_error("uninitialized paired fc state");
++  ms_->Send(MsPair::kInject20,state,rows);
++  ms_->Inject20(*this,state,rows,w,x,out,stream);
++}
++
++void Executor::DraftScores(Session& state,const void* weight,const float* input,
++                           float* logits,float* scores,unsigned* ids,int rows,hipStream_t stream) {
++  if(!ms_||ms_->rank||!ms_->draft)throw std::logic_error("inactive distributed draft");
++  ms_->Require(Output()&&weight==Output()->data&&input&&logits&&scores&&ids&&
++               rows>0&&rows<=7&&ms_->saved_session==state.id,"GLM draft session");
++  ms_->Send(MsPair::kDHead,state,rows);
++  ms_->Draft(*this,state,rows,input,logits,scores,ids,stream);
++}
++
+ Executor::Session::~Session() {
+   for (auto& log : kda_log) {
+     for (void* p :
+@@ -189,6 +240,7 @@ Executor::Session::~Session() {
+ 
+ Executor::~Executor() {
+   hipDeviceSynchronize();
++  ms_.reset();
+   DropGraph();
+   if (capture_stream_ != nullptr)
+     hipStreamDestroy(capture_stream_);
+@@ -264,8 +316,23 @@ bool Executor::CopyToDevice(void* dst, const core::GgufTensorInfo& t,
+       *error = "pinned staging allocation failed";
+     return false;
+   }
++  MsUpload17 reader(fd,t.size_bytes,std::getenv("GUFO_MS_GL_LOAD17"));
+   for (std::size_t done = 0; done < t.size_bytes;) {
+-    const std::size_t n = std::min(kUploadChunk, t.size_bytes - done);
++    const std::size_t n = std::min(reader.capacity(kUploadChunk), t.size_bytes - done);
++    bool mismatch=false;
++    const auto* direct=reader.read(fd,file_offset+done,n,staging_,kUploadChunk,&mismatch);
++    if(mismatch) {
++      if(error)*error="direct upload comparison failed";
++      return false;
++    }
++    if(direct) {
++      if(hipMemcpy(static_cast<char*>(dst)+done,direct,n,hipMemcpyHostToDevice)!=hipSuccess){
++        if(error)*error="device upload failed";
++        return false;
++      }
++      done+=n;
++      continue;
++    }
+     std::size_t got = 0;
+     while (got < n) {
+       const ssize_t r = pread(fd, static_cast<char*>(staging_) + got, n - got,
+@@ -465,9 +532,33 @@ std::unique_ptr<Executor> Executor::Create(const std::string& path,
+       }
+     }
+   }
++  if(const auto* raw=std::getenv("GUFO_MS_GL_LOAD17")) {
++    const auto& c=MsUpload17::totals;
++    std::fprintf(stderr,"MS_GL_LOAD17 %s %llu %llu %llu %llu %llu\n",
++       raw,(unsigned long long)c.used,(unsigned long long)c.direct,
++       (unsigned long long)c.fallback,(unsigned long long)c.sampled,(unsigned long long)c.usec);
++  }
+   if (!ex->Resolve(error) || !ex->AllocScratch(error) ||
+       !ex->SetupRouter(error) || !ex->SetupNpu(error))
+     return nullptr;
++  if (std::getenv("GUFO_MS_GL_RANK") != nullptr) {
++    try {
++      if (ex->npu_ || ex->options_.layers!=0 || !ex->options_.head ||
++          ex->config_.vocab_size!=154880 || ex->layers_!=45 ||
++          ex->options_.logit_rows>8 || ex->options_.prefill_chunk>4096)
++        throw std::runtime_error("unsupported GLM pair options");
++      ex->ms_=std::make_unique<MsPair>();
++      ex->ms_->Open(ex->options_);
++      ex->ms_->Fill22(*ex);
++      if (ex->ms_->rank==1) {
++        ex->ms_->Serve(*ex);
++        return nullptr;
++      }
++    } catch (const std::exception& e) {
++      if(error)*error=std::string("GLM pair: ")+e.what();
++      return nullptr;
++    }
++  }
+   return ex;
+ }
+ 
+@@ -781,8 +872,8 @@ bool Executor::AllocScratch(std::string* error) {
+   take(&s.ik, c * kDsaIndexDim);
+   take(&s.gt, c * kDsaIndexDim);
+   take(&s.wp, c * kDsaIndexHeads);
+-  s.score_stride = static_cast<long long>(pools);
+-  take(&s.scores, c * pools);
++  s.score_capacity = MsScoreCapacity(c, pools);
++  take(&s.scores, s.score_capacity);
+   take(&s.qabs, c * kDsaHeads * kDsaLatent);
+   take(&s.ctx, std::size_t{kDsaHeads} * kDsaLatent);
+   take(reinterpret_cast<std::uint16_t**>(&s.head_half),
+@@ -944,7 +1035,32 @@ void Executor::KdaBlock(std::uint32_t layer, Session& s, int T) const {
+   LayerState& st = s.layers[layer];
+   arena_used_ = 0;
+   const Act y = Prep(b.y, T, kHidden);
+-  if (qkv_bank_ >= 0) {
++  const bool split_heads=ms_ && ms_->mode>=2 && T<=kMaxExpertTokens;
++  const bool direct=split_heads&&ms_->mode>=6&&ms_->direct&&qkv_bank_<0;
++  if (split_heads) {
++    constexpr int half=kKdaInner/2;
++    const auto offset=std::size_t(T)*half;
++    const auto step=[&](float* ptr){
++      Proj(ms_->Rows(*w.attn_q,half),y,ptr,T);
++      Proj(ms_->Rows(*w.attn_k,half),y,ptr+offset,T);
++      Proj(ms_->Rows(*w.attn_v,half),y,ptr+2*offset,T);
++    };
++    static_assert(kHidden==4096&&half==4096);
++    if(direct&&w.attn_q->type==kTypeQ6_K&&w.attn_k->type==kTypeQ6_K&&
++       w.attn_v->type==kTypeQ6_K&&!y.q&&w.attn_q->k==4096&&w.attn_k->k==4096&&w.attn_v->k==4096) {
++      ms_->Require(!MsThreeQ6(ms_->Rows(*w.attn_q,half).data,ms_->Rows(*w.attn_k,half).data,
++          ms_->Rows(*w.attn_v,half).data,y.f,ms_->tmp,T,b.matvec,stream_),"qkv quant");
++      if(ms_->verify) {
++        step(ms_->tmp+offset*3);
++        ms_->Check(ms_->tmp,ms_->tmp+offset*3,offset*3,T,stream_);
++      }
++    } else {
++      ms_->Require(!direct||!ms_->opt22,"GLM22 missing input quantization");
++      step(ms_->tmp);
++    }
++    if(!direct)MsLagExpand(ms_->tmp,b.kq,b.kk,b.kv,half,ms_->rank,T,stream_);
++    ms_->dirty=true;
++  } else if (qkv_bank_ >= 0) {
+     NpuQkvFinish(qkv_bank_);
+   } else {
+     Proj(*w.attn_q, y, b.kq, T);
+@@ -953,6 +1069,15 @@ void Executor::KdaBlock(std::uint32_t layer, Session& s, int T) const {
+   }
+   const bool record = recording_ && !s.kda_log.empty() &&
+                       T <= static_cast<int>(options_.logit_rows);
++  float* decay=b.decay;
++  float* beta=b.beta;
++  if(direct) {
++    auto* hist=record ? &s.kda_log[layer] : nullptr;
++    ms_->Conv(nullptr,hist?hist->raw_q:nullptr,hist?hist->raw_k:nullptr,
++              hist?hist->raw_v:nullptr,b.kq,b.kk,b.kv,st.conv,w.conv_q->f32(),
++              w.conv_k->f32(),w.conv_v->f32(),stream_,T);
++    if(hist){decay=hist->decay;beta=hist->beta;}
++  } else {
+   if (record) {
+     const std::size_t bytes =
+         static_cast<std::size_t>(T) * kKdaInner * sizeof(float);
+@@ -970,24 +1095,59 @@ void Executor::KdaBlock(std::uint32_t layer, Session& s, int T) const {
+     KdaConv(b.kq, b.kk, b.kv, st.conv, w.conv_q->f32(), w.conv_k->f32(),
+             w.conv_v->f32(), stream_, T);
+   }
+-  Proj(*w.ssm_f_a, y, b.fa, T);
+-  Proj(*w.ssm_f_b, Prep(b.fa, T, kKdaHeadDim), b.fproj, T);
+-  Proj(*w.ssm_beta, y, b.braw, T);
+-  KdaGates(b.fproj, w.ssm_dt->f32(), w.ssm_a->f32(), b.braw, b.decay, b.beta,
+-           stream_, T);
+-  if (record) {
+-    hipMemcpyAsync(s.kda_log[layer].decay, b.decay,
++  }
++  const bool factors=direct&&ms_->opt22;
++  if(factors)ms_->Gates22(*this,w,y,T,layer,decay,beta);
++  else {
++    Proj(*w.ssm_f_a, y, b.fa, T);
++    Proj(*w.ssm_f_b, Prep(b.fa, T, kKdaHeadDim), b.fproj, T);
++    Proj(*w.ssm_beta, y, b.braw, T);
++    KdaGates(b.fproj, w.ssm_dt->f32(), w.ssm_a->f32(), b.braw, decay, beta,
++             stream_, T);
++  }
++  if (record&&!direct) {
++    hipMemcpyAsync(s.kda_log[layer].decay, decay,
+                    static_cast<std::size_t>(T) * kKdaInner * sizeof(float),
+                    hipMemcpyDeviceToDevice, stream_);
+-    hipMemcpyAsync(s.kda_log[layer].beta, b.beta,
++    hipMemcpyAsync(s.kda_log[layer].beta, beta,
+                    static_cast<std::size_t>(T) * kKdaHeads * sizeof(float),
+                    hipMemcpyDeviceToDevice, stream_);
+   }
+-  KdaRecur(b.kq, b.kk, b.kv, b.decay, b.beta, st.state, b.o, stream_, T);
+-  Proj(*w.ssm_g_a, y, b.ga, T);
+-  Proj(*w.ssm_g_b, Prep(b.ga, T, kKdaHeadDim), b.g2, T);
+-  KdaOut(b.o, w.ssm_norm->f32(), b.g2, stream_, T);
+-  Proj(*w.attn_output, Prep(b.o, T, kKdaInner), b.block, T);
++  const bool own=split_heads && ms_->mode>=6;
++  if(own) {
++    // When verifying speculative tokens, do not overwrite the checkpoint.
++    // The following forward step overwrites only the local half. RestoreHeads
++    // always joins the authoritative halves before a longer prefill.
++    float* next=record?s.saved_state[layer]:st.state;
++    ms_->Require(!MsKdaOwn(b.kq,b.kk,b.kv,decay,beta,st.state,next,
++                           b.o,stream_,T,ms_->rank),"KDA half");
++    if(ms_->verify&&record)
++      ms_->ValidateKda(st.state,next,b.o,b.kq,b.kk,b.kv,decay,beta,T,false,stream_);
++    if(record)std::swap(st.state,s.saved_state[layer]);
++  } else {
++    KdaRecur(b.kq, b.kk, b.kv, decay, beta, st.state, b.o, stream_, T);
++  }
++  if(factors)ms_->Out22(*this,w,T,layer);
++  else {
++    Proj(*w.ssm_g_a, y, b.ga, T);
++    Proj(*w.ssm_g_b, Prep(b.ga, T, kKdaHeadDim), b.g2, T);
++    if(own)
++      ms_->Require(!MsKdaOutput(b.o,w.ssm_norm->f32(),b.g2,ms_->tmp,stream_,T,ms_->rank),"KDA output");
++    else KdaOut(b.o, w.ssm_norm->f32(), b.g2, stream_, T);
++  }
++  if (split_heads) {
++    if(!own)MsLagPack(b.o,ms_->tmp,kKdaInner/2,ms_->rank,T,stream_);
++    const auto shard=ms_->Rows(*w.attn_output,kHidden/2);
++    if(ms_->Pack18()) {
++      ms_->Project18(*this,shard,b.o,T,kKdaInner/2,layer,true);
++    } else {
++      ms_->PendingWithPrime(ms_->tmp,b.o,T,kKdaInner/2,&shard,stream_);
++      Proj(shard,Prep(b.o,T,kKdaInner),ms_->tmp,T);
++    }
++    ms_->PendingWithPrime(ms_->tmp,b.block,T,kHidden/2,w.dense?nullptr:w.router,stream_);
++  } else {
++    Proj(*w.attn_output, Prep(b.o, T, kKdaInner), b.block, T);
++  }
+ }
+ 
+ void Executor::DsaBlock(std::uint32_t layer, Session& s, int T) const {
+@@ -999,7 +1159,9 @@ void Executor::DsaBlock(std::uint32_t layer, Session& s, int T) const {
+   Proj(*w.q_a, y, b.qr, T);
+   RmsNorm(b.qr, w.q_a_norm->f32(), kQLora, kRmsEps, stream_, T);
+   const Act qr = Prep(b.qr, T, kQLora);
+-  Proj(*w.q_b, qr, b.q, T);
++  const bool split_mla=ms_ && ms_->mode>=3 && T<=kMaxExpertTokens;
++  if(split_mla) ms_->Project(*this,*w.q_b,qr,b.q,T,true);
++  else Proj(*w.q_b, qr, b.q, T);
+   Proj(*w.kv_a, y, b.lat, T);
+   RmsNorm(b.lat, w.kv_a_norm->f32(), kDsaLatent, kRmsEps, stream_, T);
+   Proj(*w.idx_q_b, qr, b.iq, T);
+@@ -1008,31 +1170,61 @@ void Executor::DsaBlock(std::uint32_t layer, Session& s, int T) const {
+             kKNormEps, stream_, T);
+   Proj(*w.idx_gate, y, b.gt, T);
+   Proj(*w.idx_proj, y, b.wp, T);
++  if(split_mla&&!ms_->verify)ms_->Wait(stream_);
+   Mark(5);
+   if (T >= 3) {
+     const int pos0 = static_cast<int>(s.position);
+     const int top = static_cast<int>(options_.top_pools);
+     DsaAppendBatch(st.cache, b.lat, b.ik, b.gt, w.idx_ape->f32(), pos0, T,
+                    stream_);
+-    DsaScoresBatch(b.iq, b.wp, st.cache.pooled, pos0, T, b.score_stride,
+-                   b.scores, stream_);
+-    Mark(9);
+-    DsaSelectBatch(b.scores, b.score_stride, pos0, T, top, b.sel, stream_);
+-    Mark(6);
++    // The full cache is appended above on both participants, and causality
++    // remains enforced by each query's original absolute position. Split
++    // queries only on tile boundaries, never split a head or its score sum.
++    const bool paired=ms_ && ms_->mode>=5 && T>=512 && T<=32768 && T%512==0;
++    const auto before_vo=arena_used_;
++    const auto attend=[&](int first,int n) {
++    const auto offset=std::size_t(first);
++    MsScoreSelect(b.iq+offset*kDsaIndexHeads*kDsaIndexDim,
++                  b.wp+offset*kDsaIndexHeads, st.cache.pooled, pos0+first, n, top,
++                  b.scores, b.score_capacity, b.sel, stream_,
++                  [this](int stage) { Mark(stage); });
+     // attn_k_b / attn_v_b are 64 stacked per-head slabs: one GEMM per head
+     // over all tokens, in the head-major layout the attention kernel reads.
+-    HeadMajor(b.q, static_cast<std::uint16_t*>(b.head_half), T, kDsaHeads, 256,
++    HeadMajor(b.q+offset*kMlaQ, static_cast<std::uint16_t*>(b.head_half), n, kDsaHeads, 256,
+               stream_);
+     std::uint16_t* q_half = reinterpret_cast<std::uint16_t*>(b.v_heads);
+-    HeadGemm(*w.k_b, q_half, true, T, 256, kDsaLatent);
++    HeadGemm(*w.k_b, q_half, true, n, 256, kDsaLatent);
+     Mark(7);
+-    DsaAttendBatch(q_half, st.cache.lat_half, b.sel, pos0, T, top, 1.0F / 16.0F,
++    DsaAttendBatch(q_half, st.cache.lat_half, b.sel, pos0+first, n, top, 1.0F / 16.0F,
+                    static_cast<std::uint16_t*>(b.head_half), stream_);
+     Mark(8);
+-    HeadGemm(*w.v_b, b.v_heads, true, T, kDsaLatent, 256);
+-    TokenMajor(reinterpret_cast<const std::uint16_t*>(b.v_heads), b.vout, T,
++    HeadGemm(*w.v_b, b.v_heads, true, n, kDsaLatent, 256);
++    TokenMajor(reinterpret_cast<const std::uint16_t*>(b.v_heads), b.vout, n,
+                kDsaHeads, 256, stream_);
+     Mark(7);
++    };
++    if (!paired) {
++      attend(0,T);
++    } else {
++      constexpr int h=kHidden;
++      static_assert(kDsaHeads*kDsaLatent>=h);
++      const int n=T/2;
++      attend(ms_->rank*n,n);
++      Proj(*w.attn_output,Prep(b.vout,n,kMlaQ),b.qabs,n);
++      // b.qabs and b.ffn_out are otherwise unused in the batch DSA block.
++      ms_->GatherInterval(b.qabs,b.block,b.ffn_out,n,stream_);
++      if (ms_->verify) {
++        arena_used_=before_vo;
++        attend(0,T);
++        Proj(*w.attn_output,Prep(b.vout,T,kMlaQ),b.ffn_out,T);
++        ms_->Check(b.block,b.ffn_out,T*h,T,stream_);
++      }
++      ++ms_->pre_blocks;
++      if (ms_->pre_blocks==1 || ms_->pre_blocks%256==0 || ms_->verify)
++        std::fprintf(stderr,"MS_GL_PRE %d %u %d %d %d %d\n",ms_->rank,
++                ms_->pre_blocks,pos0,ms_->rank*n,n,int(ms_->verify));
++      return;
++    }
+   } else if (T == 1) {
+     const int top = static_cast<int>(options_.top_pools);
+     DsaAppendDev(st.cache, b.lat, b.ik, b.gt, w.idx_ape->f32(), b.pos_dev,
+@@ -1072,7 +1264,9 @@ void Executor::DsaBlock(std::uint32_t layer, Session& s, int T) const {
+                     kDsaLatent, kDsaHeads, b.matvec, stream_);
+     }
+   }
+-  Proj(*w.attn_output, Prep(b.vout, T, kMlaQ), b.block, T);
++  const Act vo=Prep(b.vout,T,kMlaQ);
++  if(split_mla) ms_->Project(*this,*w.attn_output,vo,b.block,T);
++  else Proj(*w.attn_output,vo,b.block,T);
+ }
+ 
+ // Prefill experts on the Flash-Next route: expert-sorted row compaction, the
+@@ -1172,6 +1366,32 @@ void Executor::FfnBlock(std::uint32_t layer, int T) const {
+   arena_used_ = 0;
+   const Act y = Prep(b.y, T, kHidden);
+   if (w.dense) {
++    if(ms_ && ms_->mode>=3 && T<=kMaxExpertTokens) {
++      constexpr int cols=kDenseFf/2;
++      if(ms_->Share18()) {
++        ms_->Pair18(*this,ms_->Rows(*w.ffn_gate,cols),ms_->Rows(*w.ffn_up,cols),
++                    y,b.gate,b.up,T,layer);
++      } else {
++        Proj(ms_->Rows(*w.ffn_gate,cols),y,b.gate,T);
++        Proj(ms_->Rows(*w.ffn_up,cols),y,b.up,T);
++      }
++      SwigluClamp(b.gate,b.up,ms_->tmp,T*cols,stream_);
++      if(ms_->Pack18()) {
++        const auto half=ms_->Rows(*w.ffn_down,kHidden/2);
++        ms_->Project18(*this,half,b.act,T,cols,layer,false);
++        ms_->Gather(ms_->tmp,b.ffn_out,T,kHidden/2,stream_);
++        return;
++      }
++      ms_->Gather(ms_->tmp,b.act,T,cols,stream_);
++      if(ms_->verify) {
++        Proj(*w.ffn_gate,y,b.gate,T);
++        Proj(*w.ffn_up,y,b.up,T);
++        SwigluClamp(b.gate,b.up,ms_->tmp,T*kDenseFf,stream_);
++        ms_->Check(b.act,ms_->tmp,T*kDenseFf,T,stream_);
++      }
++      ms_->Project(*this,*w.ffn_down,Prep(b.act,T,kDenseFf),b.ffn_out,T);
++      return;
++    }
+     Proj(*w.ffn_gate, y, b.gate, T);
+     Proj(*w.ffn_up, y, b.up, T);
+     SwigluClamp(b.gate, b.up, b.act, T * kDenseFf, stream_);
+@@ -1184,12 +1404,55 @@ void Executor::FfnBlock(std::uint32_t layer, int T) const {
+   } else {
+     Proj(*w.router, Act{b.y, nullptr}, b.rlogits, T);
+   }
+-  MoeRoute(b.rlogits, w.router_bias->f32(), config_.expert_weights_scale, b.ids,
+-           b.wts, stream_, T);
++  const bool ms_repeat19=ms_&&ms_->options19&&T<=kMaxExpertTokens;
++  if(ms_repeat19) {
++    auto* a=ms_.get();
++    if(a->opt21) {
++      const auto allowed=[](int t){return t==kTypeIQ2_XXS||t==kTypeIQ2_S;};
++      a->Require(allowed(w.exp_gate->type)&&allowed(w.exp_up->type)&&allowed(w.exp_down->type),
++                 "unhandled route21 quantization");
++    }
++    a->Require(!(a->opt21?MsRoute21:MsRoute19)(b.rlogits,w.router_bias->f32(),config_.expert_weights_scale,
++      b.ids,b.wts,a->ids,a->rank,T,a->options19>=2,stream_),"pair expert routing");
++    if(a->options19==3||a->opt21==2) {
++      a->Require(!MoeRoute(b.rlogits,w.router_bias->f32(),config_.expert_weights_scale,
++        a->ids+144,a->tmp,stream_,T),"reference route19");
++      a->Same18(b.ids,a->ids+144,T*8*sizeof(int),stream_,layer,"route19-ids");
++      a->Same18(b.wts,a->tmp,T*8*sizeof(float),stream_,layer,"route19-probs");
++    }
++  } else {
++    MoeRoute(b.rlogits, w.router_bias->f32(), config_.expert_weights_scale, b.ids,
++             b.wts, stream_, T);
++  }
+   const bool shexp_npu = shexp_bank_ >= 0 && T > 1 &&
+                          T == static_cast<int>(npu_->tokens()) &&
+                          layer < npu_sh_.size() && !npu_sh_[layer].empty();
+-  if (T <= kMaxExpertTokens) {
++  const bool split_experts=ms_ && ms_->mode>=1 && T<=kMaxExpertTokens;
++  if (split_experts) {
++    // Preserve the model's original slot order and final FP32 sum. Shared
++    // computation overlaps transfer of the four per-token expert outputs.
++    static_assert(kMoeUsed==8 && kHidden==4096);
++    constexpr int local=kMoeUsed/2;
++    auto* a=ms_.get();
++    if(!ms_repeat19)MsLagIds(b.ids,a->ids,a->rank,T,stream_);
++    if (w.exp_gate->type==w.exp_up->type) {
++      a->Require(!MatvecExpertsPairTokens(w.exp_gate->type,w.exp_gate->data,
++                  w.exp_up->data,b.y,b.gate,b.up,kExpertFf,kHidden,kMoeExperts,
++                  local,T,a->ids,b.matvec,stream_),"pair expert input");
++    } else {
++      a->Require(!MatvecExpertsTokens(w.exp_gate->type,w.exp_gate->data,b.y,
++                  b.gate,kExpertFf,kHidden,kMoeExperts,local,T,a->ids,false,
++                  b.matvec,stream_),"expert gate");
++      a->Require(!MatvecExpertsTokens(w.exp_up->type,w.exp_up->data,b.y,b.up,
++                  kExpertFf,kHidden,kMoeExperts,local,T,a->ids,false,b.matvec,
++                  stream_),"expert up");
++    }
++    SwigluClamp(b.gate,b.up,b.act,T*local*kExpertFf,stream_);
++    a->Require(!MatvecExpertsTokens(w.exp_down->type,w.exp_down->data,b.act,
++                a->tmp,kHidden,kExpertFf,kMoeExperts,local,T,a->ids,true,
++                b.matvec,stream_),"expert output");
++    a->Gather(a->tmp,b.parts,T,kHidden*local,stream_,true);
++  } else if (T <= kMaxExpertTokens) {
+     if (w.exp_gate->type == w.exp_up->type) {
+       MatvecExpertsPairTokens(w.exp_gate->type, w.exp_gate->data,
+                               w.exp_up->data, b.y, b.gate, b.up, kExpertFf,
+@@ -1217,13 +1480,48 @@ void Executor::FfnBlock(std::uint32_t layer, int T) const {
+   if (shexp_npu) {
+     NpuShexpFinish();
+   } else {
+-    Proj(*w.sh_gate, y, b.sg, T);
+-    Proj(*w.sh_up, y, b.su, T);
++    if(ms_&&ms_->Share18()&&T<=kMaxExpertTokens) {
++      ms_->Pair18(*this,*w.sh_gate,*w.sh_up,y,b.sg,b.su,T,layer);
++    } else {
++      Proj(*w.sh_gate, y, b.sg, T);
++      Proj(*w.sh_up, y, b.su, T);
++    }
+   }
+   SwigluClamp(b.sg, b.su, b.sact, T * kExpertFf, stream_);
+   Proj(*w.sh_down, Prep(b.sact, T, kExpertFf), b.shared, T);
+   if (T <= kMaxExpertTokens) {
+-    MoeCombine(b.parts, b.wts, b.shared, b.ffn_out, stream_, T);
++    if (split_experts) ms_->Wait(stream_);
++    if(ms_repeat19) {
++      ms_->Require(!(ms_->opt21?MsCombine21:MsCombine19)(ms_->ids+64,b.parts,b.wts,b.shared,b.ffn_out,stream_,T),
++                   "pair expert combine");
++      if(ms_->options19==3||ms_->opt21==2) {
++        // Recompute the unsplit eight experts using the original selected IDs.
++        if (w.exp_gate->type == w.exp_up->type) {
++          MatvecExpertsPairTokens(w.exp_gate->type, w.exp_gate->data,
++                                  w.exp_up->data, b.y, b.gate, b.up, kExpertFf,
++                                  kHidden, kMoeExperts, kMoeUsed, T, b.ids,
++                                  b.matvec, stream_);
++        } else {
++          MatvecExpertsTokens(w.exp_gate->type, w.exp_gate->data, b.y, b.gate,
++                              kExpertFf, kHidden, kMoeExperts, kMoeUsed, T, b.ids,
++                              false, b.matvec, stream_);
++          MatvecExpertsTokens(w.exp_up->type, w.exp_up->data, b.y, b.up, kExpertFf,
++                              kHidden, kMoeExperts, kMoeUsed, T, b.ids, false,
++                              b.matvec, stream_);
++        }
++        SwigluClamp(b.gate, b.up, b.act, T * kMoeUsed * kExpertFf, stream_);
++        MatvecExpertsTokens(w.exp_down->type, w.exp_down->data, b.act, b.parts,
++                            kHidden, kExpertFf, kMoeExperts, kMoeUsed, T, b.ids,
++                            true, b.matvec, stream_);
++        ms_->Require(!MoeCombine(b.parts,b.wts,b.shared,ms_->tmp,stream_,T),
++                     "reference expert19");
++        ms_->Same18(b.ffn_out,ms_->tmp,T*kHidden*sizeof(float),stream_,layer,"expert19");
++        if(ms_->opt21)ms_->Check21(b.ids,T,stream_,layer);
++        else ms_->Check19(b.ids,T,stream_,layer);
++      }
++    } else {
++      MoeCombine(b.parts, b.wts, b.shared, b.ffn_out, stream_, T);
++    }
+   } else if (!res_half_) {
+     MoeCombineF16(b.parts_half, b.wts, b.shared, b.ffn_out, stream_, T);
+   }
+@@ -1302,6 +1600,54 @@ void Executor::RunLayer(std::uint32_t layer, Session& session, int T, int& cur,
+     HcPreStep(ResidualAt(b.x[cur], first), *w.hc_ffn_fn, w.hc_ffn_scale->f32(),
+               w.hc_ffn_base->f32(), w.ffn_norm->f32(), ffn_rows);
+     Mark(0);
++    // Each owner computes all eight experts (and the shared expert) for its
++    // own interval. Exchange one FP32 vector per row, retaining the original
++    // order of the eight contributions. All four residual streams stay local.
++    const bool paired_ffn=ms_ && ms_->ff15 && ms_->mode>=5 && res_half_ &&
++         !npu_ && !w.dense && !first && T==ffn_rows && T>=512 && T<=4096 &&
++         T%512==0;
++    if (paired_ffn) {
++      constexpr int h=kHidden;
++      static_assert(kStreams==4 && kMlaQ>=4*h && kDsaHeads*kDsaLatent>=2*h);
++      const int n=T/2;
++      const auto offset=std::size_t(ms_->rank)*n*h;
++      // Only the two input views move. Tiles, destinations, and expert slot
++      // numbers are relative to the start of this batch on each device.
++      {
++        struct Slide {
++          Scratch& b;
++          float* y;
++          void* x;
++          ~Slide() {b.y=y; b.x_half=x;}
++        } saved{b,b.y,b.x_half};
++        b.y+=offset;
++        b.x_half=static_cast<std::uint16_t*>(b.x_half)+offset;
++        FfnBlock(layer,n);
++      }
++      ms_->Require(!MoeCombineF16(b.parts_half,b.wts,b.shared,b.ffn_out,
++                                  stream_,n),"prefill weighted experts");
++      // q and qabs are dead after the attention sublayer. The stripe staging
++      // buffer needs 2*256*h floats even when n==256.
++      ms_->GatherInterval(b.ffn_out,b.block,b.q,n,stream_);
++      auto* old=static_cast<const std::uint16_t*>(ResidualAt(b.x[cur],0));
++      auto* next=static_cast<std::uint16_t*>(ResidualAt(b.x[1-cur],0));
++      HcPostStep(old,b.block,next,T);
++      if(ms_->v15) {
++        FfnBlock(layer,T);
++        ms_->Require(!MoeCombineF16(b.parts_half,b.wts,b.shared,b.ffn_out,
++                                   stream_,T),"reference combine");
++        auto* ref=reinterpret_cast<std::uint16_t*>(b.qabs);
++        ms_->Require(!HcPostMoe(old,b.parts_half,b.wts,b.shared,b.post,b.comb,
++                                ref,stream_,T),"reference residual");
++        ms_->Diff15(b.block,b.ffn_out,std::size_t(T)*h*4,stream_,"FFN",layer);
++        ms_->Diff15(next,ref,std::size_t(T)*h*kStreams*2,stream_,"HC",layer);
++      }
++      ++ms_->ffn_blocks;
++      if(ms_->ffn_blocks<=2 || ms_->ffn_blocks%256==0 || ms_->v15)
++        std::fprintf(stderr,"MS_GL_F15 %d %u %u %u %d %d %d\n",ms_->rank,
++          ms_->ffn_blocks,layer,session.position,ms_->rank*n,n,int(ms_->v15));
++      Mark(4);
++    } else {
+     FfnBlock(layer, ffn_rows);
+     Mark(w.dense ? 3 : 4);
+     if (res_half_ && !w.dense && ffn_rows > 1) {
+@@ -1313,6 +1659,7 @@ void Executor::RunLayer(std::uint32_t layer, Session& session, int T, int& cur,
+       HcPostStep(ResidualAt(b.x[cur], first), b.ffn_out,
+                  ResidualAt(b.x[1 - cur], first), ffn_rows);
+     }
++    }
+     cur = 1 - cur;
+   }
+   if (!dflash_taps_.empty()) {
+@@ -1360,7 +1707,9 @@ void Executor::FinishHead(float* residual, int T, int logit_rows) {
+       HeadNorm(static_cast<const float*>(ResidualAt(residual, first)),
+                norm.f32(), b.head_in, stream_, logit_rows);
+     }
+-    Proj(out, Act{b.head_in, nullptr}, b.logits, logit_rows);
++    if(ms_ && ms_->mode>=4 && logit_rows<=kMaxExpertTokens)
++      ms_->Project(*this,out,Act{b.head_in,nullptr},b.logits,logit_rows);
++    else Proj(out, Act{b.head_in, nullptr}, b.logits, logit_rows);
+     last_logit_rows_ = logit_rows;
+   }
+ }
+@@ -1379,6 +1728,20 @@ bool Executor::Forward(Session& session, const std::int32_t* tokens, int T,
+   }
+   Scratch& b = *scratch_;
+   int cur = 0;
++  struct Guard {
++    MsPair* pair;
++    ~Guard() {
++      if (pair) {
++        pair->failed=true;
++        ms_lag_abort(pair->comm);
++        ::shutdown(pair->ctl,SHUT_RDWR);
++      }
++    }
++  } guard{ms_.get()};
++  if(ms_) {
++    ms_->Begin(session,tokens,T,logit_rows,recording_);
++    if(T>kMaxExpertTokens)ms_->RestoreHeads(session,stream_);
++  }
+   res_half_ = T >= kWideBatch && !std::getenv("GUFO_GLM53_F32_RESIDUAL");
+   if (!EmbedRows(tokens, T, b.x[cur], error))
+     return false;
+@@ -1397,9 +1760,9 @@ bool Executor::Forward(Session& session, const std::int32_t* tokens, int T,
+       }
+       RunLayer(layer, session, T, cur, false, FfnRows(layer, T, logit_rows));
+     }
+-    FinishHead(b.x[cur], T, logit_rows);
++    if(!ms_||!ms_->rank||ms_->verify||ms_->mode>=4)FinishHead(b.x[cur], T, logit_rows);
+   };
+-  const bool graphable = T == 1 && !recording_ && !profile_;
++  const bool graphable = !ms_ && T == 1 && !recording_ && !profile_;
+   if (!graphable || !graph_warm_) {
+     run();
+     graph_warm_ = graph_warm_ || graphable;
+@@ -1454,6 +1817,8 @@ bool Executor::Forward(Session& session, const std::int32_t* tokens, int T,
+       *error = "HIP error during forward";
+     return false;
+   }
++  if(ms_)ms_->Finish(session,b.logits,logit_rows);
++  guard.pair=nullptr;
+   return true;
+ }
+ 
+@@ -1683,6 +2048,7 @@ std::vector<std::int32_t> Executor::ArgmaxRows(std::uint32_t rows) {
+ }
+ 
+ bool Executor::SaveState(Session& session, std::string* error) {
++  if (ms_ && !ms_->rank) ms_->Send(MsPair::kSave,session,0,0,recording_);
+   if (session.saved_conv.empty()) {
+     session.saved_conv.assign(layers_, nullptr);
+     session.saved_state.assign(layers_, nullptr);
+@@ -1721,6 +2087,7 @@ bool Executor::SaveState(Session& session, std::string* error) {
+     hipMemcpyAsync(session.saved_conv[l], session.layers[l].conv,
+                    3 * 3 * kKdaInner * sizeof(float), hipMemcpyDeviceToDevice,
+                    stream_);
++    if(ms_&&ms_->mode>=6&&recording_)continue; // retained by swapping on record
+     hipMemcpyAsync(session.saved_state[l], session.layers[l].state,
+                    static_cast<std::size_t>(kKdaHeads) * kKdaHeadDim *
+                        kKdaHeadDim * sizeof(float),
+@@ -1736,13 +2103,23 @@ bool Executor::Rollback(Session& session, std::uint32_t keep,
+       *error = "nothing recorded to roll back to";
+     return false;
+   }
+-  RestoreState(session);
++  if (ms_ && !ms_->rank) ms_->Send(MsPair::kKeep,session,keep);
++  const bool own=ms_&&ms_->mode>=6;
++  if(!own)RestoreState(session);
++  if (ms_ && ms_->mode>=2) ms_->dirty=true;
+   Scratch& b = *scratch_;
+   for (std::uint32_t l = 0; l < layers_; ++l) {
+     if (!weights_[l].kda)
+       continue;
+     const LayerWeights& w = weights_[l];
+     const auto& log = session.kda_log[l];
++    if(own&&ms_->direct) {
++      ms_->Conv(session.saved_conv[l],log.raw_q,log.raw_k,log.raw_v,b.kq,b.kk,b.kv,
++                session.layers[l].conv,w.conv_q->f32(),w.conv_k->f32(),
++                w.conv_v->f32(),stream_,int(keep));
++    } else {
++    if(own)ms_->Require(hipMemcpyAsync(session.layers[l].conv,session.saved_conv[l],
++        3*3*kKdaInner*sizeof(float),hipMemcpyDeviceToDevice,stream_)==hipSuccess,"KDA replay conv");
+     const std::size_t bytes =
+         static_cast<std::size_t>(keep) * kKdaInner * sizeof(float);
+     hipMemcpyAsync(b.kq, log.raw_q, bytes, hipMemcpyDeviceToDevice, stream_);
+@@ -1750,7 +2127,13 @@ bool Executor::Rollback(Session& session, std::uint32_t keep,
+     hipMemcpyAsync(b.kv, log.raw_v, bytes, hipMemcpyDeviceToDevice, stream_);
+     KdaConv(b.kq, b.kk, b.kv, session.layers[l].conv, w.conv_q->f32(),
+             w.conv_k->f32(), w.conv_v->f32(), stream_, static_cast<int>(keep));
+-    KdaRecur(b.kq, b.kk, b.kv, log.decay, log.beta, session.layers[l].state,
++    }
++    if(own) {
++      ms_->Require(!MsKdaOwn(b.kq,b.kk,b.kv,log.decay,log.beta,session.saved_state[l],
++        session.layers[l].state,b.o,stream_,int(keep),ms_->rank),"KDA replay");
++      if(ms_->verify)ms_->ValidateKda(session.saved_state[l],session.layers[l].state,
++        b.o,b.kq,b.kk,b.kv,log.decay,log.beta,int(keep),true,stream_);
++    }else KdaRecur(b.kq, b.kk, b.kv, log.decay, log.beta, session.layers[l].state,
+              b.o, stream_, static_cast<int>(keep));
+   }
+   session.position = session.saved_position + keep;
+@@ -1820,6 +2203,13 @@ bool Executor::ReadLogitRows(std::uint32_t first, std::uint32_t count,
+ }
+ 
+ void Executor::ResetSession(Session& session) {
++  if (ms_) {
++    ms_->dirty=false;
++    if(!ms_->rank) {
++      ms_->Send(MsPair::kReset,session);
++      ms_->saved_session=session.id;
++    }
++  }
+   for (std::uint32_t l = 0; l < layers_; ++l) {
+     LayerState& st = session.layers[l];
+     if (st.conv != nullptr) {
+diff --git a/src/models/glm53_flash/kernels/rocm/executor.hpp b/src/models/glm53_flash/kernels/rocm/executor.hpp
+index e9d883371ebfbdc9fdedccde3bedc15d0d56ed21..b5faae10526bf2c945872da99149f0d1c6e2ca6b 100644
+--- a/src/models/glm53_flash/kernels/rocm/executor.hpp
++++ b/src/models/glm53_flash/kernels/rocm/executor.hpp
+@@ -36,6 +36,7 @@ struct ExecutorOptions {
+   // forward pass is kept in DflashCapture().
+   std::vector<std::uint32_t> dflash_layers;
+   std::uint32_t dflash_rows{0};
++  std::string ms_path20;
+   // Largest number of trailing rows whose logits one forward can return.
+   std::uint32_t logit_rows{1};
+ };
+@@ -123,6 +124,8 @@ public:
+   // Device views of the embedding and output head for the drafter.
+   [[nodiscard]] const DeviceTensor* TokenEmbedding() const;
+   [[nodiscard]] const DeviceTensor* Output() const;
++  void DraftFeatures20(Session&,const void*,const float*,float*,int,hipStream_t);
++  void DraftScores(Session&,const void*,const float*,float*,float*,unsigned*,int,hipStream_t);
+   [[nodiscard]] const Config& config() const { return config_; }
+ 
+   // One batched forward of `tokens` (at most prefill_chunk) that keeps the
+@@ -180,6 +183,8 @@ public:
+ private:
+   Executor() = default;
+ 
++  struct MsPair;
++  std::unique_ptr<MsPair> ms_;
+   struct LayerWeights;
+   struct Scratch;
+ 
+diff --git a/src/models/glm53_flash/kernels/rocm/kda.hip.cpp b/src/models/glm53_flash/kernels/rocm/kda.hip.cpp
+index 01402015e209490991d71ef565f81c6966bd682a..3763eb0ad447aae10048a201abb331154cccc514 100644
+--- a/src/models/glm53_flash/kernels/rocm/kda.hip.cpp
++++ b/src/models/glm53_flash/kernels/rocm/kda.hip.cpp
+@@ -59,6 +59,50 @@ __global__ void KdaConvKernel(float* __restrict__ q, float* __restrict__ k,
+   h[2 * kKdaInner + ch] = h2;
+ }
+ 
++template<bool Replay, bool Log> __global__ void MsDirectKernel(
++                              const float* __restrict__ packed,
++                              const float* old, int rank,
++                              float* raw_q, float* raw_k, float* raw_v, float* __restrict__ q, float* __restrict__ k,
++                              float* __restrict__ v, float* hist,
++                              const float* __restrict__ cq,
++                              const float* __restrict__ ck,
++                              const float* __restrict__ cv, int tokens) {
++  const int ch = blockIdx.x * blockDim.x + threadIdx.x;
++  const int stream = blockIdx.y;
++  if (ch >= kKdaInner) {
++    return;
++  }
++  float* data = stream == 0 ? q : (stream == 1 ? k : v);
++  const float* cw = stream == 0 ? cq : (stream == 1 ? ck : cv);
++  const float* tap_w = cw + ch * kKdaConvTaps;
++  float* h = hist + stream * 3 * kKdaInner;
++  const float* src = Replay ? old+stream*3*kKdaInner : h;
++  float* rec=stream==0?raw_q:(stream==1?raw_k:raw_v);
++  const int inner=kKdaInner/2;
++  float h0 = src[0 * kKdaInner + ch];
++  float h1 = src[1 * kKdaInner + ch];
++  float h2 = src[2 * kKdaInner + ch];
++  for (int t = 0; t < tokens; ++t) {
++    float* p = data + static_cast<std::size_t>(t) * kKdaInner + ch;
++    const int row=t*kKdaInner+ch;
++    float raw;
++    if constexpr(Replay) raw=rec[row];
++    else {
++      raw=ch/inner==rank ? packed[(stream*tokens+t)*inner+ch%inner] : 0.0F;
++      if constexpr(Log)rec[row]=raw;
++    }
++    const float acc =
++        tap_w[3] * raw + tap_w[0] * h0 + tap_w[1] * h1 + tap_w[2] * h2;
++    *p = acc * Sigmoid(acc);
++    h0 = h1;
++    h1 = h2;
++    h2 = raw;
++  }
++  h[0 * kKdaInner + ch] = h0;
++  h[1 * kKdaInner + ch] = h1;
++  h[2 * kKdaInner + ch] = h2;
++}
++
+ __global__ void KdaGatesKernel(const float* __restrict__ f,
+                                const float* __restrict__ dt,
+                                const float* __restrict__ ssm_a,
+@@ -172,6 +216,125 @@ __global__ __launch_bounds__(kKdaHeadDim) void KdaOutKernel(
+   o[base + i] = v * inv * norm_w[i] * Sigmoid(g[base + i]);
+ }
+ 
++__global__ __launch_bounds__(kWavesPerBlock* kWaveLanes) void MsOwnKdaKernel(
++    const float* __restrict__ qs, const float* __restrict__ ks,
++    const float* __restrict__ vs, const float* __restrict__ decays,
++    const float* __restrict__ betas, const float* prior, float* state,
++    float* __restrict__ o, int tokens) {
++  const int head = blockIdx.x;
++  const int lane = threadIdx.x % kWaveLanes;
++  const int wave = threadIdx.x / kWaveLanes;
++  const float out_scale = rsqrtf(static_cast<float>(kKdaHeadDim));
++
++  float s[kRowsPerWave][kLaneElems];
++  for (int r = 0; r < kRowsPerWave; ++r) {
++    const int row = blockIdx.y * kRowsPerBlock + wave * kRowsPerWave + r;
++    const float* srow =
++        prior +
++        (static_cast<std::size_t>(head) * kKdaHeadDim + row) * kKdaHeadDim;
++    for (int e = 0; e < kLaneElems; ++e) {
++      s[r][e] = srow[lane * kLaneElems + e];
++    }
++  }
++
++  for (int t = 0; t < tokens; ++t) {
++    const std::size_t base =
++        static_cast<std::size_t>(t) * kKdaInner + head * kKdaHeadDim;
++    float q[kLaneElems];
++    float k[kLaneElems];
++    float dec[kLaneElems];
++    float qq = 0.0F;
++    float kk = 0.0F;
++    for (int e = 0; e < kLaneElems; ++e) {
++      const int i = lane * kLaneElems + e;
++      q[e] = qs[base + i];
++      k[e] = ks[base + i];
++      dec[e] = decays[base + i];
++      qq += q[e] * q[e];
++      kk += k[e] * k[e];
++    }
++    const float qn = rsqrtf(WaveSum(qq) + kL2Eps);
++    const float kn = rsqrtf(WaveSum(kk) + kL2Eps);
++    for (int e = 0; e < kLaneElems; ++e) {
++      q[e] *= qn;
++      k[e] *= kn;
++    }
++    const float b = betas[static_cast<std::size_t>(t) * kKdaHeads + head];
++    for (int r = 0; r < kRowsPerWave; ++r) {
++      const int row = blockIdx.y * kRowsPerBlock + wave * kRowsPerWave + r;
++      float dot_k = 0.0F;
++      for (int e = 0; e < kLaneElems; ++e) {
++        s[r][e] *= dec[e];
++        dot_k += s[r][e] * k[e];
++      }
++      const float u = WaveSum(dot_k);
++      const float delta = (vs[base + row] - u) * b;
++      float dot_q = 0.0F;
++      for (int e = 0; e < kLaneElems; ++e) {
++        s[r][e] += delta * k[e];
++        dot_q += s[r][e] * q[e];
++      }
++      const float out = WaveSum(dot_q);
++      if (lane == 0) {
++        o[base + row] = out * out_scale;
++      }
++    }
++  }
++
++  for (int r = 0; r < kRowsPerWave; ++r) {
++    const int row = blockIdx.y * kRowsPerBlock + wave * kRowsPerWave + r;
++    float* srow = state + (static_cast<std::size_t>(head) * kKdaHeadDim + row) *
++                              kKdaHeadDim;
++    for (int e = 0; e < kLaneElems; ++e) {
++      srow[lane * kLaneElems + e] = s[r][e];
++    }
++  }
++}
++
++// Write only the contiguous group of heads read by this rank on the
++// forward pass and on speculative replay. Beta is tiny and remains complete.
++__global__ void MsDecay22Kernel(const float* __restrict__ low,
++    const float* __restrict__ dt,const float* __restrict__ ssm_a,
++    const float* __restrict__ mid,float* __restrict__ decay,
++    float* __restrict__ beta,int tokens,int rank) {
++  const int i=blockIdx.x*blockDim.x+threadIdx.x;
++  constexpr int half=kKdaInner/2;
++  const int channel=rank*half+i%half;
++  const float a=ssm_a[channel/kKdaHeadDim];
++  decay[(i/half)*kKdaInner+channel]=expf(-kDecayScale/(1.0F+expf((low[i]+dt[channel])*a)));
++  if(i<tokens*kKdaHeads)beta[i]=Sigmoid(mid[(i/kKdaHeads)*320+256+i%kKdaHeads]);
++}
++
++template<bool Local>
++__global__ __launch_bounds__(kKdaHeadDim) void MsPackKdaKernel(
++    float* __restrict__ o, const float* __restrict__ norm_w,
++    const float* __restrict__ g,float* __restrict__ packed,int rank) {
++  __shared__ float scratch[kKdaHeadDim / kWaveLanes];
++  constexpr int half=kKdaHeads/2;
++  const auto base = (blockIdx.x/half*kKdaHeads+rank*half+blockIdx.x%half)*kKdaHeadDim;
++  const int i = threadIdx.x;
++  const float v = o[base + i];
++  float sq = WaveSum(v * v);
++  if ((i % kWaveLanes) == 0) {
++    scratch[i / kWaveLanes] = sq;
++  }
++  __syncthreads();
++  float total = 0.0F;
++  for (int w = 0; w < kKdaHeadDim / kWaveLanes; ++w) {
++    total += scratch[w];
++  }
++  const float inv = rsqrtf(total / kKdaHeadDim + kRmsEps);
++  const unsigned gate=Local?blockIdx.x*kKdaHeadDim:base;
++  packed[blockIdx.x*kKdaHeadDim+i] = v * inv * norm_w[i] * Sigmoid(g[gate+i]);
++}
++
++// Read-only weights. No stores, arithmetic or changes to the projection.
++__global__ void MsNextKda(const uint4* src,unsigned int n) {
++  for(unsigned int i=blockDim.x*blockIdx.x+threadIdx.x;i<n;i+=gridDim.x*blockDim.x) {
++    uint4 v=src[i];
++    asm volatile("" : : "v"(v.x),"v"(v.y),"v"(v.z),"v"(v.w) : "memory");
++  }
++}
+ }  // namespace
+ 
+ int KdaConv(float* q, float* k, float* v, float* hist, const float* conv_q,
+@@ -183,6 +346,25 @@ int KdaConv(float* q, float* k, float* v, float* hist, const float* conv_q,
+   return hipGetLastError() == hipSuccess ? 0 : -1;
+ }
+ 
++int MsDirectConv(const float* packed, const float* old, int rank,
++                 float* q0,float* k0,float* v0,float* q,float* k,float* v,
++                 float* h,const float* cq,const float* ck,const float* cv,
++                 hipStream_t stream,int tokens) {
++  if(tokens<1||tokens>8||rank<0||rank>1||(!old&&!packed)||(old&&!q0))
++    return -1;
++  const dim3 grid((kKdaInner+kElemThreads-1)/kElemThreads,3);
++  if(old)
++    MsDirectKernel<true,false><<<grid,kElemThreads,0,stream>>>(
++        nullptr,old,rank,q0,k0,v0,q,k,v,h,cq,ck,cv,tokens);
++  else if(q0)
++    MsDirectKernel<false,true><<<grid,kElemThreads,0,stream>>>(
++        packed,nullptr,rank,q0,k0,v0,q,k,v,h,cq,ck,cv,tokens);
++  else
++    MsDirectKernel<false,false><<<grid,kElemThreads,0,stream>>>(
++        packed,nullptr,rank,nullptr,nullptr,nullptr,q,k,v,h,cq,ck,cv,tokens);
++  return hipGetLastError()==hipSuccess?0:-1;
++}
++
+ int KdaGates(const float* f, const float* dt, const float* ssm_a,
+              const float* braw, float* decay, float* beta, hipStream_t stream,
+              int tokens) {
+@@ -203,6 +385,42 @@ int KdaRecur(const float* q, const float* k, const float* v, const float* decay,
+   return hipGetLastError() == hipSuccess ? 0 : -1;
+ }
+ 
++int MsKdaOwn(const float* q,const float* k,const float* v,const float* decay,
++             const float* beta,const float* old,float* next,float* o,
++             hipStream_t stream,int tokens,int rank) {
++  constexpr int heads=kKdaHeads/2;
++  const int off=rank*heads*kKdaHeadDim;
++  MsOwnKdaKernel<<<dim3(heads,kKdaHeadDim/kRowsPerBlock),
++    kWavesPerBlock*kWaveLanes,0,stream>>>(q+off,k+off,v+off,decay+off,
++      beta+rank*heads,old+off*kKdaHeadDim,next+off*kKdaHeadDim,o+off,tokens);
++  return hipGetLastError()==hipSuccess?0:-1;
++}
++
++int MsKdaOutput(float* o,const float* w,const float* g,float* packed,
++                hipStream_t stream,int tokens,int rank) {
++  MsPackKdaKernel<false><<<(kKdaHeads/2)*tokens,kKdaHeadDim,0,stream>>>(o,w,g,packed,rank);
++  return hipGetLastError()==hipSuccess?0:-1;
++}
++
++int MsDecay22(const float* low,const float* dt,const float* ssm_a,const float* mid,
++              float* decay,float* beta,hipStream_t stream,int tokens,int rank) {
++  static_assert(kKdaInner==8192 && kKdaHeads==64);
++  MsDecay22Kernel<<<16*tokens,256,0,stream>>>(low,dt,ssm_a,mid,decay,beta,tokens,rank);
++  return hipGetLastError()==hipSuccess?0:-1;
++}
++
++int MsKdaOutput22(float* o,const float* w,const float* g,float* packed,
++                  hipStream_t stream,int tokens,int rank) {
++  MsPackKdaKernel<true><<<(kKdaHeads/2)*tokens,kKdaHeadDim,0,stream>>>(o,w,g,packed,rank);
++  return hipGetLastError()==hipSuccess?0:-1;
++}
++
++int MsKdaPrime(const void* ptr,std::size_t bytes,hipStream_t stream) {
++  if(bytes<16||reinterpret_cast<std::size_t>(ptr)%16)return 0;
++  MsNextKda<<<160,256,0,stream>>>(static_cast<const uint4*>(ptr),unsigned(bytes/16));
++  return hipGetLastError()==hipSuccess?0:-1;
++}
++
+ int KdaOut(float* o, const float* norm_w, const float* g, hipStream_t stream,
+            int tokens) {
+   KdaOutKernel<<<kKdaHeads * tokens, kKdaHeadDim, 0, stream>>>(o, norm_w, g);
+diff --git a/src/models/glm53_flash/kernels/rocm/matvec.hip.cpp b/src/models/glm53_flash/kernels/rocm/matvec.hip.cpp
+index 80697bb6b3377c7abc39884749c3530aba10ad77..169a2bb58a28594067adc932db9ec9fc0fa8bc85 100644
+--- a/src/models/glm53_flash/kernels/rocm/matvec.hip.cpp
++++ b/src/models/glm53_flash/kernels/rocm/matvec.hip.cpp
+@@ -1,3 +1,7 @@
++#include <cstring>
++#include <vector>
++#include <cstdlib>
++#include <cstdio>
+ #include "src/models/glm53_flash/kernels/rocm/matvec.hpp"
+ 
+ #include "ds4_mmq.h"
+@@ -44,6 +48,49 @@ __global__ void MatvecF32Kernel(const float* __restrict__ w,
+   }
+ }
+ 
++// Compare at most 8 router columns without re-reading the weight for
++// each column. The FP32 product chain and tree match MatvecF32Kernel.
++template<int N>
++__global__ __launch_bounds__(256) void MsRouterBatch(
++    const float* __restrict__ w,const float* __restrict__ x,
++    float* __restrict__ out) {
++  constexpr int m=288,k=4096,lanes=256;
++  const unsigned tid=threadIdx.x, row=blockIdx.x;
++  __shared__ float partial[N][lanes];
++  float sum[N]={};
++#pragma unroll 1
++  for(int j=0;j<16;++j) {
++    const unsigned i=tid+j*lanes;
++    const float weight=w[row*k+i];
++#pragma unroll
++    for(int t=0;t<N;++t)sum[t]+=weight*x[t*k+i];
++  }
++#pragma unroll
++  for(int t=0;t<N;++t)partial[t][tid]=sum[t];
++  __syncthreads();
++#pragma unroll
++  for(int stride=lanes/2;stride>=32;stride>>=1){
++    if(tid<stride){
++#pragma unroll
++      for(int t=0;t<N;++t)partial[t][tid]+=partial[t][tid+stride];
++    }
++    __syncthreads();
++  }
++  const int wave=tid/32;
++  if(wave<N) {
++    const unsigned lane=tid%32;
++    float val=partial[wave][lane];
++#pragma unroll
++    for(int i=16;i;i/=2)val+=__shfl_xor(val,i,32);
++    if(lane==0)out[wave*m+row]=val;
++  }
++}
++template<int N=1>
++inline void MsRouteN(const float* w,const float* x,float* y,int n,hipStream_t stream) {
++ if(n==N)MsRouterBatch<N><<<288,256,0,stream>>>(w,x,y);
++ else if constexpr (N<8)MsRouteN<N+1>(w,x,y,n,stream);
++}
++
+ // Routed-expert matvec for a handful of tokens. One lane owns a whole
+ // 256-weight block of a row (16-byte loads, no re-read of the activation per
+ // row): the quantized activation row of the slot's token sits in LDS,
+@@ -221,6 +268,155 @@ __global__ __launch_bounds__(kExpertThreads) void ExpertsDotKernel(
+   }
+ }
+ 
++template<bool kS, int KB, int Tile,bool Spread=false>
++__global__ __launch_bounds__(kExpertThreads) void MsOrderedKernel(
++    const uint8_t* __restrict__ w0, const uint8_t* __restrict__ w1,
++    size_t expert_bytes, size_t row_bytes, const int32_t* __restrict__ ids,
++    const block_q8_1* __restrict__ y, int n_used, int y_rows_per_token,
++    float* __restrict__ out0, float* __restrict__ out1, int slots, int m) {
++  constexpr int kBlockBytes = kS ? 82 : 66;
++  using Rows = ExpertRows<KB>;
++  __shared__ int yq[KB * 64];
++  __shared__ float yd[KB * 8];
++  constexpr int tiles=128/Tile;
++  const bool second = int(blockIdx.y)>=tiles;
++  const int work_x=(int(blockIdx.y)%tiles)*Tile+int(blockIdx.x)%Tile;
++  const int pack=ids[32+int(blockIdx.x)/Tile];
++  const int slot=pack & 31;
++  const uint8_t* __restrict__ w = second ? w1 : w0;
++  float* __restrict__ out = second ? out1 : out0;
++  const int token = Spread ? (pack >> 16)-1 : (slot >> 2);
++  const int yrow = y_rows_per_token == 1 ? slot : token;
++  const int expert = ((pack & 65535) >> 5)-1;
++  StageActivation<KB>(y + static_cast<size_t>(yrow) * KB * 8, yq, yd);
++  __syncthreads();
++  const int lane = threadIdx.x & 31;
++  const int wave = threadIdx.x >> 5;
++  const int b = lane % KB;
++  const int sub_row = lane / KB;
++  const int row =
++      work_x * Rows::kPerBlock + wave * Rows::kPerWave + sub_row;
++  const uint8_t* p =
++      w + static_cast<size_t>(expert < 0 ? 0 : expert) * expert_bytes +
++      static_cast<size_t>(row < m ? row : m - 1) * row_bytes +
++      static_cast<size_t>(b) * kBlockBytes;
++  const float d =
++      __half2float(__ushort_as_half(*reinterpret_cast<const uint16_t*>(p)));
++  uint4 q[4];
++#pragma unroll
++  for (int i = 0; i < 4; ++i) {
++    q[i] = *reinterpret_cast<const Unaligned16*>(p + 2 + 16 * i);
++  }
++  uint2 tail[2] = {};
++  if constexpr (kS) {
++    tail[0] = *reinterpret_cast<const Unaligned8*>(p + 66);
++    tail[1] = *reinterpret_cast<const Unaligned8*>(p + 74);
++  }
++  float v = kS ? Iq2sBlockDot<KB>(q, tail, d, yq, yd, b)
++               : Iq2xxsBlockDot<KB>(q, d, yq, yd, b);
++#pragma unroll
++  for (int off = KB / 2; off > 0; off >>= 1) {
++    v += __shfl_xor(v, off, 32);
++  }
++  if (b == 0 && row < m) {
++    out[static_cast<size_t>(slot) * m + row] = expert < 0 ? 0.0F : v;
++  }
++}
++
++
++
++template<bool kS, int KB, int Variant>
++__global__ __launch_bounds__(kExpertThreads) void MsOrdered109(
++    const uint8_t* __restrict__ w0, const uint8_t* __restrict__ w1,
++    size_t expert_bytes, size_t row_bytes, const int32_t* __restrict__ ids,
++    const block_q8_1* __restrict__ y, int n_used, int y_rows_per_token,
++    float* __restrict__ out0, float* __restrict__ out1, int slots, int m) {
++  constexpr int kBlockBytes = kS ? 82 : 66;
++  using Rows = ExpertRows<KB>;
++  __shared__ int yq[KB * 64];
++  __shared__ float yd[KB * 8];
++  constexpr int tiles=128;
++  const bool second = int(blockIdx.y)>=tiles;
++  const int work_x=int(blockIdx.y)%tiles;
++  __shared__ int yq2[KB*64];
++  __shared__ float yd2[KB*8];
++  const int ix=int(blockIdx.x);
++  const int pack=ids[32+ix],tag=pack&65504;
++  // Entries are sorted on the device. Odd members return; the preceding
++  // block writes both slots with the original dot and reduction order.
++  bool odd=(ix&1)!=0;
++  if constexpr (Variant==2) {
++    int before=0;
++#pragma unroll 1
++    for(int k=1;k<=ix;++k){
++      if((ids[32+ix-k]&65504)!=tag)break;
++      ++before;
++    }
++    odd=(before&1)!=0;
++  }
++  if(odd&&ix>0&&(ids[31+ix]&65504)==tag&&tag!=0)return;
++  const int next=ix+1<slots?ids[33+ix]:0;
++  const bool pair=!odd&&tag!=0&&(next&65504)==tag;
++  const int slot2=next&31;
++  const int yrow2=y_rows_per_token==1?slot2:(next>>16)-1;
++  const int slot=pack & 31;
++  const uint8_t* __restrict__ w = second ? w1 : w0;
++  float* __restrict__ out = second ? out1 : out0;
++  const int token = (pack >> 16)-1;
++  const int yrow = y_rows_per_token == 1 ? slot : token;
++  const int expert = ((pack & 65535) >> 5)-1;
++  StageActivation<KB>(y + static_cast<size_t>(yrow) * KB * 8, yq, yd);
++  if(pair)StageActivation<KB>(y+static_cast<size_t>(yrow2)*KB*8,yq2,yd2);
++  __syncthreads();
++  const int lane = threadIdx.x & 31;
++  const int wave = threadIdx.x >> 5;
++  const int b = lane % KB;
++  const int sub_row = lane / KB;
++  const int row =
++      work_x * Rows::kPerBlock + wave * Rows::kPerWave + sub_row;
++  const uint8_t* p =
++      w + static_cast<size_t>(expert < 0 ? 0 : expert) * expert_bytes +
++      static_cast<size_t>(row < m ? row : m - 1) * row_bytes +
++      static_cast<size_t>(b) * kBlockBytes;
++  const float d =
++      __half2float(__ushort_as_half(*reinterpret_cast<const uint16_t*>(p)));
++  uint4 q[4];
++#pragma unroll
++  for (int i = 0; i < 4; ++i) {
++    q[i] = *reinterpret_cast<const Unaligned16*>(p + 2 + 16 * i);
++  }
++  uint2 tail[2] = {};
++  if constexpr (kS) {
++    tail[0] = *reinterpret_cast<const Unaligned8*>(p + 66);
++    tail[1] = *reinterpret_cast<const Unaligned8*>(p + 74);
++  }
++  float v = kS ? Iq2sBlockDot<KB>(q, tail, d, yq, yd, b)
++               : Iq2xxsBlockDot<KB>(q, d, yq, yd, b);
++#pragma unroll
++  for (int off = KB / 2; off > 0; off >>= 1) {
++    v += __shfl_xor(v, off, 32);
++  }
++  if (b == 0 && row < m) {
++    out[static_cast<size_t>(slot) * m + row] = expert < 0 ? 0.0F : v;
++  }
++  {
++    if(pair){
++  float v2 = kS ? Iq2sBlockDot<KB>(q, tail, d, yq2, yd2, b)
++               : Iq2xxsBlockDot<KB>(q, d, yq2, yd2, b);
++#pragma unroll
++  for (int off = KB / 2; off > 0; off >>= 1) {
++    v2 += __shfl_xor(v2, off, 32);
++  }
++  if (b == 0 && row < m) {
++    out[static_cast<size_t>(slot2) * m + row] = expert < 0 ? 0.0F : v2;
++  }
++    }
++  }
++
++}
++
++
++
+ template<bool kS, int KB>
+ int LaunchExpertsDot(const void* w0, const void* w1, int m, int n_experts,
+                      int n_used, int slots, int groups, const int* ids,
+@@ -233,6 +429,92 @@ int LaunchExpertsDot(const void* w0, const void* w1, int m, int n_experts,
+   const dim3 grid(
+       (m + ExpertRows<KB>::kPerBlock - 1) / ExpertRows<KB>::kPerBlock,
+       slots * groups);
++  // Every expert and every dot product is unchanged. Consecutive groups
++  // can now consume the same weights for the distinct tokens that use them.
++  static const bool order=[]{
++    const bool value=std::getenv("GUFO_MS_GL_SORT")!=nullptr;
++    return value;
++  }();
++  if (order && slots>=8 && slots<=32 && slots%4==0 && n_experts==288 &&
++      n_used==4 && grid.x==128 && ((KB==16 && m==2048)||(KB==8 && m==4096))) {
++    static thread_local bool seen=false;
++    if(!seen) {
++      seen=true;
++      std::fprintf(stderr,"MS_ORDER %d %d %d %d\n",int(kS),KB,m,groups);
++    }
++    static const bool spread=std::getenv("GUFO_MS_GL_ROUTE21")!=nullptr;
++    static const int mode109=[](){
++      const char* p=std::getenv("GUFO_MS_GL_IQ109");
++      return !p ? 0 : !std::strcmp(p,"even") ? 1 : !std::strcmp(p,"mixed") ? 2 : !std::strcmp(p,"check") ? 3 : -1;
++    }();
++    if(mode109<0)return -3;
++    if(spread && mode109 && (groups==1||groups==2)){
++      if(mode109==1) {
++        MsOrdered109<kS,KB,1><<<dim3(slots,128*groups), kExpertThreads, 0, stream>>>(
++        static_cast<const uint8_t*>(w0), static_cast<const uint8_t*>(w1),
++        expert_bytes, row_bytes, ids, static_cast<const block_q8_1*>(y), n_used,
++        y_rows_per_token, out0, out1, slots, m);
++      } else if(mode109==2) {
++        MsOrdered109<kS,KB,2><<<dim3(slots,128*groups), kExpertThreads, 0, stream>>>(
++        static_cast<const uint8_t*>(w0), static_cast<const uint8_t*>(w1),
++        expert_bytes, row_bytes, ids, static_cast<const block_q8_1*>(y), n_used,
++        y_rows_per_token, out0, out1, slots, m);
++      } else {
++        const size_t count=size_t(m)*slots, all=count*groups;
++        std::vector<uint32_t> ref(all), got(all);
++        auto readback=[&](uint32_t* dst){
++          return hipGetLastError()==hipSuccess &&
++            hipMemcpyAsync(dst,out0,count*4,hipMemcpyDeviceToHost,stream)==hipSuccess &&
++            (groups==1||hipMemcpyAsync(dst+count,out1,count*4,hipMemcpyDeviceToHost,stream)==hipSuccess) &&
++            hipStreamSynchronize(stream)==hipSuccess;
++        };
++        int route[32];
++        if(hipMemcpyAsync(route,ids+32,slots*4,hipMemcpyDeviceToHost,stream)!=hipSuccess)return -3;
++        MsOrderedKernel<kS,KB,1,true><<<dim3(slots,128*groups), kExpertThreads, 0, stream>>>(
++        static_cast<const uint8_t*>(w0), static_cast<const uint8_t*>(w1),
++        expert_bytes, row_bytes, ids, static_cast<const block_q8_1*>(y), n_used,
++        y_rows_per_token, out0, out1, slots, m);
++        if(!readback(ref.data()))return -3;
++        int pairs[2]={},valid=0;
++        for(int p=0;p<slots;++p)if((route[p]&65504)!=0)++valid;
++        for(int v=1;v<=2;v++){
++          for(int p=0;p+1<slots;p++)if((v==2 || !(p&1)) && (route[p]&65504)!=0 && (route[p]&65504)==(route[p+1]&65504)){
++            ++pairs[v-1];++p;
++          }
++          if(hipMemsetAsync(out0,0xa5,count*4,stream)!=hipSuccess ||
++             (groups==2&&hipMemsetAsync(out1,0xa5,count*4,stream)!=hipSuccess))return -3;
++          if(v==1){
++            MsOrdered109<kS,KB,1><<<dim3(slots,128*groups), kExpertThreads, 0, stream>>>(
++        static_cast<const uint8_t*>(w0), static_cast<const uint8_t*>(w1),
++        expert_bytes, row_bytes, ids, static_cast<const block_q8_1*>(y), n_used,
++        y_rows_per_token, out0, out1, slots, m);
++          } else {
++            MsOrdered109<kS,KB,2><<<dim3(slots,128*groups), kExpertThreads, 0, stream>>>(
++        static_cast<const uint8_t*>(w0), static_cast<const uint8_t*>(w1),
++        expert_bytes, row_bytes, ids, static_cast<const block_q8_1*>(y), n_used,
++        y_rows_per_token, out0, out1, slots, m);
++          }
++          if(!readback(got.data()))return -3;
++          for(size_t p=0;p<all;p++)if(got[p]!=ref[p]) {
++            std::fprintf(stderr,"MS_IQ109_BAD %d %d %d %d %d %zu\n",int(kS),KB,slots,groups,v,p);
++            return -3;
++          }
++        }
++        std::fprintf(stderr,"MS_IQ109_OK %d %d %d %d %zu %d %d %d\n",int(kS),KB,slots,groups,all,valid,pairs[0],pairs[1]);
++      }
++    } else if(spread) {
++        MsOrderedKernel<kS,KB,1,true><<<dim3(slots,128*groups), kExpertThreads, 0, stream>>>(
++        static_cast<const uint8_t*>(w0), static_cast<const uint8_t*>(w1),
++        expert_bytes, row_bytes, ids, static_cast<const block_q8_1*>(y), n_used,
++        y_rows_per_token, out0, out1, slots, m);
++    } else {
++    MsOrderedKernel<kS,KB,1><<<dim3(slots,128*groups), kExpertThreads, 0, stream>>>(
++        static_cast<const uint8_t*>(w0), static_cast<const uint8_t*>(w1),
++        expert_bytes, row_bytes, ids, static_cast<const block_q8_1*>(y), n_used,
++        y_rows_per_token, out0, out1, slots, m);
++    }
++    return hipGetLastError() == hipSuccess ? 0 : -3;
++  }
+   ExpertsDotKernel<kS, KB><<<grid, kExpertThreads, 0, stream>>>(
+       static_cast<const uint8_t*>(w0), static_cast<const uint8_t*>(w1),
+       expert_bytes, row_bytes, ids, static_cast<const block_q8_1*>(y), n_used,
+@@ -255,6 +537,17 @@ int Matvec(int type_code, const void* w, const float* x, float* out, int m,
+     return -1;
+   }
+   if (type_code == kTypeF32) {
++    if(m==288&&k==4096&&n>=2&&n<=8) {
++      static const bool joint=[](){
++        bool ok=std::getenv("GUFO_MS_GL_MULTI")!=nullptr;
++        if(ok)std::fprintf(stderr,"MS_GL_MULTI router\n");
++        return ok;
++      }();
++      if(joint){
++        MsRouteN(static_cast<const float*>(w),x,out,n,stream);
++        return hipGetLastError()==hipSuccess?0:-2;
++      }
++    }
+     MatvecF32Kernel<<<dim3(m, n), kF32Threads, 0, stream>>>(
+         static_cast<const float*>(w), x, out, m, n, k);
+     return hipGetLastError() == hipSuccess ? 0 : -2;
+@@ -278,6 +571,124 @@ int Matvec(int type_code, const void* w, const float* x, float* out, int m,
+   return hipGetLastError() == hipSuccess ? 0 : -3;
+ }
+ 
++// Split only on complete Q8_1 blocks. Keep the subsequent MMVQ unchanged.
++int MsQuant18(const float* x,void* out,int n,int k,hipStream_t stream) {
++  static_assert(QK8_1==32 && sizeof(block_q8_1)==36);
++  if(!x||!out||n<1||n>MMVQ_MAX_BATCH_SIZE||
++      (k!=4096&&k!=6144)||k%MATRIX_ROW_PADDING) return -1;
++  const auto type=static_cast<ggml_type>(kTypeQ6_K);
++  ds4_quantize_row_q8_1_hip(x,nullptr,out,type,k,k,std::int64_t(k)*n,
++                          std::int64_t(k)*n,k,n,1,1,stream);
++  return hipGetLastError()==hipSuccess?0:-2;
++}
++int MsPacked18(const void* w,const void* q,float* out,int m,int n,int k,hipStream_t stream) {
++  if(!w||!q||!out||n<1||n>MMVQ_MAX_BATCH_SIZE||
++      !(m==2048||m==6144)||!(k==4096||k==8192||k==12288)||k%MATRIX_ROW_PADDING)
++    return -1;
++  const auto type=static_cast<ggml_type>(kTypeQ6_K);
++  const int sx=k/static_cast<int>(ggml_blck_size(type)),sy=k/QK8_1;
++  ds4_ggml_hip_mm_fusion_args_device fusion={};
++  mul_mat_vec_q_switch_type(w,type,q,nullptr,fusion,out,k,m,n,
++                             sx,sy,m,1,1,1,0,n*sy,0,1,1,0,0,0,0,stream);
++  return hipGetLastError()==hipSuccess?0:-3;
++}
++
++// The original k=128 MMVQ for Q8_0 uses only 16 of 32 lanes: four
++// Q8_0 blocks, four lanes per block. The high lanes and every additional
++// wave contribute zeros. Preserve its dot implementation and xor reduction.
++// Match the original compiled Q8_0 MMVQ for this exact GPU and build.
++// Both barriers keep fast-math from changing the scale order or contracting
++// a scaled dot product into the first addition of the wave reduction.
++__device__ __forceinline__ float MsRound22(float x) {
++  asm volatile("" : "+v"(x));
++  return x;
++}
++template<int T>
++__global__ __launch_bounds__(256) void MsLow22(
++    const void* __restrict__ w,const block_q8_1* __restrict__ act,
++    float* __restrict__ out,int pitch) {
++  static_assert(QK8_0==32 && QK8_1==32 && VDR_Q8_0_Q8_1_MMVQ==2);
++  const int row=blockIdx.x*16+(threadIdx.x>>4);
++  const int plane=row>>12,local=row&4095;
++  const int lane=threadIdx.x&15,block=lane>>2;
++  const int weight=row*4+block,iq=(lane&3)*2;
++#pragma unroll
++  for(int t=0;t<T;++t) {
++    const int col=plane*T+t;
++    const auto* x=static_cast<const block_q8_0*>(w)+weight;
++    const auto* y=act+col*pitch+block;
++    int acc=0;
++#pragma unroll
++    for(int q=0;q<2;++q)
++      acc=ds4_ggml_hip_dp4a(get_int_b2(x->qs,iq+q),get_int_b4(y->qs,iq+q),acc);
++    const float a=x->d,b=__low2half(y->ds);
++    float v=MsRound22(MsRound22(a*float(acc))*b);
++    v=warp_reduce_sum<16>(v);
++    if(!lane)out[col*4096+local]=v;
++  }
++}
++
++// The same contiguous activation was already quantized by MsThreeQ6.
++// quantize_q8_1 uses neither the weight type nor the output row count.
++int MsFactors22(const void* weights,void* scratch,float* mid,float* low,
++                float* compare,int n,int strategy,hipStream_t stream) {
++  if(!scratch||!weights||!mid||!low||n<1||n>8||strategy<1||strategy>3||
++      (strategy==3&&!compare))return -1;
++  static_assert(MMVQ_MAX_BATCH_SIZE>=8 && sizeof(block_q8_0)==34 &&
++                sizeof(block_q8_1)==36 && 4096%MATRIX_ROW_PADDING==0);
++  constexpr int high=4096,inner=128,both=320,half=4096;
++  constexpr int padded=GGML_PAD(inner,MATRIX_ROW_PADDING);
++  static_assert(16*padded/32*36<=1048576);
++  constexpr auto type=static_cast<ggml_type>(kTypeQ8_0);
++  ds4_ggml_hip_mm_fusion_args_device fusion={};
++  mul_mat_vec_q_switch_type(weights,type,scratch,nullptr,fusion,mid,high,both,n,
++      high/32,high/32,both,1,1,1,0,n*(high/32),0,1,1,0,0,0,0,stream);
++  if(hipGetLastError()!=hipSuccess)return -2;
++  ds4_quantize_row_q8_1_hip(mid,nullptr,scratch,type,inner,both,inner,n*both,
++                            padded,n,2,1,stream);
++  if(hipGetLastError()!=hipSuccess)return -3;
++  const auto* base=static_cast<const block_q8_0*>(weights)+both*(high/32);
++  constexpr int sx=inner/32,sy=padded/32;
++  if(strategy!=2) {
++    mul_mat_vec_q_switch_type(base,type,scratch,nullptr,fusion,
++       strategy==1?low:compare,inner,half,n,sx,sy,half,2,2,2,half*sx,n*sy,n*half,
++       1,1,0,0,0,0,stream);
++    if(hipGetLastError()!=hipSuccess)return -4;
++  }
++  if(strategy!=1) {
++    const auto* act=static_cast<const block_q8_1*>(scratch);
++    #define MS_LOW22(T) case T: MsLow22<T><<<512,256,0,stream>>>(base,act,low,sy);break
++    switch(n) {
++      MS_LOW22(1);MS_LOW22(2);MS_LOW22(3);MS_LOW22(4);
++      MS_LOW22(5);MS_LOW22(6);MS_LOW22(7);MS_LOW22(8);
++    }
++    #undef MS_LOW22
++    if(hipGetLastError()!=hipSuccess)return -5;
++  }
++  return 0;
++}
++
++int MsThreeQ6(const void* a,const void* b,const void* c,const float* x,
++              float* y,int n,void* scratch,hipStream_t stream) {
++  constexpr int k=4096,m=4096;
++  if(!a||!b||!c||!x||!y||!scratch||n<1||n>MMVQ_MAX_BATCH_SIZE)
++    return -1;
++  const auto type=static_cast<ggml_type>(kTypeQ6_K);
++  const auto padded=GGML_PAD(static_cast<std::int64_t>(k), MATRIX_ROW_PADDING);
++  ds4_quantize_row_q8_1_hip(x,nullptr,scratch,type,k,k,std::int64_t(k)*n,
++                           std::int64_t(k)*n,padded,n,1,1,stream);
++  const int sx=k/static_cast<int>(ggml_blck_size(type));
++  const int sy=static_cast<int>(padded/QK8_1);
++  ds4_ggml_hip_mm_fusion_args_device fusion={};
++  for(const void* weight : {a,b,c}) {
++    mul_mat_vec_q_switch_type(weight,type,scratch,nullptr,fusion,y,k,m,n,
++                              sx,sy,m,1,1,1,0,n*sy,0,1,1,0,0,0,0,stream);
++    if(hipGetLastError()!=hipSuccess)return -2;
++    y+=m*n;
++  }
++  return 0;
++}
++
+ int MatvecBatched(int type_code, const void* w, const float* x, float* out,
+                   int m, int k, int channels, void* scratch,
+                   hipStream_t stream) {
+@@ -464,3 +875,4 @@ int ExpertsGemm(int type_code, const void* w, const float* x, float* out, int m,
+ }
+ 
+ }  // namespace gufo::models::glm53_flash::rocm
++
+diff --git a/src/models/glm53_flash/kernels/rocm/mhc.hip.cpp b/src/models/glm53_flash/kernels/rocm/mhc.hip.cpp
+index f5d45a5f30ed24cb8fb05980c335d823f29bb366..84779108f38f4f11867406bd2f0b078f55a6d055 100644
+--- a/src/models/glm53_flash/kernels/rocm/mhc.hip.cpp
++++ b/src/models/glm53_flash/kernels/rocm/mhc.hip.cpp
+@@ -1,3 +1,5 @@
++#include <cstdlib>
++#include <cstdio>
+ #include "src/models/glm53_flash/kernels/rocm/mhc.hpp"
+ 
+ #include "src/models/glm53_flash/kernels/rocm/xor_lane.hpp"
+@@ -81,6 +83,42 @@ __global__ __launch_bounds__(kThreads) void HcMixKernel(
+   }
+ }
+ 
++// Independent groups of four / six output mixes keep all CUs busy
++// even on a single token, without moving any reduction boundary.
++template<int Tile>
++__global__ __launch_bounds__(kThreads) void MsHcParallel(const float* __restrict__ x,
++   const float* __restrict__ fn,float* __restrict__ out) {
++ static_assert(kHcMixes%Tile==0&&kThreads==1024);
++ const int token=blockIdx.y;
++ const int wave=threadIdx.x / 32,lane=threadIdx.x%32;
++ const int first=blockIdx.x*Tile;
++ constexpr int W=32;
++ __shared__ float partial[Tile+1][W];
++ float acc[Tile+1]={};
++#pragma unroll 1
++ for(int i=threadIdx.x;i<kStreamsFlat;i+=kThreads) {
++   const float xv=x[token*kStreamsFlat+i];
++#pragma unroll
++   for(int j=0;j<Tile;++j)acc[j]+=fn[(first+j)*kStreamsFlat+i]*xv;
++   if(!first)acc[Tile]+=xv*xv;
++ }
++#pragma unroll
++ for(int j=0;j<=Tile;++j) {
++   float v=acc[j];
++#pragma unroll
++   for(int off=16;off;off>>=1)v+=__shfl_xor(v,off,32);
++   if(lane==0)partial[j][wave]=v;
++ }
++ __syncthreads();
++ if(threadIdx.x<Tile||(!first&&threadIdx.x==Tile)) {
++   float total=0;
++#pragma unroll 1
++   for(int w=0;w<W;++w)total+=partial[threadIdx.x][w];
++   out[token*kPreStride+(threadIdx.x==Tile?kHcMixes:first+threadIdx.x)]=total;
++ }
++}
++
++
+ using v16h = __attribute__((__vector_size__(16 * sizeof(_Float16)))) _Float16;
+ using v8f = __attribute__((__vector_size__(8 * sizeof(float)))) float;
+ 
+@@ -404,7 +442,19 @@ int HcPreImpl(const X* x, const float* fn, const float* scale,
+       HcMixKernel<X><<<tokens, kThreads, 0, stream>>>(x, fn, scratch);
+     }
+   } else {
+-    HcMixKernel<X><<<tokens, kThreads, 0, stream>>>(x, fn, scratch);
++    static const bool split=[](){
++      bool ok=std::getenv("GUFO_MS_GL_MULTI")!=nullptr;
++      if(ok)std::fprintf(stderr,"MS_GL_MULTI hc\n");
++      return ok;
++    }();
++    if(split&&tokens>0&&tokens<=8) {
++      if(tokens<=3)
++        MsHcParallel<2><<<dim3(kHcMixes/2,tokens),kThreads,0,stream>>>(x,fn,scratch);
++      else if(tokens<=6)
++        MsHcParallel<4><<<dim3(kHcMixes/4,tokens),kThreads,0,stream>>>(x,fn,scratch);
++      else
++        MsHcParallel<6><<<dim3(kHcMixes/6,tokens),kThreads,0,stream>>>(x,fn,scratch);
++    } else HcMixKernel<X><<<tokens, kThreads, 0, stream>>>(x, fn, scratch);
+   }
+   HcSinkKernel<<<tokens, 32, 0, stream>>>(scratch, scale, base, hc_eps, post,
+                                           comb, tokens);
+diff --git a/src/models/glm53_flash/kernels/rocm/moe.hip.cpp b/src/models/glm53_flash/kernels/rocm/moe.hip.cpp
+index d5e3f6b4ddd749910e21d2b80beda286e663e6ae..eb62b45667bfe15304a30a6a8c4e6d5ab86344b1 100644
+--- a/src/models/glm53_flash/kernels/rocm/moe.hip.cpp
++++ b/src/models/glm53_flash/kernels/rocm/moe.hip.cpp
+@@ -86,6 +86,254 @@ __global__ __launch_bounds__(kRouteThreads) void MoeRouteKernel(
+   }
+ }
+ 
++// ceil(65536/d) gives exact quotients after shifting for x<=863 and d<=22.
++__device__ __constant__ unsigned kReciprocal21[23]={
++  0,65536U,32768U,21846U,16384U,13108U,10923U,9363U,8192U,7282U,6554U,5958U,5462U,5042U,4682U,4370U,4096U,3856U,3641U,3450U,3277U,3121U,2979U
++};
++
++// Route one token per wave. Keep the same eight picks, normalization
++// order and final accumulation as MoeRouteKernel and MoeCombineKernel.
++// Repeated experts can move between ranks, leaving every logical token unchanged.
++template<bool Reassign,bool Spread=false>
++__global__ __launch_bounds__(256) void MsRoute19Kernel(
++    const float* __restrict__ logits,const float* __restrict__ bias,float scale,
++    int* __restrict__ ids,float* __restrict__ weights,
++    int* __restrict__ chosen,int rank,int rows) {
++  static_assert(kMoeExperts==288 && kMoeUsed==8);
++  __shared__ int raw[64],local[32];
++  __shared__ float rawp[64];
++  __shared__ unsigned groups[64],totals;
++  const int i=threadIdx.x, token=i>>5, lane=i&31,slots=rows*8;
++  if(i<64)groups[i]=0;
++  if(!i)totals=0;
++  if(token<rows) {
++    float prob[9],sel[9];
++#pragma unroll
++    for(int j=0;j<9;++j) {
++      const int id=j*32+lane;
++      prob[j]=Sigmoid(logits[token*kMoeExperts+id]);
++      sel[j]=prob[j]+bias[id];
++    }
++#pragma unroll 1
++    for(int it=0;it<8;++it) {
++      float value=-INFINITY;
++      int winner=kMoeExperts;
++#pragma unroll
++      for(int j=0;j<9;++j) {
++        const float q=sel[j];
++        const int eid=j*32+lane;
++        if(q>value) {value=q;winner=eid;}
++      }
++#pragma unroll
++      for(int step=16;step>=1;step>>=1) {
++        const float q=__shfl_xor(value,step,32);
++        const int eid=__shfl_xor(winner,step,32);
++        if(q>value||(q==value&&eid<winner)){value=q;winner=eid;}
++      }
++      float result=0.f;
++#pragma unroll
++      for(int j=0;j<9;++j) {
++        if(winner==j*32+lane){sel[j]=-INFINITY;result=prob[j];}
++      }
++      if((winner&31)==lane) {
++        const int b=token*8+it;
++        raw[b]=winner;
++        ids[b]=winner;
++        rawp[b]=result;
++      }
++    }
++  }
++  __syncthreads();
++  const int row=i>>3,slot=i&7;
++  if(i<slots) {
++    float sum=0.f;
++#pragma unroll
++    for(int j=0;j<8;++j) sum+=rawp[row*8+j];
++    sum=fmaxf(sum,kMinWeightSum);
++    weights[i]=rawp[i]/sum*scale;
++  }
++  int pos=slot;
++  if constexpr(Reassign) {
++    // All full 8-lane groups participate. Start with the rank of the
++    // earliest occurrence, then keep the highest priority four per row.
++    int first=i, repeats=0;
++    if(i<slots) {
++      const int expert=raw[i];
++#pragma unroll 8
++      for(int j=0;j<slots;++j) {
++        if(raw[j]==expert){first=j<first?j:first;++repeats;}
++      }
++    }
++    const int score=(repeats>1?((first&4)?16:-16):0)+slot;
++    int dst=0;
++#pragma unroll
++    for(int j=0;j<8;++j) dst+=int(__shfl(score,(lane&24)+j,32)<score);
++    if(i<slots) atomicOr(groups+first,(1u<<(slot>>2))|(4u<<(dst>>2)));
++    __syncthreads();
++    if(i<64) {
++      unsigned m=groups[i];
++      unsigned v=(m&1u)|((m&2u)<<7)|((m&4u)<<14)|((m&8u)<<21);
++#pragma unroll
++      for(int j=16;j>0;j>>=1) v+=__shfl_xor(v,j,32);
++      if(!lane)atomicAdd(&totals,v);
++    }
++    __syncthreads();
++    const unsigned u=totals;
++    const unsigned a=u&255u,b=(u>>8)&255u,c=(u>>16)&255u,d=u>>24;
++    if((c>d?c:d)<=(a>b?a:b) && c+d<a+b)pos=dst;
++    if constexpr(Spread) {
++      // Work is split by expert over the entire verified group. A slot never
++      // changes token, weight or reduction order. Only its physical row and
++      // the rank running the two dot products can change.
++      __shared__ unsigned frequency[9], best, left32, distribution;
++      __shared__ int source[32];
++      if(i<9) frequency[i]=0;
++      if(!i) best=~0u;
++      __syncthreads();
++      if(i<64) {
++        const unsigned size=(i<slots&&i==first)?unsigned(repeats):0u;
++        groups[i]=size;
++        if(size) atomicAdd(frequency+size,1u);
++      }
++      __syncthreads();
++      const bool moved19=((c>d?c:d)<=(a>b?a:b) && c+d<a+b);
++      const unsigned base0=moved19?c:a;
++      const unsigned base1=moved19?d:b;
++      const unsigned bound=base0>base1?base0:base1;
++      // Enumerate one of each complementary pair of allocations of the
++      // experts with 3..8 occurrences. With at most 64 slots the product
++      // of the six radices is at most 864. For the remaining singletons
++      // and pairs the best balanced assignment has a closed form.
++      const unsigned cap=unsigned(4*rows);
++      const unsigned one=frequency[1],two=frequency[2];
++      unsigned total=one+two,radix[6],inv[6],count=1;
++#pragma unroll
++      for(unsigned j=0;j<6;++j) {
++        const unsigned f=frequency[j+3];
++        total+=f;
++        count*=f+1;
++        radix[j]=f+1;
++        inv[j]=kReciprocal21[f+1];
++      }
++      unsigned localbest=~0u,pick=0;
++      const unsigned half=(count+1u)>>1;
++      for(unsigned index=i;index<half;index+=blockDim.x) {
++        unsigned left=0,distinct=0,bits=0,x=index;
++#pragma unroll
++        for(unsigned j=0;j<6;++j) {
++          const unsigned quotient=(x*inv[j])>>16;
++          const unsigned k=x-radix[j]*quotient;
++          x=quotient;
++          left+=k*(j+3);
++          distinct+=k;
++          bits|=k<<((j<2)?(6+5*j):(8+4*j));
++        }
++        if(left<=cap) {
++          const unsigned rest=cap-left;
++          const unsigned lo=(rest<=one)?0u:((rest-one+1u)>>1);
++          const unsigned hi=(two<(rest>>1))?two:(rest>>1);
++          const unsigned target=total>>1;
++          const unsigned desired=distinct+rest>target?distinct+rest-target:0u;
++          const unsigned pairs=desired>hi?hi:(desired<lo?lo:desired);
++          const unsigned m=distinct+rest-pairs;
++          const unsigned n=total-m;
++          const unsigned worst=m>n?m:n;
++          if(lo<=hi && worst<=bound && (worst<bound || total<base0+base1)) {
++            const unsigned trial=(worst<<24)|(m<<16)|((rest-2*pairs)<<10)|index;
++            if(trial<localbest){pick=bits|pairs;localbest=trial;}
++          }
++        }
++      }
++      unsigned trial=localbest;
++#pragma unroll
++      for(int s=16;s;s>>=1) {
++        const unsigned q=__shfl_xor(trial,s,32);
++        trial=q<trial?q:trial;
++      }
++      if(!lane)atomicMin(&best,trial);
++      __syncthreads();
++      const unsigned decision=best;
++      unsigned side=unsigned(pos>>2);
++      int dest=4*row+(pos&3);
++      if(decision!=~0u) {
++        if(decision==localbest)distribution=pick;
++        __syncthreads();
++        unsigned before=0;
++        if(i<slots) {
++#pragma unroll 8
++          for(int j=0;j<slots;++j)before+=unsigned(j<first&&groups[j]==unsigned(repeats));
++          const unsigned shift=repeats<=2?0u:(repeats<5?5u*unsigned(repeats)-9u:
++                                            4u*unsigned(repeats)-4u);
++          const unsigned maskbits=repeats==2?63u:(repeats<5?31u:15u);
++          const unsigned quota=repeats==1?((decision>>10)&63u):((distribution>>shift)&maskbits);
++          side=unsigned(before>=quota);
++        }
++        const unsigned mask=unsigned(__ballot(i<slots && !side));
++        if(!i)left32=__popc(mask);
++        __syncthreads();
++        if(i<slots) {
++          const int ahead=__popc(mask&((1u<<lane)-1u))+(i>=32?int(left32):0);
++          dest=side?i-ahead:ahead;
++        }
++      }
++      if(i<slots) {
++        chosen[64+i]=8*(dest>>2)+4*int(side)+(dest&3);
++        if(side==unsigned(rank)) {local[dest]=raw[i];source[dest]=row;}
++      }
++      if(!i) {
++        chosen[128]=static_cast<int>(totals);
++        chosen[129]=static_cast<int>(decision);
++        chosen[130]=int(base0+256*base1);
++      }
++      __syncthreads();
++      if(i<32) {
++        const int id=i<4*rows?local[i]:1023;
++        const int key=(id+1)*32+i;
++        int offset=0;
++#pragma unroll
++        for(int j=0;j<32;++j)offset+=int(__shfl(key,j,32)<key);
++        if(i<4*rows){chosen[i]=id;chosen[32+offset]=key|((source[i]+1)<<16);}
++      }
++      return;
++    }
++  }
++  if(i<slots) {
++    chosen[64+i]=pos;
++    if((pos>>2)==rank)local[row*4+(pos&3)]=raw[i];
++  }
++  if(!i)chosen[128]=static_cast<int>(totals);
++  __syncthreads();
++  if(i<32) {
++    const int id=i<4*rows?local[i]:1023;
++    const int key=(id+1)*32+i;
++    int before=0;
++#pragma unroll
++    for(int j=0;j<32;++j) before+=int(__shfl(key,j,32)<key);
++    if(i<4*rows){chosen[i]=id;chosen[32+before]=key;}
++  }
++}
++
++template<bool Spread=false>
++__global__ void MsCombine19Kernel(const int* __restrict__ slot_map,const float* __restrict__ parts,
++                                 const float* __restrict__ weights,
++                                 const float* __restrict__ shared,
++                                 float* __restrict__ out) {
++  const int c = blockIdx.x * blockDim.x + threadIdx.x;
++  if (c >= kMoeHidden) {
++    return;
++  }
++  const int token = blockIdx.y;
++  if constexpr (!Spread) parts += static_cast<std::size_t>(token) * kMoeUsed * kMoeHidden;
++  weights += token * kMoeUsed;
++  shared += static_cast<std::size_t>(token) * kMoeHidden;
++  out += static_cast<std::size_t>(token) * kMoeHidden;
++  float acc = 0.0F;
++  for (int i = 0; i < kMoeUsed; ++i) {
++    acc += weights[i] * parts[slot_map[token * kMoeUsed + i] * kMoeHidden + c];
++  }
++  out[c] = acc + shared[c];
++}
++
+ __global__ void MoeCombineKernel(const float* __restrict__ parts,
+                                  const float* __restrict__ weights,
+                                  const float* __restrict__ shared,
+@@ -151,6 +399,42 @@ int MoeRoute(const float* logits, const float* bias, float scale, int* ids,
+   return hipGetLastError() == hipSuccess ? 0 : -1;
+ }
+ 
++int MsRoute19(const float* logits,const float* bias,float scale,int* ids,
++              float* weights,int* chosen,int rank,int rows,bool reassign,hipStream_t stream) {
++  if(rows<1||rows>8||rank<0||rank>1)return -1;
++  int threads=rows>1?32*rows:64;
++  if(reassign&&rows>1)
++    MsRoute19Kernel<true><<<1,threads,0,stream>>>(logits,bias,scale,ids,weights,chosen,rank,rows);
++  else
++    MsRoute19Kernel<false><<<1,threads,0,stream>>>(logits,bias,scale,ids,weights,chosen,rank,rows);
++  return hipGetLastError()==hipSuccess?0:-1;
++}
++
++int MsCombine19(const int* slot_map,const float* parts, const float* weights, const float* shared,
++               float* out, hipStream_t stream, int tokens) {
++  MsCombine19Kernel<false><<<dim3((kMoeHidden + kElemThreads - 1) / kElemThreads,
++                          tokens),
++                     kElemThreads, 0, stream>>>(slot_map,parts, weights, shared, out);
++  return hipGetLastError() == hipSuccess ? 0 : -1;
++}
++
++int MsRoute21(const float* logits,const float* bias,float scale,int* ids,
++              float* weights,int* chosen,int rank,int rows,bool reassign,hipStream_t stream) {
++  if(rows<1||rows>8||rank<0||rank>1)return -1;
++  int threads=rows>1?32*rows:64;
++  if(!reassign)return -1;
++  MsRoute19Kernel<true,true><<<1,threads,0,stream>>>(logits,bias,scale,ids,weights,chosen,rank,rows);
++  return hipGetLastError()==hipSuccess?0:-1;
++}
++
++int MsCombine21(const int* slot_map,const float* parts, const float* weights, const float* shared,
++               float* out, hipStream_t stream, int tokens) {
++  MsCombine19Kernel<true><<<dim3((kMoeHidden + kElemThreads - 1) / kElemThreads,
++                          tokens),
++                     kElemThreads, 0, stream>>>(slot_map,parts, weights, shared, out);
++  return hipGetLastError() == hipSuccess ? 0 : -1;
++}
++
+ int MoeCombine(const float* parts, const float* weights, const float* shared,
+                float* out, hipStream_t stream, int tokens) {
+   MoeCombineKernel<<<dim3((kMoeHidden + kElemThreads - 1) / kElemThreads,
+diff --git a/src/models/glm53_flash/kernels/rocm/ms_gl_tile.hpp b/src/models/glm53_flash/kernels/rocm/ms_gl_tile.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..f87ea9a6bb601ac9f5d967bbc437a0355e923077
+--- /dev/null
++++ b/src/models/glm53_flash/kernels/rocm/ms_gl_tile.hpp
+@@ -0,0 +1,39 @@
++#pragma once
++#include "src/models/glm53_flash/kernels/rocm/dsa.hpp"
++#include <algorithm>
++#include <cstddef>
++#include <stdexcept>
++namespace gufo::models::glm53_flash::rocm {
++// Cache storage stays at full context. Only the transient index scores
++// can be reused after the selected pool ids have been emitted to b.sel.
++inline constexpr std::size_t MsScoreCapacity(std::size_t chunk,
++                                            std::size_t pools) {
++  return std::min<std::size_t>(chunk, 256) * pools;
++}
++template <typename Marker>
++void MsScoreSelect(const float* iq, const float* wp, const float* pooled,
++                   int pos, int count, int top, float* scores,
++                   std::size_t capacity, int* selected, hipStream_t stream,
++                   Marker mark) {
++  if (pos < 0 || count < 1 || top < 1 || top > kDsaTopPools)
++    throw std::invalid_argument("invalid GLM DSA geometry");
++  const auto stride = (std::size_t(pos) + count) / kDsaPool + 1;
++  const auto fit = std::min<std::size_t>(capacity / stride, count);
++  // Preserve every block of 16 queries of the original WMMA launch.
++  const int block = int(fit == std::size_t(count) ? fit : fit / 16 * 16);
++  if (!block) throw std::runtime_error("insufficient DSA tile space");
++  for (int first = 0; first < count; first += block) {
++    const auto offset = std::size_t(first);
++    const int n = std::min(count - first, block);
++    if (DsaScoresBatch(iq + offset * kDsaIndexHeads * kDsaIndexDim,
++                       wp + offset * kDsaIndexHeads, pooled, pos + first, n,
++                       static_cast<long long>(stride), scores, stream))
++      throw std::runtime_error("GLM DSA scores launch");
++    mark(9);
++    if (DsaSelectBatch(scores, static_cast<long long>(stride), pos + first, n,
++                       top, selected + offset * kDsaTopPools, stream))
++      throw std::runtime_error("GLM DSA select launch");
++    mark(6);
++  }
++}
++}  // namespace gufo::models::glm53_flash::rocm
+diff --git a/src/models/glm53_flash/kernels/rocm/ms_lag_link.hpp b/src/models/glm53_flash/kernels/rocm/ms_lag_link.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..e24fa7f887630d7b302e448dd498015222327fec
+--- /dev/null
++++ b/src/models/glm53_flash/kernels/rocm/ms_lag_link.hpp
+@@ -0,0 +1,18 @@
++#pragma once
++#include <cstddef>
++#include <cstdint>
++
++// Narrow internal ABI between Laguna and the isolated transport DSO.
++// Each opaque pointer owns a two-rank communicator on GPU 0.
++#define MS_LAG_PUBLIC __attribute__((visibility("default")))
++extern "C" {
++MS_LAG_PUBLIC void* ms_lag_open(int fd, std::uint32_t rank, const char* dev) noexcept;
++MS_LAG_PUBLIC void ms_lag_close(void* ctx) noexcept;
++MS_LAG_PUBLIC void ms_lag_abort(void* ctx) noexcept;
++MS_LAG_PUBLIC bool ms_lag_begin(void* ctx, std::uint64_t scope) noexcept;
++MS_LAG_PUBLIC bool ms_lag_end(void* ctx, std::uint64_t scope) noexcept;
++MS_LAG_PUBLIC bool ms_lag_gather(void* ctx, const void* src, void* dst,
++    std::size_t rows, std::size_t half_cols, void* stream, bool later) noexcept;
++MS_LAG_PUBLIC bool ms_lag_finish(void* ctx, void* stream) noexcept;
++MS_LAG_PUBLIC bool ms_lag_sum(void* ctx, float* dst, std::size_t n, void* stream) noexcept;
++}
+diff --git a/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc b/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7cbbb45079eaeddab8136ad9efb8dee2fa4d532
+--- /dev/null
++++ b/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc
+@@ -0,0 +1,668 @@
++// One active, text-only session. No public socket or network-supplied path.
++struct Executor::MsPair {
++  enum Op : std::uint32_t { kRun=1, kSave=2, kKeep=3, kReset=4, kHello=5, kAck=6, kDHead=7, kInject20=8 };
++  struct Command {
++    std::uint32_t magic{0x4d534c32u};
++    std::uint32_t op{}, ordinal{}, position{}, count{}, lines{}, record{}, check{};
++  };
++  static_assert(sizeof(Command)==32);
++  int rank=0,ctl=-1,mode=0;
++  bool verify=false,dirty=false,failed=false;
++  std::uint32_t ordinal=0;
++  void* comm=nullptr;
++  float* tmp=nullptr;
++  int* ids=nullptr;
++  unsigned ffn_blocks=0;
++  const bool ff15=std::getenv("GUFO_MS_GL_F15")!=nullptr;
++  const bool v15=ff15 && !std::strcmp(std::getenv("GUFO_MS_GL_F15"),"check");
++  void Diff15(const void* a,const void* b,std::size_t bytes,hipStream_t stream,
++               const char* part,unsigned layer) {
++    constexpr std::size_t step=2*1024*1024;
++    Require(hipStreamSynchronize(stream)==hipSuccess,"F15 synchronization");
++    std::vector<unsigned char> x(step),y(step);
++    for(std::size_t i=0;i<bytes;i+=step) {
++      const auto len=std::min(bytes-i,step);
++      Require(hipMemcpy(x.data(),static_cast<const unsigned char*>(a)+i,len,
++                        hipMemcpyDeviceToHost)==hipSuccess &&
++              hipMemcpy(y.data(),static_cast<const unsigned char*>(b)+i,len,
++                        hipMemcpyDeviceToHost)==hipSuccess,"F15 read");
++      if(std::memcmp(x.data(),y.data(),len)) {
++        auto first=std::mismatch(x.begin(),x.begin()+len,y.begin()).first-x.begin();
++        std::fprintf(stderr,"MS_GL_DIFF15 %d %s %u %zu\n",rank,part,layer,i+first);
++        Require(false,"F15 mismatch");
++      }
++    }
++  }
++  const bool direct=std::getenv("GUFO_MS_GL_DIRECT")!=nullptr;
++  unsigned conv_checks=0,conv_replay=0;
++  void Conv(const float* old,float* q0,float* k0,float* v0,
++            float* q,float* k,float* v,float* hist,const float* cq,
++            const float* ck,const float* cv,hipStream_t stream,int tokens) {
++    constexpr int n=8*kKdaInner;
++    static_assert(n*5+9*kKdaInner<=8*154880);
++    float* test=tmp+n*2;
++    float* h=test+3*n;
++    const auto copy=[&](float* a,const float* b,int size) {
++      Require(hipMemcpyAsync(a,b,size*4,hipMemcpyDeviceToDevice,stream)==hipSuccess,"conv snapshot");
++    };
++    if(verify) {
++      copy(h,old?old:hist,9*kKdaInner);
++      if(!old)MsLagExpand(tmp,test,test+n,test+2*n,kKdaInner/2,rank,tokens,stream);
++      else {
++        copy(test,q0,tokens*kKdaInner);copy(test+n,k0,tokens*kKdaInner);
++        copy(test+2*n,v0,tokens*kKdaInner);
++      }
++    }
++    Require(!MsDirectConv(old?nullptr:tmp,old,rank,q0,k0,v0,q,k,v,hist,
++                          cq,ck,cv,stream,tokens),"KDA direct history");
++    if(!verify)return;
++    const auto cmp=[&](const float* a,const float* b,int size) {
++      std::vector<std::uint32_t> x(size),y(size);
++      Require(hipStreamSynchronize(stream)==hipSuccess &&
++              hipMemcpy(x.data(),a,size*4,hipMemcpyDeviceToHost)==hipSuccess &&
++              hipMemcpy(y.data(),b,size*4,hipMemcpyDeviceToHost)==hipSuccess &&
++              x==y,"convolution comparison");
++    };
++    if(q0&&!old){
++      cmp(q0,test,tokens*kKdaInner);cmp(k0,test+n,tokens*kKdaInner);
++      cmp(v0,test+2*n,tokens*kKdaInner);
++    }
++    Require(!KdaConv(test,test+n,test+2*n,h,cq,ck,cv,stream,tokens),"conv reference");
++    cmp(q,test,tokens*kKdaInner);cmp(k,test+n,tokens*kKdaInner);
++    cmp(v,test+2*n,tokens*kKdaInner);cmp(hist,h,9*kKdaInner);
++    conv_replay+=old!=nullptr;
++    if(++conv_checks<=2||conv_checks%34==0)
++      std::fprintf(stderr,"MS_DIRECT_CMP %d %u %u %d\n",rank,conv_checks,conv_replay,tokens);
++  }
++  std::uint64_t saved_session=0;
++  static int EnvFd(const char* key) {
++    auto* a=std::getenv(key);int fd=0;
++    if(!a || !*a)throw std::runtime_error("missing pair fd");
++    auto [end,ec]=std::from_chars(a,a+std::strlen(a),fd);
++    sockaddr_storage addr{};socklen_t n=sizeof(addr);
++    if(ec!=std::errc{}||*end||fd<3||getpeername(fd,reinterpret_cast<sockaddr*>(&addr),&n)||
++       addr.ss_family!=AF_UNIX)throw std::runtime_error("unsafe pair fd");
++    return fd;
++  }
++  void Require(bool good,const char* issue) {
++    if(good&&!failed)return;
++    failed=true;
++    if(comm)ms_lag_abort(comm);
++    if(ctl>=0)::shutdown(ctl,SHUT_RDWR);
++    throw std::runtime_error(issue);
++  }
++  void Io(bool write, const void* p,std::size_t n) {
++    while(n) {
++      auto size=write ? ::send(ctl,p,n,MSG_NOSIGNAL) : ::recv(ctl,const_cast<void*>(p),n,0);
++      if(size<0&&errno==EINTR)continue;
++      Require(size>0,"paired model channel closed");
++      p=static_cast<const std::uint8_t*>(p)+size;
++      n-=std::size_t(size);
++    }
++  }
++  void Open(const ExecutorOptions& opt) {
++    auto* r=std::getenv("GUFO_MS_GL_RANK");
++    Require(r&&std::strlen(r)==1&&(r[0]=='0'||r[0]=='1'),"bad pair index");
++    rank=r[0]-'0';
++    ctl=EnvFd("GUFO_MS_GL_CONTROL");
++    int fd=EnvFd("GUFO_MS_GL_LINK");
++    timeval wait{300,0};
++    Require(fd!=ctl&&!setsockopt(ctl,SOL_SOCKET,SO_SNDTIMEO,&wait,sizeof(wait)),"control channel");
++    if(!rank)Require(!setsockopt(ctl,SOL_SOCKET,SO_RCVTIMEO,&wait,sizeof(wait)),"peer timeout");
++    auto* m=std::getenv("GUFO_MS_GL_LAYOUT");
++    Require(m&&std::strlen(m)==1&&*m>='0'&&*m<='9',"unknown paired layout");
++    mode=*m-'0';
++    if(mode>=6)Require(opt.logit_rows>0&&opt.logit_rows<=8,"split KDA capacity");
++    verify=std::getenv("GUFO_MS_GL_VERIFY")!=nullptr;
++    Require(options18>=0&&(!options18||(!verify&&mode>=6)),"incompatible pack18 options");
++    Require(options19>=0&&(!options19||(!verify&&mode>=6&&std::getenv("GUFO_MS_GL_SORT"))),
++            "incompatible repeat19 options");
++    Require(opt22>=0&&(!opt22||(mode==7&&draft&&options19==2&&opt20==7&&
++            opt21<=1&&direct&&options18==3&&!verify)),"incompatible gate22 options");
++    Require(opt21>=0&&(!opt21||(mode==7&&draft&&options19==2&&opt20==7)),
++            "incompatible route21 options");
++    const Command hello{.op=kHello,.ordinal=std::uint32_t(rank),.position=opt.max_context,
++      .count=opt.prefill_chunk,.lines=opt.logit_rows,.record=std::uint32_t(mode),.check=std::uint32_t(verify)+std::uint32_t(draft)*2+std::uint32_t(options18)*4+std::uint32_t(options19)*32+std::uint32_t(opt20)*128+std::uint32_t(opt21)*2048+std::uint32_t(opt22)*8192};
++    Command peer{};
++    Io(true,&hello,sizeof(hello));Io(false,&peer,sizeof(peer));
++    Require(peer.ordinal==std::uint32_t(1-rank),"unexpected peer");
++    peer.ordinal=hello.ordinal;
++    Require(!std::memcmp(&peer,&hello,sizeof(peer)),"inconsistent model options");
++    comm=ms_lag_open(fd,rank,std::getenv("GUFO_MS_GL_DEVICE"));
++    Require(comm!=nullptr,"RDMA setup");
++    Require(hipMalloc(&tmp, std::size_t(8*154880)*sizeof(float))==hipSuccess &&
++            hipMalloc(&ids,208*sizeof(int))==hipSuccess,"pair staging");
++  }
++  ~MsPair() {
++    if(stored22)(void)hipFree(stored22);
++    if(fc20)(void)hipFree(fc20);
++    if(comm)ms_lag_close(comm);
++    if(tmp)hipFree(tmp);
++    if(ids)hipFree(ids);
++  }
++  void Send(Op op,const Session& s,std::uint32_t n=0,int lines=0,
++            bool record=false,const std::int32_t* tokens=nullptr) {
++    Require(rank==0&&!failed,"invalid sender");
++    const Command c{.op=op,.ordinal=++ordinal,.position=s.position,
++        .count=n,.lines=std::uint32_t(lines),.record=std::uint32_t(record)};
++    Require(c.ordinal>0,"exhausted paired job IDs");
++    Io(true,&c,sizeof(c));
++    if(tokens)Io(true,tokens,n*sizeof(std::int32_t));
++  }
++  void Begin(const Session& s,const std::int32_t* tokens,int n,int lines,bool recording) {
++    if(rank==0) {
++      if(saved_session!=s.id) {
++        Require(s.position==0,"parallel sessions not enabled for GLM");
++        Send(kReset,s);
++        saved_session=s.id;
++        dirty=false;
++      }
++      Send(kRun,s,n,lines,recording,tokens);
++    }
++    Require(ms_lag_begin(comm,ordinal),"forward order");
++  }
++  void Finish(const Session& s,const float* logits,int lines) {
++    Require(ms_lag_end(comm,ordinal),"RDMA completion");
++    Command c{.op=kAck,.ordinal=ordinal,.position=s.position};
++    if(verify&&lines>0) {
++      // Check exact logits in the test mode; record neither token IDs nor text.
++      std::vector<std::uint32_t> v(std::size_t(lines)*154880);
++      Require(hipMemcpy(v.data(),logits,v.size()*sizeof(float),hipMemcpyDeviceToHost)==hipSuccess,"logit read");
++      std::uint32_t fp=2166136261U;
++      for(auto x:v)fp=(fp^x)*16777619U;
++      c.check=fp;
++    }
++    if(rank)Io(true,&c,sizeof(c));
++    else {
++      Command reply{};Io(false,&reply,sizeof(reply));
++      Require(!std::memcmp(&reply,&c,sizeof(c)),"peer position or logit mismatch");
++    }
++    if(verify&&ordinal%256==0)std::fprintf(stderr,"MS_LAG_CHECK %u\n",ordinal);
++  }
++  void Gather(const float* in,float* out,int rows,int half,hipStream_t stream,bool later=false) {
++    Require(ms_lag_gather(comm,in,out,rows,half,stream,later),"gather");
++  }
++  void Wait(hipStream_t stream) {
++    Require(ms_lag_finish(comm,stream),"delayed gather");
++  }
++  DeviceTensor Rows(const DeviceTensor& w,int width) {
++    Require(w.data&&w.experts==1&&w.rows==std::uint32_t(2*width)&&
++            w.slab_bytes%w.rows==0&&!w.f16,"unshardable tensor");
++    DeviceTensor out=w;
++    out.rows=std::uint32_t(width);out.slab_bytes/=2;
++    out.data=static_cast<char*>(w.data)+rank*out.slab_bytes;
++    out.q8=nullptr;out.q8_owned=false;
++    return out;
++  }
++  // Projection by output rows. No column partition, quantization or
++  // extra reduction. Verification recomputes the original full projection.
++  unsigned row_checks=0;
++  void Check(const float* assembled,const float* original,int n,int lines,
++             hipStream_t stream) {
++    std::vector<std::uint32_t> x(n),y(n);
++    Require(hipStreamSynchronize(stream)==hipSuccess,"row sync");
++    Require(hipMemcpy(x.data(),assembled,n*sizeof(float),hipMemcpyDeviceToHost)==hipSuccess &&
++      hipMemcpy(y.data(),original,n*sizeof(float),hipMemcpyDeviceToHost)==hipSuccess,"row read");
++    Require(x==y,"partitioned row mismatch");
++    ++row_checks;
++    if(row_checks<18||row_checks%128==0||n/lines==154880)
++      std::fprintf(stderr,"MS_GL_ROWS %d %u %d %d\n",rank,row_checks,lines,n/lines);
++  }
++  void Project(const Executor& owner,const DeviceTensor& w,const Act& x,
++               float* out,int tokens,bool deferred=false) {
++    const int width=static_cast<int>(w.rows);
++    Require(mode>=3 && tokens>0 && tokens<=8 && width>0 && width%2==0 &&
++            width<=154880 && !x.q,"projection shape");
++    owner.Proj(Rows(w,width/2),x,tmp,tokens);
++    Gather(tmp,out,tokens,width/2,owner.stream_,deferred&&!verify);
++    if(verify) {
++      owner.Proj(w,x,tmp,tokens);
++      Check(out,tmp,tokens*width,tokens,owner.stream_);
++    }
++  }
++  // A complete contiguous interval per rank. Each interval contains every
++  // attention head. Reassemble only the projected output, with no sum.
++  unsigned pre_blocks=0,kda_checks=0,kda_rolls=0;
++  // Verify authoritative heads against the unpartitioned device kernel.
++  void ValidateKda(const float* before,const float* after,const float* out,
++                   const float* q,const float* k,const float* v,
++                   const float* decay,const float* beta,int tokens,
++                   bool replay,hipStream_t stream) {
++    constexpr std::size_t count=kKdaHeads*kKdaHeadDim*kKdaHeadDim;
++    static_assert(count+8*kKdaInner <= 8*154880);
++    Require(hipMemcpyAsync(tmp,before,count*sizeof(float),hipMemcpyDeviceToDevice,stream)==hipSuccess,"KDA snapshot");
++    Require(!KdaRecur(q,k,v,decay,beta,tmp,tmp+count,stream,tokens),"KDA full");
++    Require(hipStreamSynchronize(stream)==hipSuccess,"KDA validation sync");
++    std::vector<std::uint32_t> x(count/2),z(count/2);
++    auto same=[&](const float* a,const float* b,std::size_t n) {
++      Require(n<=x.size() && hipMemcpy(x.data(),a,n*4,hipMemcpyDeviceToHost)==hipSuccess &&
++              hipMemcpy(z.data(),b,n*4,hipMemcpyDeviceToHost)==hipSuccess &&
++              !std::memcmp(x.data(),z.data(),n*4),"KDA bit comparison");
++    };
++    same(tmp+rank*(count/2),after+rank*(count/2),count/2);
++    for(int t=0;t<tokens;++t) {
++      const auto i=t*kKdaInner+rank*(kKdaInner/2);
++      same(tmp+count+i,out+i,kKdaInner/2);
++    }
++    ++kda_checks;kda_rolls+=unsigned(replay);
++    if(kda_checks<=2||kda_checks%34==0)
++      std::fprintf(stderr,"MS_GL_KDA %d %u %u %d\n",rank,kda_checks,kda_rolls,tokens);
++  }
++  // No transport-level lossy conversion. Each sender prepares the same
++  // adjacent Q8_1 blocks that Matvec would immediately create on receipt.
++  static int Options19() {
++    const char* p=std::getenv("GUFO_MS_GL_REPEAT19");
++    if(!p)return 0;
++    if(!std::strcmp(p,"route"))return 1;
++    if(!std::strcmp(p,"1"))return 2;
++    if(!std::strcmp(p,"check"))return 3;
++    return -1;
++  }
++  const int options19=Options19();
++  unsigned sweeps19=0;
++  void Check19(const int* original,int n,hipStream_t stream,unsigned layer) {
++    int routed[64],q[129];
++    Require(n>=1&&n<=8&&hipStreamSynchronize(stream)==hipSuccess &&
++      hipMemcpy(routed,original,n*8*sizeof(int),hipMemcpyDeviceToHost)==hipSuccess &&
++      hipMemcpy(q,ids,sizeof(q),hipMemcpyDeviceToHost)==hipSuccess,"expert19 routing read");
++    bool seen[4][288]{};
++    unsigned hits[4]{};
++    for(int r=0;r<n;++r) {
++      unsigned mask=0;
++      for(int j=0;j<8;++j) {
++        const int eid=routed[8*r+j],pos=q[64+8*r+j];
++        Require(eid>=0&&eid<288&&pos>=0&&pos<8,"expert19 bounds");
++        mask|=1u<<pos;
++        if(pos/4==rank)Require(q[4*r+pos%4]==eid,"expert19 map");
++        seen[j/4][eid]=seen[2+pos/4][eid]=true;
++      }
++      Require(mask==255,"expert19 permutation");
++    }
++    int last=-1;
++    for(int i=0;i<4*n;++i) {
++      const int key=q[32+i];
++      Require(key>last&&(key&31)<4*n&&(key>>5)-1==q[key&31],"expert19 ordered");
++      last=key;
++    }
++    for(int m=0;m<4;++m)for(bool v:seen[m])hits[m]+=v;
++    Require(std::max(hits[0],hits[1])>=std::max(hits[2],hits[3])&&
++            hits[0]+hits[1]>=hits[2]+hits[3],"expert19 load");
++    std::fprintf(stderr,"MS_GL_EXPERT19 %d %u %d %u %u %u %u %u %d\n",
++      rank,++sweeps19,n,layer,hits[0],hits[1],hits[2],hits[3],q[128]);
++  }
++  static int Options21() {
++    const char* p=std::getenv("GUFO_MS_GL_ROUTE21");
++    if(!p)return 0;
++    if(!std::strcmp(p,"1"))return 1;
++    if(!std::strcmp(p,"check"))return 2;
++    return -1;
++  }
++  // Three first projections use the same normalized activation. The two
++  // second projections consume different vectors and only local output rows.
++  static int Options22() {
++    const char* p=std::getenv("GUFO_MS_GL_FGB22");
++    if(!p)return 0;
++    if(!std::strcmp(p,"banks"))return 1;
++    if(!std::strcmp(p,"rows"))return 2;
++    if(!std::strcmp(p,"check"))return 3;
++    return -1;
++  }
++  const int opt22=Options22();
++  unsigned checks22=0;
++  char* stored22=nullptr;
++  const char* factors22[45]{};
++  static constexpr std::size_t per_layer22=((320*4096+2*128*4096)/32)*34;
++  void Fill22(const Executor& owner) {
++    if(!opt22)return;
++    static_assert(kKdaHeads==64&&kKdaHeadDim==128&&kKdaInner==8192&&kHidden==4096);
++    Require(owner.layers_==45&&mode==7&&direct&&Pack18()&&!verify,"GLM22 mode");
++    Require(hipMalloc(&stored22,34*per_layer22)==hipSuccess,"GLM22 weights");
++    unsigned k=0;
++    for(unsigned layer=0;layer<owner.layers_;++layer) {
++      const auto& w=owner.weights_[layer];
++      if(!w.kda)continue;
++      Require(k<34&&w.attn_q&&w.attn_k&&w.attn_v,"GLM22 layer");
++      for(auto* q:{w.attn_q,w.attn_k,w.attn_v})
++        Require(q->type==kTypeQ6_K&&q->k==4096&&q->rows==8192&&q->experts==1,"GLM22 input");
++      char* dst=stored22+per_layer22*k++;
++      factors22[layer]=dst;
++      const auto append=[&](const DeviceTensor* x,unsigned columns,unsigned rows,bool half) {
++        Require(x&&x->type==kTypeQ8_0&&x->data&&!x->f16&&x->experts==1&&x->k==columns&&
++                x->rows==rows&&x->slab_bytes==columns/32*34*rows,"GLM22 gate");
++        const auto tensor=half?Rows(*x,rows/2):*x;
++        Require(hipMemcpyAsync(dst,tensor.data,tensor.slab_bytes,
++                               hipMemcpyDeviceToDevice,owner.stream_)==hipSuccess,"GLM22 copy");
++        dst+=tensor.slab_bytes;
++      };
++      append(w.ssm_f_a,4096,128,false);
++      append(w.ssm_g_a,4096,128,false);
++      append(w.ssm_beta,4096,64,false);
++      append(w.ssm_f_b,128,8192,true);
++      append(w.ssm_g_b,128,8192,true);
++      Require(dst==factors22[layer]+per_layer22,"GLM22 size");
++    }
++    Require(k==34&&hipStreamSynchronize(owner.stream_)==hipSuccess,"GLM22 prepare");
++    std::fprintf(stderr,"MS_GL_FGB22_READY %d %d %u %zu\n",rank,opt22,k,k*per_layer22);
++  }
++  // MsDirectConv has consumed tmp. Leave a gap covering its original QKV and
++  // the probe workspace, and keep the two gates live across the recurrent step.
++  float* Low22(){return tmp+8*32768;}
++  void Gates22(const Executor& owner,const LayerWeights& w,const Act& x,
++               int n,unsigned layer,float* decay,float* beta) {
++    const auto stream=owner.stream_;
++    const auto& b=*owner.scratch_;
++    Require(n>=1&&n<=8&&layer<45&&factors22[layer]&&!verify&&x.f&&!x.q&&direct,"GLM22 launch");
++    float* mid=tmp+8*16384;
++    float* low=Low22();
++    float* ref=tmp+8*49152;
++    static_assert(8*(49152+8192*4)<8*154880);
++    Require(!MsFactors22(factors22[layer],b.matvec,mid,low,ref,n,opt22,stream),"GLM22 projections");
++    Require(!MsDecay22(low,w.ssm_dt->f32(),w.ssm_a->f32(),mid,decay,beta,stream,n,rank),
++            "GLM22 gates");
++    if(opt22!=3)return;
++    Same18(low,ref,n*8192*4,stream,layer,"rows22/banks");
++    owner.Proj(*w.ssm_f_a,x,b.fa,n);
++    owner.Proj(*w.ssm_g_a,x,b.ga,n);
++    owner.Proj(*w.ssm_beta,x,b.braw,n);
++    const auto copy=[&](float* data,int off,int width) {
++      Require(hipMemcpy2DAsync(ref+off,320*4,data,width*4,width*4,n,
++                               hipMemcpyDeviceToDevice,stream)==hipSuccess,"GLM22 compare");
++    };
++    copy(b.fa,0,128);copy(b.ga,128,128);copy(b.braw,256,64);
++    Same18(mid,ref,n*320*4,stream,layer,"fga22");
++    owner.Proj(*w.ssm_f_b,Act{b.fa,nullptr},b.fproj,n);
++    owner.Proj(*w.ssm_g_b,Act{b.ga,nullptr},b.g2,n);
++    MsLagPack(b.fproj,ref,4096,rank,n,stream);
++    MsLagPack(b.g2,ref+n*4096,4096,rank,n,stream);
++    Same18(low,ref,n*8192*4,stream,layer,"fgb22");
++    float* rd=ref+8*8192;
++    float* rb=rd+8*8192;
++    Require(!KdaGates(b.fproj,w.ssm_dt->f32(),w.ssm_a->f32(),b.braw,rd,rb,stream,n),
++            "GLM22 original gates");
++    Same18(beta,rb,n*64*4,stream,layer,"beta22");
++    MsLagPack(decay,ref,4096,rank,n,stream);
++    MsLagPack(rd,ref+n*4096,4096,rank,n,stream);
++    Same18(ref,ref+n*4096,n*4096*4,stream,layer,"decay22");
++  }
++  void Out22(const Executor& owner,const LayerWeights& w,int n,unsigned layer) {
++    const auto stream=owner.stream_;
++    const auto& b=*owner.scratch_;
++    Require(!MsKdaOutput22(b.o,w.ssm_norm->f32(),Low22()+n*4096,tmp,stream,n,rank),
++            "GLM22 post");
++    if(opt22==3) {
++      float* ref=tmp+8*49152;
++      Require(!MsKdaOutput(b.o,w.ssm_norm->f32(),b.g2,ref,stream,n,rank),"GLM22 original post");
++      Same18(tmp,ref,n*4096*4,stream,layer,"post22");
++    }
++    ++checks22;
++    if(opt22==3||checks22<=2||checks22%4096==0)
++      std::fprintf(stderr,"MS_GL_FGB22 %d %u %u %d %d %d\n",rank,checks22,layer,n,opt22,
++                   opt22==3?n*(2*8192+320+64+2*4096)*4:0);
++  }
++  const int opt21=Options21();
++  void Check21(const int* original,int n,hipStream_t stream,unsigned layer) {
++    int routed[64],q[131],src[32]{};
++    Require(n>=1&&n<=8&&hipStreamSynchronize(stream)==hipSuccess &&
++      hipMemcpy(routed,original,n*8*sizeof(int),hipMemcpyDeviceToHost)==hipSuccess &&
++      hipMemcpy(q,ids,sizeof(q),hipMemcpyDeviceToHost)==hipSuccess,"expert21 routing read");
++    bool seen[4][288]{};
++    unsigned hits[4]{};
++    std::uint64_t used=0;
++    for(int i=0;i<8*n;++i) {
++      const int eid=routed[i],dest=q[64+i];
++      Require(eid>=0&&eid<288&&dest>=0&&dest<8*n,"expert21 bounds");
++      const auto bit=std::uint64_t(1)<<dest;
++      Require(!(used&bit),"expert21 permutation");
++      used|=bit;
++      const int side=(dest>>2)&1;
++      const int local=(dest>>3)*4+(dest&3);
++      if(side==rank) {
++        Require(q[local]==eid,"expert21 map");
++        src[local]=1+(i>>3);
++      }
++      seen[(i>>2)&1][eid]=seen[2+side][eid]=true;
++    }
++    int last=-1;
++    for(int i=0;i<4*n;++i) {
++      const int pack=q[32+i],key=pack&65535,slot=key&31;
++      Require(key>last&&slot<4*n&&(key>>5)-1==q[slot]&&(pack>>16)==src[slot],
++              "expert21 ordered");
++      last=key;
++    }
++    unsigned distinct=0;
++    for(int m=0;m<4;++m)for(bool v:seen[m])hits[m]+=v;
++    for(int i=0;i<288;++i)distinct+=unsigned(seen[0][i] || seen[1][i]);
++    const unsigned a=unsigned(q[130])&255U,b=unsigned(q[130])>>8;
++    const auto top=std::max(hits[2],hits[3]),bound=std::max(a,b);
++    Require(std::max(hits[0],hits[1])>=bound && hits[0]+hits[1]>=a+b &&
++            bound>=top && a+b>=hits[2]+hits[3],"expert21 load");
++    if(q[129]!=-1) {
++      const auto decision=unsigned(q[129]);
++      Require(hits[2]+hits[3]==distinct && (distinct<a+b || top<bound) &&
++              hits[2]==((decision>>16)&255u) && top==(decision>>24),"expert21 histogram");
++    } else Require(a==hits[2]&&b==hits[3],"expert21 fallback");
++    std::fprintf(stderr,"MS_GL_ROUTE21 %d %u %d %u %u %u %u %u %u %u %d\n",
++      rank,++sweeps19,n,layer,hits[0],hits[1],a,b,hits[2],hits[3],q[129]);
++  }
++  static int Options18() {
++    const char* p=std::getenv("GUFO_MS_GL_PACK18");
++    if(!p)return 0;
++    if(!std::strcmp(p,"pack"))return 1;
++    if(!std::strcmp(p,"share"))return 2;
++    if(!std::strcmp(p,"both"))return 3;
++    if(!std::strcmp(p,"check"))return 7;
++    return -1;
++  }
++  const int options18=Options18();
++  bool Pack18()const{return (options18&1)!=0;}
++  bool Share18()const{return (options18&2)!=0;}
++  bool Check18()const{return (options18&4)!=0;}
++  unsigned counts18[4]{};
++  void Same18(const void* a,const void* b,std::size_t bytes,hipStream_t stream,
++               unsigned layer,const char* part) {
++    Require(bytes&&bytes<=256*1024,"pack18 comparison length");
++    std::vector<unsigned char> x(bytes),y(bytes);
++    Require(hipStreamSynchronize(stream)==hipSuccess &&
++            hipMemcpy(x.data(),a,bytes,hipMemcpyDeviceToHost)==hipSuccess &&
++            hipMemcpy(y.data(),b,bytes,hipMemcpyDeviceToHost)==hipSuccess,"pack18 read");
++    if(x!=y) {
++      auto ix=std::mismatch(x.begin(),x.end(),y.begin()).first-x.begin();
++      std::fprintf(stderr,"MS_GL_DIFF18 %d %u %s %zu %td\n",rank,layer,part,bytes,ix);
++      Require(false,"pack18 mismatch");
++    }
++  }
++  void Stat18(unsigned kind,int n,int cols,unsigned layer,int total) {
++    unsigned id=++counts18[kind];
++    if(Check18()||id<3||id%4096==0)
++      std::fprintf(stderr,"MS_GL_PACK18 %d %u %u %d %d %u %d %d\n",
++                   rank,kind,id,n,cols,layer,total,int(Check18()));
++  }
++  void Pair18(const Executor& owner,const DeviceTensor& a,const DeviceTensor& b,
++              const Act& x,float* g,float* u,int n,unsigned layer) {
++    const auto stream=owner.stream_;
++    const int m=static_cast<int>(a.rows);
++    Require(Share18()&&n>=1&&n<=8&&x.f&&!x.q&&a.data&&b.data&&
++            a.type==kTypeQ6_K&&b.type==kTypeQ6_K&&a.k==4096&&b.k==4096&&
++            (m==6144||m==2048)&&a.rows==b.rows&&a.experts==1&&b.experts==1,"shared18 shape");
++    void* q=owner.scratch_->matvec;
++    Require(!MsQuant18(x.f,q,n,4096,stream)&&
++            !MsPacked18(a.data,q,g,m,n,4096,stream)&&
++            !MsPacked18(b.data,q,u,m,n,4096,stream),"shared18 launch");
++    if(Check18()) {
++      // The first 8 * 16384 floats may still be sent by the expert exchange.
++      float* ref=tmp+8*32768;
++      owner.Proj(a,x,ref,n);
++      Same18(g,ref,m*n*sizeof(float),stream,layer,"gate");
++      owner.Proj(b,x,ref,n);
++      Same18(u,ref,m*n*sizeof(float),stream,layer,"up");
++    }
++    Stat18(m==6144?2:3,n,m,layer,2*m*n*sizeof(float));
++  }
++  // Input and output in tmp; joined points at the now dead full FP32 activation.
++  void Project18(const Executor& owner,const DeviceTensor& a,float* joined,
++                 int n,int half,unsigned layer,bool prime) {
++    const int m=static_cast<int>(a.rows),k=half*2;
++    const auto stream=owner.stream_;
++    Require(Pack18()&&joined&&n>=1&&n<=8&&(half==4096||half==6144)&&
++            a.data&&a.type==kTypeQ6_K&&int(a.k)==k&&m==2048&&a.experts==1,"pack18 shape");
++    const int units=half/32*9;
++    // Keep staging disjoint from each other and from both input and output.
++    float* local=tmp+8*8192;
++    float* ref=tmp+8*16384;
++    if(Check18()) {
++      Gather(tmp,joined,n,half,stream);
++      owner.Proj(a,Act{joined,nullptr},ref,n);
++    }
++    Require(!MsQuant18(tmp,local,n,half,stream),"pack18 prepare");
++    if(prime)PendingWithPrime(local,joined,n,units,&a,stream);
++    else Gather(local,joined,n,units,stream);
++    if(Check18()) Same18(joined,owner.scratch_->matvec,units*n*8,stream,layer,"blocks");
++    Require(!MsPacked18(a.data,joined,tmp,m,n,k,stream),"pack18 projection");
++    if(Check18()) Same18(tmp,ref,m*n*sizeof(float),stream,layer,"projection");
++    Stat18(half==4096?0:1,n,half,layer,n*(m*4+units*8));
++  }
++
++  void PendingWithPrime(const float* local,float* out,int t,int width,
++                        const DeviceTensor* next,hipStream_t stream) {
++    if(mode<7||!next||!next->data||next->f16) {
++      Gather(local,out,t,width,stream);
++      return;
++    }
++    const std::size_t cap=std::size_t(mode-6)*3*1024*1024;
++    Gather(local,out,t,width,stream,true);
++    Require(!MsKdaPrime(next->data,std::min<std::size_t>(cap,next->slab_bytes),stream),"KDA prime");
++    Wait(stream);
++  }
++  void GatherInterval(const float* local,float* out,float* stage,int n,
++                      hipStream_t stream) {
++    constexpr int stripe=256*kHidden;
++    static_assert(kHidden==4096 && stripe<=1048576);
++    Require(n>=256 && n%256==0 && n<=16384, "prefill rows");
++    const auto count=std::size_t(n)*kHidden;
++    for(std::size_t off=0;off<count;off+=stripe) {
++      Gather(local+off,stage,1,stripe,stream);
++      for(int owner=0;owner<2;owner++)
++        Require(hipMemcpyAsync(out+owner*count+off,stage+owner*stripe,
++                   stripe*sizeof(float),hipMemcpyDeviceToDevice,stream)==hipSuccess,
++                   "prefill merge");
++    }
++  }
++  void RestoreHeads(Session& s,hipStream_t stream) {
++    // Following one or more split decode steps, the two KDA states have
++    // disjoint authoritative heads. Rejoin before an unsplit prompt batch.
++    if(!dirty)return;
++    for(auto& l:s.layers) if(l.conv) {
++      MsLagPack(l.conv,tmp,kKdaInner/2,rank,9,stream);
++      Gather(tmp,l.conv,9,kKdaInner/2,stream);
++      constexpr std::size_t half=kKdaHeads/2*kKdaHeadDim*kKdaHeadDim;
++      Require(hipMemcpyAsync(tmp,l.state+rank*half,half*sizeof(float),
++                             hipMemcpyDeviceToDevice,stream)==hipSuccess,"pack KDA state");
++      Gather(tmp,l.state,1,half,stream);
++    }
++    dirty=false;
++  }
++  const int opt20=gufo::hip::MsOpt20();
++  void* fc20=nullptr;
++  unsigned nfc20=0;
++  void Inject20(Executor& e,Session& state,int rows,const void* weight,
++                const float* features,float* out,hipStream_t stream) {
++    constexpr int half=2048,k=20480,m=4096;
++    Require((opt20&1)&&draft&&rows>0&&rows<=8 && e.DflashCapture() &&
++            e.DflashRows()>=static_cast<unsigned>(rows) &&
++            (rank?(fc20&&!weight&&!features&&!out):(weight&&features&&out)),
++            "paired fc context");
++    Require(ms_lag_begin(comm,ordinal),"paired fc sequence");
++    const auto* w=rank?fc20:weight;
++    const auto* x=rank?e.DflashCapture():features;
++    float* dest=rank?tmp+8*half:out;
++    gufo::hip::LaunchExactBf16GEMMFp32SmallBatch(w,x,tmp,rows,half,k,stream);
++    Gather(tmp,dest,rows,half,stream);
++    Require(hipStreamSynchronize(stream)==hipSuccess,"paired fc transfer");
++    if((opt20&8)&&!rank) {
++      auto* ref=tmp+8*m;
++      gufo::hip::LaunchExactBf16GEMMFp32SmallBatch(weight,features,ref,rows,m,k,stream);
++      Same18(out,ref,rows*m*sizeof(float),stream,0,"paired-fc");
++    }
++    Finish(state,nullptr,0);
++    if(++nfc20==1 || (opt20&8))
++      std::fprintf(stderr,"MS_FC20 %d %u %d %d %d\n",rank,nfc20,rows,
++                   rows*m,unsigned(opt20&8)!=0);
++  }
++  const bool draft=std::getenv("GUFO_MS_GL_DRAFT")!=nullptr;
++  unsigned draft_checks=0;
++  void Draft(Executor& e,Session& state,int rows,const float* input,float* logits,
++             float* scores,unsigned* ids_out,hipStream_t stream) {
++    namespace k=gufo::hip::kernels;
++    constexpr int vocab=154880,hidden=4096,cut=38*2048,part=38*16;
++    constexpr int base=3*8*hidden;
++    constexpr int blocks=base+cut*8;
++    static_assert(blocks+8*part*10<8*vocab);
++    const auto* w=e.Output();
++    Require(draft&&w&&w->type==kTypeQ6_K&&w->rows==vocab&&w->k==hidden&&
++            w->slab_bytes==std::size_t(vocab)*16*210&&rows>0&&rows<=7,"draft weight layout");
++    Require(ms_lag_begin(comm,ordinal),"draft order");
++    float* pad=tmp+hidden*16;
++    if(rank)Require(hipMemsetAsync(pad,0,rows*hidden*4,stream)==hipSuccess,"draft padding");
++    Gather(rank?pad:input,tmp,1,rows*hidden,stream);
++    const auto* data=static_cast<const unsigned char*>(w->data);
++    const int width=rank?vocab-cut:cut;
++    const auto off=std::size_t(rank)*cut*(w->slab_bytes/vocab);
++    const auto type=core::GgmlType::kQ6_K;
++    gufo::hip::LaunchBatchedQuantGEMMFp32(type,data+off,tmp,tmp+base,rows,width,hidden,stream);
++    float* encoded=tmp+blocks;
++    float* received=encoded+8*part*2;
++    k::MsHeadPart(tmp+base,encoded,rows,width,stream);
++    Gather(encoded,received,1,rows*part*2,stream);
++    if(!rank)k::MsHeadJoin(received,scores,ids_out,rows,stream);
++    Require(hipStreamSynchronize(stream)==hipSuccess,"draft transfer");
++    if(verify&&!rank) {
++      gufo::hip::LaunchBatchedQuantGEMMFp32(type,data,input,logits,rows,vocab,hidden,stream);
++      float* ref=received+8*part*4;
++      k::MsHeadPart(logits,ref,rows,vocab,stream);
++      const auto count=rows*part*2;
++      Check(scores,ref,count,rows,stream);
++      Check(reinterpret_cast<float*>(ids_out),ref+count,count,rows,stream);
++    }
++    Finish(state,nullptr,0);
++    if(++draft_checks==1 || verify)
++      std::fprintf(stderr,"MS_DHEAD %d %u %d %u\n",rank,draft_checks,rows,unsigned(verify));
++  }
++  void Serve(Executor& e) {
++    std::string err;
++    if(opt20&1) {
++      Require(draft && mode==7 && !e.options_.ms_path20.empty(),"missing drafter FC source");
++      fc20=gufo::hip::MsReadFc20(e.options_.ms_path20);
++    }
++    auto s=e.CreateSession(&err);
++    Require(s!=nullptr,"create remote GLM state");
++    e.ResetSession(*s);
++    for(;;) {
++      Command c{};Io(false,&c,sizeof(c));
++      Require(c.magic==0x4d534c32u&&c.ordinal==ordinal+1&&c.ordinal,"command order");
++      ordinal=c.ordinal;
++      if(c.op==kReset) {e.ResetSession(*s);continue;}
++      Require(c.position==s->position,"session position");
++      if(c.op==kInject20) {
++        Require((opt20&1)&&c.count>0&&c.count<=8&&!c.lines&&!c.record,"fc injection request");
++        Inject20(e,*s,int(c.count),nullptr,nullptr,nullptr,e.stream_);
++      }else if(c.op==kDHead) {
++        Require(draft && c.count>0 && c.count<=7 && !c.lines && !c.record,"draft command");
++        Draft(e,*s,int(c.count),nullptr,nullptr,nullptr,nullptr,e.stream_);
++      }else if(c.op==kSave) {
++        e.SetRecording(c.record!=0);
++        Require(e.SaveState(*s,&err),"save recurrent state");
++      }else if(c.op==kKeep) {
++        Require(e.Rollback(*s,c.count,&err),"restore recurrent state");
++      }else {
++        Require(c.op==kRun&&c.count>0&&c.count<=e.options_.prefill_chunk&&
++                c.lines<=std::min(c.count,e.options_.logit_rows)&&c.record<=1,"bad forward");
++        std::vector<std::int32_t> tokens(c.count);
++        Io(false,tokens.data(),tokens.size()*sizeof(tokens[0]));
++        for(auto id:tokens)Require(id>=0&&std::uint32_t(id)<e.config_.vocab_size,"token range");
++        e.SetRecording(c.record!=0);
++        Require(e.Forward(*s,tokens.data(),int(c.count),int(c.lines),&err),"worker forward");
++        e.SetRecording(false);
++      }
++    }
++  }
++};
+diff --git a/src/models/glm53_flash/kernels/rocm/ms_lag_slice.hip.cpp b/src/models/glm53_flash/kernels/rocm/ms_lag_slice.hip.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc928f325a9c4998b4f8ebad08184a1417b3cc3c
+--- /dev/null
++++ b/src/models/glm53_flash/kernels/rocm/ms_lag_slice.hip.cpp
+@@ -0,0 +1,53 @@
++#include <cstdlib>
++#include "ms_lag_slice.hpp"
++namespace gufo::models::glm53_flash::rocm {
++namespace {
++__global__ void MsPickOrdered(const int* __restrict__ ids,int* __restrict__ chosen,int rank,int rows) {
++  const int i=threadIdx.x;
++  const int slots=4*rows;
++  const int id=i<slots?ids[(i/4)*8+rank*4+i%4]:1023;
++  const int key=(id+1)*32+i;
++  int before=0;
++#pragma unroll
++  for(int j=0;j<32;++j)before+=int(__shfl(key,j,32)<key);
++  if(i<slots) {
++    chosen[i]=id;
++    chosen[32+before]=key;
++  }
++}
++
++
++__global__ void PickExperts(const int* __restrict__ ids,int* __restrict__ half,int rank,int rows) {
++  const int i=threadIdx.x;
++  if(i<rows*4) half[i]=ids[(i/4)*8+rank*4+i%4];
++}
++__global__ void PackHalf(const float* __restrict__ full,float* __restrict__ packed,int width,int rank) {
++  const int i=blockDim.x*blockIdx.x+threadIdx.x;
++  if (i<width) packed[blockIdx.y*width+i]=full[(2*blockIdx.y+rank)*width+i];
++}
++__global__ void Expand3(const float* __restrict__ packed,float* __restrict__ q,
++                        float* __restrict__ k,float* __restrict__ v,int width,int rank,int rows) {
++  const int i=blockDim.x*blockIdx.x+threadIdx.x;
++  if(i>=2*width)return;
++  // KDA mixes channels only within each head. Only this rank's 32 heads
++  // are read when concatenating KDA results and restoring a wide prefill.
++  const bool valid=i/width==rank;
++  const int src=blockIdx.y*width+i%width;
++  const int dst=blockIdx.y*(2*width)+i;
++  q[dst]=valid?packed[src]:0.f;
++  k[dst]=valid?packed[src+rows*width]:0.f;
++  v[dst]=valid?packed[src+2*rows*width]:0.f;
++}
++}
++void MsLagIds(const int* ids, int* half,int rank,int rows,hipStream_t stream) {
++  static const bool order=std::getenv("GUFO_MS_GL_SORT")!=nullptr;
++ if(order && rows>=2 && rows<=8) MsPickOrdered<<<1,32,0,stream>>>(ids,half,rank,rows);
++ else PickExperts<<<1,32,0,stream>>>(ids,half,rank,rows);
++}
++void MsLagPack(const float* full,float* packed,int width,int rank,int rows,hipStream_t stream) {
++  PackHalf<<<dim3((width+255)/256,rows),256,0,stream>>>(full,packed,width,rank);
++}
++void MsLagExpand(const float* packed,float* q,float* k,float* v,int width,int rank,int rows,hipStream_t stream) {
++  Expand3<<<dim3((2*width+255)/256,rows),256,0,stream>>>(packed,q,k,v,width,rank,rows);
++}
++}
+diff --git a/src/models/glm53_flash/kernels/rocm/ms_lag_slice.hpp b/src/models/glm53_flash/kernels/rocm/ms_lag_slice.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a09915fdde823d1f79ccfc62c80fd644646e4d2
+--- /dev/null
++++ b/src/models/glm53_flash/kernels/rocm/ms_lag_slice.hpp
+@@ -0,0 +1,7 @@
++#pragma once
++#include <hip/hip_runtime.h>
++namespace gufo::models::glm53_flash::rocm {
++void MsLagIds(const int* ids, int* half, int rank, int rows, hipStream_t stream);
++void MsLagPack(const float* full, float* packed, int width, int rank, int rows, hipStream_t stream);
++void MsLagExpand(const float* packed, float* q, float* k, float* v, int width, int rank, int rows, hipStream_t stream);
++}
+diff --git a/src/models/glm53_flash/kernels/rocm/ms_upload17.hpp b/src/models/glm53_flash/kernels/rocm/ms_upload17.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..ca8e82e37019822f6d455e0f8929bc805671342a
+--- /dev/null
++++ b/src/models/glm53_flash/kernels/rocm/ms_upload17.hpp
+@@ -0,0 +1,114 @@
++#pragma once
++#include <algorithm>
++#include <atomic>
++#include <array>
++#include <cerrno>
++#include <cstddef>
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <fcntl.h>
++#include <sys/stat.h>
++#include <thread>
++#include <unistd.h>
++#include <vector>
++#include <chrono>
++// Scope: sequential upload of immutable, sealed local GGUF tensors. No
++// control path changes to the drive or system caches. Incomplete direct
++// reads cause an ordinary positional read of this entire chunk.
++namespace gufo::models::glm53_flash::rocm {
++class MsUpload17 {
++  static constexpr std::size_t unit=4096,chunk=2u<<20;
++  std::size_t length_{};
++  int raw_=-1;
++  bool active_=false,check_=false;
++  static bool identical(const struct stat& x,const struct stat& y) {
++    return S_ISREG(x.st_mode)&&x.st_ino==y.st_ino&&x.st_dev==y.st_dev&&x.st_size==y.st_size&&
++        x.st_mtim.tv_sec==y.st_mtim.tv_sec&&x.st_mtim.tv_nsec==y.st_mtim.tv_nsec;
++  }
++public:
++  struct Counters {
++    std::uint64_t used=0,direct=0,fallback=0,sampled=0;
++    std::uint64_t usec=0;
++  };
++  inline static thread_local Counters totals{0,0,0,0,0};
++  explicit MsUpload17(int fd,std::size_t size,const char* mode) {
++    if(!mode||size<chunk||fd<0)return;
++    check_=std::strcmp(mode,"check")==0;
++    if(!check_&&std::strcmp(mode,"direct")!=0)return;
++    char name[64];std::snprintf(name,sizeof(name),"/proc/self/fd/%d",fd);
++    struct stat src{},v{};
++    if(::fstat(fd,&src)||!S_ISREG(src.st_mode)||src.st_size<0)return;
++    raw_=::open(name,O_RDONLY|O_CLOEXEC|O_DIRECT);
++    if(raw_<0||::fstat(raw_,&v)||!identical(src,v))return;
++    length_=static_cast<std::size_t>(src.st_size);
++    active_=true;
++  }
++  MsUpload17(const MsUpload17&)=delete;
++  MsUpload17& operator=(const MsUpload17&)=delete;
++  ~MsUpload17(){if(raw_>=0)::close(raw_);}
++  bool available()const{return active_;}
++  // Return an interior view. The extra three pages cover alignment of both
++  // file bounds and of the existing pinned buffer.
++  std::size_t capacity(std::size_t n) const {
++    return active_&&n>=unit*3?n-unit*3:n;
++  }
++  char* read(int fd,std::size_t filepos,std::size_t size,void* staging,
++             std::size_t cap,bool* mismatch) {
++    if(!active_||!size||!staging||!mismatch||filepos>length_||
++       size>length_-filepos||size>capacity(cap)||cap<unit*3)return nullptr;
++    auto b=static_cast<char*>(staging);
++    const auto adjust=(-reinterpret_cast<std::uintptr_t>(b))&(unit-1);
++    const auto pad=filepos&(unit-1);
++    const auto base=filepos-pad;
++    const auto need=size+pad;
++    const auto wanted=(need+unit-1)&~(unit-1);
++    auto* out=b+adjust;
++    if(wanted>cap-adjust)return nullptr;
++    const auto t=std::chrono::steady_clock::now();
++    std::atomic<bool> bad{false};
++    const std::size_t workers=std::min<std::size_t>(8,(wanted+chunk-1)/chunk);
++    const auto read_lane=[&](std::size_t id){
++      for(auto offset=id*chunk;offset<wanted;offset+=workers*chunk) {
++        const auto count=std::min(chunk,wanted-offset);
++        const auto expected=std::min(count,length_-base-offset);
++        ssize_t got;
++        do got=::pread(raw_,out+offset,count,static_cast<off_t>(base+offset));
++        while(got<0&&errno==EINTR);
++        if(got<0||std::size_t(got)!=expected) {
++          bad.store(true,std::memory_order_relaxed);return;
++        }
++      }
++    };
++    try {
++      std::vector<std::jthread> pool;
++      pool.reserve(workers-1);
++      for(std::size_t id=1;id<workers;++id)pool.emplace_back(read_lane,id);
++      read_lane(0);
++    } catch(...) { bad.store(true); }
++    totals.usec+=std::chrono::duration_cast<std::chrono::microseconds>(
++       std::chrono::steady_clock::now()-t).count();
++    if(bad.load()) {
++      totals.fallback+=size;
++      active_=false;
++      return nullptr;
++    }
++    out+=pad;
++    if(check_) {
++      std::array<char,4096> sample{};
++      const std::size_t take=std::min(size,sample.size());
++      for(auto off:{std::size_t(0),(size-take)/2,size-take}) {
++        if(pread(fd,sample.data(),take,static_cast<off_t>(filepos+off))!=ssize_t(take)
++                  ||std::memcmp(sample.data(),out+off,take)) {
++          *mismatch=true;return nullptr;
++        }
++        totals.sampled+=take;
++      }
++    }
++    totals.used++;totals.direct+=size;
++    return out;
++  }
++};
++}
++
+diff --git a/src/models/glm53_flash/kernels/rocm/qk23.hip b/src/models/glm53_flash/kernels/rocm/qk23.hip
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf3a4a09a7e0f86370380f7f192ebbfef2690f7b
+--- /dev/null
++++ b/src/models/glm53_flash/kernels/rocm/qk23.hip
+@@ -0,0 +1,73 @@
++#include "src/models/qwen/hip/kernels/prefill_quant_gemm.hpp"
++#include <vector>
++#include <cstdio>
++#include <cstdlib>
++#include <cstdint>
++#include <algorithm>
++#include <cstring>
++#include <cmath>
++
++using namespace gufo::hip;
++using gufo::core::GgmlType;
++
++#define GOOD(c) do { auto r=(c); if(r!=hipSuccess) {fprintf(stderr,"ERR %d %d %s\n",__LINE__,int(r),hipGetErrorString(r));std::exit(2);} } while(0)
++template<int B> void launch(int id,const void* w,const float* x,float* y,unsigned m,unsigned k,hipStream_t s){
++#define GEMM(I,W,N,T,A) case I: SmallBatchKQuantExactFp32GEMMKernel<W,B,N,GgmlType::kQ4_K,T,A,1,true><<<(m+(W)*(N)-1)/((W)*(N)),(W)*32,0,s>>>(w,x,y,m,k);return
++ switch(id){
++ GEMM(0,16,3,1,12);
++ GEMM(1,16,4,2,4);
++ GEMM(2,8,4,1,4);
++ GEMM(3,8,4,2,4);
++ GEMM(4,16,3,2,12);
++ GEMM(5,8,3,1,8);
++ GEMM(6,16,4,1,4);
++ GEMM(7,8,2,2,8);
++ default:std::abort();
++ }
++#undef GEMM
++}
++
++extern "C" void actual_23(GgmlType,const void*,const float*,float*,std::size_t,std::size_t,std::size_t,hipStream_t) asm("__real__ZN4gufo3hip26LaunchBatchedQuantGEMMFp32ENS_4core8GgmlTypeEPKvPKfPfmmmP12ihipStream_t");
++extern "C" void fast_23(GgmlType,const void*,const float*,float*,std::size_t,std::size_t,std::size_t,hipStream_t) asm("__wrap__ZN4gufo3hip26LaunchBatchedQuantGEMMFp32ENS_4core8GgmlTypeEPKvPKfPfmmmP12ihipStream_t");
++static int option23(){
++ const char* p=std::getenv("GUFO_MS_GL_QK23");
++ if(!p) return 0;
++ if(!std::strcmp("test",p))return 2;
++ if(!std::strcmp("geom",p))return 1;
++ std::abort();
++}
++static constexpr unsigned char plan23[4][7]={
++ {0,0,0,0,2,2,2},
++ {7,1,0,1,1,0,1},
++ {7,3,3,5,4,0,2},
++ {7,7,3,1,1,1,1}};
++extern "C" void fast_23(GgmlType type,const void* w,const float* x,float* y,
++ std::size_t b,std::size_t m,std::size_t k,hipStream_t s){
++ static const int mode=option23();
++ const unsigned d=k==4096?(m==12288?0:m==4096?2:m==1024?3:9):k==12288&&m==4096?1:9;
++ const int id=mode&&type==GgmlType::kQ4_K&&d<4&&b>=2&&b<=8?plan23[d][b-2]:0;
++ if(!id){actual_23(type,w,x,y,b,m,k,s);return;}
++ static thread_local unsigned long hits=0,bytes=0;
++ auto fast=[&](float* dest){
++ #define F(B) case B: launch<B>(id,w,x,dest,m,k,s);break
++ switch(b){F(2);F(3);F(4);F(5);F(6);F(7);F(8);default:std::abort();}
++ #undef F
++ };
++ if(mode==2){
++  float* testing;
++  auto len=b*m*sizeof(float);
++  GOOD(hipMalloc(&testing,len));GOOD(hipMemsetAsync(testing,255,len,s));
++  actual_23(type,w,x,y,b,m,k,s);fast(testing);
++  std::vector<float> a(b*m),other(b*m);
++  GOOD(hipMemcpyAsync(a.data(),y,len,hipMemcpyDeviceToHost,s));
++  GOOD(hipMemcpyAsync(other.data(),testing,len,hipMemcpyDeviceToHost,s));
++  GOOD(hipStreamSynchronize(s));GOOD(hipFree(testing));
++  if(std::memcmp(a.data(),other.data(),len)){
++   fprintf(stderr,"MS_GL_QK23_DIFF %u %d %zu %zu %zu\n",d,id,b,m,k);std::abort();
++  }
++  bytes+=len;
++ }else fast(y);
++ if(++hits==1||mode==2)
++  fprintf(stderr,"MS_GL_QK23 %u %d %zu %lu %lu\n",d,id,b,hits,bytes);
++}
++
+diff --git a/src/models/glm53_flash/ms_tune16.hpp b/src/models/glm53_flash/ms_tune16.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..c0a9527471a8a98dc10c47b3fb1d921313aa536d
+--- /dev/null
++++ b/src/models/glm53_flash/ms_tune16.hpp
+@@ -0,0 +1,74 @@
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cmath>
++#include <cstddef>
++#include <span>
++
++namespace gufo::models::glm53_flash {
++// Per-session, online estimate. Only a position reached by the real verifier
++// carries a training label. Never count tokens after a rejection as misses.
++class MsTune16 {
++  struct Bin { double seen=0, hit=0; };
++  static constexpr std::array<double,14> prior{
++    .05,.12,.19,.26,.33,.41,.50,.61,.72,.825,.90,.95,.98,.994};
++  // Latency in ms for one draft and target cycle. Derived from paired,
++  // unconstrained decode; never adjust token scores or sampler controls.
++  static constexpr std::array<double,8> cost{
++    50.6,57.8,66.014,73.66,81.53,89.27,97.44,104.5};
++  std::array<Bin,14> bins_{};
++  double tokens_=2.25, ms_=75.0;
++  static unsigned Bucket(float x) noexcept {
++    if (x<.90F) return std::min(8u,static_cast<unsigned>(10*x));
++    return 9u+(x>=.95F)+(x>=.98F)+(x>=.99F)+(x>=.998F);
++  }
++  static bool Valid(std::span<const float> a) noexcept {
++    if(a.empty()||a.size()>=cost.size())return false;
++    for(float x:a)if(!(x>=0.0F && x<=1.00001F))return false;
++    return true;
++  }
++public:
++  [[nodiscard]] double Rate() const noexcept {
++    return std::clamp(tokens_/ms_,0.019,0.055);
++  }
++  // Estimate the optimum stopping point at the observed long-run rate.
++  // Mode 1 always tries one draft; 2 can reject a whole low-score proposal.
++  // Mode 3 uses a local Bayesian estimate with a lower regularization cost.
++  [[nodiscard]] unsigned Select(std::span<const float> a,unsigned fallback,
++      unsigned mode) const noexcept {
++    fallback=std::min(fallback,static_cast<unsigned>(a.size()));
++    if(!Valid(a)||mode<1||mode>3)return fallback;
++    const unsigned min=mode==2?0u:1u;
++    double best=min==0?0.:-1e9;
++    unsigned chosen=min;
++    double expectation=0.,survival=1.;
++    const double r=Rate()*(mode==3?.80:1.);
++    for(unsigned i=0;i<a.size();++i) {
++      const auto b=Bucket(a[i]);
++      const auto& v=bins_[b];
++      survival*=(v.hit+prior[b]*16.)/(v.seen+16.);
++      expectation+=survival;
++      const double gain=expectation-r*(cost[i+1]-cost[0]);
++      if(gain>best) { best=gain;chosen=i+1; }
++    }
++    return chosen;
++  }
++  void Update(std::span<const float> a,unsigned width,unsigned keep,bool stopped) noexcept {
++    if(!Valid(a)||!keep||keep>width||width>a.size()+1)return;
++    for(unsigned i=0;i<width-1;++i) {
++      bool accepted=i+1<keep;
++      if(!accepted&&stopped)break;
++      auto& v=bins_[Bucket(a[i])];
++      v.seen+=1.;
++      if(accepted)v.hit+=1.;
++      if(v.seen>128.) { v.hit*=.5;v.seen*=.5; }
++      if(!accepted)break;
++    }
++    if(!stopped) {
++      tokens_+=.05*(keep-tokens_);
++      ms_+=.05*(cost[width-1]-ms_);
++    }
++  }
++};
++}
++
+diff --git a/src/models/qwen/hip/dflash.hpp b/src/models/qwen/hip/dflash.hpp
+index a9350159b9b0d8f6f4714af07ce6edcb9f1b9db0..ae74e96a305f98d81738436f3da81bc9aa9cdaaa 100644
+--- a/src/models/qwen/hip/dflash.hpp
++++ b/src/models/qwen/hip/dflash.hpp
+@@ -274,6 +274,9 @@ private:
+ 
+   // GPU Scratch buffers
+   float* d_target_features_{nullptr};
++  std::uint16_t* ms_weights20_{};
++  float *ms_out20_{},*ms_ref20_{};
++  unsigned ms_kv20_{};
+   float* d_fused_features_{nullptr};
+   float* d_block_hidden_{nullptr};
+   float* d_block_normed_{nullptr};
+diff --git a/src/models/qwen/hip/dflash/executor.cpp b/src/models/qwen/hip/dflash/executor.cpp
+index 7cdace24e55d1aae3c43467babb2e7de39866cb8..69de3980af296de109ecec55de20eb88fd548aa7 100644
+--- a/src/models/qwen/hip/dflash/executor.cpp
++++ b/src/models/qwen/hip/dflash/executor.cpp
+@@ -1,3 +1,6 @@
++#include <cstring>
++#include <cstdio>
++#include "src/models/qwen/hip/ms_gl_draft.hpp"
+ #if defined(ENGINE_ENABLE_HIP)
+ #include <algorithm>
+ #include <array>
+@@ -301,6 +304,29 @@ void QwenDFlashGpuExecutor::Allocate() {
+     AllocateBuffer(pointer, elements);
+     scratch_bytes_ += elements * sizeof(*pointer);
+   };
++  // Ten independent 1024-row matrices on one device, retaining identical
++  // row addresses within each tensor and BF16 data. Large prompt batches
++  // keep their original path through the matrix units.
++  if(MsOpt20()&2) {
++    const auto& w=model_->GetWeights();
++    if(hidden_size!=4096 || enc_in_dim!=20480 || kv_dim!=1024 ||
++       num_layers!=5 || w.layers.size()!=5 || df_cfg.is_v1 || block_size!=8)
++      throw std::runtime_error("invalid combined GLM K/V geometry");
++    constexpr std::size_t size=1024ull*4096;
++    allocate_scratch(ms_weights20_,size*10);
++    allocate_scratch(ms_out20_,10240ull*8);
++    if(MsOpt20()&8)allocate_scratch(ms_ref20_,1024ull*8);
++    unsigned i=0;
++    for(const auto& l:w.layers) {
++      for(const auto* t:{&l.transformer.attn_k,&l.transformer.attn_v}) {
++        if(t->type!=core::GgmlType::kBF16||!t->data||t->num_elements!=size)
++          throw std::runtime_error("invalid combined GLM K/V data");
++        HIP_CHECK(hipMemcpy(ms_weights20_+size*i,t->data,size*sizeof(std::uint16_t),
++                            hipMemcpyDeviceToDevice));
++        ++i;
++      }
++    }
++  }
+   // Scratch buffers for prompt injection & block drafting
+   allocate_scratch(d_target_features_, injection_capacity_ * enc_in_dim);
+   allocate_scratch(
+@@ -579,6 +605,10 @@ void QwenDFlashGpuExecutor::Free() noexcept {
+       ptr = nullptr;
+     }
+   }
++  if(ms_weights20_)(void)hipFree(ms_weights20_);
++  if(ms_out20_)(void)hipFree(ms_out20_);
++  if(ms_ref20_)(void)hipFree(ms_ref20_);
++  ms_weights20_=nullptr;ms_out20_=ms_ref20_=nullptr;
+   if (d_target_features_ != nullptr)
+     (void)hipFree(d_target_features_);
+   if (d_fused_features_ != nullptr)
+@@ -1151,7 +1181,15 @@ bool QwenDFlashGpuExecutor::InjectTargetContextRows(std::uint32_t position,
+   }
+ 
+   // FC Projection & Norm
+-  RunInjectGemm(weights.fc_projection, d_target_features_, d_fused_features_,
++  if(ms_gl_inject20.apply) {
++    const auto& f=weights.fc_projection;
++    if(trace || hidden_size!=4096 || enc_in_dim!=20480 || d_aux_norm_ ||
++       f.type!=core::GgmlType::kBF16 || !f.data || f.num_elements!=4096*20480 ||
++       df_cfg.is_v1 || num_tokens<1 || num_tokens>8)
++      throw std::runtime_error("unexpected target features in split GLM injection");
++    ms_gl_inject20.apply(ms_gl_inject20.owner,ms_gl_inject20.session,
++                         f.data,d_target_features_,d_fused_features_,num_tokens,stream_);
++  } else RunInjectGemm(weights.fc_projection, d_target_features_, d_fused_features_,
+                 num_tokens, hidden_size, enc_in_dim);
+ 
+   LaunchBatchedRMSNorm(
+@@ -1163,10 +1201,37 @@ bool QwenDFlashGpuExecutor::InjectTargetContextRows(std::uint32_t position,
+     TraceTensor(trace, prefix + "normalized", d_block_normed_,
+                 num_tokens * hidden_size, stream_);
+ 
++  const bool ms_join20=ms_weights20_ && !trace && num_tokens>0 && num_tokens<=8;
++  if(ms_join20) {
++    LaunchExactBf16GEMMFp32SmallBatch(ms_weights20_,d_block_normed_,ms_out20_,
++                                      num_tokens,10240,4096,stream_);
++  }
+   // Project and store K / V for each draft layer
+   for (std::size_t i = 0; i < weights.layers.size(); ++i) {
+     const auto& layer = weights.layers[i].transformer;
+-    if (layer.attn_k.data != nullptr && layer.attn_v.data != nullptr) {
++    if(ms_join20) {
++      for(unsigned j=0;j<2;++j) {
++        float* dest=j?d_v_block_:d_k_block_;
++        const auto* src=ms_out20_+(i*2+j)*kv_dim;
++        const std::size_t stride=kv_dim*sizeof(float);
++        HIP_CHECK(hipMemcpy2DAsync(dest,stride,src,10*stride,stride,num_tokens,
++                                    hipMemcpyDeviceToDevice,stream_));
++        if(ms_ref20_) {
++          RunInjectGemm(j?layer.attn_v:layer.attn_k,d_block_normed_,ms_ref20_,
++                        num_tokens,kv_dim,hidden_size);
++          const auto n=kv_dim*num_tokens;
++          std::vector<float> a(n),b(n);
++          HIP_CHECK(hipStreamSynchronize(stream_));
++          HIP_CHECK(hipMemcpy(a.data(),dest,n*4,hipMemcpyDeviceToHost));
++          HIP_CHECK(hipMemcpy(b.data(),ms_ref20_,n*4,hipMemcpyDeviceToHost));
++          if(std::memcmp(a.data(),b.data(),n*4)!=0)
++            throw std::runtime_error("combined draft K/V mismatch");
++        }
++      }
++      if(i==4 && (++ms_kv20_==1||ms_ref20_))
++        std::fprintf(stderr,"MS_KV20 %u %u %u %d\n",ms_kv20_,num_tokens,
++                     num_tokens*10240,int(ms_ref20_!=nullptr));
++    } else if (layer.attn_k.data != nullptr && layer.attn_v.data != nullptr) {
+       RunInjectGemm(layer.attn_k, d_block_normed_, d_k_block_, num_tokens,
+                     kv_dim, hidden_size);
+       RunInjectGemm(layer.attn_v, d_block_normed_, d_v_block_, num_tokens,
+@@ -1459,7 +1524,15 @@ std::vector<tokenization::TokenId> QwenDFlashGpuExecutor::ForwardBlock(
+ 
+   const float* head_logits = d_logits_;
+   const float* tail_logits = nullptr;
+-  if (draft_head_rows_ != 0) {
++  const bool joint=ms_gl_head.apply && !df_cfg.is_v1 && !trace && draft_count>=1 &&
++      draft_count<=7 && hidden_size==4096 && vocab_size==154880 && !draft_head_rows_ &&
++      df_cfg.selector_top_k==16 && df_cfg.selector_rank==256 &&
++      weights.output.type==core::GgmlType::kQ6_K;
++  if(joint){
++    ms_gl_head.apply(ms_gl_head.owner,ms_gl_head.session,weights.output.data,
++                     d_block_normed_+hidden_size,d_logits_,d_ffn_gate_,
++                     reinterpret_cast<std::uint32_t*>(d_ffn_up_),draft_count,stream_);
++  } else if (draft_head_rows_ != 0) {
+     const std::size_t row_bytes =
+         quant::EncodedSizeBytes(weights.output.type, hidden_size);
+     if (row_bytes != 0) {
+@@ -1530,7 +1603,7 @@ std::vector<tokenization::TokenId> QwenDFlashGpuExecutor::ForwardBlock(
+             : nullptr,
+         sequences, vocab_size, df_cfg.selector_rank, df_cfg.selector_top_k,
+         stream_, tail_logits, draft_head_rows_, draft_tail_rows_,
+-        draft_tail_base_);
++        draft_tail_base_,joint);
+ 
+     const auto token_copy =
+         hipMemcpyAsync(tokens.data(), d_out_token_ + 1U,
+diff --git a/src/models/qwen/hip/dflash/model.cpp b/src/models/qwen/hip/dflash/model.cpp
+index 8ed1d08e3a546214532839d24ef0aa84b60dd877..63a21be7dda12e3876d77b51eff48d96d026e01c 100644
+--- a/src/models/qwen/hip/dflash/model.cpp
++++ b/src/models/qwen/hip/dflash/model.cpp
+@@ -12,6 +12,7 @@
+ #include "src/core/hip/hip_utils.hpp"
+ #include "src/core/mapped_prefetch.hpp"
+ #include "src/core/quant/ggml_dequant.hpp"
++#include "src/models/qwen/hip/ms_gl_draft.hpp"
+ #include "src/models/qwen/hip/dflash.hpp"
+ #include "src/models/qwen/hip/kernels/dflash_kernels.hpp"
+ #include "src/models/qwen/hip/mtp/detail/allocation.hpp"
+@@ -427,4 +428,39 @@ std::shared_ptr<const QwenDFlashGpuModel> QwenDFlashGpuModel::CreateImpl(
+ }
+ 
+ }  // namespace gufo::hip
++
++namespace gufo::hip {
++// Only the last 2,048 output rows are owned by the second rank.
++// Keep the original loader's row decoder and BF16 rounding.
++void* MsReadFc20(const std::string& path) {
++  std::string error;
++  auto file=core::GgufReader::OpenFile(path,&error);
++  if (!file) throw std::runtime_error(error);
++  auto w=speculative::QwenDFlashWeights::LoadFromGguf(*file,&error);
++  if (!w) throw std::runtime_error(error);
++  auto fc=w->fc_projection;
++  constexpr std::size_t M=2048,K=20480;
++  if (fc.empty()||fc.type!=core::GgmlType::kQ4_K||
++      fc.num_elements!=M*2*K||w->dflash_config.target_layer_ids.size()!=5||
++      w->config.hidden_size!=4096)
++    throw std::runtime_error("invalid paired fc dimensions");
++  const auto stride=quant::QuantizedRowBytes(fc.type,K);
++  if(stride!=K/256*144) throw std::runtime_error("invalid paired fc row");
++  fc.data=static_cast<const std::uint8_t*>(fc.data)+M*stride;
++  fc.num_elements=M*K;
++  std::vector<void*> allocations;
++  std::size_t used=0;
++  try {
++    auto part=PackMatrixBf16(fc,M,K,allocations,used);
++    if (used!=M*K*2 || allocations.size()!=1 || allocations[0]!=part.data ||
++        part.type!=core::GgmlType::kBF16 || part.num_elements!=M*K)
++      throw std::runtime_error("failed to upload paired fc");
++    return allocations[0];
++  } catch (...) {
++    for(void* d:allocations) if(d) (void)hipFree(d);
++    throw;
++  }
++}
++}
++
+ #endif  // defined(ENGINE_ENABLE_HIP)
+diff --git a/src/models/qwen/hip/kernels/dflash_kernels.hip b/src/models/qwen/hip/kernels/dflash_kernels.hip
+index 7240e2d8955edfe54ea3cd33bc9f4af0e6d6dcc8..d0c46729a79e696309082e69bacd3d80ee19b906 100644
+--- a/src/models/qwen/hip/kernels/dflash_kernels.hip
++++ b/src/models/qwen/hip/kernels/dflash_kernels.hip
+@@ -1008,6 +1008,24 @@ void LaunchDFlashSelectorStep(
+       selector_rank, selector_top_k, 0, 0);
+ }
+ 
++void MsHeadPart(const float* logits,float* partial,int rows,int width,hipStream_t stream) {
++  const int count=(width+2047)/2048;
++  dflash_selector_partial_topk_kernel<<<dim3(count,rows),kSelectorThreads,0,stream>>>(
++      logits,nullptr,partial,reinterpret_cast<uint32_t*>(partial+count*rows*16),
++      width,0,count,16);
++}
++__global__ void MsJoinCandidates(const float* joined,float* scores,uint32_t* ids,int rows) {
++  constexpr unsigned half=38*16;
++  const unsigned i=blockDim.x*blockIdx.x+threadIdx.x;
++  if(i>=2*half*rows)return;
++  const unsigned rank=(i/half)&1;
++  const unsigned j=(i/(2*half))*half+i%half+rank*rows*half*2;
++  scores[i]=joined[j];
++  ids[i]=reinterpret_cast<const uint32_t*>(joined)[j+rows*half]+rank*77824;
++}
++void MsHeadJoin(const float* joined,float* scores,uint32_t* ids,int rows,hipStream_t stream) {
++  MsJoinCandidates<<<(76*16*rows+255)/256,256,0,stream>>>(joined,scores,ids,rows);
++}
+ void LaunchDFlashSelectorBatch(
+     const float* logits, const float* projected_hidden,
+     const void* predecessor_codebook_bf16, const void* successor_codebook_bf16,
+@@ -1017,7 +1035,7 @@ void LaunchDFlashSelectorBatch(
+     std::span<const DFlashSelectorSequence> sequences, std::uint32_t vocab_size,
+     std::uint32_t selector_rank, std::uint32_t selector_top_k,
+     hipStream_t stream, const float* tail_logits, std::uint32_t draft_head_rows,
+-    std::uint32_t draft_tail_rows, std::uint32_t draft_tail_base) {
++    std::uint32_t draft_tail_rows, std::uint32_t draft_tail_base, bool ready) {
+   if (sequences.empty() || sequences.size() > 8 || logits == nullptr ||
+       projected_hidden == nullptr || predecessor_codebook_bf16 == nullptr ||
+       successor_codebook_bf16 == nullptr || tokens == nullptr ||
+@@ -1054,7 +1072,10 @@ void LaunchDFlashSelectorBatch(
+                                  kSelectorTokensPerBlock
+                            : 0U);
+   const auto partial_count = head_partial_count + tail_partial_count;
+-  dflash_selector_partial_topk_kernel<<<dim3(partial_count, rows),
++  if(ready && (sequences.size()!=1 || rows>7 || !rows || vocab_size!=154880 ||
++       draft_tail_rows || draft_head_rows || selector_top_k!=16 || partial_count!=76))
++    throw std::invalid_argument("invalid joint selector geometry");
++  if(!ready)dflash_selector_partial_topk_kernel<<<dim3(partial_count, rows),
+                                         kSelectorThreads, 0, stream>>>(
+       logits, tail_logits, partial_scores, partial_ids, effective_head_rows,
+       draft_tail_rows, head_partial_count, selector_top_k);
+diff --git a/src/models/qwen/hip/kernels/dflash_kernels.hpp b/src/models/qwen/hip/kernels/dflash_kernels.hpp
+index 65310de3b93628852fd0cdc5662a95ea82c25589..d7f1638d6861dcb31033a94aa5263ab7b6cc1279 100644
+--- a/src/models/qwen/hip/kernels/dflash_kernels.hpp
++++ b/src/models/qwen/hip/kernels/dflash_kernels.hpp
+@@ -121,7 +121,9 @@ void LaunchDFlashSelectorBatch(
+     std::uint32_t selector_rank, std::uint32_t selector_top_k,
+     hipStream_t stream, const float* tail_logits = nullptr,
+     std::uint32_t draft_head_rows = 0, std::uint32_t draft_tail_rows = 0,
+-    std::uint32_t draft_tail_base = 0);
++    std::uint32_t draft_tail_base = 0, bool ready = false);
++void MsHeadPart(const float*,float*,int,int,hipStream_t);
++void MsHeadJoin(const float*,float*,std::uint32_t*,int,hipStream_t);
+ 
+ }  // namespace gufo::hip::kernels
+ #endif  // defined(ENGINE_ENABLE_HIP)
+diff --git a/src/models/qwen/hip/ms_gl_draft.hpp b/src/models/qwen/hip/ms_gl_draft.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa02f81e16d2795c35d971edf7cb6311e8318c84
+--- /dev/null
++++ b/src/models/qwen/hip/ms_gl_draft.hpp
+@@ -0,0 +1,41 @@
++#pragma once
++#include <hip/hip_runtime.h>
++#include <cstdint>
++namespace gufo::hip {
++struct MsGlHead {
++  void* owner{};
++  void* session{};
++  void (*apply)(void*,void*,const void*,const float*,float*,float*,unsigned*,int,hipStream_t){};
++};
++inline thread_local MsGlHead ms_gl_head{};
++}
++
++#include <string>
++#include <string_view>
++#include <cstdlib>
++#include <stdexcept>
++namespace gufo::hip {
++inline int MsOpt20() {
++  static const int flags=[] {
++    const char* p=std::getenv("GUFO_MS_GL_TWIN20");
++    if (!p) return 0;
++    const std::string_view x(p);
++    if (x=="fc") return 1;
++    if (x=="kv") return 2;
++    if (x=="arg") return 4;
++    if (x=="both") return 3;
++    if (x=="all") return 7;
++    if (x=="check") return 15;
++    throw std::invalid_argument("unsupported GLM injection mode");
++  }();
++  return flags;
++}
++struct MsInject20 {
++  void* owner{};
++  void* session{};
++  void (*apply)(void*,void*,const void*,const float*,float*,int,hipStream_t){};
++};
++inline thread_local MsInject20 ms_gl_inject20{};
++void* MsReadFc20(const std::string& path);
++}
++

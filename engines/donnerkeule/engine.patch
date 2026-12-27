@@ -1,0 +1,134 @@
+--- a/kernel/native_control.c
++++ b/kernel/native_control.c
+@@ -77,7 +77,7 @@
+  * against peer->xd, never dereferenced by callers.
+  */
+ static struct tb_xdomain *
+-tbv_native_control_find_source(struct tbv_state *state,
++tbv_native_control_find_source(struct tbv_state *state, u64 route,
+ 			       const struct tbv_native_wire_hello *remote)
+ {
+ 	struct tb_xdomain *found = NULL;
+@@ -85,7 +85,8 @@
+ 
+ 	mutex_lock(&state->lock);
+ 	list_for_each_entry(peer, &state->peers, node) {
+-		if (!peer->xd->remote_uuid)
++		/* Both direct cables share the same controller UUID on an MS-S1. */
++		if (peer->xd->route != route || !peer->xd->remote_uuid)
+ 			continue;
+ 		if (memcmp(peer->xd->remote_uuid, remote->src_domain,
+ 			   sizeof(remote->src_domain)))
+@@ -434,7 +435,7 @@
+ 	 * domain, which tells the link apart.
+ 	 */
+ 	if (!source_xd)
+-		source_xd = tbv_native_control_find_source(state, &remote);
++		source_xd = tbv_native_control_find_source(state, info.route, &remote);
+ 
+ 	if (info.op == TBV_NATIVE_WIRE_OP_HELLO_ACK) {
+ 		ret = tbv_native_control_apply_ack(state, source_xd, &info,
+--- a/kernel/verbs_dmabuf.c
++++ b/kernel/verbs_dmabuf.c
+@@ -1684,6 +1684,20 @@
+ 	mutex_unlock(&dmabuf_engine.rx_lock);
+ }
+ 
++/*
++ * MS-S1 direct, symmetric cabling. Both peers have the same routes (1,3)
++ * at controller 0. Hop IDs are local to an XDomain. Qualify the wire lane
++ * by route, keeping the negotiated HW path and full domain UUID intact.
++ * No tagged value is ever used to program a hardware path or as an index.
++ */
++static u32 tbv_ms_lane(const struct tbv_rail *rail, int hop)
++{
++	if (rail->peer->xd->tb->index == 0 && rail->peer->xd->route == 3 &&
++	    hop >= 0 && hop <= 0xffff)
++		return BIT(16) | (u32)hop;
++	return (u32)hop;
++}
++
+ static struct tbv_rail *tbv_dmabuf_find_lane(struct tbv_state *state,
+ 					    const struct tbv_dmabuf_wire *m, u32 index)
+ {
+@@ -1700,7 +1714,7 @@
+ 			continue;
+ 		list_for_each_entry(rail, &peer->rails, node) {
+ 			if (!tbv_dmabuf_rail_ready(rail) ||
+-			    rail->remote_transmit_path != m->lanes[index].path)
++			    tbv_ms_lane(rail, rail->remote_transmit_path) != m->lanes[index].path)
+ 				continue;
+ 			refcount_inc(&rail->refcnt);
+ 			found = rail;
+@@ -2296,6 +2310,30 @@
+ 	u64 perf_start = tbv_perf_clock();
+ 	int ret;
+ 
++	/* Recover the receiving route on the older XDomain callback. The
++	 * selected pointer is only compared, never dereferenced by this
++	 * callback. The host, UUID, protocol and transaction checks still run.
++	 * For non-unique routes, preserve the normal source matching.
++	 */
++	if (!source && size == TBV_DMABUF_WIRE_SIZE) {
++		const u8 *p = buf;
++		u64 route = (((u64)tbv_wire_get_le32(p) << 32) |
++			     tbv_wire_get_le32(p + 4)) & ~(1ull << 63);
++		if (route == 1 || route == 3) {
++			mutex_lock(&state->lock);
++			list_for_each_entry(peer, &state->peers, node) {
++				if (!peer->xd || peer->xd->route != route)
++					continue;
++				if (source) {
++					source = NULL;
++					break;
++				}
++				source = peer->xd;
++			}
++			mutex_unlock(&state->lock);
++		}
++	}
++
+ 	/* Consume DONE before core matching, including malformed, late, or
+ 	 * disabled-mode notifications. Only fully validated replies wake TX. */
+ 	if (tbv_dmabuf_wire_notification(buf, size)) {
+@@ -2408,7 +2446,7 @@
+ 			refcount_inc(&rail->refcnt);
+ 			batch->lanes[batch->count++].rail = rail;
+ 			memcpy(m->lanes[n].domain, peer->xd->local_uuid, 16);
+-			m->lanes[n].path = rail->path.local_transmit_path;
++			m->lanes[n].path = tbv_ms_lane(rail, rail->path.local_transmit_path);
+ 		}
+ 	}
+ 	m->count = batch->count;
+@@ -2565,7 +2603,7 @@
+ 				continue;
+ 			list_for_each_entry(rail, &peer->rails, node)
+ 				if (tbv_dmabuf_rail_ready(rail) &&
+-				    rail->path.local_transmit_path == m.lanes[i].path)
++				    tbv_ms_lane(rail, rail->path.local_transmit_path) == m.lanes[i].path)
+ 					found = rail;
+ 		}
+ 		if (found) {
+--- a/kernel/ibdev.c
++++ b/kernel/ibdev.c
+@@ -8612,8 +8612,8 @@
+ 
+ 	if (xd && xd->local_uuid && xd->remote_uuid)
+ 		snprintf(dev->base.node_desc, sizeof(dev->base.node_desc),
+-			 "tbv l=%8phN r=%8phN lane=%u",
+-			 xd->local_uuid, xd->remote_uuid, rail->native_lane);
++			 "tbv l=%8phN r=%8phN lane=%u port=%llu",
++			 xd->local_uuid, xd->remote_uuid, rail->native_lane, xd->route);
+ 	else
+ 		snprintf(dev->base.node_desc, sizeof(dev->base.node_desc),
+ 			 "tbv peer=%u rail=%u",
+@@ -8736,6 +8736,9 @@
+ 	if (rail->native_lane >= TBV_NATIVE_MAX_LANES)
+ 		return -ERANGE;
+ 
++	/* Two direct routes on NHI 0, distinct from other domains. */
++	if (domain_idx == 0 && rail->peer->xd->route == 3)
++		return 32 + rail->native_lane;
+ 	return domain_idx * (TBV_NATIVE_MAX_LANES + 1) + rail->native_lane;
+ }
+ 

@@ -1,0 +1,44 @@
+{
+  "gufo": {
+    "upstream": "https://github.com/gufo-org/gufo.git",
+    "commit": "b69ed7ec661604c1f813e79c78694ef02f7a9810",
+    "patch": "engines/gufo/engine.patch",
+    "sha256": "31cb00c32d77927c5d7ae173dbdcd36ff304b805b5e36f31beb3f0bcb03696cb",
+    "license": "MIT"
+  },
+  "muse": {
+    "upstream": "https://github.com/franzmoca/muse-glimmer-gufo-extension.git",
+    "commit": "8c06dd01e9e1ddb32d46a93226816c7f84cbfc2d",
+    "patch": "engines/muse/engine.patch",
+    "sha256": "feb5713ac9d90d9ce8e9790b95226a0388a806a10e405a258b63c6bd8bde538b",
+    "license": "MIT"
+  },
+  "laguna": {
+    "upstream": "https://github.com/fewtarius/gufo-laguna.git",
+    "commit": "442f251b3bddeaa80c72b680e5946e692f4c57d2",
+    "patch": "engines/laguna/engine.patch",
+    "sha256": "8f7be29e0643e46027c274914c0c6bc9ffb8db1c2cecb953a7369948c7d73b2c",
+    "license": "MIT"
+  },
+  "llama-qwen": {
+    "upstream": "https://github.com/ggml-org/llama.cpp.git",
+    "commit": "0c93da0d76cbbb62489684e048407cfeff73bd31",
+    "patch": "engines/llama-qwen/engine.patch",
+    "sha256": "ddbaadc280311972851a9c7526cf19ee3b78717bd07942a63d82d5caf9401e50",
+    "license": "MIT"
+  },
+  "llama-minimax": {
+    "upstream": "https://github.com/ggml-org/llama.cpp.git",
+    "commit": "0c93da0d76cbbb62489684e048407cfeff73bd31",
+    "patch": "engines/llama-minimax/engine.patch",
+    "sha256": "e67a94faf91c3221cf40f283dcccf0ee9ca7fc29eb66364c60b318215cda4420",
+    "license": "MIT"
+  },
+  "donnerkeule": {
+    "upstream": "https://github.com/gufo-org/donnerkeule.git",
+    "commit": "bc3fee1dad2a383a54b16dc75a786392f2c69dfe",
+    "patch": "engines/donnerkeule/engine.patch",
+    "sha256": "dc20236a85852f261b3651704ec2cf255d3d86afc281a694cd319efffd0d22c2",
+    "license": "GPL-2.0-only"
+  }
+}

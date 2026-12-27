@@ -1,0 +1,1853 @@
+diff --git a/draft_policy.cpp b/draft_policy.cpp
+index 891f7bbf62d5d46c61d66beb36974cd8efe1123b..20c511a080f2db26b53c3ecddcb6877081f0fabf 100644
+--- a/draft_policy.cpp
++++ b/draft_policy.cpp
+@@ -2,7 +2,10 @@
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <cstdio>
++#include <cstdlib>
+ #include <numeric>
++#include <stdexcept>
+ #include <utility>
+ 
+ namespace gufo::models::muse_glimmer {
+@@ -16,7 +19,25 @@ constexpr std::array<double, 17> kForwardMs{0.0,  67.0, 67.0, 67.1, 67.3, 67.7,
+ constexpr double kDraftMs = 10.9;
+ 
+ double ForwardMs(std::size_t rows) {
+-  return kForwardMs[std::min(rows, kForwardMs.size() - 1)];
++  // A pair pays an extra exchange cost for each additional verification
++  // row. These coefficients were measured on the paired 8060S, below
++  // the context length at which attention dominates. Only choose the
++  // number of speculative positions. Never change verifier acceptance.
++  static const double slope = [] {
++    const char* text = std::getenv("GUFO_MS_TP_MUCOST");
++    if (!text)
++      return 0.;
++    const char* pairing = std::getenv("GUFO_MS_TP_SHAPE");
++    if (!pairing || *text < '1' || *text > '3' || text[1] != 0)
++      throw std::invalid_argument("invalid Glimmer pair cost");
++    const double ms = *text == '1' ? .6 : (*text == '2' ? .94 : 1.28);
++    std::fprintf(stderr, "MS_MU_COST %.2f\n", ms);
++    return ms;
++  }();
++  const auto n = std::min(rows, kForwardMs.size() - 1);
++  if (slope && n > 0)
++    return 48.0 + slope * static_cast<double>(n);
++  return kForwardMs[n];
+ }
+ 
+ }  // namespace
+diff --git a/draft_weights.cpp b/draft_weights.cpp
+index 28a3de400c97b53a6281da0b45528e0d8a928154..4b5b29915c932491283052263d46410a103282e6 100644
+--- a/draft_weights.cpp
++++ b/draft_weights.cpp
+@@ -21,6 +21,10 @@
+ namespace gufo::models::muse_glimmer {
+ namespace {
+ 
++// DraftConfig guard from v0.6.1, d13081140a96. The draft's RoPE
++// pairs i and i + head_dim/2 for INT4 and GGUF alike.
++constexpr std::uint32_t kMaxDraftLayers = 64;
++
+ using safetensors::Dtype;
+ 
+ DraftConfig ParseOrThrow(std::string_view text, const Config& target) {
+@@ -38,6 +42,7 @@ DraftConfig ParseOrThrow(std::string_view text, const Config& target) {
+           "Muse-Glimmer-1.5-30B-INT4-assistant repository)");
+   DraftConfig c;
+   c.num_layers = Positive(root, "num_hidden_layers");
++  Require(c.num_layers <= kMaxDraftLayers, "too many layers");
+   c.hidden_size = Positive(root, "hidden_size");
+   c.ffn_size = Positive(root, "intermediate_size");
+   c.num_heads = Positive(root, "num_attention_heads");
+@@ -123,6 +128,7 @@ DraftConfig FromGgufOrThrow(const core::GgufReader& reader,
+   };
+   DraftConfig c;
+   c.num_layers = GgufCount(reader, key("block_count"));
++  Require(c.num_layers <= kMaxDraftLayers, "too many layers");
+   c.hidden_size = GgufCount(reader, key("embedding_length"));
+   c.ffn_size = GgufCount(reader, key("feed_forward_length"));
+   c.num_heads = GgufCount(reader, key("attention.head_count"));
+@@ -174,7 +180,6 @@ DraftConfig FromGgufOrThrow(const core::GgufReader& reader,
+               c.hidden_size % c.conv_group == 0 &&
+               c.ffn_size % kGroupSize == 0 && c.QDim() % kGroupSize == 0,
+           "unsupported dimensions");
+-  c.interleaved_rope = true;
+   c.is_gguf = true;
+   return c;
+ }
+diff --git a/engine.cpp b/engine.cpp
+index 5c4d82aac2dcfa1100375baf2196578ed70b1ad3..5d0c4b8b2ad74c0c4b27b28fce7ad1c2371ff35b 100644
+--- a/engine.cpp
++++ b/engine.cpp
+@@ -1,6 +1,8 @@
+ #include "engine.hpp"
+ 
+ #include <algorithm>
++#include <cstdio>
++#include <cstring>
+ #include <stdexcept>
+ #include <utility>
+ 
+@@ -104,7 +106,7 @@ void Engine::Decode(std::span<Session* const> sessions,
+     Accept(*sessions[i], i);
+ }
+ 
+-void Engine::Verify(std::span<const Sequence> sequences) {
++void Engine::Verify(std::span<const Sequence> sequences, bool ms_pick) {
+   std::vector<rocm::Executor::Run> runs;
+   std::vector<std::int32_t> tokens;
+   for (const auto& [session, next] : sequences) {
+@@ -120,9 +122,26 @@ void Engine::Verify(std::span<const Sequence> sequences) {
+     throw std::invalid_argument("muse_glimmer: decode out of range");
+   for (const auto& [session, next] : sequences)
+     Announce(*session, static_cast<std::uint32_t>(next.size()));
++  decode_.MsEnable(ms_pick && sequences.size() == 1 && tokens.size() > 1);
+   (void)decode_.Forward(runs, tokens,
+                         static_cast<std::uint32_t>(tokens.size()));
+-  decode_.ReadLogits(&rows_);
++  decode_.MsRead(&rows_);
++}
++void Engine::MsContinuation(std::size_t row, std::vector<float>* dst) {
++  if (!MsPicking()) {
++    const auto full = VerifiedLogits(row);
++    dst->assign(full.begin(), full.end());
++    return;
++  }
++  decode_.MsContinuation(row, dst);
++  if (MsChecking()) {
++    const auto full = VerifiedLogits(row);
++    if (dst->size() != full.size() ||
++        std::memcmp(dst->data(), full.data(), full.size_bytes()))
++      throw std::runtime_error("muse: continuation row differs");
++    std::fprintf(stderr, "MS_MU_COPY %u %zu %zu\n",
++                 unsigned(model_->pair->rank), row, full.size());
++  }
+ }
+ 
+ std::span<const float> Engine::VerifiedLogits(std::size_t row) const {
+diff --git a/engine.hpp b/engine.hpp
+index b208863777577b453b306f009053dd51d7647182..581fd3a3dcca2d27abf95fecc71d54c9dec0fec4 100644
+--- a/engine.hpp
++++ b/engine.hpp
+@@ -87,7 +87,14 @@ public:
+   /// Evaluates each session's next tokens, kMaxVerifyRows in all, and leaves
+   /// the sessions where they were. Each row's logits are exactly those of
+   /// decoding the tokens one at a time.
+-  void Verify(std::span<const Sequence> sequences);
++  void Verify(std::span<const Sequence> sequences, bool ms_pick = false);
++  [[nodiscard]] bool MsPicking() const { return decode_.MsActive(); }
++  [[nodiscard]] bool MsChecking() const { return decode_.MsTest(); }
++  [[nodiscard]] std::int32_t MsPick(std::size_t row) const {
++    return decode_.MsPick(row);
++  }
++  void MsContinuation(std::size_t row, std::vector<float>* dst);
++
+   /// Logits after token `row` of the last Verify, counting through all
+   /// sequences.
+   [[nodiscard]] std::span<const float> VerifiedLogits(std::size_t row) const;
+@@ -105,6 +112,10 @@ public:
+     return drafter_->Lattice(request);
+   }
+ 
++  [[nodiscard]] const auto& Pair() const { return model_->pair; }
++  [[nodiscard]] const auto& PairIdentity() const {
++    return model_->pair_identity;
++  }
+   [[nodiscard]] const Config& config() const { return model_->config; }
+   [[nodiscard]] const EngineOptions& options() const { return options_; }
+   /// Null without a drafter.
+diff --git a/extension.cpp b/extension.cpp
+index 421354c2f2d897f0b8bdc57466478e90293eb64b..20c18da564b09e1277113ac177ed2b1c2bffa8b6 100644
+--- a/extension.cpp
++++ b/extension.cpp
+@@ -5,6 +5,12 @@
+ #include "probe.hpp"
+ #if defined(MUSE_GLIMMER_HIP)
+ #include "runner.hpp"
++#include <gufo/ext/experimental/text_tp.hpp>
++namespace gufo::models::muse_glimmer {
++std::shared_ptr<ext::TextModelRunner> CreateGlimmerPair(
++    const ext::TextRunnerOptions&, const ext::experimental::TpPair&,
++    std::string*);
++}  // namespace gufo::models::muse_glimmer
+ #endif
+ 
+ void muse_glimmer_register(gufo::ext::Registry& registry) {
+@@ -12,6 +18,10 @@ void muse_glimmer_register(gufo::ext::Registry& registry) {
+ }
+ 
+ void muse_glimmer_provider_register(gufo::ext::Registry& registry) {
++#if defined(MUSE_GLIMMER_HIP)
++  gufo::ext::experimental::RegisterTpTextRunnerFactory(
++      "muse-glimmer", &gufo::models::muse_glimmer::CreateGlimmerPair);
++#endif
+   registry.AddProvider(
+       gufo::ext::generated::extension_muse_glimmer::kProvider_muse_glimmer);
+   registry.AddTextProvider({
+diff --git a/hip/attention.hip.cpp b/hip/attention.hip.cpp
+index 67e39f3160fc2cc259f54901b0133694a9a7c135..21a370c39da4c78174293f12b2b33fe593b5ab01 100644
+--- a/hip/attention.hip.cpp
++++ b/hip/attention.hip.cpp
+@@ -1,3 +1,9 @@
++#include <algorithm>
++#include <cstdio>
++#include <cstring>
++#include <stdexcept>
++#include <vector>
++
+ #include "hip/attend.hip.hpp"
+ #include "hip/device.hip.hpp"
+ #include "hip/layers.hpp"
+@@ -17,7 +23,8 @@ __device__ __forceinline__ State AttendRow(const AttentionArgs& a,
+       a.q + ((std::size_t{row} * a.kv_heads + kv) * kShare +
+              threadIdx.x % kLanes % 16) *
+                 kHeadDim;
+-  return Attend(a.cache, a.kv_heads, q, kv, from, to);
++  return Attend(a.cache, a.ms_kv_stride ? a.ms_kv_stride : a.kv_heads, q,
++                kv + a.ms_kv_first, from, to);
+ }
+ 
+ __device__ __forceinline__ std::uint32_t FirstKey(const AttentionArgs& a,
+@@ -314,7 +321,9 @@ __global__ void __launch_bounds__(kThreads, 2)
+ 
+   const std::uint32_t first_tile = block_from / kKeyTile;
+   const std::uint32_t end_tile = (block_to + kKeyTile - 1) / kKeyTile;
+-  TileLoader<kPacked> loader(a.cache, a.kv_heads, kv, tid);
++  TileLoader<kPacked> loader(a.cache,
++                             a.ms_kv_stride ? a.ms_kv_stride : a.kv_heads,
++                             kv + a.ms_kv_first, tid);
+ 
+   loader.Fetch(first_tile);
+   loader.Commit(s_k[0], s_v[0]);
+@@ -443,9 +452,26 @@ __global__ void __launch_bounds__(kThreads)
+                          a.out_act.sums + std::size_t{row} * kGroups);
+ }
+ 
++// Prepare once per Attention call. Read exactly the packed cache for both
++// KV heads, using Gufo's own conversion, including the final physical tile.
++__global__ void __launch_bounds__(kThreads, 2)
++    MsPrepare47(AttentionArgs a, std::uint16_t* pairs) {
++  __shared__ std::uint16_t k[kKeyTile][kKStride];
++  __shared__ std::uint16_t v[kHeadDim][kVStride];
++  const std::uint32_t t = threadIdx.x;
++  TileLoader<true> tile(a.cache, a.kv_heads, blockIdx.y, t);
++  tile.Fetch(blockIdx.x);
++  tile.Commit(k, v);
++  __syncthreads();
++  auto* dst = reinterpret_cast<v4u*>(pairs) +
++              2U * kThreads * (blockIdx.x + blockIdx.y * gridDim.x);
++  dst[t] = *reinterpret_cast<const v4u*>(&k[t >> 4U][(t & 15U) * 8]);
++  dst[t + kThreads] = *reinterpret_cast<const v4u*>(&v[t >> 1U][(t & 1U) * 8]);
++}
++
+ /// Block (row group of 8, kv head): all 8 waves share each 16-key K/V tile
+ /// through double-buffered LDS, reducing global KV reads by 8x during prefill.
+-template<bool kPacked>
++template<bool kPacked, bool kPrepared = false>
+ __global__ void __launch_bounds__(kThreads, 2) WholeKernel(AttentionArgs a) {
+   __shared__ std::uint16_t s_k[2][kKeyTile][kKStride];
+   __shared__ std::uint16_t s_v[2][kHeadDim][kVStride];
+@@ -463,12 +489,12 @@ __global__ void __launch_bounds__(kThreads, 2) WholeKernel(AttentionArgs a) {
+ 
+   const std::uint32_t last_row = min(row0 + kWaves - 1, a.rows - 1);
+   const std::uint32_t first_tile =
+-      FirstKey(a, a.first_position + row0) / kKeyTile;
++      kPrepared ? 0 : FirstKey(a, a.first_position + row0) / kKeyTile;
+   const std::uint32_t end_tile =
+       (a.first_position + last_row + kKeyTile) / kKeyTile;
+ 
+   const std::uint32_t position = a.first_position + (live ? row : last_row);
+-  const std::uint32_t from = FirstKey(a, position);
++  const std::uint32_t from = kPrepared ? 0 : FirstKey(a, position);
+   const std::uint32_t to = position + 1;
+ 
+   v16h query[kSlices];
+@@ -484,7 +510,18 @@ __global__ void __launch_bounds__(kThreads, 2) WholeKernel(AttentionArgs a) {
+     query[d] = Load(q_ptr + d * 16);
+   }
+ 
+-  TileLoader<kPacked> loader(a.cache, a.kv_heads, kv, tid);
++  static_assert(!(kPacked && kPrepared));
++  // Local scratch is [head][tile][K then V]. Stride two walks the tile pairs
++  // with the original FP16 loader. Only the canonical cache uses ring wrap.
++  if constexpr (kPrepared) {
++    const auto plane = (a.first_position + a.rows + kKeyTile - 1) / kKeyTile;
++    a.cache.k += std::size_t{kv} * plane * 2U * kTileValues;
++    a.cache.v = a.cache.k + kTileValues;
++    a.cache.ring_tiles = 65536U;
++  }
++  TileLoader<kPacked> loader(
++      a.cache, kPrepared ? 2U : (a.ms_kv_stride ? a.ms_kv_stride : a.kv_heads),
++      kPrepared ? 0U : kv + a.ms_kv_first, tid);
+ 
+   if (first_tile < end_tile) {
+     loader.Fetch(first_tile);
+@@ -493,7 +530,24 @@ __global__ void __launch_bounds__(kThreads, 2) WholeKernel(AttentionArgs a) {
+       loader.Fetch(first_tile + 1);
+   }
+ 
+-  for (std::uint32_t tile = first_tile; tile < end_tile; ++tile) {
++  // Every query wave sees each tile strictly before the first row in full.
++  // Keep the original per-element mask at the causal boundary.
++  const std::uint32_t partial =
++      kPrepared ? (a.first_position + row0) / kKeyTile : first_tile;
++  if constexpr (kPrepared) {
++    for (std::uint32_t tile = first_tile; tile < partial; ++tile) {
++      const std::uint32_t stage = (tile - first_tile) & 1U;
++      __syncthreads();
++      if (tile + 1 < end_tile)
++        loader.Commit(s_k[stage ^ 1U], s_v[stage ^ 1U]);
++      if (tile + 2 < end_tile)
++        loader.Fetch(tile + 2);
++      __builtin_amdgcn_sched_barrier(0);
++
++      AttendTile(s_k[stage], s_v[stage], query, &st, 0, 0, kKeyTile);
++    }
++  }
++  for (std::uint32_t tile = partial; tile < end_tile; ++tile) {
+     const std::uint32_t stage = (tile - first_tile) & 1U;
+     __syncthreads();
+     if (tile + 1 < end_tile)
+@@ -524,6 +578,55 @@ __global__ void __launch_bounds__(kThreads, 2) WholeKernel(AttentionArgs a) {
+ 
+ }  // namespace
+ 
++void MsAttention47(const AttentionArgs& a, std::uint16_t* pairs, float* ref,
++                   std::uint32_t capacity, hipStream_t stream) {
++  if (!pairs || !a.cache.packed || a.rows < 256 || a.rows > 4096 ||
++      a.kv_heads != 2 || a.ms_kv_stride != 0 || a.ms_kv_first != 0 ||
++      a.window || !a.cache.k_meta || !a.cache.v_meta || a.out_act.codes ||
++      std::uint64_t{a.first_position} + a.rows > capacity ||
++      capacity > 1048576 ||
++      std::uint64_t{a.first_position} + a.rows >
++          std::uint64_t{a.cache.ring_tiles} * kKeyTile) {
++    Attention(a, stream);
++    return;
++  }
++  static_assert(kKeyTile == 16 && kHeadDim == 128 && kShare == 16 &&
++                kThreads == 256);
++  const auto tiles = (a.first_position + a.rows + kKeyTile - 1) / kKeyTile;
++  const auto blocks = ((a.rows + kWaves - 1) / kWaves) * a.kv_heads;
++  if (ref) {
++    AttentionArgs original = a;
++    original.out = ref;
++    Attention(original, stream);
++  }
++  MsPrepare47<<<dim3(tiles, a.kv_heads), kThreads, 0, stream>>>(a, pairs);
++  CheckLaunch("MsPrepare47");
++  AttentionArgs scratch = a;
++  scratch.cache = KvView{.k = pairs};
++  WholeKernel<false, true><<<blocks, kThreads, 0, stream>>>(scratch);
++  CheckLaunch("MsAttention47");
++  if (ref) {
++    const std::size_t n = std::size_t{a.rows} * a.kv_heads * kShare * kHeadDim;
++    std::vector<float> x(262144), y(x.size());
++    if (hipStreamSynchronize(stream) != hipSuccess)
++      throw std::runtime_error("Glimmer: attention synchronization error");
++    for (std::size_t i = 0; i < n; i += x.size()) {
++      const auto bytes = std::min(n - i, x.size()) * sizeof(float);
++      if (hipMemcpy(x.data(), a.out + i, bytes, hipMemcpyDeviceToHost) !=
++              hipSuccess ||
++          hipMemcpy(y.data(), ref + i, bytes, hipMemcpyDeviceToHost) !=
++              hipSuccess ||
++          std::memcmp(x.data(), y.data(), bytes) != 0)
++        throw std::runtime_error("Glimmer: attention FP32 mismatch");
++    }
++    std::fprintf(stderr, "MS_MU47 %u %u %zu\n", a.first_position, a.rows, n);
++  } else {
++    static const int announced = std::fprintf(
++        stderr, "MS_MU47_ON %u %u %u\n", a.first_position, a.rows, capacity);
++    (void)announced;
++  }
++}
++
+ void Attention(const AttentionArgs& a, hipStream_t stream) {
+   if (a.rows > kMaxGemvRows) {
+     const std::uint32_t row_blocks = (a.rows + kWaves - 1) / kWaves;
+diff --git a/hip/device_model.hpp b/hip/device_model.hpp
+index 8a9310414a0175098846cec805de6b9cf5719ea9..30cc967facadacfad0ed293bc06a8978dcd4623d 100644
+--- a/hip/device_model.hpp
++++ b/hip/device_model.hpp
+@@ -2,8 +2,12 @@
+ #define GUFO_MODELS_MUSE_GLIMMER_HIP_DEVICE_MODEL_HPP_
+ 
+ #include <cstddef>
++#include <cstdlib>
++#include <gufo/ext/experimental/text_tp.hpp>
+ #include <memory>
++#include <stdexcept>
+ #include <string>
++#include <string_view>
+ #include <vector>
+ 
+ #include "hip/ggml_gemv.hpp"
+@@ -42,6 +46,8 @@ public:
+   [[nodiscard]] static std::unique_ptr<DeviceModel> Upload(
+       const ModelWeights& weights, std::string* error);
+ 
++  std::shared_ptr<ext::experimental::PairSum> pair;
++  std::string pair_identity;
+   Config config;
+   DeviceTable embedding;
+   DeviceMatrix lm_head;
+@@ -55,6 +61,39 @@ private:
+   void* allocation_{nullptr};
+ };
+ 
++// Row groups, not tokens, must stay intact. The last group in the
++// checkpoint may contain fewer than 128 rows, on rank 1 only.
++struct MsHead {
++  DeviceMatrix matrix{};
++  std::uint32_t cut{}, first{}, total{};
++  explicit MsHead(const DeviceModel& m) : matrix(m.lm_head) {
++    total = m.config.vocab_size;
++    if (!m.pair || m.pair->rank > 1 || !m.config.qat_rounding ||
++        total < 65536 || total > 262144 || total != matrix.rows ||
++        !matrix.codes || !matrix.scale || !matrix.offset ||
++        matrix.cols != m.config.hidden_size || matrix.cols % 256 != 0)
++      throw std::logic_error("muse_glimmer: head layout");
++    cut = ((total + 2 * kRowGroup - 1) / (2 * kRowGroup)) * kRowGroup;
++    first = m.pair->rank ? cut : 0;
++    matrix.rows = first ? total - first : cut;
++    const auto offset = std::size_t{first} * (matrix.cols / 256);
++    matrix.codes += offset * 32;
++    matrix.scale += offset;
++    matrix.offset += offset;
++  }
++};
++inline std::string_view MsHeadMode(const DeviceModel& m) {
++  if (!m.pair || !m.config.qat_rounding)
++    return {};
++  const char* text = std::getenv("GUFO_MS_TP_MU_VOC");
++  if (!text)
++    return {};
++  std::string_view mode(text);
++  if (mode != "test" && mode != "draft" && mode != "target" && mode != "both")
++    throw std::logic_error("muse_glimmer: invalid head policy");
++  return mode;
++}
++
+ }  // namespace gufo::models::muse_glimmer::rocm
+ 
+ #endif  // GUFO_MODELS_MUSE_GLIMMER_HIP_DEVICE_MODEL_HPP_
+diff --git a/hip/draft_layers.hip.cpp b/hip/draft_layers.hip.cpp
+index af49f5823d90112d24ceaac6fc454b3de7a74937..dabbc0562dff072ef0a1353a2511e2c87060c966 100644
+--- a/hip/draft_layers.hip.cpp
++++ b/hip/draft_layers.hip.cpp
+@@ -429,6 +429,89 @@ __global__ void __launch_bounds__(kThreads)
+   }
+ }
+ 
++__global__ void __launch_bounds__(kThreads)
++    MsDraftPartKernel(const float* logits, CandidatePair* partials,
++                      std::uint32_t cols, std::uint32_t first) {
++  __shared__ float tops[kThreads];
++  __shared__ std::uint32_t indices[kThreads];
++  const std::uint32_t id = threadIdx.x;
++  const std::uint32_t row = blockIdx.x / 2U;
++  const std::uint32_t split = blockIdx.x % 2U;
++  const std::uint32_t begin = cols * split / 2U;
++  const std::uint32_t end = cols * (split + 1) / 2U;
++  logits += std::size_t{row} * cols;
++  partials += std::size_t{row} * (kMsPart / 2) + split * kCandidates;
++  if (!split && !id) {
++    partials[2 * kCandidates] = {logits[0], first};
++    partials[2 * kCandidates + 1] = {0.f, 0xffffffffU};
++  }
++  float value[kCandidates];
++  std::uint32_t index[kCandidates];
++#pragma unroll
++  for (std::uint32_t c = 0; c < kCandidates; ++c) {
++    value[c] = -INFINITY;
++    index[c] = 0xFFFFFFFFU;
++  }
++  for (std::uint32_t i = begin + id; i < end; i += kThreads) {
++    float v = logits[i];
++    if (!(v > value[kCandidates - 1]))
++      continue;
++    std::uint32_t at = i;
++#pragma unroll
++    for (std::uint32_t c = 0; c < kCandidates; ++c) {
++      if (v > value[c]) {
++        const float other = value[c];
++        const std::uint32_t other_at = index[c];
++        value[c] = v;
++        index[c] = at;
++        v = other;
++        at = other_at;
++      }
++    }
++  }
++  std::uint32_t used = 0;
++  for (std::uint32_t round = 0; round < kCandidates; ++round) {
++    tops[id] = used < kCandidates ? value[used] : -INFINITY;
++    indices[id] = used < kCandidates ? index[used] : 0xFFFFFFFFU;
++    __syncthreads();
++    for (std::uint32_t step = kThreads / 2; step > 0; step /= 2) {
++      if (id < step) {
++        const float other = tops[id + step];
++        const std::uint32_t other_index = indices[id + step];
++        if (other > tops[id] ||
++            (other == tops[id] && other_index < indices[id])) {
++          tops[id] = other;
++          indices[id] = other_index;
++        }
++      }
++      __syncthreads();
++    }
++    const std::uint32_t winner = indices[0];
++    if (id == 0)
++      partials[round] = {tops[0], winner < cols ? first + winner : 0xffffffffU};
++    if (used < kCandidates && index[used] == winner)
++      ++used;
++    __syncthreads();
++  }
++}
++
++// Each shard writes its own local token ids. A full-size row is needed
++// only at the 64 possible candidates used by the selector. Preserve token
++// zero explicitly for the original kernel's nonfinite fallback.
++__global__ void MsUnpackKernel(const CandidatePair* wire, CandidatePair* dst,
++                               float* logits, std::uint32_t cols) {
++  const unsigned t = threadIdx.x;
++  constexpr unsigned n = 2 * kCandidates;
++  const unsigned row = blockIdx.x;
++  wire += std::size_t{row} * kMsPart;
++  logits += std::size_t{row} * cols;
++  const CandidatePair item = wire[(t / n) * (kMsPart / 2) + (t % n)];
++  dst[std::size_t{row} * 2 * n + t] = item;
++  if (t == 0)
++    logits[0] = wire[n].value;
++  if (item.index && item.index < cols)
++    logits[item.index] = item.value;
++}
+ __global__ void __launch_bounds__(kCandidateSplits* kCandidates)
+     CandidateMergeKernel(const CandidatePair* partials, std::int32_t* best,
+                          std::uint32_t cols) {
+@@ -469,6 +552,45 @@ __global__ void __launch_bounds__(kCandidateSplits* kCandidates)
+   }
+ }
+ 
++__global__ void __launch_bounds__(kThreads)
++    MsTargetPartKernel(const float* logits, float* best, std::uint32_t cols,
++                       std::uint32_t first) {
++  __shared__ float tops[kThreads];
++  __shared__ std::uint32_t indices[kThreads];
++  const std::uint32_t id = threadIdx.x;
++  logits += std::size_t{blockIdx.x} * cols;
++  float top = -INFINITY;
++  std::uint32_t index = id;
++  for (std::uint32_t i = id; i < cols; i += kThreads) {
++    if (logits[i] > top) {
++      top = logits[i];
++      index = i;
++    }
++  }
++  tops[id] = top;
++  indices[id] = index;
++  __syncthreads();
++  for (std::uint32_t step = kThreads / 2; step > 0; step /= 2) {
++    if (id < step) {
++      const float other = tops[id + step];
++      const std::uint32_t other_index = indices[id + step];
++      if (other > tops[id] ||
++          (other == tops[id] && other_index < indices[id])) {
++        tops[id] = other;
++        indices[id] = other_index;
++      }
++    }
++    __syncthreads();
++  }
++  if (id == 0) {
++    float* rec = best + 4 * blockIdx.x;
++    rec[0] = tops[0];
++    rec[1] = static_cast<float>(first + indices[0]);
++    rec[2] = static_cast<float>(first);
++    rec[3] = static_cast<float>(blockIdx.x);
++  }
++}
++
+ /// Thread (previous, next).
+ __global__ void __launch_bounds__(kThreads) ScoreKernel(SelectorArgs a) {
+   static_assert(kThreads == kCandidates * kCandidates);
+@@ -569,6 +691,31 @@ void TopCandidates(const float* logits, std::int32_t* best, std::uint32_t rows,
+   CheckLaunch("TopCandidates");
+ }
+ 
++void MsDraftPart(const float* compact, float* packed, std::uint32_t rows,
++                 std::uint32_t width, std::uint32_t first, hipStream_t stream) {
++  MsDraftPartKernel<<<rows * 2, kThreads, 0, stream>>>(
++      compact, reinterpret_cast<CandidatePair*>(packed), width, first);
++  CheckLaunch("MsDraftPart");
++}
++void MsDraftJoin(float* packed, float* work, float* logits, std::int32_t* best,
++                 std::uint32_t rows, std::uint32_t cols, hipStream_t stream) {
++  static_assert(kCandidateSplits == 4 && sizeof(CandidatePair) == 8);
++  auto* pairs = reinterpret_cast<CandidatePair*>(work);
++  MsUnpackKernel<<<rows, 4 * kCandidates, 0, stream>>>(
++      reinterpret_cast<const CandidatePair*>(packed), pairs, logits, cols);
++  CheckLaunch("MsUnpack");
++  CandidateMergeKernel<<<rows, kCandidateSplits * kCandidates, 0, stream>>>(
++      pairs, best, cols);
++  CheckLaunch("MsDraftMerge");
++}
++void MsTargetPart(const float* compact, float* packed, std::uint32_t rows,
++                  std::uint32_t width, std::uint32_t first,
++                  hipStream_t stream) {
++  MsTargetPartKernel<<<rows, kThreads, 0, stream>>>(compact, packed, width,
++                                                    first);
++  CheckLaunch("MsTargetPart");
++}
++
+ void ScoreCandidates(const SelectorArgs& args, std::uint32_t rows,
+                      hipStream_t stream) {
+   ScoreKernel<<<rows, kThreads, 0, stream>>>(args);
+diff --git a/hip/draft_layers.hpp b/hip/draft_layers.hpp
+index 5d25b15d8fc56ffc47b63ce70a85885731f9f04f..7607611a0b12208deb736fdf9e53e2e3c77e8f07 100644
+--- a/hip/draft_layers.hpp
++++ b/hip/draft_layers.hpp
+@@ -71,6 +71,15 @@ void TopCandidates(const float* logits, std::int32_t* best, std::uint32_t rows,
+                    std::uint32_t cols, hipStream_t stream,
+                    void* scratch = nullptr);
+ 
++/// Two local runs of 16 float/index pairs, one fallback and padding.
++inline constexpr std::uint32_t kMsPart = 4 * kCandidates + 4;
++void MsDraftPart(const float* compact, float* packed, std::uint32_t rows,
++                 std::uint32_t width, std::uint32_t first, hipStream_t stream);
++void MsDraftJoin(float* packed, float* work, float* logits, std::int32_t* best,
++                 std::uint32_t rows, std::uint32_t cols, hipStream_t stream);
++void MsTargetPart(const float* compact, float* packed, std::uint32_t rows,
++                  std::uint32_t width, std::uint32_t first, hipStream_t stream);
++
+ /// scores [rows][kCandidates][kCandidates]: each candidate's logit plus its
+ /// transition from each candidate of the row before, or from anchors[block]
+ /// in a block's first row. Blocks have kDraftBlock - 1 rows here.
+diff --git a/hip/drafter.cpp b/hip/drafter.cpp
+index 9e313b23694ccf61f75ec014848bf13b5c576e05..fa5d9e561bcad941df043ebb45e92ea605f8b10b 100644
+--- a/hip/drafter.cpp
++++ b/hip/drafter.cpp
+@@ -1,6 +1,8 @@
+ #include "hip/drafter.hpp"
+ 
+ #include <algorithm>
++#include <cstdio>
++#include <cstring>
+ #include <stdexcept>
+ #include <string>
+ #include <type_traits>
+@@ -190,35 +192,74 @@ void Drafter::Draft(std::span<const Request> requests) {
+   // The anchors' rows propose nothing.
+   if (target_.config.qat_rounding)
+     QuantizeActivationRows(h_, act_, rows, hidden, stream_);
+-  for (std::uint32_t b = 0; b < blocks; ++b) {
+-    const std::size_t row = std::size_t{b} * kDraftBlock + 1;
+-    const std::size_t out = std::size_t{b} * kDrafts;
+-    MultiplyBrain(draft_.selector, c.rank, h_ + row * hidden,
+-                  condition_ + out * c.rank, kDrafts, hidden, stream_);
+-    if (target_.config.qat_rounding) {
+-      Project({{target_.lm_head, logits_ + out * c.vocab_size}},
+-              {.codes = act_.codes + row * (hidden / 4),
+-               .sums = act_.sums + row * (hidden / kGroupSize),
+-               .scale = act_.scale + row},
+-              kDrafts, stream_);
+-    } else {
+-      ProjectGgml({{target_.glm_head, logits_ + out * c.vocab_size}},
+-                  h_ + row * hidden, kDrafts, stream_);
++
++  const auto mode = MsHeadMode(target_);
++  const auto rerank = [&] {
++    ScoreCandidates({.logits = logits_,
++                     .candidates = candidates_,
++                     .condition = condition_,
++                     .predecessor = draft_.predecessor,
++                     .successor = draft_.successor,
++                     .anchors = anchors_,
++                     .scores = scores_,
++                     .vocab = c.vocab_size,
++                     .rank = c.rank},
++                    blocks * kDrafts, stream_);
++    Check(hipStreamSynchronize(stream_), "drafting");
++  };
++  const auto project = [&](DeviceMatrix matrix) {
++    for (std::uint32_t b = 0; b < blocks; ++b) {
++      const std::size_t row = std::size_t{b} * kDraftBlock + 1;
++      const std::size_t out = std::size_t{b} * kDrafts;
++      MultiplyBrain(draft_.selector, c.rank, h_ + row * hidden,
++                    condition_ + out * c.rank, kDrafts, hidden, stream_);
++      if (target_.config.qat_rounding) {
++        Project({{matrix, logits_ + out * c.vocab_size}},
++                {.codes = act_.codes + row * (hidden / 4),
++                 .sums = act_.sums + row * (hidden / kGroupSize),
++                 .scale = act_.scale + row},
++                kDrafts, stream_);
++      } else {
++        ProjectGgml({{target_.glm_head, logits_ + out * c.vocab_size}},
++                    h_ + row * hidden, kDrafts, stream_);
++      }
+     }
++  };
++  const auto reference = [&] {
++    project(target_.lm_head);
++    TopCandidates(logits_, candidates_, blocks * kDrafts, c.vocab_size, stream_,
++                  gate_);
++
++    rerank();
++  };
++  if (blocks != 1 || mode.empty() || mode == "target") {
++    reference();
++    return;
++  }
++  if (c.ffn_size < kMsPart * 2 || c.vocab_size != target_.config.vocab_size)
++    throw std::logic_error("muse_glimmer: draft scratch");
++  const MsHead head(target_);
++  project(head.matrix);
++  // gate and up are no longer live after the last draft FFN.
++  MsDraftPart(logits_, gate_, kDrafts, head.matrix.rows, head.first, stream_);
++  std::string error;
++  if (!target_.pair->gather(gate_, up_, kDrafts, kMsPart, stream_, &error))
++    throw std::runtime_error(error);
++  MsDraftJoin(up_, gate_, logits_, candidates_, kDrafts, c.vocab_size, stream_);
++  rerank();
++  if (mode == "test") {
++    constexpr unsigned count = kCandidates * kDrafts;
++    std::vector<std::int32_t> ids(candidates_, candidates_ + count);
++    std::vector<float> scores(scores_, scores_ + count * kCandidates);
++    reference();
++    if (std::memcmp(ids.data(), candidates_,
++                    ids.size() * sizeof(*candidates_)) ||
++        std::memcmp(scores.data(), scores_, scores.size() * sizeof(*scores_)))
++      throw std::runtime_error("muse: sharded draft differs");
++    std::fprintf(stderr, "MS_MU_DRAFT %u %u %u %u\n",
++                 unsigned(target_.pair->rank), count, count * kCandidates,
++                 head.total);
+   }
+-  TopCandidates(logits_, candidates_, blocks * kDrafts, c.vocab_size, stream_,
+-                gate_);
+-  ScoreCandidates({.logits = logits_,
+-                   .candidates = candidates_,
+-                   .condition = condition_,
+-                   .predecessor = draft_.predecessor,
+-                   .successor = draft_.successor,
+-                   .anchors = anchors_,
+-                   .scores = scores_,
+-                   .vocab = c.vocab_size,
+-                   .rank = c.rank},
+-                  blocks * kDrafts, stream_);
+-  Check(hipStreamSynchronize(stream_), "drafting");
+ }
+ 
+ DraftLattice Drafter::Lattice(std::size_t request) const {
+diff --git a/hip/executor.cpp b/hip/executor.cpp
+index be889d189e528a1500b80bb2e69a8b46bc53fdab..cf4d65dd2c2c9792531b425e0f88c689bd76d02a 100644
+--- a/hip/executor.cpp
++++ b/hip/executor.cpp
+@@ -1,7 +1,14 @@
+ #include "hip/executor.hpp"
+ 
+ #include <algorithm>
++#include <cmath>
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
+ #include <stdexcept>
++#include <string_view>
++#include <vector>
+ 
+ #include "hip/draft_layers.hpp"
+ #include "hip/packed_gemm.hpp"
+@@ -19,6 +26,103 @@ constexpr std::uint32_t RoundUp(std::uint32_t value, std::uint32_t unit) {
+   return (value + unit - 1) / unit * unit;
+ }
+ 
++// Two disjoint ranges of consecutive queries. Rows begin on complete cache
++// tiles, so even the two transposed V spans can be exchanged as raw bytes.
++// Every layer sees the whole causal history before its first attention read.
++struct MsPrompt {
++  const ext::experimental::PairSum& pair;
++  float* input;
++  float* both;
++  std::size_t capacity;
++  hipStream_t stream;
++
++  // 'local' contains bytes for one interval. The output holds rank 0's
++  // interval followed by rank 1's, without floating-point operations.
++  void Collect(const void* local, std::size_t bytes, void* output) const {
++    if (!local || !output || bytes == 0 || bytes % 16 || 2 * bytes > capacity ||
++        local == both || output == both)
++      throw std::logic_error("muse: invalid prompt exchange");
++    const auto* src = static_cast<const std::uint8_t*>(local);
++    auto* dst = static_cast<std::uint8_t*>(output);
++    // Gather works on whole vectors, up to 131072 floats per row. With
++    // output == local, each iteration consumes its input before replacing it.
++    for (std::size_t i = 0; i < bytes;) {
++      const auto part = std::min<std::size_t>(bytes - i, 512 * 1024);
++      std::string error;
++      if (!pair.gather(reinterpret_cast<const float*>(src + i), both, 1,
++                       part / 4, stream, &error))
++        throw std::runtime_error(error);
++      for (unsigned r = 0; r != 2; ++r)
++        Check(hipMemcpyAsync(dst + r * bytes + i, both + r * (part / 4), part,
++                             hipMemcpyDeviceToDevice, stream),
++              "prompt gather");
++      i += part;
++    }
++  }
++
++  // The K and V planes have matching ring geometry. Packed layers also
++  // store a separate scale and offset pair for each group of 32 values.
++  template<class Visit>
++  static void Planes(const KvView& v, std::uint32_t heads, Visit visit) {
++    if (!v.k || !v.v || !heads || !v.ring_tiles)
++      throw std::logic_error("muse: empty prompt cache");
++    auto row = std::size_t{heads} * (v.packed ? kHeadDim / 2 : 2 * kHeadDim);
++    visit(v.k, row);
++    visit(v.v, row);
++    if (v.packed) {
++      if (!v.k_meta || !v.v_meta)
++        throw std::logic_error("muse: missing packed cache scales");
++      row = std::size_t{heads} * kKvGroups * sizeof(std::uint32_t);
++      visit(v.k_meta, row);
++      visit(v.v_meta, row);
++    }
++  }
++  template<class Visit>
++  static void Segments(void* data, std::size_t stride, const KvView& v,
++                       std::uint32_t start, std::uint32_t count, Visit visit) {
++    const auto length = std::size_t{v.ring_tiles} * kKeyTile;
++    if (start % kKeyTile || count % kKeyTile || count > length)
++      throw std::logic_error("muse: prompt tile boundary");
++    const auto pos = start % length;
++    const auto first = std::min<std::size_t>(count, length - pos);
++    auto* base = static_cast<std::uint8_t*>(data);
++    visit(base + pos * stride, 0, first * stride);
++    if (count != first)
++      visit(base, first * stride, (count - first) * stride);
++  }
++
++  void Cache(const KvView& view, std::uint32_t heads, std::uint32_t pos,
++             std::uint32_t rows) const {
++    if (pair.rank > 1 || pos < pair.rank * rows ||
++        std::size_t{rows} * 2 > std::size_t{view.ring_tiles} * kKeyTile)
++      throw std::logic_error("muse: invalid prompt interval");
++    const auto start = pos - pair.rank * rows;
++    auto* work = reinterpret_cast<std::uint8_t*>(input);
++    std::size_t bytes = 0;
++    Planes(view, heads, [&](void* base, std::size_t stride) {
++      if (bytes + rows * stride > capacity / 2)
++        throw std::logic_error("muse: oversized prompt interval");
++      Segments(base, stride, view, pos, rows,
++               [&](void* p, std::size_t offset, std::size_t n) {
++                 Check(hipMemcpyAsync(work + bytes + offset, p, n,
++                                      hipMemcpyDeviceToDevice, stream),
++                       "pack KV");
++               });
++      bytes += rows * stride;
++    });
++    Collect(input, bytes, input);
++    std::size_t offset = (1U - pair.rank) * bytes;
++    Planes(view, heads, [&](void* base, std::size_t stride) {
++      Segments(base, stride, view, start + (1U - pair.rank) * rows, rows,
++               [&](void* p, std::size_t n0, std::size_t n) {
++                 Check(hipMemcpyAsync(p, work + offset + n0, n,
++                                      hipMemcpyDeviceToDevice, stream),
++                       "install KV");
++               });
++      offset += rows * stride;
++    });
++  }
++};
+ }  // namespace
+ 
+ KvCache::~KvCache() {
+@@ -38,6 +142,10 @@ Executor::Executor(const DeviceModel& model, std::uint32_t max_rows,
+   if (max_rows == 0 || max_logit_rows == 0 || max_context == 0)
+     throw std::invalid_argument("muse_glimmer: empty executor");
+   const std::size_t widest = std::max({c.hidden_size, c.ffn_size, c.QDim()});
++  const char* text47 = model_.pair ? std::getenv("GUFO_MS_TP_MU47") : nullptr;
++  const std::string_view mode47 = text47 ? text47 : "";
++  if (text47 && mode47 != "1" && mode47 != "check")
++    throw std::invalid_argument("Glimmer: attention mode");
+   // The first pass measures, the second assigns.
+   std::uint8_t* base = nullptr;
+   std::size_t size = 0;
+@@ -70,6 +178,11 @@ Executor::Executor(const DeviceModel& model, std::uint32_t max_rows,
+       place(q8_act_.sums, rows * widest / 32);
+     }
+     place(logits_, std::size_t{max_logit_rows_} * c.vocab_size);
++    if (auto mode = MsHeadMode(model_); !mode.empty() && mode != "draft") {
++      const auto cut = MsHead(model_).cut;
++      place(ms_shard_, std::size_t{cut} * max_logit_rows_);
++      place(ms_exchange_, std::size_t{cut} * 3);
++    }
+     place(partials_,
+           std::max(AttentionPartialFloats(c.num_kv_heads, max_context_,
+                                           kGlobalSegments),
+@@ -86,6 +199,14 @@ Executor::Executor(const DeviceModel& model, std::uint32_t max_rows,
+       place(draft_act_.sums, rows * c.hidden_size / kGroupSize);
+       place(draft_act_.scale, rows);
+     }
++    if (!mode47.empty() && max_context_ <= 1048576 && max_rows_ >= 512 &&
++        c.qat_rounding && c.num_kv_heads == 2 && c.QDim() == 4096) {
++      // K and V in the same precision as the workgroup's local tiles.
++      place(ms_pairs47_,
++            std::size_t{RoundUp(max_context_, kKeyTile)} * 2U * 2U * kHeadDim);
++      if (mode47 == "check")
++        place(ms_ref47_, rows * c.QDim());
++    }
+   };
+   layout();
+   Check(hipStreamCreate(&stream_), "stream");
+@@ -282,56 +403,153 @@ void Executor::Layer(std::span<const Run> runs, std::uint32_t index,
+   const DeviceLayer& w = model_.layers[index];
+   const bool sliding = c.IsSliding(index);
+   // act_ holds the normalized attention input.
+-  Project({{w.q, q_}, {w.k, k_}, {w.v, v_}, {w.attn_gate, attn_gate_}}, act_,
+-          rows, stream_);
+-  std::size_t row = 0;
+-  bool fused_quantize = c.num_kv_heads == 2;
+-  for (const Run& run : runs) {
+-    if (run.rows > kMaxGemvRows)
+-      fused_quantize = false;
+-  }
+-  for (const Run& run : runs) {
+-    const KvView& view = run.cache->layers[index];
+-    std::uint16_t* const q = q_half_ + row * c.QDim();
+-    PrepareAttention({.q = q_ + row * c.QDim(),
+-                      .k = k_ + row * c.KvDim(),
+-                      .v = v_ + row * c.KvDim(),
+-                      .q_out = q,
+-                      .cache = view,
+-                      .rows = run.rows,
+-                      .heads = c.num_heads,
+-                      .kv_heads = c.num_kv_heads,
+-                      .first_position = run.first_position,
+-                      .eps = c.rms_eps,
+-                      .qk_scale = c.qk_scale,
+-                      .q_gain = nullptr,
+-                      .k_gain = nullptr,
+-                      .turns = w.turns,
+-                      .int4_kv = !sliding},
+-                     stream_);
+-    DeviceActivations run_act{};
+-    if (fused_quantize) {
+-      run_act = {.codes = act_.codes + row * (c.QDim() / 4),
+-                 .sums = act_.sums + row * (c.QDim() / kGroupSize),
+-                 .scale = act_.scale + row};
++  const std::uint32_t rank = model_.pair ? model_.pair->rank : 0;
++  const auto shard = [rank](DeviceMatrix m) {
++    if (m.rows % (2 * kRowGroup) != 0 || m.cols % 256 != 0 || rank > 1)
++      throw std::logic_error("muse_glimmer: unaligned paired projection");
++    m.rows /= 2;
++    const std::size_t offset = std::size_t{rank} * m.rows * (m.cols / 256);
++    m.codes += offset * 32;
++    m.scale += offset;
++    m.offset += offset;
++    return m;
++  };
++  const auto join = [&](const float* half, float* all, std::size_t width) {
++    std::string error;
++    if (!model_.pair->gather(half, all, rows, width / 2, stream_, &error))
++      throw std::runtime_error(error);
++  };
++
++  const char* m = model_.pair ? std::getenv("GUFO_MS_TP_SHAPE") : nullptr;
++  const std::string_view kind = m ? m : "full";
++  const bool ms_attn =
++      model_.pair && rows <= kMaxGemvRows &&
++      (kind == "mart" || kind == "marto" || kind == "martp" ||
++       kind == "martop" || kind == "mcheck" || kind == "mchecko");
++  const bool ms_out = kind == "marto" || kind == "martop" || kind == "mchecko";
++  const bool ms_check = kind == "mcheck" || kind == "mchecko";
++  if (ms_attn &&
++      (c.num_kv_heads != 2 || c.num_heads != 32 || c.QDim() != 4096 ||
++       c.ffn_size < c.hidden_size || rank > 1 || runs.size() != 1))
++    throw std::logic_error("Glimmer: unsupported paired query dimensions");
++  const auto attend = [&](bool split, bool split_output) {
++    const auto qdim = split ? c.QDim() / 2 : c.QDim();
++    const auto kv_heads = split ? 1U : c.num_kv_heads;
++    Project({{split ? shard(w.q) : w.q, q_},
++             {w.k, k_},
++             {w.v, v_},
++             {split ? shard(w.attn_gate) : w.attn_gate, attn_gate_}},
++            act_, rows, stream_);
++    std::size_t row = 0;
++    bool fused_quantize = !split && c.num_kv_heads == 2;
++    for (const Run& run : runs) {
++      if (run.rows > kMaxGemvRows)
++        fused_quantize = false;
+     }
+-    Attention({.q = q,
+-               .gate = attn_gate_ + row * c.QDim(),
+-               .cache = view,
+-               .out = attn_ + row * c.QDim(),
+-               .partials = partials_,
+-               .rows = run.rows,
+-               .kv_heads = c.num_kv_heads,
+-               .first_position = run.first_position,
+-               .window = sliding ? c.sliding_window : 0,
+-               .segments = sliding ? kSlidingSegments : kGlobalSegments,
+-               .out_act = run_act},
+-              stream_);
+-    row += run.rows;
++    for (const Run& run : runs) {
++      const KvView& view = run.cache->layers[index];
++      std::uint16_t* const q = q_half_ + row * qdim;
++      PrepareAttention({.q = q_ + row * qdim,
++                        .k = k_ + row * c.KvDim(),
++                        .v = v_ + row * c.KvDim(),
++                        .q_out = q,
++                        .cache = view,
++                        .rows = run.rows,
++                        .heads = split ? c.num_heads / 2 : c.num_heads,
++                        .kv_heads = c.num_kv_heads,
++                        .first_position = run.first_position,
++                        .eps = c.rms_eps,
++                        .qk_scale = c.qk_scale,
++                        .q_gain = nullptr,
++                        .k_gain = nullptr,
++                        .turns = w.turns,
++                        .int4_kv = !sliding},
++                       stream_);
++      if (ms_part_) {
++        const MsPrompt p{*model_.pair, up_, gate_,
++                         std::size_t{max_rows_} * c.ffn_size * sizeof(float),
++                         stream_};
++        p.Cache(view, c.num_kv_heads, run.first_position, run.rows);
++      }
++      DeviceActivations run_act{};
++      if (fused_quantize) {
++        run_act = {.codes = act_.codes + row * (c.QDim() / 4),
++                   .sums = act_.sums + row * (c.QDim() / kGroupSize),
++                   .scale = act_.scale + row};
++      }
++      const AttentionArgs args47{
++          .q = q,
++          .gate = attn_gate_ + row * qdim,
++          .cache = view,
++          .out = attn_ + row * qdim,
++          .partials = partials_,
++          .rows = run.rows,
++          .kv_heads = kv_heads,
++          .first_position = run.first_position,
++          .window = sliding ? c.sliding_window : 0,
++          .segments = sliding ? kSlidingSegments : kGlobalSegments,
++          .out_act = run_act,
++          .ms_kv_stride = split ? c.num_kv_heads : 0U,
++          .ms_kv_first = split ? rank : 0U};
++      if (ms_part_ && !sliding && !split && ms_pairs47_)
++        MsAttention47(args47, ms_pairs47_, ms_ref47_, max_context_, stream_);
++      else
++        Attention(args47, stream_);
++      row += run.rows;
++    }
++    if (split) {
++      // All queries are consumed. Reuse q_ to form the bit-exact QAT row.
++      join(attn_, q_, c.QDim());
++      QuantizeActivationRows(q_, act_, rows, c.QDim(), stream_);
++    } else if (!fused_quantize) {
++      QuantizeActivationRows(attn_, act_, rows, c.QDim(), stream_);
++    }
++    if (split_output) {
++      Project({{shard(w.o), up_}}, act_, rows, stream_);
++      join(up_, hidden_, c.hidden_size);
++    } else {
++      Project({{w.o, hidden_}}, act_, rows, stream_);
++    }
++  };
++  if (!ms_attn || !ms_check) {
++    attend(ms_attn, ms_attn && ms_out);
++  } else {
++    // The test path replays the original QAT attention with identical inputs.
++    // Rewriting the current KV positions is safe only for one contiguous Run.
++    using Buf = std::vector<std::uint32_t>;
++    const auto get = [&](const void* src, std::size_t n) {
++      Buf h(n);
++      Check(
++          hipMemcpyAsync(h.data(), src, n * 4, hipMemcpyDeviceToHost, stream_),
++          "MsRead");
++      Synchronize();
++      return h;
++    };
++    const auto put = [&](void* dst, const Buf& h) {
++      Check(hipMemcpyAsync(dst, h.data(), h.size() * 4, hipMemcpyHostToDevice,
++                           stream_),
++            "MsWrite");
++    };
++    const auto codes = get(act_.codes, rows * c.hidden_size / 4);
++    const auto sums = get(act_.sums, rows * c.hidden_size / kGroupSize);
++    const auto scale = get(act_.scale, rows);
++    attend(true, ms_out);
++    const auto new_codes = get(act_.codes, rows * c.QDim() / 4);
++    const auto new_sums = get(act_.sums, rows * c.QDim() / kGroupSize);
++    const auto new_step = get(act_.scale, rows);
++    const auto result = get(hidden_, rows * c.hidden_size);
++    put(act_.codes, codes);
++    put(act_.sums, sums);
++    put(act_.scale, scale);
++    attend(false, false);
++    if (new_codes != get(act_.codes, rows * c.QDim() / 4) ||
++        new_sums != get(act_.sums, rows * c.QDim() / kGroupSize) ||
++        new_step != get(act_.scale, rows) ||
++        result != get(hidden_, rows * c.hidden_size))
++      throw std::runtime_error("Glimmer: full-attention replay mismatch");
++    std::fprintf(stderr, "MS_MU_ATT %u %u %u %u %u\n", rank, index, rows,
++                 ms_out ? 1U : 0U, sliding ? 1U : 0U);
+   }
+-  if (!fused_quantize)
+-    QuantizeActivationRows(attn_, act_, rows, c.QDim(), stream_);
+-  Project({{w.o, hidden_}}, act_, rows, stream_);
+   AddNormArgs norm{.x = x_,
+                    .add = hidden_,
+                    .add_gain = w.post_attn_norm,
+@@ -342,9 +560,75 @@ void Executor::Layer(std::span<const Run> runs, std::uint32_t index,
+                    .rows = rows,
+                    .cols = c.hidden_size};
+   AddNormQuantize(norm, stream_);
+-  Project({{w.ffn_gate, gate_}, {w.ffn_up, up_}}, act_, rows, stream_);
+-  SwiGluQuantize(gate_, up_, act_, rows, c.ffn_size, stream_);
+-  Project({{w.ffn_down, hidden_}}, act_, rows, stream_);
++  if (model_.pair && rows <= kMaxGemvRows) {
++    // All products retain the full reduction dimension. Slab offsets are
++    // whole row groups in the released layout, so products round identically.
++    const DeviceMatrix down = shard(w.ffn_down);
++    static const std::size_t warm_bytes = []() {
++      const char* text = std::getenv("GUFO_MS_TP_WARMU");
++      if (!text)
++        return std::size_t{0};
++      if (*text < '1' || *text > '4' || text[1] != 0)
++        throw std::invalid_argument("invalid Glimmer prefetch budget");
++      const auto bytes = std::size_t(*text - '0') << 20;
++      std::fprintf(stderr, "MS_MU_PREFETCH %zu\n", bytes);
++      return bytes;
++    }();
++    const auto gather_local = [&](const float* src, float* dst, std::size_t num,
++                                  std::size_t cols, const DeviceMatrix& after,
++                                  std::size_t offset, std::size_t bytes) {
++      std::string err;
++      if (!bytes) {
++        if (!model_.pair->gather(src, dst, num, cols, stream_, &err))
++          throw std::runtime_error(err);
++        return;
++      }
++      // Only local, aligned INT4 payload. Both ranks still see exactly
++      // the original codes, matrix order and FP32 quantization scale.
++      const auto total = std::size_t(after.rows) * after.cols / 2;
++      if (!model_.pair->gather_and_prime || !after.codes || offset > total ||
++          bytes > total - offset || offset % 16)
++        throw std::runtime_error("invalid Glimmer prefetch range");
++      const auto* begin = after.codes + offset / sizeof(*after.codes);
++      if (!model_.pair->gather_and_prime(src, dst, num, cols, begin, bytes,
++                                         stream_, &err))
++        throw std::runtime_error(err);
++    };
++    const DeviceMatrix gate = shard(w.ffn_gate), up = shard(w.ffn_up);
++    Project({{gate, gate_}, {up, up_}}, act_, rows, stream_);
++    // The grid has ONE scale for a whole activation, not one per half.
++    // Join the raw SiLU products first so the maximum and INT8 codes
++    // use exactly the same columns as the single-machine model.
++    auto* values = gate_ + std::size_t{rows} * gate.rows;
++    SwiGluFloat(gate_, up_, values, std::size_t{rows} * gate.rows, stream_);
++    const char* mode = std::getenv("GUFO_MS_TP_SHAPE");
++    if ((mode && std::string_view(mode) == "packed") || kind == "martp" ||
++        kind == "martop") {
++      // The first half of gate_ is dead after SwiGLU. Reuse it for the
++      // maxima and then as scratch for this rank's codes and partial sums.
++      MsRowMax(values, gate_, rows, gate.rows, stream_);
++      gather_local(gate_, up_, 1, kMaxGemvRows, down, 0, warm_bytes);
++      MsPackShard(values, up_, gate_,
++                  gate_ + std::size_t{rows} * (gate.rows / 4), act_.scale, rows,
++                  gate.rows, stream_);
++      gather_local(gate_, reinterpret_cast<float*>(act_.codes), rows,
++                   c.ffn_size / 8, down, warm_bytes, 2 * warm_bytes);
++      MsSumWhole(act_, rows, c.ffn_size, stream_);
++    } else {
++      join(values, up_, c.ffn_size);
++      QuantizeActivationRows(up_, act_, rows, c.ffn_size, stream_);
++    }
++    Project({{down, gate_}}, act_, rows, stream_);
++    if (warm_bytes && index + 1 < c.num_layers)
++      gather_local(gate_, hidden_, rows, c.hidden_size / 2,
++                   model_.layers[index + 1].q, 0, 2 * warm_bytes);
++    else
++      join(gate_, hidden_, c.hidden_size);
++  } else {
++    Project({{w.ffn_gate, gate_}, {w.ffn_up, up_}}, act_, rows, stream_);
++    SwiGluQuantize(gate_, up_, act_, rows, c.ffn_size, stream_);
++    Project({{w.ffn_down, hidden_}}, act_, rows, stream_);
++  }
+   norm.add_gain = w.post_ffn_norm;
+   norm.gain = index + 1 < c.num_layers ? model_.layers[index + 1].attn_norm
+                                        : model_.output_norm;
+@@ -405,6 +689,14 @@ void Executor::FuseDraft(std::span<const Run> runs, std::uint32_t index,
+                         .int4_kv = false,
+                         .interleaved_rope = c.interleaved_rope},
+                        stream_);
++      if (ms_part_) {
++        const MsPrompt p{
++            *model_.pair, up_, gate_,
++            std::size_t{max_rows_} * model_.config.ffn_size * sizeof(float),
++            stream_};
++        p.Cache(run.cache->draft[layer_idx], c.num_kv_heads, run.first_position,
++                run.rows);
++      }
+       row += run.rows;
+     }
+   };
+@@ -474,6 +766,95 @@ bool Executor::Forward(std::span<const Run> runs,
+     if (token < 0 || static_cast<std::uint32_t>(token) >= c.vocab_size)
+       throw std::invalid_argument("muse_glimmer: token out of range");
+   }
++  const char* setting =
++      model_.pair ? std::getenv("GUFO_MS_TP_MU_PROMPT") : nullptr;
++  const std::string_view scheme = setting ? setting : "";
++  if (setting && scheme != "1" && scheme != "test")
++    throw std::invalid_argument("muse: unknown prompt mode");
++  const bool split =
++      setting && !ms_part_ && !ms_active_ && !tap_ && c.qat_rounding &&
++      c.hidden_size % 256 == 0 && c.hidden_size <= c.ffn_size && rows >= 512 &&
++      rows % 512 == 0 && rows <= 4096 && runs.size() == 1 &&
++      runs[0].inputs.empty() && runs[0].first_position % kKeyTile == 0;
++  // No host copies in the ordinary path. In test mode re-evaluate the exact
++  // same forward in the original implementation. Verify even V, the draft
++  // rings, the residual stream, and the full quantized final state, not just
++  // the top token.
++  using MsBytes = std::vector<std::uint8_t>;
++  MsBytes expected;
++  const auto inspect = [&](bool reference) {
++    std::vector<std::pair<void*, std::size_t>> parts;
++    auto add = [&](void* p, std::size_t n) { parts.emplace_back(p, n); };
++    const auto hidden = std::size_t{rows} * c.hidden_size;
++    const auto offset = reference ? model_.pair->rank * (hidden / 2) : 0;
++    add(x_ + offset, (hidden / 2) * sizeof(float));
++    add(act_.codes, hidden);
++    add(act_.sums, hidden / kGroupSize * sizeof(float));
++    add(act_.scale, rows * sizeof(float));
++    auto cache = [&](const KvView& v, std::uint32_t heads) {
++      MsPrompt::Planes(v, heads, [&](void* mem, std::size_t stride) {
++        MsPrompt::Segments(
++            mem, stride, v, runs[0].first_position, rows,
++            [&](void* p, std::size_t, std::size_t n) { add(p, n); });
++      });
++    };
++    for (const auto& v : runs[0].cache->layers)
++      cache(v, c.num_kv_heads);
++    if (draft_)
++      for (const auto& v : runs[0].cache->draft)
++        cache(v, draft_->config.num_kv_heads);
++    std::size_t total_bytes = 0;
++    for (const auto& block : parts)
++      total_bytes += block.second;
++    MsBytes snapshot(total_bytes);
++    std::size_t cursor = 0;
++    for (const auto& [ptr, len] : parts) {
++      Check(hipMemcpyAsync(snapshot.data() + cursor, ptr, len,
++                           hipMemcpyDeviceToHost, stream_),
++            "test prompt bytes");
++      cursor += len;
++    }
++    Synchronize();
++    return snapshot;
++  };
++  if (split) {
++    const auto& run = runs[0];
++    const auto rank = static_cast<std::uint32_t>(model_.pair->rank);
++    if (rank > 1 || !model_.pair->gather)
++      throw std::logic_error("muse: invalid prompt rank");
++    const auto count = rows / 2;
++    const Run piece{.cache = run.cache,
++                    .rows = count,
++                    .first_position = run.first_position + rank * count};
++    const bool test = scheme == "test";
++    {
++      struct Reset {
++        bool& flag;
++        ~Reset() { flag = false; }
++      } reset{ms_part_};
++      ms_part_ = true;
++      if (!Forward(std::span(&piece, 1), tokens.subspan(rank * count, count), 0,
++                   test ? Between{} : between))
++        return false;
++    }
++    const MsPrompt p{*model_.pair, up_, gate_,
++                     std::size_t{max_rows_} * c.ffn_size * sizeof(float),
++                     stream_};
++    const auto cells = std::size_t{count} * c.hidden_size;
++    p.Collect(act_.codes, cells, act_.codes);
++    p.Collect(act_.sums, cells / kGroupSize * sizeof(float), act_.sums);
++    p.Collect(act_.scale, count * sizeof(float), act_.scale);
++    if (!test) {
++      if (run.first_position % 65536 == 0)
++        std::fprintf(stderr, "MS_MU_PREFILL %u %u %u %u 0\n", rank, rows,
++                     run.first_position, count);
++      last_rows_ = rows;
++      Logits(rows - logit_rows, logit_rows);
++      return true;
++    }
++    expected = inspect(false);
++  }
++
+   // The previous forward may still be reading the token buffer.
+   Check(hipStreamSynchronize(stream_), "forward");
+   std::ranges::copy(tokens, tokens_);
+@@ -515,6 +896,21 @@ bool Executor::Forward(std::span<const Run> runs,
+       return false;
+     }
+   }
++  if (!expected.empty()) {
++    const auto reference = inspect(true);
++    if (expected.size() != reference.size())
++      throw std::logic_error("muse: prompt state size mismatch");
++    if (expected != reference) {
++      auto diff =
++          std::mismatch(expected.begin(), expected.end(), reference.begin());
++      std::fprintf(stderr, "MS_MU_BAD_PREFILL %zu %zu\n",
++                   std::size_t(diff.first - expected.begin()), expected.size());
++      throw std::logic_error("muse: prompt state mismatch");
++    }
++    std::fprintf(stderr, "MS_MU_PREFILL %u %u %u %u %zu\n",
++                 unsigned(model_.pair->rank), rows, runs[0].first_position,
++                 rows / 2, expected.size());
++  }
+   last_rows_ = rows;
+   Logits(rows - logit_rows, logit_rows);
+   return true;
+@@ -545,6 +941,23 @@ void Executor::Logits(std::uint32_t first_row, std::uint32_t rows) {
+     return;
+   }
+   // act_ holds the normalized output rows.
++
++  if (ms_active_) {
++    const MsHead head(model_);
++    Project({{head.matrix, ms_shard_}},
++            {.codes = act_.codes + skip * (c.hidden_size / 4),
++             .sums = act_.sums + skip * (c.hidden_size / kGroupSize),
++             .scale = act_.scale + skip},
++            rows, stream_);
++    CapLogits(ms_shard_, std::size_t{rows} * head.matrix.rows,
++              c.output_multiplier, c.final_logit_softcap, stream_);
++    MsTargetPart(ms_shard_, gate_, rows, head.matrix.rows, head.first, stream_);
++    std::string err;
++    if (!model_.pair->gather(gate_, up_, rows, 4, stream_, &err))
++      throw std::runtime_error(err);
++    if (!ms_test_)
++      return;
++  }
+   Project({{model_.lm_head, logits_}},
+           {.codes = act_.codes + skip * (c.hidden_size / 4),
+            .sums = act_.sums + skip * (c.hidden_size / kGroupSize),
+@@ -558,6 +971,97 @@ void Executor::Synchronize() const {
+   Check(hipStreamSynchronize(stream_), "forward");
+ }
+ 
++void Executor::MsEnable(bool eligible) {
++  ms_active_ = false;
++  ms_picks_.clear();
++  const auto mode = MsHeadMode(model_);
++  ms_test_ = mode == "test";
++  if (mode.empty() || mode == "draft")
++    return;
++  // Both runners vote. A peer with a pending draw disables this shortcut.
++  float ask[4] = {float(eligible), 0, 0, 0}, answer[8] = {};
++  Check(hipMemcpyAsync(gate_, ask, sizeof(ask), hipMemcpyHostToDevice, stream_),
++        "head policy");
++  std::string err;
++  if (!model_.pair->gather(gate_, up_, 1, 4, stream_, &err))
++    throw std::runtime_error(err);
++  Check(hipMemcpyAsync(answer, up_, sizeof(answer), hipMemcpyDeviceToHost,
++                       stream_),
++        "head policy result");
++  Synchronize();
++  ms_active_ = answer[0] == 1 && answer[4] == 1;
++}
++
++void Executor::MsRead(std::vector<float>* out) {
++  if (!ms_active_) {
++    ReadLogits(out);
++    return;
++  }
++  const MsHead head(model_);
++  const auto rows = last_logit_rows_;
++  std::vector<float> wire(std::size_t{rows} * 8);
++  Check(hipMemcpyAsync(wire.data(), up_, wire.size() * sizeof(float),
++                       hipMemcpyDeviceToHost, stream_),
++        "pair winners");
++  Synchronize();
++  ms_picks_.resize(rows);
++  for (unsigned i = 0; i < rows; ++i) {
++    const auto* r = wire.data() + 8 * i;
++    if (r[2] != 0.f || r[6] != float(head.cut) || r[3] != float(i) ||
++        r[7] != float(i) ||
++        !(r[1] >= 0 && r[1] < float(head.cut) && r[5] >= float(head.cut) &&
++          r[5] < float(head.total)) ||
++        r[1] != std::floor(r[1]) || r[5] != std::floor(r[5]) ||
++        !std::isfinite(r[0]) || !std::isfinite(r[4]))
++      throw std::runtime_error("muse: invalid winner packet");
++    ms_picks_[i] = static_cast<std::int32_t>(r[4] > r[0] ? r[5] : r[1]);
++  }
++  out->clear();
++  if (!ms_test_)
++    return;
++  ReadLogits(out);
++  const auto width = head.matrix.rows;
++  std::vector<float> part(std::size_t{rows} * width);
++  Check(hipMemcpy(part.data(), ms_shard_, part.size() * sizeof(float),
++                  hipMemcpyDeviceToHost),
++        "local head proof");
++  for (unsigned i = 0; i < rows; ++i) {
++    const float* ref = out->data() + std::size_t{i} * head.total;
++    if (std::memcmp(ref + head.first, part.data() + std::size_t{i} * width,
++                    width * sizeof(float)) ||
++        std::max_element(ref, ref + head.total) - ref != ms_picks_[i])
++      throw std::runtime_error("muse: head rows differ");
++  }
++  std::fprintf(stderr, "MS_MU_HEAD %u %u %u %u\n", unsigned(model_.pair->rank),
++               rows, width, head.total);
++}
++
++void Executor::MsContinuation(std::size_t row, std::vector<float>* dst) {
++  if (!ms_active_ || row >= ms_picks_.size())
++    throw std::logic_error("muse: invalid selected row");
++  const MsHead head(model_);
++  const auto width = head.matrix.rows;
++  const auto* part = ms_shard_ + row * width;
++  if (width < head.cut) {
++    Check(hipMemcpyAsync(ms_exchange_, part, width * sizeof(float),
++                         hipMemcpyDeviceToDevice, stream_),
++          "head alignment");
++    Check(hipMemsetAsync(ms_exchange_ + width, 0,
++                         (head.cut - width) * sizeof(float), stream_),
++          "head padding");
++    part = ms_exchange_;
++  }
++  std::string err;
++  auto* all = ms_exchange_ + head.cut;
++  if (!model_.pair->gather(part, all, 1, head.cut, stream_, &err))
++    throw std::runtime_error(err);
++  dst->resize(head.total);
++  Check(hipMemcpyAsync(dst->data(), all, head.total * sizeof(float),
++                       hipMemcpyDeviceToHost, stream_),
++        "head continuation");
++  Synchronize();
++}
++
+ void Executor::ReadLogits(std::vector<float>* out) {
+   out->resize(std::size_t{last_logit_rows_} * model_.config.vocab_size);
+   Check(hipStreamSynchronize(stream_), "forward");
+diff --git a/hip/executor.hpp b/hip/executor.hpp
+index 1a1e6ec3093c44f326301c7bb55e8963372bedf8..730bd7824624265168ae0b478c2dd669d100bb33 100644
+--- a/hip/executor.hpp
++++ b/hip/executor.hpp
+@@ -99,6 +99,13 @@ public:
+ 
+   /// Waits for the last Forward and copies its logits, [logit_rows][vocab].
+   void ReadLogits(std::vector<float>* out);
++  void MsEnable(bool eligible);
++  void MsRead(std::vector<float>* out);
++  void MsContinuation(std::size_t row, std::vector<float>* dst);
++  bool MsActive() const { return ms_active_; }
++  bool MsTest() const { return ms_test_; }
++  std::int32_t MsPick(std::size_t row) const { return ms_picks_.at(row); }
++
+   /// Waits for the last Forward and returns the best token of each logit row.
+   [[nodiscard]] std::vector<std::int32_t> ReadArgmax();
+ 
+@@ -121,6 +128,8 @@ private:
+   std::uint32_t last_rows_{0}, last_logit_rows_{0};
+   hipStream_t stream_{nullptr};
+   void* scratch_{nullptr};
++  std::uint16_t* ms_pairs47_{};
++  float* ms_ref47_{};
+   std::int32_t* tokens_{nullptr};  ///< Host memory the device reads.
+   std::int32_t* argmax_{nullptr};  ///< Host memory the device writes.
+   float *x_{nullptr}, *hidden_{nullptr};
+@@ -128,6 +137,12 @@ private:
+   float *attn_gate_{nullptr}, *attn_{nullptr}, *partials_{nullptr};
+   std::uint16_t* q_half_{nullptr};
+   float *gate_{nullptr}, *up_{nullptr}, *logits_{nullptr};
++  float *ms_shard_{nullptr}, *ms_exchange_{nullptr};
++  bool ms_active_{}, ms_test_{};
++  // Set just for the inner call on this rank's part of a prompt.
++  bool ms_part_{};
++  std::vector<std::int32_t> ms_picks_;
++
+   float* xn_{nullptr};  ///< GGUF: the normalized input of a projection
+   Q8Activations q8_act_{};
+   DeviceActivations act_;
+diff --git a/hip/layers.hpp b/hip/layers.hpp
+index 6b40f4bf91b7cfee0bf9e455be7c5687031bf818..595e4401f24deac4c1fb44b75714ac82cd714066 100644
+--- a/hip/layers.hpp
++++ b/hip/layers.hpp
+@@ -172,10 +172,18 @@ struct AttentionArgs {
+   /// fuses QuantizeActivationRows directly into `out_act` instead of writing
+   /// FP32 `out`.
+   DeviceActivations out_act{};
++  // Sharded queries can read just one head in a two-head interleaved cache.
++  // Leave the physical cache intact for future full prefills.
++  std::uint32_t ms_kv_stride = 0;
++  std::uint32_t ms_kv_first = 0;
+ };
+ /// Up to kMaxGemvRows rows split their keys into partials, and a row's result
+ /// does not depend on the batch. Longer batches take one pass per row.
+ void Attention(const AttentionArgs& args, hipStream_t stream);
++/// Short-lived scratch shared across layers on one stream. The session's
++/// canonical INT4 cache is always used to populate it and never replaced.
++void MsAttention47(const AttentionArgs&, std::uint16_t* pairs, float* reference,
++                   std::uint32_t capacity, hipStream_t stream);
+ /// Enough for rows that read at most `max_keys` keys, at positions below it or,
+ /// with a window, anywhere.
+ [[nodiscard]] std::size_t AttentionPartialFloats(std::uint32_t kv_heads,
+diff --git a/hip/packed_gemv.hip.cpp b/hip/packed_gemv.hip.cpp
+index 4e5a40112b11ef0ab342261f20c2a3a6bd45662b..5ed48e8c21bf347b4cef2ed57cdb5f0799cd0dd7 100644
+--- a/hip/packed_gemv.hip.cpp
++++ b/hip/packed_gemv.hip.cpp
+@@ -151,8 +151,86 @@ __global__ void __launch_bounds__(kThreads)
+   }
+ }
+ 
++// Fixed padded count lets even one row use the aligned transfer path.
++__global__ void MsRowMaxKernel(const float* x, float* maxima,
++                               std::uint32_t rows, std::uint32_t cols) {
++  __shared__ float scratch[kWaves];
++  const std::uint32_t row = blockIdx.x;
++  float top = 0.0F;
++  if (row < rows) {
++    x += std::size_t{row} * cols;
++    for (std::uint32_t i = threadIdx.x; i < cols; i += kThreads)
++      top = fmaxf(top, fabsf(x[i]));
++  }
++  top = BlockMax(top, scratch);
++  if (threadIdx.x == 0)
++    maxima[row] = top;
++}
++
++__global__ void MsPackShardKernel(const float* x, const float* maxima,
++                                  DeviceActivations out, std::uint32_t cols) {
++  const std::uint32_t row = blockIdx.x;
++  const std::uint32_t lane = threadIdx.x % kLanes;
++  x += std::size_t{row} * cols;
++  const float scale =
++      ActivationScale(fmaxf(maxima[row], maxima[row + kMaxGemvRows]));
++  if (threadIdx.x == 0)
++    out.scale[row] = scale;
++  for (std::uint32_t g = threadIdx.x / kLanes; g < cols / kGroup; g += kWaves) {
++    float values[8];
++#pragma unroll
++    for (std::uint32_t i = 0; i < 8; ++i)
++      values[i] = x[g * kGroup + lane * 8 + i];
++    StoreActivationGroup(values, scale, g,
++                         out.codes + std::size_t{row} * (cols / 4),
++                         out.sums + std::size_t{row} * (cols / kGroup));
++  }
++}
++
++// Reproduce the exact group sum from the transferred signed bytes.
++// The worst-case magnitude 256 * 127 is exact in int and float.
++__global__ void MsSumWholeKernel(DeviceActivations out, std::uint32_t groups) {
++  const std::uint32_t g = blockIdx.x * kWaves + threadIdx.x / kLanes;
++  if (g >= groups)
++    return;
++  const std::uint32_t lane = threadIdx.x % kLanes;
++  const std::uint32_t* codes = out.codes + (g * kLanes + lane) * 2;
++  int sum = 0;
++#pragma unroll
++  for (std::uint32_t i = 0; i < 8; ++i)
++    sum += static_cast<std::int8_t>(codes[i % 2] >> (8 * (i / 2)));
++#pragma unroll
++  for (int step = 16; step > 0; step /= 2)
++    sum += __shfl_xor(sum, step, 32);
++  if (lane == 0)
++    out.sums[g] = static_cast<float>(sum);
++}
++
+ }  // namespace
+ 
++void MsRowMax(const float* x, float* maxima, std::uint32_t rows,
++              std::uint32_t cols, hipStream_t stream) {
++  MsRowMaxKernel<<<kMaxGemvRows, kThreads, 0, stream>>>(x, maxima, rows, cols);
++  CheckLaunch("MsRowMax");
++}
++
++void MsPackShard(const float* x, const float* maxima, float* packed,
++                 float* tmp_sums, float* scale, std::uint32_t rows,
++                 std::uint32_t cols, hipStream_t stream) {
++  DeviceActivations out{reinterpret_cast<std::uint32_t*>(packed), tmp_sums,
++                        scale};
++  MsPackShardKernel<<<rows, kThreads, 0, stream>>>(x, maxima, out, cols);
++  CheckLaunch("MsPackShard");
++}
++
++void MsSumWhole(const DeviceActivations& out, std::uint32_t rows,
++                std::uint32_t cols, hipStream_t stream) {
++  const std::uint32_t groups = rows * (cols / kGroup);
++  const std::uint32_t blocks = (groups + kWaves - 1) / kWaves;
++  MsSumWholeKernel<<<blocks, kThreads, 0, stream>>>(out, groups);
++  CheckLaunch("MsSumWhole");
++}
++
+ void QuantizeActivationRows(const float* x, const DeviceActivations& out,
+                             std::uint32_t rows, std::uint32_t cols,
+                             hipStream_t stream) {
+diff --git a/hip/packed_gemv.hpp b/hip/packed_gemv.hpp
+index b57812d881a86ef09f3c1ef24c167c06ad5f2217..6d72dfc56ec71f0e7d4b637bbecfe9944c643802 100644
+--- a/hip/packed_gemv.hpp
++++ b/hip/packed_gemv.hpp
+@@ -50,6 +50,16 @@ struct DeviceActivations {
+ /// Most activation rows LaunchPackedGemv takes.
+ inline constexpr std::uint32_t kMaxGemvRows = 16;
+ 
++/// Exchange the row maxima first. Both GPUs then use the checkpoint's
++/// whole-row scale, including its rounding, before gathering the INT8 codes.
++void MsRowMax(const float* x, float* maxima, std::uint32_t rows,
++              std::uint32_t cols, hipStream_t stream);
++void MsPackShard(const float* x, const float* maxima, float* packed,
++                 float* tmp_sums, float* scale, std::uint32_t rows,
++                 std::uint32_t cols, hipStream_t stream);
++void MsSumWhole(const DeviceActivations& out, std::uint32_t rows,
++                std::uint32_t cols, hipStream_t stream);
++
+ /// Quantizes x [rows][cols] as QuantizeActivations (reference.hpp) does.
+ /// `cols` is a multiple of 256.
+ void QuantizeActivationRows(const float* x, const DeviceActivations& out,
+diff --git a/runner.cpp b/runner.cpp
+index 44da0dd65dd3fa52dfa34cefad9ec13008531104..9feab9992d320a665ca63032f792b69ee60987fc 100644
+--- a/runner.cpp
++++ b/runner.cpp
+@@ -4,6 +4,7 @@
+ 
+ #include <algorithm>
+ #include <chrono>
++#include <cstdio>
+ #include <ctime>
+ #include <exception>
+ #include <filesystem>
+@@ -137,8 +138,69 @@ std::string Today() {
+   return {text, std::strftime(text, sizeof(text), "%Y-%m-%d", &local)};
+ }
+ 
+-class Runner final : public ext::HipTextModelRunner {
++class Runner final : public ext::HipTextModelRunner,
++                     public ext::experimental::TpTextRunner {
+ public:
++  // Text tokens are already in the prefill instruction. Paired lookup
++  // is off, so the reply flags are the only extra state for a text chat.
++  std::vector<std::uint8_t> EncodePromptContext(
++      const ext::TextPromptContext& ctx) const override {
++    auto* reply = dynamic_cast<const ReplyContext*>(&ctx);
++    if (!reply || !reply->images.empty())
++      throw std::invalid_argument("muse_glimmer: TP text context expected");
++    return {0x4d, 1, static_cast<std::uint8_t>(reply->in_answer),
++            static_cast<std::uint8_t>(reply->tools)};
++  }
++  std::shared_ptr<const ext::TextPromptContext> DecodePromptContext(
++      std::span<const std::uint8_t> buf) const override {
++    if (buf.size() != 4 || buf[0] != 0x4d || buf[1] != 1 || buf[2] > 1 ||
++        buf[3] > 1)
++      throw std::invalid_argument("muse_glimmer: invalid TP reply prefix");
++    auto reply = std::make_shared<ReplyContext>();
++    reply->in_answer = buf[2] != 0;
++    reply->tools = buf[3] != 0;
++    return reply;
++  }
++  std::string TpModelIdentity() const override {
++    return engine_->PairIdentity();
++  }
++  bool BeginTpOperation(std::uint64_t id, std::string* error) const override {
++    const auto& comm = engine_->Pair();
++    return !comm || comm->begin(id, error);
++  }
++  bool EndTpOperation(std::uint64_t id, std::string* error) const override {
++    const auto& comm = engine_->Pair();
++    return !comm || comm->end(id, error);
++  }
++  void AbortTpOperation(std::string_view reason) const noexcept override {
++    const auto& comm = engine_->Pair();
++    if (comm) {
++      try {
++        comm->abort(std::string(reason));
++      } catch (...) {
++        comm->abort({});
++      }
++    }
++  }
++  std::uint32_t TpDecodeRows() const override { return Engine::kMaxVerifyRows; }
++  std::optional<std::uint32_t> PlanDecodeStep(
++      ext::TextRunnerState&, std::size_t count,
++      const sampling::SamplerState& sampler, std::size_t) const override {
++    if (!engine_->Pair() || count < 2 || !engine_->has_drafter() ||
++        sampler.config().reasoning_budget || sampler.HasConstraint())
++      return std::nullopt;
++    return static_cast<std::uint32_t>(
++        std::min<std::size_t>(Engine::kMaxDrafts, count - 1));
++  }
++  ext::TextDecodeStep DecodeStepPlanned(ext::TextRunnerState& state,
++                                        std::size_t count,
++                                        sampling::SamplerState& sampler,
++                                        std::uint32_t plan) const override {
++    if (plan == 0 || plan >= count || plan > Engine::kMaxDrafts)
++      throw std::invalid_argument("muse_glimmer: invalid paired verify budget");
++    return DecodeStep(state, count, sampler);
++  }
++
+   /// `vision` is null for a model without an image encoder.
+   Runner(std::shared_ptr<Engine> engine, std::unique_ptr<Tokenizer> tokenizer,
+          std::unique_ptr<vision::Encoder> vision, cache::Identity identity,
+@@ -736,7 +798,8 @@ private:
+                            static_cast<std::ptrdiff_t>(session.position));
+         lookup.Clear();
+       }
+-      if (lookup.Step(history.size()) && history.size() == session.position) {
++      if (!engine_->Pair() && lookup.Step(history.size()) &&
++          history.size() == session.position) {
+         lookup.Extend(history, sampled);
+         using Lookup = speculative::PromptLookup<std::int32_t>;
+         const auto is_boundary = [&](std::int32_t tok) {
+@@ -814,7 +877,13 @@ private:
+       sequences.push_back({&lane.state->session(), lane.tokens});
+       rows += lane.tokens.size();
+     }
+-    engine_->Verify(sequences);
++    const auto ms_safe = [](const sampling::SamplerState& sampler) {
++      return sampler.config().can_use_unmodified_argmax() &&
++             !sampler.config().logprobs && !sampler.HasConstraint() &&
++             !sampler.SaveDrawState().pending && !sampler.ForcedToken();
++    };
++    engine_->Verify(sequences, engine_->Pair() && lanes.size() == 1 &&
++                                   ms_safe(lanes.front().sampler));
+     std::size_t row = 0;
+     for (Lane& lane : lanes) {
+       try {
+@@ -850,20 +919,36 @@ private:
+ 
+   [[nodiscard]] ext::TextDecodeSelection SelectFromLogits(
+       State& s, std::span<const float> logits, bool stop_at_eos,
+-      sampling::SamplerState& sampler) const {
++      sampling::SamplerState& sampler,
++      std::optional<TokenId> ms_choice = std::nullopt) const {
+     const Session& session = s.session();
+     ext::TextDecodeSelection out;
+     if (session.position >= engine_->options().max_context) {
+       out.stop = true;
+       return out;
+     }
+-    if (logits.empty())
++    if (logits.empty() && !ms_choice)
+       throw std::logic_error("muse_glimmer: no logits to sample");
+     const auto forced = ForcedToken(s, sampler);
+-    const TokenId token =
+-        forced ? *forced : static_cast<TokenId>(sampler.Sample(logits));
+-    out.logprobs =
+-        sampling::CollectLogprobs(logits, token, sampler.config().logprobs);
++    TokenId token{};
++    if (ms_choice) {
++      if (!sampler.config().can_use_unmodified_argmax() ||
++          sampler.config().logprobs || sampler.HasConstraint() ||
++          !sampler.CanSelectArgmax(*ms_choice))
++        throw std::logic_error("muse: winner not eligible");
++      token = forced ? *forced : *ms_choice;
++      if (engine_->MsChecking() && !forced) {
++        if (logits.empty() ||
++            static_cast<TokenId>(sampler.Sample(logits)) != token)
++          throw std::runtime_error("muse: CPU choice differs");
++        std::fprintf(stderr, "MS_MU_PICK %u\n",
++                     unsigned(engine_->Pair()->rank));
++      }
++    } else {
++      token = forced ? *forced : static_cast<TokenId>(sampler.Sample(logits));
++      out.logprobs =
++          sampling::CollectLogprobs(logits, token, sampler.config().logprobs);
++    }
+     if (stop_at_eos && IsStop(token)) {
+       out.stop = true;
+       return out;
+@@ -882,8 +967,7 @@ private:
+                     ext::TextDecodeStep& step) const {
+     std::size_t accepted = 0;
+     const auto finish = [&] {
+-      const auto logits = engine_->VerifiedLogits(row + accepted);
+-      state.session().logits.assign(logits.begin(), logits.end());
++      engine_->MsContinuation(row + accepted, &state.session().logits);
+     };
+     for (std::size_t i = 0;; ++i) {
+       accepted = i;
+@@ -894,8 +978,14 @@ private:
+         return;
+       }
+       const auto draws = sampler.SaveDrawState();
+-      auto selection = SelectFromLogits(state, engine_->VerifiedLogits(row + i),
+-                                        state.stop_at_eos(), sampler);
++      std::optional<TokenId> ms_choice;
++      if (engine_->MsPicking())
++        ms_choice = static_cast<TokenId>(engine_->MsPick(row + i));
++      const auto scores = ms_choice && !engine_->MsChecking()
++                              ? std::span<const float>{}
++                              : engine_->VerifiedLogits(row + i);
++      auto selection = SelectFromLogits(state, scores, state.stop_at_eos(),
++                                        sampler, ms_choice);
+       if (selection.stop) {
+         finish();
+         step.stop = true;
+@@ -992,8 +1082,9 @@ std::string FingerprintFile(const std::filesystem::path& file) {
+ 
+ }  // namespace
+ 
+-std::shared_ptr<ext::TextModelRunner> CreateMuseGlimmerRunner(
+-    const ext::TextRunnerOptions& options, std::string* error) {
++static std::shared_ptr<ext::TextModelRunner> LoadPairedOrLocal(
++    const ext::TextRunnerOptions& options, std::string* error,
++    std::shared_ptr<ext::experimental::PairSum> pair) {
+   const auto fail = [&](const std::string& why) {
+     if (error != nullptr)
+       *error = "Muse Glimmer: " + why;
+@@ -1069,7 +1160,7 @@ std::shared_ptr<ext::TextModelRunner> CreateMuseGlimmerRunner(
+                   std::to_string(config.context_length) + " tokens");
+     const bool durable = !options.disk_cache.directory.empty();
+     std::string artifact;
+-    if (durable) {
++    if (durable || pair) {
+       const auto& given = options.disk_cache;
+       artifact = given.model_artifact_fingerprint.empty()
+                      ? (is_gguf ? FingerprintFile(model_path)
+@@ -1095,6 +1186,13 @@ std::shared_ptr<ext::TextModelRunner> CreateMuseGlimmerRunner(
+     auto model = rocm::DeviceModel::Upload(*weights, &why);
+     if (!model)
+       return fail(why);
++    if (pair) {
++      if (is_gguf || !config.qat_rounding || config.hidden_size != 6656 ||
++          config.ffn_size != 19968 || artifact.empty())
++        return fail("paired Glimmer needs the original INT4 checkpoint");
++      model->pair = std::move(pair);
++      model->pair_identity = "muse-joined-ffn-v2 " + artifact;
++    }
+     std::unique_ptr<rocm::DraftModel> draft;
+     if (drafts) {
+       draft = rocm::DraftModel::Upload(*draft_weights, &why);
+@@ -1113,4 +1211,24 @@ std::shared_ptr<ext::TextModelRunner> CreateMuseGlimmerRunner(
+   }
+ }
+ 
++std::shared_ptr<ext::TextModelRunner> CreateMuseGlimmerRunner(
++    const ext::TextRunnerOptions& options, std::string* error) {
++  return LoadPairedOrLocal(options, error, nullptr);
++}
++
++std::shared_ptr<ext::TextModelRunner> CreateGlimmerPair(
++    const ext::TextRunnerOptions& options,
++    const ext::experimental::TpPair& ranks, std::string* error) {
++  if (options.session_count != 1 || ranks.world_size != 2 || ranks.rank > 1 ||
++      !ranks.bootstrap || options.max_context > 1048576 ||
++      !options.disk_cache.directory.empty()) {
++    if (error)
++      *error = "paired Glimmer needs one text session in the trained window";
++    return nullptr;
++  }
++  auto pair = ext::experimental::MakePairSum(ranks, error);
++  if (!pair)
++    return nullptr;
++  return LoadPairedOrLocal(options, error, std::move(pair));
++}
+ }  // namespace gufo::models::muse_glimmer
