@@ -6,6 +6,7 @@
 #include "readers.hpp"
 #include "transfers.hpp"
 #include "ds_pair.hpp"
+#include "projections.hpp"
 namespace st::pages {
 Text region(Text doc,View tag,View body){
     auto open="<!-- "+Text(tag)+" -->",close="<!-- /"+Text(tag)+" -->";
@@ -110,6 +111,15 @@ void publish(bool edit){
     for(bool ru:{false,true}){
         auto check=serving::render(list,serving_data,ru);
         require(check.answers==150&&check.comparisons==70,"incomplete service run");
+        auto& holdout=files.page(ru?"experiments/deepseek-projections/README.ru.md":"experiments/deepseek-projections/README.md");
+        auto projection=projections(json(root()/"experiments/deepseek-projections/holdout.json"),ru);
+        require(projection.answers==48,"incomplete long-form trials");
+        holdout=region(holdout,"holdout",projection.comparison);
+        auto matrix=projection_trials(json(root()/"experiments/deepseek-projections/streams.json"),ru);
+        require(matrix.answers==220,"incomplete kernel trials");
+        holdout=region(holdout,"short-repeat",matrix.repeat);
+        holdout=region(holdout,"short-sweep",matrix.sweep);
+        files.image(holdout,ru?"ds-holdout-ru":"ds-holdout",projection.chart);
         auto& pair_page=files.page(ru?"experiments/deepseek-pair/README.ru.md":"experiments/deepseek-pair/README.md");
         auto pair=pair_report(json(root()/"experiments/deepseek-pair/throughput.json"),
                               json(root()/"experiments/deepseek-pair/phases.json"),ru);

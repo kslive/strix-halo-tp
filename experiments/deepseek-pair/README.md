@@ -1,6 +1,6 @@
 # DeepSeek V4.1 Flash · two Radeon 8060S GPUs
 
-[Русский](README.ru.md) · [Model](../../models/deepseek-v41-flash/) · [Timings](throughput.json) · [HIP events](phases.json) · [Build](#reproduce)
+[Русский](README.ru.md) · [Model](../../models/deepseek-v41-flash/) · [Timings](throughput.json) · [HIP events](phases.json) · [Build](#reproduce) · [Long answers and kernel tests](../deepseek-projections/)
 
 The deployed C++ route reached **39.54 tok/s median** across 20 answers. It cleared 50 tok/s on seven of eight coding answers and none of twelve prose answers. The [paired leaderboard](../../README.md#models) keeps the original 38.35 control. This repeat used the same weight split, 1,048,576-token window and greedy prompts. The actual prompts were short.
 
@@ -95,7 +95,7 @@ bash "$D/check.sh" --hip "$G"
 SRC_DIR="$PWD/work/ds-lab" BUILD_DIR="$PWD/build/ds-lab" bash tools/build.sh gufo-rx4
 ~~~
 
-Use `loader` for deployment or `dual`, `width` and `stages` for the three cumulative experiments. The HIP test requires at least `dual` and an idle gfx1151. Set `ROCM_PATH` when needed. Use `--build-hip` to check compilation only.
+Choose `loader` to reproduce the deployment shown above. Choose `adaptive` to add just the width policy to the loader. The `dual`, `width` and `stages` overlays build on each other. The HIP test requires at least `dual` and an idle gfx1151. Set `ROCM_PATH` when needed. Use `--build-hip` to check compilation only.
 
 Set the [usual two-rank parameters](../../models/deepseek-v41-flash/#run-it). Start rank0 before rank1. Example for width policy 2 on both hosts
 

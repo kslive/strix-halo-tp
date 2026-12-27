@@ -1,0 +1,480 @@
+{
+  "model": "DeepSeek V4.1 Flash 1214",
+  "quantization": "UD-Q2_K_XL",
+  "context": 1048576,
+  "temperature": 0,
+  "thinking": false,
+  "output_limit": 1024,
+  "tasks": [
+    {
+      "task": "cpp_ring",
+      "kind": "code",
+      "input": "Write a self-contained C++20 class implementing a bounded ring buffer of movable objects with no allocation after construction. Include explicit move-only tests, rollover tests and a short demonstration. Return only source code."
+    },
+    {
+      "task": "ru_lake",
+      "kind": "prose",
+      "input": "Напиши очерк для журнала для старшеклассников о том, как в течение года меняется жизнь в небольшом озере умеренной зоны. Объясни сезонное перемешивание, доступ света и роль кислорода. Сопоставь два разных по глубине озера. Нужно не меньше 900 слов связного текста."
+    },
+    {
+      "task": "ts_search",
+      "kind": "code",
+      "input": "Implement in TypeScript an offline search for the titles of short notes, with token normalization, ranked results, deterministic tie-breaking, incremental addition and removal, a small demo and unit tests. Use no external packages. Output source code only."
+    },
+    {
+      "task": "en_port",
+      "kind": "prose",
+      "input": "Write a 1,000 word first-person account by an apprentice rebuilding an imaginary harbor during the first spring after a storm. Use concrete observations, a small disagreement between two crews and a gradual change of plan. Keep the prose natural and avoid headings."
+    },
+    {
+      "task": "go_journal",
+      "kind": "code",
+      "input": "Implement an in-memory append-only record store in Go that supports subscription, ordered replay from a cursor, bounded retention and cancellation without goroutine leaks. Show error handling, tests and a sample consumer. Return code only."
+    },
+    {
+      "task": "en_sound",
+      "kind": "prose",
+      "input": "Explain to a violin student how resonance, harmonics and the direction of bow travel affect tone. Use examples from a quiet practice room and a large hall. Include five observational exercises. Write a detailed guide of at least 900 words without quoting any music."
+    },
+    {
+      "task": "cpp_mesh",
+      "kind": "code",
+      "input": "Design a C++20 indexed triangle mesh helper for reading a list of positions and triangles, computing area weighted normals, locating boundary edges and detecting degenerate triangles. Include tests with explicit expected values. No external packages. Source only."
+    },
+    {
+      "task": "ru_city",
+      "kind": "prose",
+      "input": "Напиши аналитическое эссе на 900 слов о том, как можно изменить городской двор для разных возрастных групп. Сравни три варианта, опиши поведение людей утром и вечером, покажи, где у вариантов есть конфликт интересов и как ты предлагаешь его разрешить. Без реальных названий и имён."
+    },
+    {
+      "task": "sql_book",
+      "kind": "code",
+      "input": "Write a complete PostgreSQL example for a small lending library. Include tables, foreign keys, sample data, views, an overdue query, monthly statistics and a concurrency-safe loan and return procedure with tests in a rolled back transaction. Return only SQL."
+    },
+    {
+      "task": "en_plan",
+      "kind": "prose",
+      "input": "Draft a detailed 1,000 word internal proposal for a fictional museum that needs a better catalog of its collection. Describe the data model in plain English, an import workflow, quality checks, ways to handle uncertainty and two illustrative records. Use no real individuals."
+    },
+    {
+      "task": "js_diff",
+      "kind": "code",
+      "input": "Implement in modern JavaScript the shortest edit sequence between two arrays with a user-supplied equality function. Include an apply function, example usage, tests for repeated elements and validation for out-of-range operations. Output source code only."
+    },
+    {
+      "task": "ru_garden",
+      "kind": "prose",
+      "input": "Напиши развёрнутую главу книги на 900 слов про наблюдение за растениями в вымышленном ботаническом саду. Расскажи, как на протяжении сезона вести дневник, отмечать погоду и сравнивать две группы растений, не путая сезонный эффект с особенностями участка. Включи несколько примеров записей."
+    }
+  ],
+  "runs": [
+    {
+      "mode": "default",
+      "reverse": false,
+      "rows": [
+        {
+          "task": "cpp_ring",
+          "input_tokens": 45,
+          "output_tokens": 1024,
+          "first_s": 0.269267723,
+          "last_s": 16.022264405,
+          "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+        },
+        {
+          "task": "ru_lake",
+          "input_tokens": 84,
+          "output_tokens": 1024,
+          "first_s": 0.362104164,
+          "last_s": 27.905149688,
+          "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+        },
+        {
+          "task": "ts_search",
+          "input_tokens": 51,
+          "output_tokens": 1024,
+          "first_s": 0.287670177,
+          "last_s": 16.882211474,
+          "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+        },
+        {
+          "task": "en_port",
+          "input_tokens": 54,
+          "output_tokens": 1024,
+          "first_s": 0.298259906,
+          "last_s": 33.312526037,
+          "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+        },
+        {
+          "task": "go_journal",
+          "input_tokens": 48,
+          "output_tokens": 1024,
+          "first_s": 0.277253664,
+          "last_s": 16.583848113,
+          "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+        },
+        {
+          "task": "en_sound",
+          "input_tokens": 54,
+          "output_tokens": 1024,
+          "first_s": 0.304478072,
+          "last_s": 28.992833893,
+          "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+        },
+        {
+          "task": "cpp_mesh",
+          "input_tokens": 50,
+          "output_tokens": 1024,
+          "first_s": 0.286277768,
+          "last_s": 16.679809263,
+          "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+        },
+        {
+          "task": "ru_city",
+          "input_tokens": 86,
+          "output_tokens": 1024,
+          "first_s": 0.363417956,
+          "last_s": 27.30541566,
+          "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+        },
+        {
+          "task": "sql_book",
+          "input_tokens": 53,
+          "output_tokens": 1024,
+          "first_s": 0.28945806,
+          "last_s": 17.714435357,
+          "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+        },
+        {
+          "task": "en_plan",
+          "input_tokens": 57,
+          "output_tokens": 1024,
+          "first_s": 0.317547024,
+          "last_s": 29.023268208,
+          "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+        },
+        {
+          "task": "js_diff",
+          "input_tokens": 48,
+          "output_tokens": 1024,
+          "first_s": 0.277009344,
+          "last_s": 17.768174207,
+          "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+        },
+        {
+          "task": "ru_garden",
+          "input_tokens": 89,
+          "output_tokens": 1024,
+          "first_s": 0.36722664,
+          "last_s": 29.599978319,
+          "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+        }
+      ]
+    },
+    {
+      "mode": "marginal",
+      "reverse": false,
+      "rows": [
+        {
+          "task": "cpp_ring",
+          "input_tokens": 45,
+          "output_tokens": 1024,
+          "first_s": 0.255272718,
+          "last_s": 16.154007078,
+          "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+        },
+        {
+          "task": "ru_lake",
+          "input_tokens": 84,
+          "output_tokens": 1024,
+          "first_s": 0.324709306,
+          "last_s": 27.41333856,
+          "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+        },
+        {
+          "task": "ts_search",
+          "input_tokens": 51,
+          "output_tokens": 1024,
+          "first_s": 0.267996993,
+          "last_s": 16.736563776,
+          "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+        },
+        {
+          "task": "en_port",
+          "input_tokens": 54,
+          "output_tokens": 1024,
+          "first_s": 0.285514342,
+          "last_s": 31.991370471,
+          "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+        },
+        {
+          "task": "go_journal",
+          "input_tokens": 48,
+          "output_tokens": 1024,
+          "first_s": 0.266755638,
+          "last_s": 16.683785061,
+          "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+        },
+        {
+          "task": "en_sound",
+          "input_tokens": 54,
+          "output_tokens": 1024,
+          "first_s": 0.289041226,
+          "last_s": 28.191499131,
+          "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+        },
+        {
+          "task": "cpp_mesh",
+          "input_tokens": 50,
+          "output_tokens": 1024,
+          "first_s": 0.270562318,
+          "last_s": 16.22642849,
+          "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+        },
+        {
+          "task": "ru_city",
+          "input_tokens": 86,
+          "output_tokens": 1024,
+          "first_s": 0.327761537,
+          "last_s": 26.986240173,
+          "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+        },
+        {
+          "task": "sql_book",
+          "input_tokens": 53,
+          "output_tokens": 1024,
+          "first_s": 0.277321311,
+          "last_s": 17.374579861,
+          "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+        },
+        {
+          "task": "en_plan",
+          "input_tokens": 57,
+          "output_tokens": 1024,
+          "first_s": 0.29379648,
+          "last_s": 28.751693316,
+          "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+        },
+        {
+          "task": "js_diff",
+          "input_tokens": 48,
+          "output_tokens": 1024,
+          "first_s": 0.272730056,
+          "last_s": 17.652891425,
+          "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+        },
+        {
+          "task": "ru_garden",
+          "input_tokens": 89,
+          "output_tokens": 1024,
+          "first_s": 0.330428183,
+          "last_s": 28.067082808,
+          "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+        }
+      ]
+    },
+    {
+      "mode": "marginal",
+      "reverse": true,
+      "rows": [
+        {
+          "task": "ru_garden",
+          "input_tokens": 89,
+          "output_tokens": 1024,
+          "first_s": 0.532620199,
+          "last_s": 28.513959778,
+          "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+        },
+        {
+          "task": "js_diff",
+          "input_tokens": 48,
+          "output_tokens": 1024,
+          "first_s": 0.273997429,
+          "last_s": 17.660366204,
+          "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+        },
+        {
+          "task": "en_plan",
+          "input_tokens": 57,
+          "output_tokens": 1024,
+          "first_s": 0.295386952,
+          "last_s": 28.571060883,
+          "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+        },
+        {
+          "task": "sql_book",
+          "input_tokens": 53,
+          "output_tokens": 1024,
+          "first_s": 0.272818782,
+          "last_s": 17.474615494,
+          "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+        },
+        {
+          "task": "ru_city",
+          "input_tokens": 86,
+          "output_tokens": 1024,
+          "first_s": 0.333804434,
+          "last_s": 26.585279801,
+          "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+        },
+        {
+          "task": "cpp_mesh",
+          "input_tokens": 50,
+          "output_tokens": 1024,
+          "first_s": 0.27517281,
+          "last_s": 16.136601218,
+          "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+        },
+        {
+          "task": "en_sound",
+          "input_tokens": 54,
+          "output_tokens": 1024,
+          "first_s": 0.288783742,
+          "last_s": 28.155695747,
+          "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+        },
+        {
+          "task": "go_journal",
+          "input_tokens": 48,
+          "output_tokens": 1024,
+          "first_s": 0.259762133,
+          "last_s": 16.723324312,
+          "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+        },
+        {
+          "task": "en_port",
+          "input_tokens": 54,
+          "output_tokens": 1024,
+          "first_s": 0.283505413,
+          "last_s": 32.053504402,
+          "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+        },
+        {
+          "task": "ts_search",
+          "input_tokens": 51,
+          "output_tokens": 1024,
+          "first_s": 0.266405318,
+          "last_s": 16.501169117,
+          "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+        },
+        {
+          "task": "ru_lake",
+          "input_tokens": 84,
+          "output_tokens": 1024,
+          "first_s": 0.334918018,
+          "last_s": 26.890430939,
+          "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+        },
+        {
+          "task": "cpp_ring",
+          "input_tokens": 45,
+          "output_tokens": 1024,
+          "first_s": 0.266665789,
+          "last_s": 16.703879989,
+          "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+        }
+      ]
+    },
+    {
+      "mode": "default",
+      "reverse": true,
+      "rows": [
+        {
+          "task": "ru_garden",
+          "input_tokens": 89,
+          "output_tokens": 1024,
+          "first_s": 0.332045335,
+          "last_s": 28.413677471,
+          "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+        },
+        {
+          "task": "js_diff",
+          "input_tokens": 48,
+          "output_tokens": 1024,
+          "first_s": 0.265665758,
+          "last_s": 17.966842607,
+          "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+        },
+        {
+          "task": "en_plan",
+          "input_tokens": 57,
+          "output_tokens": 1024,
+          "first_s": 0.299802776,
+          "last_s": 28.843673391,
+          "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+        },
+        {
+          "task": "sql_book",
+          "input_tokens": 53,
+          "output_tokens": 1024,
+          "first_s": 0.272392752,
+          "last_s": 17.422814524,
+          "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+        },
+        {
+          "task": "ru_city",
+          "input_tokens": 86,
+          "output_tokens": 1024,
+          "first_s": 0.334262595,
+          "last_s": 27.245608781,
+          "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+        },
+        {
+          "task": "cpp_mesh",
+          "input_tokens": 50,
+          "output_tokens": 1024,
+          "first_s": 0.268885137,
+          "last_s": 16.353676843,
+          "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+        },
+        {
+          "task": "en_sound",
+          "input_tokens": 54,
+          "output_tokens": 1024,
+          "first_s": 0.287149486,
+          "last_s": 29.204971566,
+          "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+        },
+        {
+          "task": "go_journal",
+          "input_tokens": 48,
+          "output_tokens": 1024,
+          "first_s": 0.261098928,
+          "last_s": 16.400625192,
+          "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+        },
+        {
+          "task": "en_port",
+          "input_tokens": 54,
+          "output_tokens": 1024,
+          "first_s": 0.285507569,
+          "last_s": 33.417843746,
+          "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+        },
+        {
+          "task": "ts_search",
+          "input_tokens": 51,
+          "output_tokens": 1024,
+          "first_s": 0.269885789,
+          "last_s": 17.257387392,
+          "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+        },
+        {
+          "task": "ru_lake",
+          "input_tokens": 84,
+          "output_tokens": 1024,
+          "first_s": 0.333247556,
+          "last_s": 27.17032567,
+          "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+        },
+        {
+          "task": "cpp_ring",
+          "input_tokens": 45,
+          "output_tokens": 1024,
+          "first_s": 0.259399593,
+          "last_s": 16.758248118,
+          "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+        }
+      ]
+    }
+  ]
+}

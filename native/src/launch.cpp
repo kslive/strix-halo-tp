@@ -34,7 +34,7 @@ Launch::Launch(Words words,bool pair_format):
     args(std::move(words),{"--root","--build","--rocm","--rail","--nic","--local","--peer","--sockets",
         "--minimax-draft","--minimax-dspark-width","--minimax-graphs","--experimental-glm-q6","--experimental-glm-prefix",
         "--experimental-prefetch","--experimental-q8-rows","--experimental-cover","--experimental-width","--experimental-graphs",
-        "--q397-dense","--q397-draft","--q397-router","--q397-scope","--policy","--read-slice","--context","--ds-width","--ds-join"},
+        "--q397-dense","--q397-draft","--q397-router","--q397-scope","--policy","--read-slice","--context","--ds-width","--ds-dense","--ds-experts","--ds-join"},
          {"--no-draft","--ds-profile","--run"}),pair(pair_format){
     require(args.positional.size()==2,"expected model and role");
     model=args.positional[0];role=args.positional[1];
@@ -42,7 +42,7 @@ Launch::Launch(Words words,bool pair_format):
     for(auto& [key,v]:args.flags){
         if(key.starts_with("--q397-"))require(model==big&&role=="http","397B options require its HTTP process");
         if(key.starts_with("--minimax-"))require(model==mini,"wrong MiniMax model");
-        if(one_of(key,{"--read-slice","--context","--no-draft","--ds-width","--ds-join","--ds-profile"}))require(model==deep,"DeepSeek option");
+        if(one_of(key,{"--read-slice","--context","--no-draft","--ds-width","--ds-dense","--ds-experts","--ds-join","--ds-profile"}))require(model==deep,"DeepSeek option");
         if(key=="--sockets")require(model==glm,"GLM socket option");
     }
     data=absolute_path(args.need("--root"));rail=args.need("--rail");require(identifier(rail),"invalid RDMA device");
@@ -90,6 +90,11 @@ void Launch::overrides(){
             auto n=args.need("--ds-width");
             require(!args.has("--no-draft")&&one_of(n,{"0","1","2","3","4","5"}),"invalid draft policy");
             flag("STRIX_DSPARK_WIDTH",n);
+        }
+        for(auto opt:{"--ds-dense","--ds-experts"})if(args.has(opt)){
+            auto policy=args.need(opt);
+            require(one_of(policy,{"0","1","2"}),"invalid kernel schedule");
+            flag(View(opt)=="--ds-dense"?"STRIX_DSPARK_DENSE":"STRIX_DSPARK_EXPERT",policy);
         }
         if(args.has("--ds-join")){
             auto choice=args.need("--ds-join");

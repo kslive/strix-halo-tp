@@ -2,6 +2,8 @@
 
 [Results](../../README.md) · [Weights](weights.json) · [Settings](preset.json) · [C++ loader](../../experiments/deepseek-load/) · [Raw speed data](speed.json) · [Quality checks](checks.json)
 
+[Long answers and kernel tests](../../experiments/deepseek-projections/) · Changing draft width raised pooled throughput from **44.88 to 45.72 tok/s** on 24 pairs of 1,024-token answers. Every pair matched.
+
 [Latest deployment check and HIP profile](../../experiments/deepseek-pair/) · **39.54 tok/s median** at 1M on 20 short answers. The GPU profile breaks down 131 verification cycles per rank.
 
 ![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214-v0362c2512506.svg)

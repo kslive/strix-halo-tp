@@ -2,6 +2,8 @@
 #include "bench.hpp"
 namespace st {
 namespace {
+const Words held_names{"cpp_ring","ru_lake","ts_search","en_port","go_journal","en_sound",
+                       "cpp_mesh","ru_city","sql_book","en_plan","js_diff","ru_garden"};
 Text records(){
     std::ostringstream s;s<<std::setfill('0')<<"Read this sequence of numbered records. Find the code for record 417. Return just the code, nothing else.\n";
     for(int i=0;i<620;++i)s<<std::setw(5)<<i<<" value "<<std::setw(6)<<(i*787+761)%1000000<<'\n';
@@ -29,10 +31,32 @@ Suite::Suite():prompts(json(root()/"bench/prompts.json")),checks(json(root()/"be
 std::vector<Json> Suite::plan(View model,View family,View suite,u32 budget)const{
     const bool extended=one_of(suite,{"long-forward","long-reverse"});
     require(!extended||(family=="qwen"&&!budget),"long responses use Qwen without a reasoning budget");
-    auto names=tasks(family,extended?View("speed"):suite,budget);
-    if(extended){
-        require(names.size()==21&&names.front()=="warm","invalid Qwen prompt order");
-        if(suite=="long-reverse")names.erase(names.begin()+1,names.begin()+11);
+    const bool held=one_of(suite,{"holdout-forward","holdout-reverse"});
+    const bool short_run=one_of(suite,{"short-forward","short-reverse"});
+    require(!(held||short_run)||(family=="deepseek"&&!budget),"DeepSeek trials require a zero budget");
+    if(held) {
+        const auto inputs=json(root()/"experiments/deepseek-projections/holdout.json").at("tasks");
+        require(inputs.is_array() && inputs.size()==held_names.size(),"incomplete holdout prompts");
+        std::vector<Json> requests{spec(model,family,"warm",0)};
+        for(size_t i=0;i<held_names.size();++i) {
+            const auto& t=inputs[i];
+            auto query=spec(model,family,"warm",0);
+            auto input=str(t.at("input"));
+            require(str(t.at("task"))==held_names[i] && t.size()==3 &&
+                    input.size()>=160 && input.size()<=1024,"wrong holdout task");
+            query.at("task")=held_names[i];
+            auto& body=query.at("body");
+            body.at("messages").at(0).at("content")=std::move(input);
+            body.at("max_tokens")=1024;
+            requests.push_back(std::move(query));
+        }
+        if(suite=="holdout-reverse")std::reverse(requests.begin()+1,requests.end());
+        return requests;
+    }
+    auto names=tasks(family,extended||short_run?View("speed"):suite,budget);
+    if(extended||short_run){
+        require(names.size()==21&&names.front()=="warm","invalid speed prompt order");
+        if(suite.ends_with("-reverse"))names.erase(names.begin()+1,names.begin()+11);
         else names.resize(11);
     }
     std::vector<Json> requests;
@@ -92,7 +116,7 @@ Json Suite::spec(View model,View family,View task,u32 budget,bool large)const{
 }
 std::optional<bool> Suite::grade(View task,const Stream& s)const{
     auto key=bare(task);
-    if(prompts.at("fixed").contains(key))return {};
+    if(prompts.at("fixed").contains(key)||std::find(held_names.begin(),held_names.end(),task)!=held_names.end())return {};
     if(!s.done||s.finish.empty()||s.finish=="length")return false;
     auto text=trim(s.content);
     if(key=="tool")return s.calls.size()==1&&s.calls.contains(0)&&s.calls.at(0).first=="check_stock"&&
@@ -112,12 +136,13 @@ std::optional<bool> Suite::grade(View task,const Stream& s)const{
     if(type=="json")return strict_json(text,answer);
     fail("unknown grading type");
 }
-Json Suite::row(const Stream& s,const Json& spec,double seconds)const{
+Json Suite::row(const Stream& s,const Json& spec,double seconds,bool compare)const{
     auto task=str(spec.at("task"));auto limit=count(spec.at("body").at("max_tokens"));
     count(s.usage.at("completion_tokens"));
     auto result=s.summarize(spec,seconds);
+    if(compare)result["digest"]=result.at("sha256");
     for(auto key:{"sha256","valid","calls","deltas"})result.erase(key);
-    for(auto key:{"first","last","visible","seconds","rate"}){
+    if(!compare)for(auto key:{"first","last","visible","seconds","rate"}){
         auto& sample=result.at(key);
         if(!sample.is_null())sample=std::nearbyint(real(sample)*100000.)/100000.;
     }
@@ -145,12 +170,13 @@ Json long_summary(std::span<const Json> rows){
     }
     return {{"count",rows.size()},{"median",median(rates)},{"tokens",total+rows.size()},{"pooled",total/time}};
 }
-Json summary(std::span<const Json> rows){
+Json summary(std::span<const Json> rows,u32 limit){
+    require(limit==320||limit==1024,"unknown speed length");
     require(!rows.empty(),"empty speed group");
     std::vector<double> rates,first;
     for(auto& row:rows){
         double t=real(row.at("first")),r=real(row.at("rate"));
-        require(count(row.at("tokens"))==320&&count(row.at("limit"))==320&&r>0&&count(row.at("chars"))&&
+        require(count(row.at("tokens"))==limit&&count(row.at("limit"))==limit&&r>0&&count(row.at("chars"))&&
             !count(row.at("reason_chars"))&&real(row.at("visible"))>=t&&t>=0&&str(row.at("finish"))=="length",
             "incomplete speed sample or hidden reasoning");
         rates.push_back(r);first.push_back(t);

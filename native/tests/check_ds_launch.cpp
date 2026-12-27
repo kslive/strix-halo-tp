@@ -10,7 +10,7 @@ Launch config(View model,View role,Words opts,bool pair=true){
 int main(){return command([]{
     for(bool pair:{false,true})for(auto role:{"rank0","rank1"}){
         auto start=config(deep,role,{},pair);
-        for(auto key:{"STRIX_STAGE_CYCLES","STRIX_DSPARK_WIDTH","STRIX_TP_DUAL_JOIN","GUFO_MS_TP_PIN","GUFO_MS_TP_FAST_JOIN"})
+        for(auto key:{"STRIX_DSPARK_EXPERT","STRIX_DSPARK_DENSE","STRIX_STAGE_CYCLES","STRIX_DSPARK_WIDTH","STRIX_TP_DUAL_JOIN","GUFO_MS_TP_PIN","GUFO_MS_TP_FAST_JOIN"})
             require(!start.vars.contains(key),"default trial variable");
         for(auto choice:{"off","dual","fast","both","pin","all"}){
             auto p=config(deep,role,{"--ds-join",choice},pair);
@@ -23,11 +23,15 @@ int main(){return command([]{
             require(p.vars.at("STRIX_DSPARK_WIDTH")==n&&p.vars.at("STRIX_STAGE_CYCLES")=="1","missing toggles");
             require(p.vars.at("STRIX_READ_SLICE")=="1","loader changed");
         }
-        for(auto options:{Words{"--ds-width","6"},Words{"--ds-width","2","--no-draft"},
+        for(auto a:{"0","1","2"})for(auto b:{"0","1","2"}){
+            auto p=config(deep,role,{"--ds-dense",a,"--ds-experts",b},pair);
+            require(p.vars.at("STRIX_DSPARK_DENSE")==a && p.vars.at("STRIX_DSPARK_EXPERT")==b,"kernel options");
+        }
+        for(auto options:{Words{"--ds-dense","3"},Words{"--ds-experts","-1"},Words{"--ds-width","6"},Words{"--ds-width","2","--no-draft"},
                           Words{"--ds-profile","--no-draft"},Words{"--ds-join","any"},
                           Words{"--ds-width","1","--ds-width","2"}})
             rejects([&]{config(deep,role,options,pair);});
-        for(auto options:{Words{"--ds-width","1"},Words{"--ds-join","fast"},Words{"--ds-profile"}})
+        for(auto options:{Words{"--ds-experts","1"},Words{"--ds-dense","0"},Words{"--ds-width","1"},Words{"--ds-join","fast"},Words{"--ds-profile"}})
             rejects([&]{config(q4,role,options,pair);});
     }
 });}

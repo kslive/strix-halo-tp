@@ -4,6 +4,8 @@
 
 ## DeepSeek
 
+[Long answers and kernel tests](experiments/deepseek-projections/) · Changing draft width raised pooled throughput from **44.88 to 45.72 tok/s** on 24 pairs of 1,024-token answers. Every pair matched.
+
 [Deployed API and GPU profile](experiments/deepseek-pair/) · **39.54 tok/s median**, with 7 of 8 code answers above 50 tok/s. Includes HIP and DSpark patches and timings for both ranks.
 
 [![Eight code repairs on the paired model](assets/repair.svg)](experiments/repair/)

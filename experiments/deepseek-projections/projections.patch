@@ -1,0 +1,123 @@
+--- a/src/models/deepseek41flash/runtime/v41_decode.cpp
++++ b/src/models/deepseek41flash/runtime/v41_decode.cpp
+@@ -41,6 +41,9 @@
+ #include "v41_dspark.h"
+ 
+ #include "strix_stage.hpp"
++#include "strix_schedule.hpp"
++#include "strix_guard.hpp"
++#include <cstdlib>
+ namespace {
+ 
+ constexpr uint32_t kHc = DS41_N_HC;
+@@ -790,6 +793,9 @@
+ }  // namespace
+ 
+ struct ds41_decoder : Activations {
++  strix_dense::Plan projection_plan;
++  unsigned expert_schedule=0;
++  uint64_t expert_uses[2]{};
+   ds41_engine* engine = nullptr;
+   uint32_t context = 0;
+   uint32_t pos = 0;
+@@ -1663,6 +1669,12 @@
+     FinishGather(out[i], nullptr);
+   return true;
+ }
++uint64_t device_free_bytes();
++}  // namespace
++
++#include "strix_projection.hpp"
++
++namespace {
+ bool attention(ds41_decoder* d, uint32_t il, uint32_t n, const Joint* joint) {
+   d->attn_chained = false;
+   strix_stage::clock.mark(strix_stage::layer_start);
+@@ -1737,7 +1749,7 @@
+                                     qb_rows, n, qb_k, 1,
+                                     DS41_V41_DENSE_X_HALF |
+                                         (q_rope ? DS41_V41_DENSE_OUT_QROPE : 0))
+-           : !linear(d, wqb, d->qr, d->q, n))
++           : !strix_dense::linear_or_original(d, il, 2, wqb, d->qr, d->q, n))
+     return false;
+ 
+   strix_stage::clock.mark(strix_stage::qb);
+@@ -1943,7 +1955,7 @@
+                               (uint32_t)wo_b->dim[0], 1,
+                               DS41_V41_DENSE_X_HALF) == 0;
+     } else {
+-      ok = linear(d, wo_b, d->oa, out, n);
++      ok = strix_dense::linear_or_original(d, il, 1, wo_b, d->oa, out, n);
+     }
+     return ok && (!tp || tp_gather(d, out, d->attn_out, n, kDim,
+                                    ds41_tp_split::kDimRows, sizeof(float)));
+@@ -1977,8 +1989,10 @@
+         return rc == 0;
+       }
+     }
+-    if (ds41_v41_gemv((int)wo_a->type, wo_a_dev, d->o, oa, oa_rows, kGroupDim,
+-                      DS41_N_LORA_O, slices_a, n, qd, oa_rows))
++    const int fast = strix_dense::project(d, il, 0, wo_a, d->o, oa, n, oa_rows, kGroupDim,
++                                           DS41_N_LORA_O, qd, slices_a);
++    if (fast < 0 ? ds41_v41_gemv((int)wo_a->type, wo_a_dev, d->o, oa, oa_rows, kGroupDim,
++                      DS41_N_LORA_O, slices_a, n, qd, oa_rows) : fast)
+       return false;
+     return gather_oa(false) && output_b(false);
+   }
+@@ -2639,6 +2653,21 @@
+           const void* const* w_up_table = nullptr,
+           const int32_t* plan = nullptr, int zero_dropped = 1,
+           int unordered = 0) {
++        if (d->expert_schedule && tp && !d->engine->expert_store && !d->lora &&
++            !w_table && !w_up_table && !unordered && zero_dropped==1 &&
++            (!plan || plan==d->expert_plan) && n<=d->decode_rows) {
++          const strix_moe::Input v{w,w_up,w_up?d->route_w:nullptr,
++              plan?plan:d->expert_plan,x,y,m,k,n,uint32_t(rows),x_slot,
++              slots_per_x,w_up?kSwigluLimit:0.f,type};
++          const auto choice=strix_moe::select(v,d->expert_schedule);
++          if(choice!=strix_moe::stock) {
++            const int rc=strix_moe::run(v,choice);
++            if(rc>=0) {
++              if(!rc) ++d->expert_uses[w_up!=nullptr];
++              return rc==0;
++            }
++          }
++        }
+         return ds41_v41_gemv_experts_grouped(
+                    type, w, w_up, w_up ? d->route_w : nullptr,
+                    w_up ? kSwigluLimit : 0.0f,
+@@ -3550,6 +3579,11 @@
+     d->routes_ready = nullptr;
+   d->host_h.resize((uint64_t)kHc * kDim);
+   d->host_ids.resize(DS41_N_EXPERT_USED);
++  strix_dense::initialize(d);
++  const char* profile=std::getenv("STRIX_DSPARK_EXPERT");
++  if (engine->tp && !engine->expert_store && profile &&
++      (*profile=='1' || *profile=='2') && !profile[1])
++    d->expert_schedule=unsigned(*profile-'0');
+   return d;
+ }
+ 
+@@ -3577,6 +3611,11 @@
+     (void)hipHostFree(d->trace_pinned);
+   d->lora.reset();  // waits for the plans' last launches
+   d->lora_retired.reset();
++  strix_dense::report(d->projection_plan);
++  if(d->expert_schedule)
++    std::fprintf(stderr,"strix_moe mode=%u gate=%llu down=%llu\n",d->expert_schedule,
++                 (unsigned long long)d->expert_uses[1],
++                 (unsigned long long)d->expert_uses[0]);
+   for (void* p : d->allocations)
+     (void)hipFree(p);
+   delete d;
+--- a/src/models/deepseek41flash/extension.cmake
++++ b/src/models/deepseek41flash/extension.cmake
+@@ -92,6 +92,8 @@
+       kernels/rocm/backend.hip.cpp
+       kernels/rocm/ds41_expert_gemv.hip.cpp
+       kernels/rocm/ds41_gemv.hip.cpp
++      kernels/rocm/strix_dense.hip.cpp
++      kernels/rocm/strix_grouped.hip.cpp
+       kernels/rocm/ds41_head_screen.hip.cpp
+       kernels/rocm/ds41_v41.hip.cpp
+       vision/encoder.hip

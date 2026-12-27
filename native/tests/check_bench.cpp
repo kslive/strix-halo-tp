@@ -2,6 +2,37 @@
 using namespace st;
 int main(){return command([]{
     Suite suite;
+    for(const Text prefix:{"holdout-","short-"}) {
+        const auto forward=suite.plan("deepseek-v41-flash","deepseek",prefix+"forward",0);
+        const auto reverse=suite.plan("deepseek-v41-flash","deepseek",prefix+"reverse",0);
+        const bool held=prefix=="holdout-";
+        require(forward.size()==(held?13:11) && forward.size()==reverse.size() &&
+                forward[0]==reverse[0] && forward[0].at("task")=="warm","bad trial order");
+        Stream st;
+        st.done=true;st.finish="stop";
+        for(size_t i=1;i<forward.size();++i) {
+            const auto& body=forward[i].at("body");
+            require(body.size()==7 && body.at("temperature")==0 && body.at("stream")==true &&
+                    body.at("chat_template_kwargs").at("enable_thinking")==false &&
+                    count(body.at("max_tokens"))==(held?1024:320) &&
+                    forward[i]==reverse[forward.size()-i],"trial settings changed");
+            require(!suite.grade(str(forward[i].at("task")),st).has_value(),"speed is not a grade");
+        }
+        st.finish="length";st.content="example output";st.visible=st.first=0.123456789;
+        st.last=14.123456789;
+        st.usage={{"prompt_tokens",42},{"completion_tokens",held?1024:320}};
+        const auto timed=suite.row(st,forward[1],15,true);
+        const auto ordinary=suite.row(st,forward[1],15);
+        require(timed.at("digest")==sha256(st.content) && !ordinary.contains("digest") &&
+                !timed.contains("sha256") && !timed.contains("content") &&
+                timed.at("first")==*st.first && ordinary.at("first")==0.12346 &&
+                timed.dump().find(st.content)==Text::npos,"trial evidence mismatch");
+        std::array<Json,1> rows{timed};
+        require(summary(rows,held?1024:320).at("count")==1,"missing trial");
+        rejects([&]{summary(rows,held?320:1024);});
+        rejects([&]{suite.plan("demo","deepseek",prefix+"forward",1);});
+        rejects([&]{suite.plan("demo","qwen",prefix+"forward",0);});
+    }
     std::set<Text> prompts;
     for(auto& [key,v]:suite.checks.items()){
         require(prompts.insert(str(v.at("prompt"))).second,"duplicate prompt");
