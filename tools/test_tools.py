@@ -97,6 +97,27 @@ class TestRoles(unittest.TestCase):
         _, _, _, env = launch.resolve(config("qwen4-35b-a3b-uncensored", "rank1"))
         self.assertNotIn("GUFO_MS_TP_TOOL42", env)
 
+    def test_minimax_target_only(self):
+        name = "minimax-m31-flash"
+        p = config(name, "http")
+        default = launch.resolve(p)
+        p.minimax_draft = "target-only"
+        root, engine, cmd, env = launch.resolve(p)
+        self.assertEqual((root, engine, env), (default[0], default[1], default[3]))
+        self.assertEqual(cmd, default[2][:default[2].index("--spec-type")])
+        self.assertFalse(any(x.startswith("--spec") for x in cmd))
+        self.assertEqual(launch.source_selection(p), "target-only")
+        self.assertEqual(len(list(weights.entries(name, root, launch.source_selection(p)))), 5)
+        for role in ("rpc0", "rpc1"):
+            r = config(name, role)
+            expected = launch.resolve(r)
+            r.minimax_draft = "target-only"
+            self.assertEqual(expected, launch.resolve(r))
+        other = config("qwen35-397b-a17b", "http")
+        other.minimax_draft = "target-only"
+        with self.assertRaises(ValueError):
+            launch.resolve(other)
+
     def test_minimax_drafts(self):
         name = "minimax-m31-flash"
         p = config(name, "http")

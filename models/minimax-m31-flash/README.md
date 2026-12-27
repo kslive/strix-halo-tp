@@ -21,6 +21,33 @@ This is an experimental MiniMax-specific llama.cpp build. It splits attention wo
 
 The experimental preset uses one million positions, a Q4_0 K/V cache and DSpark Q8_0 with two proposed tokens. Reasoning time must be reported separately.
 
+## Does drafting actually help?
+
+[![Code gained 27.47 percent. Prose lost 3.40 percent. Scatter plot of individual changes against draft acceptance.](../../assets/minimax-target.svg)](target.json)
+
+On code, **yes for all eight responses**. On the six prose tasks, drafting helped on half of the twelve responses. DSpark proposed at most two tokens per step. The extra verification work was usually worthwhile when the target accepted most of those tokens.
+
+| Prompts | Target only | With DSpark | Change | Accepted / proposed | DSpark wins |
+|:--|--:|--:|--:|--:|--:|
+| Python, TypeScript, Go, Rust | 16.28 | 20.75 | +27.47% | 1,464 / 2,168 | 8/8 |
+| Explanations, articles, stories | 16.24 | 15.69 | −3.40% | 1,644 / 4,343 | 6/12 |
+| **Full suite** | **16.26** | **17.39** | **+6.95%** | **3,108 / 6,511** | **14/20** |
+
+These are **pooled decode rates** in tok/s, aggregating 319 intervals per response. The medians were **16.29** without speculation and **16.96** with DSpark. The main chart records the first DSpark run (16.82). This comparison used a separate repeat on the same weights. The first token took 1.193 s vs 1.341 s. Total wall time for the twenty requests fell from 416.2 s to 393.2 s. Combined APU energy averaged 12.48 vs 12.61 J/token.
+
+Each mode ran the same [ten prompts](../../bench/prompts.json) in both directions. All 40 responses reached 320 visible tokens with reasoning disabled. The output digests **differed on all 20 pairs**. This measures speed on matched prompts. It does not establish identical outputs or a quality win. The repeated DSpark quality run passed 9/24 at zero budget and 24/24 at 128. The earlier series below passed 10/24 and 24/24.
+
+### Run without a draft
+
+Use the [same two RPC processes](../../docs/RUN.md) and add `--minimax-draft target-only` to **station A’s HTTP** launch command. The launcher omits every speculation option and checks only the five target shards. To verify those inputs on either station and recompute the comparison offline, run these from the repository root.
+
+```bash
+python3 tools/weights.py verify minimax-m31-flash "$HOME/strix-data" --minimax-draft target-only
+python3 models/minimax-m31-flash/report.py
+```
+
+[Inspect all 20 pairs and the APU readings](target.json) · [See the speed command below](#reasoning-budget)
+
 ## Which draft to use
 
 [![MiniMax decode rate for both drafters on each of twenty 320-token responses](../../assets/minimax-drafts.svg)](drafts.json)

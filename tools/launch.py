@@ -110,7 +110,15 @@ def resolve(args):
         if runtime not in ("laguna", "gufo", "muse", "gufo-rx4"):
             raise ValueError("unrecognized engine")
         binary = build / ("gufo" if runtime == "muse" else runtime) / "gufo"
-    argv = [str(binary)] + [item.format_map(mapping) for item in role["args"]]
+    items = role["args"]
+    if getattr(args, "minimax_draft", None) == "target-only" and args.role == "http":
+        # The baseline ran with no speculation flags, including the draft model.
+        start = items.index("--spec-type")
+        if items[start::2] != ["--spec-type", "--spec-draft-n-max", "--spec-draft-model",
+                              "--spec-draft-device", "--spec-draft-ngl"]:
+            raise ValueError("unexpected MiniMax draft options in preset")
+        items = items[:start]
+    argv = [str(binary)] + [item.format_map(mapping) for item in items]
     env = {k: v.format_map(mapping) for k, v in role["env"].items()}
     if getattr(args, "minimax_draft", None) == "dflash2" and args.role == "http":
         argv[argv.index("--spec-type") + 1] = "draft-dflash2"
@@ -202,8 +210,8 @@ def main():
     parser.add_argument("--local", help="this host's link-local IPv6 address")
     parser.add_argument("--peer", help="other host's link-local IPv6 address")
     parser.add_argument("--sockets", type=Path, help="private GLM socket directory on this machine")
-    parser.add_argument("--minimax-draft", choices=["dspark", "dflash2"],
-                        help="MiniMax HTTP process on A, default DSpark")
+    parser.add_argument("--minimax-draft", choices=["dspark", "dflash2", "target-only"],
+                        help="MiniMax HTTP process on A, use target-only to disable drafting (default DSpark)")
     parser.add_argument("--experimental-width", choices=[100, 180], type=int,
                         help="Qwen4 rank 0 only, requires the optional width patch")
     parser.add_argument("--experimental-graphs", choices=["shared", "per-width"],

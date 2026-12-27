@@ -41,6 +41,8 @@ How much faster is a second Strix Halo when both machines generate the **same re
 
 **DSpark won 19 of 20** on the same pair. Median speed went from **14.93 to 16.82 tok/s**. Combined APU energy went from **14.39 to 12.65 J/token**. Both configurations passed 10 of 24 strict questions at zero reasoning budget. [Compare each response and try either draft](models/minimax-m31-flash/#which-draft-to-use).
 
+[**Switch off the draft and the result depends on the prompt.**](models/minimax-m31-flash/#does-drafting-actually-help) In a repeat against direct decoding, DSpark raised pooled speed from **16.28 to 20.75 tok/s** for code. On prose it fell from **16.24 to 15.69 tok/s**.
+
 ### Does the published code reproduce the 35B result?
 
 [See how each station scores half the draft vocabulary.](models/qwen4-35b-a3b/#what-changed) The target model verifies the merged proposals.

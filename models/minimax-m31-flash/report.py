@@ -15,6 +15,52 @@ def check(value, label):
         raise ValueError(f"Invalid record(s) for {label}")
 
 
+def target_comparison():
+    from statistics import harmonic_mean
+    here = Path(__file__).resolve().parent
+    data = json.loads((here / "target.json").read_text())
+    rows = data["pairs"]
+    check([r["task"] for r in rows] == stream.FIXED + stream.FIXED[::-1], "matched tasks")
+    check(data["settings"] == dict(context=1000000, max_tokens=320, reasoning_budget=0,
+                                  reasoning_effort="low", k="q4_0", v="q4_0", dspark_max=2), "settings")
+    for key in ("target", "dspark"):
+        for pair in rows:
+            r = pair[key]
+            check(0 < pair["prompt"] < 1000 and type(pair["same_digest"]) is bool, "input")
+            check(r["tokens"] == 320 and r["reason_chars"] == 0 and r["chars"] > 0, "output")
+            check(0 < r["first"] < r["last"] <= r["seconds"], "times")
+            check(abs(319 / (r["last"] - r["first"]) - r["rate"]) < .0001, "speed")
+            if key == "dspark":
+                check(0 <= r["accepted"] <= r["proposed"] and r["accepted"] < 320, "draft")
+        power = data["telemetry"][key]
+        total = sum(pair[key]["seconds"] for pair in rows)
+        check(len(power) == 2 and all(3 < a["samples"]/total < 5 and 0 < a["watts_apu"] < 225
+                                      for a in power), "power")
+        joules = total * sum(a["watts_apu"] for a in power) / 6400
+        print(f'{key} median {median(p[key]["rate"] for p in rows):.2f}, '
+              f'TTFT {median(p[key]["first"] for p in rows):.3f} s, '
+              f'total {total:.1f} s, {joules:.2f} J/token')
+    code = {"py_cache", "go_pool", "rust_csv", "ts_queue"}
+    text = {"en_sky", "en_shop", "en_city", "ru_rail", "en_clock", "ru_weather"}
+    check(code | text == set(stream.FIXED), "categories")
+    tests = data["dspark_checks"]
+    check(len(tests) == 48, "repeat controls")
+    for start, prefix, budget in [(0, "", 0), (24, "think_", 128)]:
+        group = tests[start:start+24]
+        check([r["task"] for r in group] == [prefix + k for k in spotcheck.prompts()], "tasks")
+        check(all(r["requested_budget"] == budget and type(r["valid"]) is bool and
+                  r["tokens"] > 0 and 0 < r["visible"] <= r["seconds"] for r in group), "responses")
+        print(f"DSpark repeat at budget {budget} passed {sum(r['valid'] for r in group)}/24")
+    print("Matching output digests", sum(p["same_digest"] for p in rows), "of", len(rows))
+    for label, cases in (("Code", code), ("Prose", text), ("All", code | text)):
+        selected = [r for r in rows if r["task"] in cases]
+        x, y = [harmonic_mean(r[k]["rate"] for r in selected) for k in ("target", "dspark")]
+        ok, n = [sum(r["dspark"][k] for r in selected) for k in ("accepted", "proposed")]
+        wins = sum(r["target"]["rate"] < r["dspark"]["rate"] for r in selected)
+        print(f"{label} pooled {x:.2f} to {y:.2f} ({100*(y/x-1):+.2f}%), "
+              f"accepted {ok}/{n} ({100*ok/n:.2f}%), faster {wins}/{len(selected)}")
+
+
 def draft_comparison():
     from statistics import harmonic_mean
     here = Path(__file__).resolve().parent
@@ -98,3 +144,4 @@ def main():
 if __name__ == "__main__":
     main()
     draft_comparison()
+    target_comparison()
