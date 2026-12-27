@@ -2,7 +2,6 @@
 import json
 import unittest
 import stream
-from report import report
 
 
 def event(delta=None, finish=None, **extra):
@@ -100,9 +99,6 @@ class StreamTest(unittest.TestCase):
             self.assertNotIn("reasoning_budget_tokens", b)
             self.assertTrue(b["chat_template_kwargs"]["enable_thinking"])
         self.assertEqual(stream.request("test", "glm", "warm")["reasoning_budget_tokens"], 0)
-
-    def test_published_results(self):
-        self.assertGreaterEqual(len(report(check=True)), 8)
 
 
 if __name__ == "__main__":

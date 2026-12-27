@@ -1,0 +1,59 @@
+# Measured results
+
+[Overview](README.md) · [Recipes](MODELS.md) · [Results](RESULTS.md) · [Experiments](LAB.md) · [Archive](ARCHIVE.md)
+
+## One stream on two machines
+
+[![Median decode by model](assets/throughput.svg)](README.md#models)
+
+Four of the six profiles with paired and single-host measurements gained at least 25%. Each Qwen4 variant lost two standard exact-match checks on the pair. DeepSeek and Flash Next Q4 lack a comparable single-host measurement.
+
+<!-- results -->
+| Model | Quant | Window | One | Two | Gain | Pair TTFT |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| [Qwen4-35B-A3B](models/qwen4-35b-a3b/) | UD-Q4_K_XL | 1M | 101.32 | **121.67** | +20.09% | 67 ms |
+| [Qwen4-35B-A3B Uncensored](models/qwen4-35b-a3b-uncensored/) | UD-Q4_K_XL | 1M | 104.66 | **120.29** | +14.94% | 65 ms |
+| [Qwen3.8 Flash Next](models/qwen38-flash-next-q2/) | GSQ-RCO Q2_0 | 256K | 65.87 | **90.06** | +36.72% | 186 ms |
+| [Qwen3.8 Flash Next](models/qwen38-flash-next-q4/) | UD-Q4_K_XL | 256K | — | **74.62** | — | 182 ms |
+| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) | INT4 | 1M | 31.33 | **39.32** | +25.48% | 354 ms |
+| [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | UD-Q2_K_XL | 1M | — | **38.35** | — | 252 ms |
+| [GLM-5.3 Flash](models/glm53-flash/) | AJ-IQ2_XXS | 1M | 20.34 | **35.02** | +72.20% | 661 ms |
+| [Qwen3.8-27B](models/qwen38-27b/) | UD-Q4_K_XL | 256K | 26.14 | **32.91** | +25.89% | 327 ms |
+<!-- /results -->
+
+TTFT is median time to the first token. The gain compares complete configurations. For draft, kernel and transport changes tested in isolation see [the experiments](LAB.md).
+
+## Long context and quality
+
+A separate run measures decode after a near-limit prompt. Standard and thinking use 24 short exact-match checks each. DeepSeek has a three-record retrieval run with a ten-token answer. Its retrieval timing is excluded from the 320-token column.
+
+<!-- quality -->
+| Pair | Input tokens | Long tok/s | Standard | Thinking |
+| :-- | --: | --: | --: | --: |
+| [Qwen4-35B-A3B](models/qwen4-35b-a3b/) · UD-Q4_K_XL | 1,045,294 | 89.58 | 6/24 | 21/24 |
+| [Qwen4-35B-A3B Uncensored](models/qwen4-35b-a3b-uncensored/) · UD-Q4_K_XL | 1,045,294 | 84.55 | 8/24 | 22/24 |
+| [Qwen3.8 Flash Next](models/qwen38-flash-next-q2/) · GSQ-RCO Q2_0 | 260,842 | 72.94 | 11/24 | 24/24 |
+| [Qwen3.8 Flash Next](models/qwen38-flash-next-q4/) · UD-Q4_K_XL | 260,842 | 70.02 | 15/24 | 23/24 |
+| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · INT4 | 1,045,426 | 12.12 | 11/24 | 24/24 |
+| [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) · UD-Q2_K_XL | 1,045,271 | — | 15/24 | 24/24 |
+| [GLM-5.3 Flash](models/glm53-flash/) · AJ-IQ2_XXS | 1,045,294 | 15.84 | 11/24 | 21/24 |
+| [Qwen3.8-27B](models/qwen38-27b/) · UD-Q4_K_XL | 260,842 | 16.72 | 11/24 | 24/24 |
+<!-- /quality -->
+
+[DeepSeek retrieval data](models/deepseek-v41-flash/retrieval.json) · [DeepSeek exact checks at 131K](models/deepseek-v41-flash/checks.json) · [Repair benchmark](experiments/repair/) · [397B and MiniMax results](ARCHIVE.md)
+
+## DeepSeek at two context sizes
+
+[DeepSeek 1214](models/deepseek-v41-flash/) reached **57.75 tok/s on code**, **35.12 on prose** and **41.65 overall** across twenty 320-token responses. Median speed was 38.98 tok/s. All runs used both stations. A [C++ loader change](experiments/deepseek-load/) cut mean startup from 158.80 to 67.70 s. [Raw timings](models/deepseek-v41-flash/speed.json) · [Rust reproduction tools](native/) · [Both ranks](models/deepseek-v41-flash/preset.json)
+
+**[1M context](models/deepseek-v41-flash/speed-1m.json)** · **58.11 tok/s** on code, **34.90** on prose, **41.54** pooled. The same 20 short answers matched the 131K run. A separate [1,045,271-token retrieval test](models/deepseek-v41-flash/retrieval.json) recovered 3/3 records in order. It took **15 min 39 s** to start the answer.
+
+## Method
+
+- One warm-up, then [ten fixed prompts](bench/prompts.json) in forward and reverse order. Muse used one reverse pass. Each timed request generated 320 tokens at temperature zero. First-token latency (TTFT) is measured separately.
+- Decode rate is `(tokens - 1) / (last event - first event)`. The main table uses the median over requests. Pooled rate divides the sum of token intervals by the sum of decode times.
+- All fixed-length streams in this table contained visible output and zero reasoning characters. These are decode measurements with a length cap. They do not measure task completion.
+- Exact-match tests check arithmetic, code reading and structured output. Standard allows 112 tokens, thinking allows 1,024. Strict grading rejects extra text or truncation. These checks are a small regression suite.
+- 256K means 262,144 tokens. 1M means 1,048,576. The pair uses two direct USB4 connections and a separate network interface. Each engine has its own communication path.
+
+Rebuild the public summaries and validate the model list locally with [the Rust tools](native/).

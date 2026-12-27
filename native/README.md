@@ -13,6 +13,8 @@ BIN=$PWD/native/target/release
 
 | Program | Use |
 | :-- | :-- |
+| `pages` | Check both front pages, active and archived results, engine digests and speed charts. Use `--write` to rebuild from measured streams. |
+| `measure` | Time an OpenAI-compatible stream on loopback and validate token counts and optional answer checks. |
 | `scores` | Recompute the DeepSeek pilot and both 20-request series, plus eleven Qwen4 RDMA runs. Checks request ordering, timing and lengths. No GPU or model files needed. |
 | `weights` | Print download commands, locate runtime inputs or verify the pinned contents of all model files. |
 | `prepare` | Fetch the pinned engine commits and verify and apply the patch layers. Accepts an optional local Git mirror with one directory per engine. |
