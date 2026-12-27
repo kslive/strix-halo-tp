@@ -93,6 +93,8 @@ The first link opens a model recipe. The middle column jumps to the implementati
 
 [397B dense kernels](experiments/q8-0/) · Unrolling two tiles cut time by 6.50% on a hot buffer. In a rotating bank of weights, that lead shrank to 0.60%.
 
+[GLM draft length](experiments/glm-prefix/) · Six policies, two control runs and 160 measured responses. The fastest Python request reached **52.50 tok/s**. The first-pass winner reached **34.48 vs 34.29 tok/s** over both rounds and lost one thinking check. We kept the original policy.
+
 [Qwen4 prefetch](experiments/gufo-prefetch/) · Six side-stream variants matched the control on 234 requests. The best pooled result was only 0.10% above the original.
 
 [397B Vulkan experiments](experiments/iq3-s/) · Seven IQ3_S kernel variations passed the bitwise checks. The timing runs explain why the reference kernel stayed in use.
@@ -168,6 +170,7 @@ python3 experiments/iq3-s/report.py
 python3 experiments/q8-0/report.py
 python3 experiments/q397-dense/report.py
 python3 experiments/q397-router/report.py
+python3 experiments/glm-prefix/report.py
 python3 experiments/gufo-prefetch/report.py
 python3 experiments/dflash-graphs/report.py
 python3 experiments/minimax-graphs/report.py

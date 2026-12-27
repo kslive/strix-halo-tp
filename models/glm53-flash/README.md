@@ -36,6 +36,10 @@ Use the Q4_K_M DFlash2 draft with the 1,048,576-token profile. The full window i
 
 **Draft comparison.** On four overlapping prompts, the first Q4 draft pass had a 38.90 tok/s median and Q8 gave 36.35. Python improved to 48.61 with Q8 but both English prompts slowed down. The main table therefore keeps the Q4 draft.
 
+## How many candidates to verify
+
+The [prefix experiment](../../experiments/glm-prefix/) measures five alternatives to the stock selector. The strongest first-round setting improved pooled throughput by **0.54%** across the two rounds but lost one check with thinking enabled. The main result above uses the original policy. The [chart](../../assets/glm-prefix.svg) separates code, prose and single-request peaks.
+
 ## Reproduce
 
 | Input | Source revision | Files |

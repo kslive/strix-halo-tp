@@ -211,6 +211,17 @@ def resolve(args):
                    GGML_MS_TIME118="1")
         if graphs == "per-width":
             env["GGML_MS_WIDTH167"] = "1"
+    prefix = getattr(args, "experimental_glm_prefix", None)
+    if prefix is not None:
+        if (runtime != "laguna" or args.model != "glm53-flash" or
+                args.role not in ("rank0", "rank1") or type(prefix) is not int or
+                prefix not in range(6)):
+            raise ValueError("the prefix experiment requires both GLM-5.3 Flash ranks and a mode from 0 to 5")
+        if argv.count("--port") != 1 or argv[argv.index("--port") + 1] != "8080":
+            raise ValueError("unexpected GLM port in the preset")
+        argv[argv.index("--port") + 1] = "19561"
+        env["STRIX_GLM_PREFIX"] = str(prefix)
+        env["GUFO_MS_TP_TIMING"] = "1"
     env["LD_LIBRARY_PATH"] = os.pathsep.join([str(binary.parent), str(build), str(args.rocm.expanduser().resolve() / "lib")])
     return root, runtime, argv, env
 
@@ -262,6 +273,11 @@ def preflight(root, runtime, args, argv):
             with library.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
                 if image.find(marker) < 0:
                     raise ValueError("apply experiments/minimax-graphs/graphs.patch before rebuilding " + name)
+    if getattr(args, "experimental_glm_prefix", None) is not None:
+        import mmap
+        with Path(argv[0]).open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
+            if image.find(b"STRIX_GLM_PREFIX") < 0:
+                raise ValueError("apply experiments/glm-prefix/prefix.patch and rebuild Laguna first")
     if getattr(args, "experimental_prefetch", None) is not None:
         import mmap
         with Path(argv[0]).open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
@@ -325,6 +341,8 @@ def main():
                         help="MiniMax DSpark HTTP only, fixed proposal limit (default 2)")
     parser.add_argument("--minimax-graphs", choices=["shared", "per-width"],
                         help="MiniMax graph experiment on HTTP, fixed limit 4 and confidence cutoff 0.45")
+    parser.add_argument("--experimental-glm-prefix", choices=range(6), type=int,
+                        help="GLM-5.3 Flash only, use the same policy on both ranks and benchmark on port 19561")
     parser.add_argument("--experimental-prefetch", choices=range(7), type=int,
                         help="Qwen4 35B RX4 only, apply the prefetch patch and use the same setting on both ranks")
     parser.add_argument("--experimental-width", choices=[100, 180], type=int,

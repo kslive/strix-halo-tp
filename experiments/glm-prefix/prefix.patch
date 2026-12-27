@@ -1,0 +1,66 @@
+--- a/src/models/glm53_flash/engine.cpp
++++ b/src/models/glm53_flash/engine.cpp
+@@ -25,6 +25,52 @@
+ // Two 4096-row banks of the NPU pair path; larger chunks were slower.
+ constexpr std::uint32_t kPrefillChunk = 4096;
+ using MsClock = std::chrono::steady_clock;
++
++// The verifier always sees the unmodified model proposal. Only the length
++// of the prefix to submit is selected here. The cost curve is per paired
++// target step, in ms, relative to submitting one speculative token.
++static unsigned StrixPrefix(std::span<const float> scores,
++                            unsigned original, double rate) noexcept {
++  static const unsigned mode = []() -> unsigned {
++    const char* text = std::getenv("STRIX_GLM_PREFIX");
++    return text && text[0] >= '0' && text[0] <= '5' && !text[1]
++        ? static_cast<unsigned>(text[0]-'0') : 0U;
++  }();
++  if (!mode || scores.empty() || scores.size() > 7 || !original ||
++      original > scores.size() || !(rate > 0. && std::isfinite(rate))) {
++    return original;
++  }
++  constexpr double extra[] = {0.,7.15,13.18,21.42,27.07,34.02,41.65};
++  // Calibrate the chance of a match conditional on reaching that row.
++  // Three position groups share knots. No token IDs or text are used.
++  constexpr double knots[] = {0.,.25,.42,.60,.81,.95,.991,1.};
++  constexpr double hit[][8] = {
++    {0.,.15,.26,.39,.61,.77,.90,.98},
++    {0.,.14,.28,.33,.51,.70,.86,.96},
++    {0.,.12,.25,.32,.41,.57,.71,.91}
++  };
++  const double price = std::clamp(rate, .019, .055) *
++                       (mode == 3 ? .78 : mode == 4 ? 1.24 : 1.);
++  double alive = 1., expected = 0., best = -1.e9;
++  unsigned pick = 1;
++  for (unsigned i = 0; i < scores.size(); ++i) {
++    if (!(scores[i] >= 0.F && scores[i] <= 1.00001F)) return original;
++    const auto p = std::min<double>(1., scores[i]);
++    const unsigned row = mode == 1 ? 0 : (i == 0 ? 0 : i < 3 ? 1 : 2);
++    unsigned b = 1;
++    while (b < 7 && p > knots[b]) ++b;
++    const double t = (p-knots[b-1]) / (knots[b]-knots[b-1]);
++    alive *= hit[row][b-1] + t*(hit[row][b]-hit[row][b-1]);
++    expected += alive;
++    const double value = mode == 5 ? (1.+expected)/(54.98+extra[i])
++                                   : expected-price*extra[i];
++    if (value > best) {
++      best = value;
++      pick = i + 1;
++    }
++  }
++  return pick;
++}
+ static int MsDraftPlan() {
+   const char* text = std::getenv("GUFO_MS_GL_ADAPT");
+   if (!text) return 0;
+@@ -744,7 +790,9 @@
+         drafted.resize(MsChoosePrefix(ms_plan, ms_confidence));
+       if(complete && ms_tune) {
+         const auto n=ms_confidence.size()==drafted.size()
+-           ?ms_tune16_.Select(ms_confidence,ms_default16,ms_policy16)
++           ?StrixPrefix(ms_confidence,
++                        ms_tune16_.Select(ms_confidence,ms_default16,ms_policy16),
++                        ms_tune16_.Rate())
+            :std::min<std::size_t>(ms_default16,drafted.size());
+         drafted.resize(n);
+       }

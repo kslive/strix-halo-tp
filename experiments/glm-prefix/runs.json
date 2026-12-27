@@ -1,0 +1,3025 @@
+[
+  {
+    "mode": 0,
+    "round": 1,
+    "speed": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.664,
+        "last": 7.40584,
+        "rate": 47.3165,
+        "seconds": 7.40602,
+        "chars": 1338,
+        "same": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.58489,
+        "last": 9.2328,
+        "rate": 36.88751,
+        "seconds": 9.23296,
+        "chars": 1641,
+        "same": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.78983,
+        "last": 8.46422,
+        "rate": 41.56682,
+        "seconds": 8.46437,
+        "chars": 1358,
+        "same": true
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.60813,
+        "last": 12.36684,
+        "rate": 27.12884,
+        "seconds": 12.36696,
+        "chars": 1476,
+        "same": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.65632,
+        "last": 11.59237,
+        "rate": 29.16957,
+        "seconds": 11.59256,
+        "chars": 1349,
+        "same": true
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.70801,
+        "last": 9.33446,
+        "rate": 36.97928,
+        "seconds": 9.33462,
+        "chars": 1309,
+        "same": true
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.65963,
+        "last": 10.66694,
+        "rate": 31.87671,
+        "seconds": 10.66704,
+        "chars": 1817,
+        "same": true
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.70297,
+        "last": 7.91792,
+        "rate": 44.21378,
+        "seconds": 7.91808,
+        "chars": 1436,
+        "same": true
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.62101,
+        "last": 10.53461,
+        "rate": 32.17803,
+        "seconds": 10.53478,
+        "chars": 1564,
+        "same": true
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.68981,
+        "last": 12.05792,
+        "rate": 28.06095,
+        "seconds": 12.05809,
+        "chars": 1237,
+        "same": true
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.6955,
+        "last": 12.10111,
+        "rate": 27.96869,
+        "seconds": 12.10131,
+        "chars": 1237,
+        "same": true
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.61154,
+        "last": 10.42836,
+        "rate": 32.49528,
+        "seconds": 10.42853,
+        "chars": 1564,
+        "same": true
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.72047,
+        "last": 7.97978,
+        "rate": 43.94354,
+        "seconds": 7.97996,
+        "chars": 1436,
+        "same": true
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.65538,
+        "last": 10.6848,
+        "rate": 31.80642,
+        "seconds": 10.685,
+        "chars": 1817,
+        "same": true
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.72263,
+        "last": 9.35158,
+        "rate": 36.96854,
+        "seconds": 9.35182,
+        "chars": 1309,
+        "same": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.66068,
+        "last": 11.64397,
+        "rate": 29.04413,
+        "seconds": 11.64413,
+        "chars": 1349,
+        "same": true
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.61237,
+        "last": 12.10646,
+        "rate": 27.75339,
+        "seconds": 12.10663,
+        "chars": 1476,
+        "same": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.64304,
+        "last": 8.41659,
+        "rate": 41.03656,
+        "seconds": 8.41669,
+        "chars": 1358,
+        "same": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.60058,
+        "last": 9.32725,
+        "rate": 36.55462,
+        "seconds": 9.32735,
+        "chars": 1641,
+        "same": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.67402,
+        "last": 7.47052,
+        "rate": 46.93595,
+        "seconds": 7.4707,
+        "chars": 1338,
+        "same": true
+      }
+    ],
+    "warm": {
+      "speed": true,
+      "quality": true,
+      "smoke": true
+    },
+    "quality": [
+      {
+        "task": "spot_01",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_02",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_03",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_04",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_05",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_06",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_07",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_08",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_09",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_10",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_11",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_12",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_13",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_14",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_15",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_16",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_17",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_18",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_19",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_20",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_21",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_22",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_23",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_24",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_01",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_02",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_03",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_04",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "think_spot_05",
+        "passed": true,
+        "same": true,
+        "tokens": 710,
+        "limit": 1024,
+        "finish": "stop"
+      },
+      {
+        "task": "think_spot_06",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_07",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_08",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_09",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_10",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_11",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_12",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "think_spot_13",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_14",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_15",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_16",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_17",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_18",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_19",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "think_spot_20",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_21",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_22",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_23",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_24",
+        "passed": true,
+        "same": true
+      }
+    ],
+    "smoke": [
+      {
+        "task": "calc",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "tool",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "caps",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "schema",
+        "passed": true,
+        "same": true
+      }
+    ],
+    "timing": {
+      "tuned": 2883,
+      "steps": [
+        [
+          2,
+          1122,
+          1546,
+          9014676,
+          50424643,
+          2343299,
+          54815.5
+        ],
+        [
+          3,
+          733,
+          1460,
+          5990034,
+          38103016,
+          1683750,
+          62045
+        ],
+        [
+          4,
+          568,
+          1482,
+          4605289,
+          33184750,
+          1241575,
+          67745.5
+        ],
+        [
+          5,
+          250,
+          854,
+          2046022,
+          16399907,
+          582504,
+          75588
+        ],
+        [
+          6,
+          130,
+          500,
+          1018962,
+          9340603,
+          306835,
+          82193.5
+        ],
+        [
+          7,
+          46,
+          200,
+          366671,
+          3618074,
+          119146,
+          89434
+        ],
+        [
+          8,
+          76,
+          346,
+          290932,
+          6556998,
+          192922,
+          92253.5
+        ]
+      ]
+    }
+  },
+  {
+    "mode": 1,
+    "round": 1,
+    "speed": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.65218,
+        "last": 7.12459,
+        "rate": 49.28615,
+        "seconds": 7.12477,
+        "chars": 1305,
+        "same": false
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.57139,
+        "last": 9.99702,
+        "rate": 33.84388,
+        "seconds": 9.99718,
+        "chars": 1626,
+        "same": false
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.62965,
+        "last": 9.18009,
+        "rate": 37.30803,
+        "seconds": 9.18028,
+        "chars": 1297,
+        "same": false
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.61648,
+        "last": 11.46754,
+        "rate": 29.39806,
+        "seconds": 11.4677,
+        "chars": 1555,
+        "same": false
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.66813,
+        "last": 11.46465,
+        "rate": 29.54654,
+        "seconds": 11.46484,
+        "chars": 1396,
+        "same": false
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.71762,
+        "last": 8.78105,
+        "rate": 39.56132,
+        "seconds": 8.78119,
+        "chars": 1269,
+        "same": false
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.67002,
+        "last": 11.08096,
+        "rate": 30.64086,
+        "seconds": 11.08113,
+        "chars": 1802,
+        "same": false
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.72083,
+        "last": 7.90957,
+        "rate": 44.37494,
+        "seconds": 7.90977,
+        "chars": 1419,
+        "same": false
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.62938,
+        "last": 11.01865,
+        "rate": 30.70474,
+        "seconds": 11.0188,
+        "chars": 1571,
+        "same": false
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.69122,
+        "last": 11.85348,
+        "rate": 28.57845,
+        "seconds": 11.85364,
+        "chars": 1272,
+        "same": false
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.70014,
+        "last": 11.86802,
+        "rate": 28.56406,
+        "seconds": 11.8682,
+        "chars": 1272,
+        "same": false
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.62462,
+        "last": 11.01548,
+        "rate": 30.70006,
+        "seconds": 11.01561,
+        "chars": 1571,
+        "same": false
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.70115,
+        "last": 7.87675,
+        "rate": 44.45617,
+        "seconds": 7.87684,
+        "chars": 1419,
+        "same": false
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.66864,
+        "last": 11.19755,
+        "rate": 30.29754,
+        "seconds": 11.19771,
+        "chars": 1802,
+        "same": false
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.71557,
+        "last": 8.80934,
+        "rate": 39.413,
+        "seconds": 8.8095,
+        "chars": 1269,
+        "same": false
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.66939,
+        "last": 11.589,
+        "rate": 29.2135,
+        "seconds": 11.58916,
+        "chars": 1396,
+        "same": false
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.61289,
+        "last": 11.53277,
+        "rate": 29.21277,
+        "seconds": 11.53295,
+        "chars": 1555,
+        "same": false
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.63826,
+        "last": 9.29958,
+        "rate": 36.83038,
+        "seconds": 9.29975,
+        "chars": 1297,
+        "same": false
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.58413,
+        "last": 10.06697,
+        "rate": 33.6397,
+        "seconds": 10.0672,
+        "chars": 1626,
+        "same": false
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.67138,
+        "last": 7.28819,
+        "rate": 48.21053,
+        "seconds": 7.28836,
+        "chars": 1305,
+        "same": false
+      }
+    ],
+    "warm": {
+      "speed": true
+    },
+    "timing": {
+      "tuned": 2849,
+      "steps": [
+        [
+          2,
+          972,
+          1332,
+          7847734,
+          43857157,
+          2096478,
+          55003.5
+        ],
+        [
+          3,
+          683,
+          1342,
+          5633545,
+          35727355,
+          1597706,
+          62296
+        ],
+        [
+          4,
+          774,
+          1952,
+          6274748,
+          45031642,
+          1730450,
+          68078
+        ],
+        [
+          5,
+          158,
+          510,
+          1274675,
+          10418815,
+          354680,
+          75767
+        ],
+        [
+          6,
+          184,
+          686,
+          1496089,
+          13241665,
+          425525,
+          82050.5
+        ],
+        [
+          7,
+          58,
+          258,
+          449150,
+          4636265,
+          187229,
+          89935
+        ],
+        [
+          8,
+          74,
+          314,
+          213934,
+          6445671,
+          183834,
+          90910.5
+        ]
+      ]
+    }
+  },
+  {
+    "mode": 2,
+    "round": 1,
+    "speed": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.6557,
+        "last": 6.99038,
+        "rate": 50.35768,
+        "seconds": 6.99053,
+        "chars": 1321,
+        "same": false
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.58207,
+        "last": 9.06279,
+        "rate": 37.61475,
+        "seconds": 9.06295,
+        "chars": 1690,
+        "same": false
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.64628,
+        "last": 8.53159,
+        "rate": 40.45497,
+        "seconds": 8.53174,
+        "chars": 1299,
+        "same": false
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.61397,
+        "last": 11.54896,
+        "rate": 29.1724,
+        "seconds": 11.54912,
+        "chars": 1401,
+        "same": false
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.64655,
+        "last": 11.69171,
+        "rate": 28.88145,
+        "seconds": 11.69186,
+        "chars": 1340,
+        "same": false
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.71587,
+        "last": 8.54042,
+        "rate": 40.76911,
+        "seconds": 8.54057,
+        "chars": 1162,
+        "same": false
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.60542,
+        "last": 11.17372,
+        "rate": 30.18459,
+        "seconds": 11.17383,
+        "chars": 1845,
+        "same": false
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.70114,
+        "last": 7.89846,
+        "rate": 44.32202,
+        "seconds": 7.89864,
+        "chars": 1436,
+        "same": true
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.62606,
+        "last": 10.81469,
+        "rate": 31.30941,
+        "seconds": 10.81488,
+        "chars": 1568,
+        "same": false
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.69478,
+        "last": 12.35253,
+        "rate": 27.36377,
+        "seconds": 12.3527,
+        "chars": 1270,
+        "same": false
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.70694,
+        "last": 12.38019,
+        "rate": 27.32745,
+        "seconds": 12.38035,
+        "chars": 1270,
+        "same": false
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.61187,
+        "last": 10.76868,
+        "rate": 31.40748,
+        "seconds": 10.76878,
+        "chars": 1568,
+        "same": false
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.72557,
+        "last": 7.85233,
+        "rate": 44.76087,
+        "seconds": 7.8525,
+        "chars": 1436,
+        "same": true
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.59737,
+        "last": 11.21393,
+        "rate": 30.0474,
+        "seconds": 11.21409,
+        "chars": 1845,
+        "same": false
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.70134,
+        "last": 8.59147,
+        "rate": 40.43022,
+        "seconds": 8.59163,
+        "chars": 1162,
+        "same": false
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.66166,
+        "last": 11.71396,
+        "rate": 28.86278,
+        "seconds": 11.71409,
+        "chars": 1340,
+        "same": false
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.61856,
+        "last": 11.52138,
+        "rate": 29.25849,
+        "seconds": 11.52153,
+        "chars": 1401,
+        "same": false
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.64779,
+        "last": 8.63741,
+        "rate": 39.92684,
+        "seconds": 8.63755,
+        "chars": 1299,
+        "same": false
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.59688,
+        "last": 9.21872,
+        "rate": 36.99905,
+        "seconds": 9.21886,
+        "chars": 1690,
+        "same": false
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.67031,
+        "last": 7.13379,
+        "rate": 49.35418,
+        "seconds": 7.13397,
+        "chars": 1321,
+        "same": false
+      }
+    ],
+    "warm": {
+      "speed": true
+    },
+    "timing": {
+      "tuned": 2893,
+      "steps": [
+        [
+          2,
+          1084,
+          1472,
+          8794106,
+          48886661,
+          2264175,
+          54965.5
+        ],
+        [
+          3,
+          799,
+          1624,
+          6517943,
+          41519047,
+          1800630,
+          62024
+        ],
+        [
+          4,
+          774,
+          2134,
+          6286422,
+          45207520,
+          1670365,
+          68154
+        ],
+        [
+          5,
+          100,
+          358,
+          797628,
+          6601192,
+          208624,
+          75718
+        ],
+        [
+          6,
+          114,
+          506,
+          917913,
+          8256175,
+          242437,
+          82666.5
+        ],
+        [
+          7,
+          18,
+          106,
+          169021,
+          1430578,
+          37864,
+          90014.5
+        ],
+        [
+          8,
+          52,
+          194,
+          47894,
+          4504994,
+          126552,
+          90085.5
+        ]
+      ]
+    }
+  },
+  {
+    "mode": 3,
+    "round": 1,
+    "speed": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.66656,
+        "last": 6.7431,
+        "rate": 52.49693,
+        "seconds": 6.74329,
+        "chars": 1296,
+        "same": false
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.59044,
+        "last": 9.40582,
+        "rate": 36.18673,
+        "seconds": 9.40599,
+        "chars": 1661,
+        "same": false
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.62961,
+        "last": 9.29352,
+        "rate": 36.81942,
+        "seconds": 9.29368,
+        "chars": 1378,
+        "same": false
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.62105,
+        "last": 11.70194,
+        "rate": 28.78829,
+        "seconds": 11.7021,
+        "chars": 1464,
+        "same": false
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.65862,
+        "last": 11.37535,
+        "rate": 29.76655,
+        "seconds": 11.37553,
+        "chars": 1340,
+        "same": false
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.72088,
+        "last": 9.93419,
+        "rate": 34.62384,
+        "seconds": 9.93436,
+        "chars": 1338,
+        "same": false
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.67143,
+        "last": 11.80631,
+        "rate": 28.64872,
+        "seconds": 11.80647,
+        "chars": 1832,
+        "same": false
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.70598,
+        "last": 8.63898,
+        "rate": 40.21175,
+        "seconds": 8.63915,
+        "chars": 1304,
+        "same": false
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.62606,
+        "last": 10.56189,
+        "rate": 32.10602,
+        "seconds": 10.562,
+        "chars": 1511,
+        "same": false
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.70825,
+        "last": 12.59816,
+        "rate": 26.82948,
+        "seconds": 12.59827,
+        "chars": 1252,
+        "same": false
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.69462,
+        "last": 12.58131,
+        "rate": 26.83673,
+        "seconds": 12.58148,
+        "chars": 1252,
+        "same": false
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.61213,
+        "last": 10.53984,
+        "rate": 32.13228,
+        "seconds": 10.54001,
+        "chars": 1511,
+        "same": false
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.70304,
+        "last": 8.68351,
+        "rate": 39.97257,
+        "seconds": 8.68362,
+        "chars": 1304,
+        "same": false
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.66288,
+        "last": 11.83577,
+        "rate": 28.55126,
+        "seconds": 11.83593,
+        "chars": 1832,
+        "same": false
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.71518,
+        "last": 10.00701,
+        "rate": 34.33124,
+        "seconds": 10.00716,
+        "chars": 1338,
+        "same": false
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.66291,
+        "last": 11.61164,
+        "rate": 29.1358,
+        "seconds": 11.61181,
+        "chars": 1340,
+        "same": false
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.61892,
+        "last": 11.72315,
+        "rate": 28.72781,
+        "seconds": 11.72329,
+        "chars": 1464,
+        "same": false
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.66707,
+        "last": 9.45212,
+        "rate": 36.31167,
+        "seconds": 9.4523,
+        "chars": 1378,
+        "same": false
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.59428,
+        "last": 9.44219,
+        "rate": 36.05373,
+        "seconds": 9.44238,
+        "chars": 1661,
+        "same": false
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.68301,
+        "last": 6.89388,
+        "rate": 51.36153,
+        "seconds": 6.89405,
+        "chars": 1296,
+        "same": false
+      }
+    ],
+    "warm": {
+      "speed": true
+    },
+    "timing": {
+      "tuned": 2929,
+      "steps": [
+        [
+          2,
+          788,
+          1054,
+          6431296,
+          35570612,
+          1672118,
+          55105
+        ],
+        [
+          3,
+          899,
+          1650,
+          7357318,
+          46928323,
+          2132700,
+          62304
+        ],
+        [
+          4,
+          940,
+          2304,
+          7667596,
+          54621587,
+          2155704,
+          68095.5
+        ],
+        [
+          5,
+          144,
+          520,
+          1197893,
+          9473774,
+          306956,
+          75370.5
+        ],
+        [
+          6,
+          122,
+          532,
+          1004274,
+          8818271,
+          273314,
+          82728
+        ],
+        [
+          7,
+          26,
+          142,
+          207949,
+          2073920,
+          58242,
+          89854
+        ],
+        [
+          8,
+          62,
+          194,
+          80338,
+          5338750,
+          151396,
+          89514.5
+        ]
+      ]
+    }
+  },
+  {
+    "mode": 4,
+    "round": 1,
+    "speed": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.64064,
+        "last": 7.39831,
+        "rate": 47.20563,
+        "seconds": 7.39848,
+        "chars": 1333,
+        "same": false
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.56993,
+        "last": 9.23971,
+        "rate": 36.79446,
+        "seconds": 9.23986,
+        "chars": 1691,
+        "same": false
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.66143,
+        "last": 8.83719,
+        "rate": 39.0178,
+        "seconds": 8.83729,
+        "chars": 1307,
+        "same": false
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.60771,
+        "last": 12.28433,
+        "rate": 27.31956,
+        "seconds": 12.28449,
+        "chars": 1506,
+        "same": false
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.66326,
+        "last": 10.34193,
+        "rate": 32.95905,
+        "seconds": 10.34211,
+        "chars": 1326,
+        "same": false
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.72943,
+        "last": 9.08334,
+        "rate": 38.18572,
+        "seconds": 9.08351,
+        "chars": 1213,
+        "same": false
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.60212,
+        "last": 11.3656,
+        "rate": 29.63724,
+        "seconds": 11.36575,
+        "chars": 1805,
+        "same": false
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.69586,
+        "last": 8.48596,
+        "rate": 40.94942,
+        "seconds": 8.48611,
+        "chars": 1325,
+        "same": false
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.60449,
+        "last": 11.1115,
+        "rate": 30.36068,
+        "seconds": 11.11167,
+        "chars": 1577,
+        "same": false
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.68317,
+        "last": 11.97328,
+        "rate": 28.25483,
+        "seconds": 11.9734,
+        "chars": 1223,
+        "same": false
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.69274,
+        "last": 11.9067,
+        "rate": 28.4467,
+        "seconds": 11.90679,
+        "chars": 1223,
+        "same": false
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.61438,
+        "last": 10.72132,
+        "rate": 31.56247,
+        "seconds": 10.72149,
+        "chars": 1577,
+        "same": false
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.71193,
+        "last": 8.46467,
+        "rate": 41.14675,
+        "seconds": 8.46483,
+        "chars": 1325,
+        "same": false
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.61714,
+        "last": 11.41788,
+        "rate": 29.53501,
+        "seconds": 11.41806,
+        "chars": 1805,
+        "same": false
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.70123,
+        "last": 9.18414,
+        "rate": 37.60503,
+        "seconds": 9.18437,
+        "chars": 1213,
+        "same": false
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.67101,
+        "last": 10.36928,
+        "rate": 32.89249,
+        "seconds": 10.36943,
+        "chars": 1326,
+        "same": false
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.60919,
+        "last": 12.28876,
+        "rate": 27.31267,
+        "seconds": 12.28893,
+        "chars": 1506,
+        "same": false
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.64536,
+        "last": 8.98988,
+        "rate": 38.2287,
+        "seconds": 8.99005,
+        "chars": 1307,
+        "same": false
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.5838,
+        "last": 9.33756,
+        "rate": 36.44147,
+        "seconds": 9.33774,
+        "chars": 1691,
+        "same": false
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.66061,
+        "last": 7.54168,
+        "rate": 46.35908,
+        "seconds": 7.54198,
+        "chars": 1333,
+        "same": false
+      }
+    ],
+    "warm": {
+      "speed": true
+    },
+    "timing": {
+      "tuned": 3011,
+      "steps": [
+        [
+          2,
+          1460,
+          2068,
+          11898070,
+          66314053,
+          2961744,
+          54906
+        ],
+        [
+          3,
+          737,
+          1624,
+          5939836,
+          38350620,
+          1567269,
+          61946
+        ],
+        [
+          4,
+          610,
+          1692,
+          5000909,
+          35581843,
+          1322302,
+          68157.5
+        ],
+        [
+          5,
+          108,
+          442,
+          889165,
+          7126171,
+          205273,
+          75697
+        ],
+        [
+          6,
+          76,
+          326,
+          651928,
+          5493338,
+          166057,
+          82209.5
+        ],
+        [
+          7,
+          16,
+          86,
+          128656,
+          1286277,
+          35700,
+          90865.5
+        ],
+        [
+          8,
+          44,
+          152,
+          32166,
+          3763827,
+          111138,
+          88553.5
+        ]
+      ]
+    }
+  },
+  {
+    "mode": 5,
+    "round": 1,
+    "speed": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.65746,
+        "last": 7.29333,
+        "rate": 48.07211,
+        "seconds": 7.29352,
+        "chars": 1335,
+        "same": false
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.57988,
+        "last": 9.5986,
+        "rate": 35.37088,
+        "seconds": 9.59877,
+        "chars": 1687,
+        "same": false
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.62336,
+        "last": 8.7884,
+        "rate": 39.06903,
+        "seconds": 8.78853,
+        "chars": 1299,
+        "same": false
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.60097,
+        "last": 11.32468,
+        "rate": 29.74719,
+        "seconds": 11.32478,
+        "chars": 1413,
+        "same": false
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.66362,
+        "last": 11.26162,
+        "rate": 30.10003,
+        "seconds": 11.26177,
+        "chars": 1361,
+        "same": false
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.70325,
+        "last": 8.75808,
+        "rate": 39.60356,
+        "seconds": 8.75825,
+        "chars": 1238,
+        "same": false
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.65681,
+        "last": 10.97535,
+        "rate": 30.91522,
+        "seconds": 10.97553,
+        "chars": 1718,
+        "same": false
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.72036,
+        "last": 8.54424,
+        "rate": 40.77262,
+        "seconds": 8.54443,
+        "chars": 1389,
+        "same": false
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.62122,
+        "last": 10.28567,
+        "rate": 33.00756,
+        "seconds": 10.28583,
+        "chars": 1565,
+        "same": false
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.69002,
+        "last": 11.72657,
+        "rate": 28.90396,
+        "seconds": 11.72673,
+        "chars": 1247,
+        "same": false
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.69736,
+        "last": 11.80855,
+        "rate": 28.70979,
+        "seconds": 11.80873,
+        "chars": 1247,
+        "same": false
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.60702,
+        "last": 10.38899,
+        "rate": 32.61104,
+        "seconds": 10.38916,
+        "chars": 1565,
+        "same": false
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.70305,
+        "last": 8.61007,
+        "rate": 40.3439,
+        "seconds": 8.61022,
+        "chars": 1389,
+        "same": false
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.67352,
+        "last": 10.97277,
+        "rate": 30.97312,
+        "seconds": 10.97294,
+        "chars": 1718,
+        "same": false
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.70129,
+        "last": 8.8138,
+        "rate": 39.32198,
+        "seconds": 8.81396,
+        "chars": 1238,
+        "same": false
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.66528,
+        "last": 11.16509,
+        "rate": 30.38151,
+        "seconds": 11.16525,
+        "chars": 1361,
+        "same": false
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.60947,
+        "last": 11.46567,
+        "rate": 29.38415,
+        "seconds": 11.46581,
+        "chars": 1413,
+        "same": false
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.64856,
+        "last": 8.96515,
+        "rate": 38.35705,
+        "seconds": 8.9653,
+        "chars": 1299,
+        "same": false
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.58628,
+        "last": 9.7352,
+        "rate": 34.86751,
+        "seconds": 9.73535,
+        "chars": 1687,
+        "same": false
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.65566,
+        "last": 7.44275,
+        "rate": 47.00104,
+        "seconds": 7.4429,
+        "chars": 1335,
+        "same": false
+      }
+    ],
+    "warm": {
+      "speed": true
+    },
+    "timing": {
+      "tuned": 2899,
+      "steps": [
+        [
+          2,
+          982,
+          1414,
+          7910109,
+          44249153,
+          1979351,
+          54799.5
+        ],
+        [
+          3,
+          1021,
+          2078,
+          8291305,
+          53347921,
+          2304840,
+          62148
+        ],
+        [
+          4,
+          736,
+          2044,
+          5986325,
+          43019863,
+          1521857,
+          68107
+        ],
+        [
+          5,
+          78,
+          312,
+          666375,
+          5184533,
+          157823,
+          76447.5
+        ],
+        [
+          6,
+          72,
+          328,
+          563398,
+          5249697,
+          145756,
+          82822
+        ],
+        [
+          7,
+          10,
+          62,
+          79354,
+          804597,
+          19178,
+          90395.5
+        ],
+        [
+          8,
+          56,
+          154,
+          16621,
+          4877430,
+          132872,
+          90014
+        ]
+      ]
+    }
+  },
+  {
+    "mode": 2,
+    "round": 2,
+    "speed": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.66657,
+        "last": 7.02787,
+        "rate": 50.14702,
+        "seconds": 7.02804,
+        "chars": 1321,
+        "same": false
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.59771,
+        "last": 9.19515,
+        "rate": 37.10405,
+        "seconds": 9.19532,
+        "chars": 1690,
+        "same": false
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.6468,
+        "last": 8.52781,
+        "rate": 40.47709,
+        "seconds": 8.52796,
+        "chars": 1299,
+        "same": false
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.61154,
+        "last": 11.49464,
+        "rate": 29.31152,
+        "seconds": 11.4948,
+        "chars": 1401,
+        "same": false
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.65092,
+        "last": 11.71985,
+        "rate": 28.81939,
+        "seconds": 11.72004,
+        "chars": 1340,
+        "same": false
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.71079,
+        "last": 8.73708,
+        "rate": 39.7444,
+        "seconds": 8.73725,
+        "chars": 1162,
+        "same": false
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.61297,
+        "last": 11.19618,
+        "rate": 30.1421,
+        "seconds": 11.19635,
+        "chars": 1845,
+        "same": false
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.7106,
+        "last": 7.93048,
+        "rate": 44.18353,
+        "seconds": 7.93065,
+        "chars": 1436,
+        "same": true
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.6179,
+        "last": 10.923,
+        "rate": 30.95556,
+        "seconds": 10.92316,
+        "chars": 1568,
+        "same": false
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.69991,
+        "last": 12.43812,
+        "rate": 27.17619,
+        "seconds": 12.43833,
+        "chars": 1270,
+        "same": false
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.69527,
+        "last": 12.4077,
+        "rate": 27.23603,
+        "seconds": 12.40786,
+        "chars": 1270,
+        "same": false
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.61196,
+        "last": 10.82992,
+        "rate": 31.21954,
+        "seconds": 10.83007,
+        "chars": 1568,
+        "same": false
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.70875,
+        "last": 7.88231,
+        "rate": 44.46885,
+        "seconds": 7.88248,
+        "chars": 1436,
+        "same": true
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.60339,
+        "last": 11.23974,
+        "rate": 29.99149,
+        "seconds": 11.23991,
+        "chars": 1845,
+        "same": false
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.70007,
+        "last": 8.63397,
+        "rate": 40.2072,
+        "seconds": 8.63415,
+        "chars": 1162,
+        "same": false
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.66836,
+        "last": 11.73494,
+        "rate": 28.82553,
+        "seconds": 11.73513,
+        "chars": 1340,
+        "same": false
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.62756,
+        "last": 11.66387,
+        "rate": 28.90457,
+        "seconds": 11.66404,
+        "chars": 1401,
+        "same": false
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.64569,
+        "last": 8.64415,
+        "rate": 39.88269,
+        "seconds": 8.6443,
+        "chars": 1299,
+        "same": false
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.59477,
+        "last": 9.1414,
+        "rate": 37.32464,
+        "seconds": 9.14157,
+        "chars": 1690,
+        "same": false
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.66985,
+        "last": 7.14084,
+        "rate": 49.29695,
+        "seconds": 7.14103,
+        "chars": 1321,
+        "same": false
+      }
+    ],
+    "warm": {
+      "speed": true,
+      "quality": true,
+      "smoke": true
+    },
+    "quality": [
+      {
+        "task": "spot_01",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_02",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_03",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_04",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_05",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_06",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_07",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_08",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_09",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_10",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_11",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_12",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_13",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_14",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_15",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_16",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_17",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_18",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_19",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_20",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_21",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_22",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_23",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_24",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_01",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_02",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_03",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_04",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "think_spot_05",
+        "passed": false,
+        "same": false,
+        "tokens": 117,
+        "limit": 1024,
+        "finish": "stop"
+      },
+      {
+        "task": "think_spot_06",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_07",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_08",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_09",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_10",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_11",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_12",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "think_spot_13",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_14",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_15",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_16",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_17",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_18",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_19",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "think_spot_20",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_21",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_22",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_23",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_24",
+        "passed": true,
+        "same": true
+      }
+    ],
+    "smoke": [
+      {
+        "task": "calc",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "tool",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "caps",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "schema",
+        "passed": true,
+        "same": true
+      }
+    ],
+    "timing": {
+      "tuned": 2893,
+      "steps": [
+        [
+          2,
+          1084,
+          1472,
+          8896715,
+          49010832,
+          2290371,
+          55036
+        ],
+        [
+          3,
+          799,
+          1624,
+          6616714,
+          41748164,
+          1813946,
+          62206
+        ],
+        [
+          4,
+          774,
+          2134,
+          6338788,
+          45177922,
+          1693948,
+          68338.5
+        ],
+        [
+          5,
+          100,
+          358,
+          803452,
+          6627181,
+          209624,
+          76094
+        ],
+        [
+          6,
+          114,
+          506,
+          923296,
+          8385827,
+          259154,
+          82867
+        ],
+        [
+          7,
+          18,
+          106,
+          144404,
+          1439696,
+          38165,
+          89957
+        ],
+        [
+          8,
+          52,
+          194,
+          48794,
+          4499187,
+          129643,
+          89427
+        ]
+      ]
+    }
+  },
+  {
+    "mode": 0,
+    "round": 2,
+    "speed": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.66438,
+        "last": 7.39309,
+        "rate": 47.4088,
+        "seconds": 7.39327,
+        "chars": 1338,
+        "same": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.58371,
+        "last": 9.28658,
+        "rate": 36.65456,
+        "seconds": 9.28673,
+        "chars": 1641,
+        "same": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.63205,
+        "last": 8.37634,
+        "rate": 41.19162,
+        "seconds": 8.3765,
+        "chars": 1358,
+        "same": true
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.61258,
+        "last": 12.08591,
+        "rate": 27.80361,
+        "seconds": 12.08608,
+        "chars": 1476,
+        "same": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.65523,
+        "last": 11.63296,
+        "rate": 29.05883,
+        "seconds": 11.63314,
+        "chars": 1349,
+        "same": true
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.72716,
+        "last": 9.41243,
+        "rate": 36.72882,
+        "seconds": 9.41258,
+        "chars": 1309,
+        "same": true
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.66175,
+        "last": 10.70079,
+        "rate": 31.77596,
+        "seconds": 10.70098,
+        "chars": 1817,
+        "same": true
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.70984,
+        "last": 8.06702,
+        "rate": 43.35903,
+        "seconds": 8.06717,
+        "chars": 1436,
+        "same": true
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.62821,
+        "last": 10.55176,
+        "rate": 32.14574,
+        "seconds": 10.55197,
+        "chars": 1564,
+        "same": true
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.69423,
+        "last": 12.05295,
+        "rate": 28.08415,
+        "seconds": 12.05311,
+        "chars": 1237,
+        "same": true
+      },
+      {
+        "task": "ru_weather",
+        "tokens": 320,
+        "first": 0.71334,
+        "last": 12.0151,
+        "rate": 28.22571,
+        "seconds": 12.01526,
+        "chars": 1237,
+        "same": true
+      },
+      {
+        "task": "en_clock",
+        "tokens": 320,
+        "first": 0.63157,
+        "last": 10.48627,
+        "rate": 32.37033,
+        "seconds": 10.48645,
+        "chars": 1564,
+        "same": true
+      },
+      {
+        "task": "rust_csv",
+        "tokens": 320,
+        "first": 0.71727,
+        "last": 8.01064,
+        "rate": 43.73836,
+        "seconds": 8.01081,
+        "chars": 1436,
+        "same": true
+      },
+      {
+        "task": "en_city",
+        "tokens": 320,
+        "first": 0.67852,
+        "last": 10.76204,
+        "rate": 31.6358,
+        "seconds": 10.76222,
+        "chars": 1817,
+        "same": true
+      },
+      {
+        "task": "go_pool",
+        "tokens": 320,
+        "first": 0.71914,
+        "last": 9.39295,
+        "rate": 36.77736,
+        "seconds": 9.39312,
+        "chars": 1309,
+        "same": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "first": 0.66939,
+        "last": 11.77953,
+        "rate": 28.71252,
+        "seconds": 11.77972,
+        "chars": 1349,
+        "same": true
+      },
+      {
+        "task": "en_shop",
+        "tokens": 320,
+        "first": 0.61186,
+        "last": 12.15168,
+        "rate": 27.64342,
+        "seconds": 12.15185,
+        "chars": 1476,
+        "same": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "first": 0.64331,
+        "last": 8.43548,
+        "rate": 40.93853,
+        "seconds": 8.43565,
+        "chars": 1358,
+        "same": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "first": 0.60019,
+        "last": 9.387,
+        "rate": 36.30441,
+        "seconds": 9.38716,
+        "chars": 1641,
+        "same": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "first": 0.67673,
+        "last": 7.52329,
+        "rate": 46.59273,
+        "seconds": 7.52349,
+        "chars": 1338,
+        "same": true
+      }
+    ],
+    "warm": {
+      "speed": true,
+      "quality": true,
+      "smoke": true
+    },
+    "quality": [
+      {
+        "task": "spot_01",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_02",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_03",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_04",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_05",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_06",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_07",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_08",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_09",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_10",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_11",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_12",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_13",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_14",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_15",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_16",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_17",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_18",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_19",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "spot_20",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_21",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_22",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_23",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "spot_24",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_01",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_02",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_03",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_04",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "think_spot_05",
+        "passed": true,
+        "same": true,
+        "tokens": 710,
+        "limit": 1024,
+        "finish": "stop"
+      },
+      {
+        "task": "think_spot_06",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_07",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_08",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_09",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_10",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_11",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_12",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "think_spot_13",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_14",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_15",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_16",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_17",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_18",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_19",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "think_spot_20",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_21",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_22",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_23",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "think_spot_24",
+        "passed": true,
+        "same": true
+      }
+    ],
+    "smoke": [
+      {
+        "task": "calc",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "tool",
+        "passed": true,
+        "same": true
+      },
+      {
+        "task": "caps",
+        "passed": false,
+        "same": true
+      },
+      {
+        "task": "schema",
+        "passed": true,
+        "same": true
+      }
+    ],
+    "timing": {
+      "tuned": 2883,
+      "steps": [
+        [
+          2,
+          1122,
+          1546,
+          9120432,
+          50688115,
+          2328538,
+          55032.5
+        ],
+        [
+          3,
+          733,
+          1460,
+          5888252,
+          38218140,
+          1712562,
+          62137
+        ],
+        [
+          4,
+          568,
+          1482,
+          4630419,
+          33023366,
+          1263980,
+          67990
+        ],
+        [
+          5,
+          250,
+          854,
+          2051517,
+          16458287,
+          570065,
+          75953.5
+        ],
+        [
+          6,
+          130,
+          500,
+          1025262,
+          9374767,
+          310766,
+          82386
+        ],
+        [
+          7,
+          46,
+          200,
+          366697,
+          3623224,
+          120898,
+          89319
+        ],
+        [
+          8,
+          76,
+          346,
+          313046,
+          6604406,
+          194524,
+          92605
+        ]
+      ]
+    }
+  }
+]
