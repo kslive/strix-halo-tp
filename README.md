@@ -81,6 +81,10 @@ The first link opens a model recipe. The middle column jumps to the implementati
 
 [397B DFlash graph reuse](experiments/dflash-graphs/) · We cut graph rebuilds from **773 to 95** across the same 1,251 decisions. The default fixed-length draft retains a higher median.
 
+[397B dense kernels](experiments/q8-0/) · Unrolling two tiles cut time by 6.50% on a hot buffer. In a rotating bank of weights, that lead shrank to 0.60%.
+
+[Qwen4 prefetch](experiments/gufo-prefetch/) · Six side-stream variants matched the control on 234 requests. The best pooled result was only 0.10% above the original.
+
 [397B Vulkan experiments](experiments/iq3-s/) · Seven IQ3_S kernel variations passed the bitwise checks. The timing runs explain why the reference kernel stayed in use.
 
 ## How the two systems cooperate
@@ -150,6 +154,8 @@ python3 tools/test_tools.py
 python3 models/minimax-m31-flash/report.py
 python3 experiments/gufo-width/report.py
 python3 experiments/iq3-s/report.py
+python3 experiments/q8-0/report.py
+python3 experiments/gufo-prefetch/report.py
 python3 experiments/dflash-graphs/report.py
 python3 models/qwen4-35b-a3b/rebuild.py
 ```

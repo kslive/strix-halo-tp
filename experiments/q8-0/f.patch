@@ -1,0 +1,48 @@
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp
+@@ -121,6 +121,36 @@
+         num_iters++;
+     }
+ 
++#if defined(DATA_A_Q8_0)
++    // Each lane consumes the same eight values, with one weight load per row.
++    const uint q = 2 * (tid & 3u);
++    const uint delta = gl_WorkGroupSize.x / 4;
++    uint blk = tid / 4;
++    while (num_iters > 0) {
++        uint ai = a_offset + first_row*(p.ncols/32) + blk;
++        a_tile tile[NUM_ROWS];
++        [[unroll]] for (uint row=0; row<num_rows; ++row) {
++            tile[row] = load_a_tile(ai, q / 2);
++            ai += p.ncols/32;
++        }
++        [[unroll]] for (uint j=0; j<NUM_COLS; ++j) {
++            const uint bi = b_offset + (j*p.batch_stride_b)/32 + blk;
++            const uint off = bi & 3u;
++            const uint base = off*8 + q;
++            const uint bpack = bi / 4;
++            const int v0 = data_b[bpack].qs[base];
++            const int v1 = data_b[bpack].qs[base+1];
++            const float scale = float(data_b[bpack].ds[off].x);
++            [[unroll]] for (uint row=0; row<num_rows; ++row) {
++                int d0 = dotPacked4x8EXT(tile[row].qs0,v0);
++                int d1 = dotPacked4x8EXT(tile[row].qs1,v1);
++                temp[j][row] += FLOAT_TYPE(float(d0+d1) * float(tile[row].dm) * scale);
++            }
++        }
++        blk += delta;
++        --num_iters;
++    }
++#else
+     const uint b_qs_idx = tid % (32 / K_PER_ITER);
+     uint col = tid * K_PER_ITER;
+     while (num_iters >= 4) {
+@@ -146,6 +176,7 @@
+         iter(temp, first_row, num_rows, col, b_qs_idx);
+     }
+ 
++#endif
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+ 

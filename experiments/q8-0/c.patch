@@ -1,0 +1,20 @@
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp
+@@ -123,6 +123,16 @@
+ 
+     const uint b_qs_idx = tid % (32 / K_PER_ITER);
+     uint col = tid * K_PER_ITER;
++#if defined(DATA_A_Q8_0)
++    // Keep the accumulation order and adjust the number of live weight tiles.
++    while (num_iters >= 8) {
++        [[unroll]] for (uint t = 0; t < 8; ++t) {
++            iter(temp, first_row, num_rows, col, b_qs_idx);
++            col += col_stride;
++        }
++        num_iters -= 8;
++    }
++#endif
+     while (num_iters >= 4) {
+         // Manually partially unroll the loop
+         [[unroll]] for (uint k = 0; k < 4; ++k) {

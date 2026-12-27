@@ -172,6 +172,28 @@ class TestRoles(unittest.TestCase):
             with self.assertRaises(ValueError):
                 launch.resolve(args)
 
+    def test_prefetch_is_opt_in_and_limited_to_rx4(self):
+        for role in ("rank0", "rank1"):
+            p = config("qwen4-35b-a3b", role)
+            expected = launch.resolve(p)
+            self.assertNotIn("STRIX_Q4_PREFETCH", expected[3])
+            for n in range(7):
+                p.experimental_prefetch = n
+                root, runtime, argv, env = launch.resolve(p)
+                self.assertEqual(env.pop("STRIX_Q4_PREFETCH"), str(n))
+                self.assertEqual((root, runtime, argv, env), expected)
+            for bad in (7, -1, "1", True):
+                p.experimental_prefetch = bad
+                with self.assertRaises(ValueError):
+                    launch.resolve(p)
+        for name in ("qwen4-35b-a3b-uncensored", "qwen38-flash-next-q2", "qwen4-35b-a3b"):
+            p = config(name, "rank0")
+            p.experimental_prefetch = 2
+            if name == "qwen4-35b-a3b":
+                p.experimental_width = 100
+            with self.assertRaises(ValueError):
+                launch.resolve(p)
+
     def test_experimental_width_is_opt_in(self):
         args = config("qwen4-35b-a3b", "rank0")
         self.assertNotIn("GUFO_MS_TP_TEST56", launch.resolve(args)[3])

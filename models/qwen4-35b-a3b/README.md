@@ -63,6 +63,8 @@ Keep the standard and Uncensored checkpoints in different directories. Their sha
 
 The [optional verifier experiment](../../experiments/gufo-width/) compares two alternative cost models with the same control on both Qwen4 variants. It includes the source patch, six initial runs and a second Uncensored comparison. The median advantage of policy 100 fell from 1.58% to 0.13% on repeat.
 
+The [prefetch experiment](../../experiments/gufo-prefetch/) isolates six changes to the side stream. A 2 MiB cap moved pooled speed from **125.32 to 125.45 tok/s** and won only nine of twenty comparisons. This sweep used a separately compiled test binary. The standard preset retains the original policy.
+
 ## Reproduce
 
 | Input | Source revision | Files |

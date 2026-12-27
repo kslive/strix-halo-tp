@@ -48,6 +48,8 @@ The target and the standalone DFlash draft are distinct files. The helper adds t
 
 The [IQ3_S microbenchmark](../../experiments/iq3-s/) includes seven optional patches, a bitwise output check and 532 timing rows. None was consistently faster than the reference. These kernels are separate from the published preset.
 
+The [Q8_0 dense projection experiment](../../experiments/q8-0/) tested six more shaders. A 6.50% reduction on one buffer fell to 0.60% when we rotated builds across seven trials with twelve buffers. Both benchmarks and 1,320 timing records are included. The reference build stays unchanged.
+
 ## Reproduce
 
 | Input | Source revision | Files |
