@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B Uncensored · UD-Q4_K_XL
 
-[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
+[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md) · [Long answers](../../experiments/gufo-cover/long/)
 
 **120.29 tok/s on two systems**　/　104.66 on one　/　**+14.94%**　/　1,048,576 context
 

@@ -20,6 +20,8 @@
 
 [Qwen4 35B · GPU work distribution](experiments/gufo-cover/) · Using 20 reader blocks instead of 40 raised pooled throughput by **1.48%** across two rounds (124.33 → 126.17 tok/s). In a [separate Q8 test](experiments/q8-rows/), grouping projection rows gained 0.69% and won 10 of 20 requests.
 
+[Qwen4 35B · up to 2,048 output tokens](experiments/gufo-cover/long/) · Mode 4 changed pooled throughput by **+0.80%** on A3B and **+1.99%** on Uncensored against the same RX4 control. All 40 paired answers matched. Only Uncensored improved in both orders.
+
 [Qwen4 prefetch](experiments/gufo-prefetch/) · Six side-stream variants matched the control on 234 requests. The best pooled result was only 0.10% above the original.
 
 ## GLM-5.3 Flash

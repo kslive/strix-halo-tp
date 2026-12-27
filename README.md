@@ -32,7 +32,7 @@ Each model links to its settings and raw timings. The source links open the engi
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | **32.91** | [Gufo](engines/gufo/engine.patch) |
 <!-- /models -->
 
-[Single vs pair](RESULTS.md) · [Eight models on the C++ API](experiments/serving/) · [397B and MiniMax archive](ARCHIVE.md)
+[Single vs pair](RESULTS.md) · [Eight models on the C++ API](experiments/serving/) · [Qwen4 long answers](experiments/gufo-cover/long/) · [397B and MiniMax archive](ARCHIVE.md)
 
 ## DeepSeek V4.1 Flash 1214
 

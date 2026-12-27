@@ -32,7 +32,7 @@
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | **32,91** | [Gufo](engines/gufo/engine.patch) |
 <!-- /models -->
 
-[Одна и две станции](RESULTS.md) · [8 моделей через API на C++](experiments/serving/README.ru.md) · [Архив 397B и MiniMax](ARCHIVE.md)
+[Одна и две станции](RESULTS.md) · [8 моделей через API на C++](experiments/serving/README.ru.md) · [Длинные ответы Qwen4](experiments/gufo-cover/long/README.ru.md) · [Архив 397B и MiniMax](ARCHIVE.md)
 
 ## DeepSeek V4.1 Flash 1214
 

@@ -9,16 +9,15 @@ int main(int argc,char** argv){return command([&]{
     Args a({argv+1,argv+argc},{"--model","--family","--port","--suite","--out","--budget"},{"--help","--plan"});
     if(a.has("--help")){
         std::cout<<"bench --model ID --family qwen|glm|muse|minimax|deepseek [--port PORT] "
-                   "[--suite speed|smoke|quality|budget|q397|q397-screen] [--budget N] (--out NEW.jsonl | --plan)\n";
+                   "[--suite speed|long-forward|long-reverse|smoke|quality|budget|q397|q397-screen] [--budget N] (--out NEW.jsonl | --plan)\n";
         return;
     }
     require(a.positional.empty()&&a.has("--out")!=a.has("--plan"),"choose --out or --plan");
     auto family=a.need("--family"),model=a.need("--model"),suite=a.get("--suite","speed");
     auto port=parse_port(a.get("--port",family=="deepseek"?"19561":"8080"));
-    auto budget=integer(a.get("--budget",suite=="speed"?"0":"128"),UINT32_MAX);
-    Suite config;auto tasks=config.tasks(family,suite,budget);
-    std::vector<Json> requests,rows;
-    for(auto& task:tasks)requests.push_back(config.spec(model,family,task,budget,suite.starts_with("q397")));
+    auto budget=integer(a.get("--budget",one_of(suite,{"speed","long-forward","long-reverse"})?"0":"128"),UINT32_MAX);
+    Suite config;auto requests=config.plan(model,family,suite,budget);
+    std::vector<Json> rows;
     if(a.has("--plan")){
         for(auto& spec:requests)std::cout<<spec.dump()<<'\n';
         require(std::cout.good(),"failed to write plan");return;
@@ -39,6 +38,7 @@ int main(int argc,char** argv){return command([&]{
         std::cout<<summary(view.first(20)).dump(2)<<'\n';group("controls",view.subspan(20,7));
         group("standard",view.subspan(27,24));group("thinking",view.subspan(51));
     }else if(suite=="speed"||suite=="q397-screen")std::cout<<summary(view).dump(2)<<'\n';
+    else if(suite.starts_with("long-"))std::cout<<long_summary(view).dump(2)<<'\n';
     else if(suite=="budget"){group("controls",view.first(3));group("strict",view.subspan(3));}
     else if(suite=="quality"){group("standard",view.first(24));group("thinking",view.subspan(24));}
     else group("standard",view);

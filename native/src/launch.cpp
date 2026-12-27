@@ -51,6 +51,11 @@ Launch::Launch(Words words,bool pair_format):
     auto p=json(inputs.dir/"preset.json");
     require(p.at("alias")==model&&p.at("processes").contains(role),"preset model or role mismatch");
     auto& process=p.at("processes").at(role);engine=str(p.at("engine"));
+    // The Uncensored preset normally uses Gufo. Its reader experiment uses the same RX4 binary as A3B.
+    if(model==uncensored&&args.has("--experimental-cover")){
+        require(engine=="gufo"&&one_of(args.need("--experimental-cover"),{"0","4"}),"untested Uncensored mode");
+        engine="gufo-rx4";
+    }
     argv=process.at("args").get<Words>();vars=process.at("env").get<Env>();
     Env map={{"root",data.string()},{"token",(data/"conf/tp.token").string()},{"rail",rail}};
     for(auto& [key,value]:inputs.paths)map[key]=value.string();
@@ -107,7 +112,8 @@ void Launch::overrides(){
     for(auto& item:modes){
         if(!args.has(item.option)&&!(pair&&model==q4&&item.option=="--policy"))continue;
         auto value=args.get(item.option,"0");
-        require(model==item.name&&engine==(model==glm?"laguna":"gufo-rx4")&&one_of(role,{"rank0","rank1"})&&
+        const bool reader=model==uncensored&&item.option=="--experimental-cover";
+        require((model==item.name||reader)&&engine==(model==glm?"laguna":"gufo-rx4")&&one_of(role,{"rank0","rank1"})&&
           std::find(item.allowed.begin(),item.allowed.end(),value)!=item.allowed.end(),"unsupported setting for "+item.option);
         vars[item.variable]=value;markers.push_back(item.variable);
         if(item.test_port){

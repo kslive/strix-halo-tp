@@ -26,6 +26,23 @@ Suite::Suite():prompts(json(root()/"bench/prompts.json")),checks(json(root()/"be
     Words expected;for(int i=1;i<=24;++i)expected.push_back(Text(i<10?"spot_0":"spot_")+std::to_string(i));
     require(keys(prompts.at("fixed")).size()==10&&keys(prompts.at("test")).size()==4&&keys(checks)==expected,"unexpected suite version");
 }
+std::vector<Json> Suite::plan(View model,View family,View suite,u32 budget)const{
+    const bool extended=one_of(suite,{"long-forward","long-reverse"});
+    require(!extended||(family=="qwen"&&!budget),"long responses use Qwen without a reasoning budget");
+    auto names=tasks(family,extended?View("speed"):suite,budget);
+    if(extended){
+        require(names.size()==21&&names.front()=="warm","invalid Qwen prompt order");
+        if(suite=="long-reverse")names.erase(names.begin()+1,names.begin()+11);
+        else names.resize(11);
+    }
+    std::vector<Json> requests;
+    for(const auto& task:names){
+        auto request=spec(model,family,task,budget,suite.starts_with("q397"));
+        if(extended&&task!="warm")request.at("body").at("max_tokens")=2048;
+        requests.push_back(std::move(request));
+    }
+    return requests;
+}
 Words Suite::tasks(View family,View suite,u32 budget)const{
     family_check(family);
     require(one_of(suite,{"q397","q397-screen","speed","budget","smoke","quality"}),"unknown suite");
@@ -111,6 +128,22 @@ Json Suite::row(const Stream& s,const Json& spec,double seconds)const{
     }
     if(auto valid=grade(task,s))result["valid"]=*valid;
     return result;
+}
+Json long_summary(std::span<const Json> rows){
+    require(rows.size()==10,"expected ten measured answers");
+    std::uint64_t total=0;double time=0;
+    std::vector<double> rates;
+    for(const auto& row:rows){
+        auto n=count(row.at("tokens"));
+        double first=real(row.at("first")),last=real(row.at("last"));
+        auto reason=str(row.at("finish"));
+        require(n>=2&&n<=2048&&count(row.at("limit"))==2048&&first>=0&&last>first&&
+                count(row.at("chars"))&&!count(row.at("reason_chars"))&&real(row.at("visible"))==first&&
+                (reason=="stop"||(n==2048&&reason=="length")),"incomplete long answer");
+        total+=n-1;time+=last-first;
+        rates.push_back((n-1)/(last-first));
+    }
+    return {{"count",rows.size()},{"median",median(rates)},{"tokens",total+rows.size()},{"pooled",total/time}};
 }
 Json summary(std::span<const Json> rows){
     require(!rows.empty(),"empty speed group");

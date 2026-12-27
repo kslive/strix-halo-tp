@@ -18,6 +18,7 @@ BIN=$PWD/native/build
 | [`serving`](src/serving.cpp) | Recompute the [post-deployment results](../experiments/serving/) for all eight models. Use `--ru` for the Russian tables. |
 | [`routes`](cli/routes.cpp) | Compare two endpoints on one resident engine or [check the saved measurements](#compare-two-routers). |
 | `pages` | Check both front pages, active and archived results, engine digests and speed charts. Use `--write` to rebuild from measured streams. |
+| [`readers`](src/readers.cpp) | Recompute the [Qwen4 long-answer comparison](../experiments/gufo-cover/long/). Use `--ru` for the Russian table. Run `bench --suite long-forward` and `bench --suite long-reverse` with Qwen to repeat each order. |
 | [`bench`](src/bench.cpp) | Run paired, smoke, budget or quality suites with the [fixed prompts](../bench/prompts.json) and [24 checks](../bench/fixed24.json). Use `--plan` to print the public request bodies without contacting a server. |
 | [`events`](events/) | Copy an SSE stream to stdout unchanged and record output and timing flags on stderr. |
 | `measure` | Time an OpenAI-compatible stream on loopback and validate token counts and optional answer checks. |

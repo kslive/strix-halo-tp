@@ -1,6 +1,6 @@
 # Qwen4 35B · how many blocks should wait for the other GPU?
 
-[Model](../../models/qwen4-35b-a3b/) · [Incremental HIP patch](cover.patch) · [Measurements](runs.json) · [Report](../../native/src/trials.cpp)
+[Model](../../models/qwen4-35b-a3b/) · [Incremental HIP patch](cover.patch) · [Long answers on both Qwen4 variants](long/) · [Measurements](runs.json) · [Report](../../native/src/trials.cpp)
 
 **Halving the reader blocks raised pooled throughput from 124.33 to 126.17 tok/s (+1.48%).** Mode 4 won 22 of 40 requests across two matched rounds. On the ten prompts, omitting one prompt at a time leaves a gain of +1.02% to +2.07%. Code moved from 177.53 to 182.25 tok/s and prose from 103.63 to 104.69. These are short, 320-token responses.
 
@@ -88,7 +88,7 @@ SRC_DIR="$PWD/work/gufo-cover" BUILD_DIR="$PWD/build/gufo-cover" bash tools/buil
 Set up the two ranks, files, authentication and private transport described in [RUN](../../docs/RUN.md). Choose the same mode on both ranks. Use mode 0 for the control. Restart both processes between modes. The experimental launcher sets `STRIX_TP_COVER` and uses port 19561. The measured runs used a private authenticated tunnel for setup.
 
 ~~~bash
-export MODEL=qwen4-35b-a3b MODE=6
+export MODEL=qwen4-35b-a3b MODE=4
 args=(--root "$ROOT" --rail "$RAIL" --build "$PWD/build/gufo-cover" --experimental-cover "$MODE")
 # A
 native/build/launch "$MODEL" rank0 "${args[@]}" --run
@@ -96,7 +96,7 @@ native/build/launch "$MODEL" rank0 "${args[@]}" --run
 native/build/launch "$MODEL" rank1 "${args[@]}" --run
 ~~~
 
-For a speed-only run keep just the speed suite. Run the final command on any machine to inspect the published series. The local test harness checked equality using visible output and tool call fields before discarding them. The public stream script saves only measurements and verdicts.
+For a speed-only run keep just the speed suite. Run the final command on any machine to inspect the published series. The local test harness checked equality using visible output and tool call fields before discarding them. The public C++ client saves measurements and verdicts.
 
 ~~~bash
 OUT=$(mktemp -d "$ROOT/gufo-cover-${MODE}.XXXXXX")

@@ -3,6 +3,7 @@
 #include "replay.hpp"
 #include "routes.hpp"
 #include "serving.hpp"
+#include "readers.hpp"
 namespace st::pages {
 Text region(Text doc,View tag,View body){
     auto open="<!-- "+Text(tag)+" -->",close="<!-- /"+Text(tag)+" -->";
@@ -107,6 +108,8 @@ void publish(bool edit){
     for(bool ru:{false,true}){
         auto check=serving::render(list,serving_data,ru);
         require(check.answers==150&&check.comparisons==70,"incomplete service run");
+        auto& longer=files.page(ru?"experiments/gufo-cover/long/README.ru.md":"experiments/gufo-cover/long/README.md");
+        longer=region(longer,"readers",reader_table(json(root()/"experiments/gufo-cover/long/runs.json"),ru));
         auto& current=files.page(ru?"experiments/serving/README.ru.md":"experiments/serving/README.md");
         current=region(region(current,"speeds",check.speeds),"split",check.split);
         current=region(current,"devices",serving::hardware(list,devices,ru));

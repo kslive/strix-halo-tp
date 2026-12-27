@@ -1,0 +1,990 @@
+{
+  "qwen4-35b-a3b": {
+    "forward-stock": [
+      {
+        "task": "py_cache",
+        "first": 0.12166412,
+        "last": 10.158096328,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_sky",
+        "first": 0.121576014,
+        "last": 8.664274328,
+        "tokens": 978,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ts_queue",
+        "first": 0.32595911,
+        "last": 10.108146491,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_shop",
+        "first": 0.124791804,
+        "last": 12.187143449,
+        "tokens": 1246,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ru_rail",
+        "first": 0.127566244,
+        "last": 11.491123052,
+        "tokens": 1048,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "go_pool",
+        "first": 0.122379526,
+        "last": 9.914640647,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_city",
+        "first": 0.121332236,
+        "last": 9.457286091,
+        "tokens": 938,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "rust_csv",
+        "first": 0.124761197,
+        "last": 9.59719283,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_clock",
+        "first": 0.127761011,
+        "last": 6.527578765,
+        "tokens": 759,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ru_weather",
+        "first": 0.131203436,
+        "last": 13.839511313,
+        "tokens": 1238,
+        "finish": "stop",
+        "equal": true
+      }
+    ],
+    "forward-0": [
+      {
+        "task": "py_cache",
+        "first": 0.114821819,
+        "last": 9.791261481,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_sky",
+        "first": 0.119471585,
+        "last": 8.729918201,
+        "tokens": 978,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ts_queue",
+        "first": 0.112919029,
+        "last": 9.454509758,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_shop",
+        "first": 0.120161294,
+        "last": 11.997481148,
+        "tokens": 1246,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ru_rail",
+        "first": 0.119433364,
+        "last": 11.291182404,
+        "tokens": 1048,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "go_pool",
+        "first": 0.121839741,
+        "last": 10.372573723,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_city",
+        "first": 0.120679859,
+        "last": 9.114403243,
+        "tokens": 938,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "rust_csv",
+        "first": 0.123771374,
+        "last": 10.188284219,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_clock",
+        "first": 0.123978814,
+        "last": 6.934047422,
+        "tokens": 759,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ru_weather",
+        "first": 0.128340941,
+        "last": 13.588061804,
+        "tokens": 1238,
+        "finish": "stop",
+        "equal": true
+      }
+    ],
+    "forward-4": [
+      {
+        "task": "py_cache",
+        "first": 0.116884148,
+        "last": 9.689151536,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_sky",
+        "first": 0.119050454,
+        "last": 8.192829605,
+        "tokens": 978,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ts_queue",
+        "first": 0.112938095,
+        "last": 9.081858789,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_shop",
+        "first": 0.120054873,
+        "last": 11.817102591,
+        "tokens": 1246,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ru_rail",
+        "first": 0.11836263,
+        "last": 11.387504791,
+        "tokens": 1048,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "go_pool",
+        "first": 0.12341277,
+        "last": 9.933813446,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_city",
+        "first": 0.119818999,
+        "last": 9.127087645,
+        "tokens": 938,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "rust_csv",
+        "first": 0.125134549,
+        "last": 9.847419358,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_clock",
+        "first": 0.126736964,
+        "last": 6.493441664,
+        "tokens": 759,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ru_weather",
+        "first": 0.130360471,
+        "last": 13.506774012,
+        "tokens": 1238,
+        "finish": "stop",
+        "equal": true
+      }
+    ],
+    "reverse-stock": [
+      {
+        "task": "ru_weather",
+        "first": 0.12454975,
+        "last": 13.22171729,
+        "tokens": 1238,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "en_clock",
+        "first": 0.116811652,
+        "last": 6.561640022,
+        "tokens": 759,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "rust_csv",
+        "first": 0.123733413,
+        "last": 9.828593041,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_city",
+        "first": 0.120785918,
+        "last": 9.103267824,
+        "tokens": 938,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "go_pool",
+        "first": 0.11592877,
+        "last": 10.527515567,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "ru_rail",
+        "first": 0.1295523,
+        "last": 11.074368603,
+        "tokens": 1048,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "en_shop",
+        "first": 0.117275975,
+        "last": 12.150437857,
+        "tokens": 1246,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ts_queue",
+        "first": 0.121487618,
+        "last": 9.50707228,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_sky",
+        "first": 0.127030466,
+        "last": 8.281423391,
+        "tokens": 978,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "py_cache",
+        "first": 0.118131695,
+        "last": 9.627177348,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      }
+    ],
+    "reverse-0": [
+      {
+        "task": "ru_weather",
+        "first": 0.127674347,
+        "last": 13.279427857,
+        "tokens": 1238,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "en_clock",
+        "first": 0.115498401,
+        "last": 6.513159057,
+        "tokens": 759,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "rust_csv",
+        "first": 0.118549381,
+        "last": 9.045674717,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_city",
+        "first": 0.121105209,
+        "last": 9.115980059,
+        "tokens": 938,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "go_pool",
+        "first": 0.116394567,
+        "last": 9.669971204,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "ru_rail",
+        "first": 0.122936504,
+        "last": 11.49174376,
+        "tokens": 1048,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "en_shop",
+        "first": 0.123192466,
+        "last": 11.953516088,
+        "tokens": 1246,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ts_queue",
+        "first": 0.123704128,
+        "last": 9.216043894,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_sky",
+        "first": 0.123744624,
+        "last": 8.496979375,
+        "tokens": 978,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "py_cache",
+        "first": 0.124720339,
+        "last": 9.518525757,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      }
+    ],
+    "reverse-4": [
+      {
+        "task": "ru_weather",
+        "first": 0.123439039,
+        "last": 13.390167335,
+        "tokens": 1238,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "en_clock",
+        "first": 0.116547806,
+        "last": 6.472651473,
+        "tokens": 759,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "rust_csv",
+        "first": 0.118508494,
+        "last": 9.159994662,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_city",
+        "first": 0.12047307,
+        "last": 9.341292769,
+        "tokens": 938,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "go_pool",
+        "first": 0.11607214,
+        "last": 10.121310324,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "ru_rail",
+        "first": 0.127888661,
+        "last": 11.125729126,
+        "tokens": 1048,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "en_shop",
+        "first": 0.119773594,
+        "last": 11.881016569,
+        "tokens": 1246,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ts_queue",
+        "first": 0.122970358,
+        "last": 9.675316299,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_sky",
+        "first": 0.12780869,
+        "last": 8.466465071,
+        "tokens": 978,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "py_cache",
+        "first": 0.119173415,
+        "last": 9.479511602,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      }
+    ]
+  },
+  "qwen4-35b-a3b-uncensored": {
+    "forward-stock": [
+      {
+        "task": "py_cache",
+        "first": 0.121037211,
+        "last": 10.296113633,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_sky",
+        "first": 0.120887349,
+        "last": 7.461481357,
+        "tokens": 876,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ts_queue",
+        "first": 0.117053767,
+        "last": 9.509505487,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_shop",
+        "first": 0.121296669,
+        "last": 9.219306882,
+        "tokens": 958,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ru_rail",
+        "first": 0.120331523,
+        "last": 11.514930078,
+        "tokens": 1085,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "go_pool",
+        "first": 0.1213663,
+        "last": 9.923674844,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_city",
+        "first": 0.122634937,
+        "last": 10.088243558,
+        "tokens": 1087,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "rust_csv",
+        "first": 0.12585251,
+        "last": 10.329362613,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_clock",
+        "first": 0.131043094,
+        "last": 7.119344933,
+        "tokens": 804,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ru_weather",
+        "first": 0.126938673,
+        "last": 14.346229546,
+        "tokens": 1282,
+        "finish": "stop",
+        "equal": true
+      }
+    ],
+    "forward-0": [
+      {
+        "task": "py_cache",
+        "first": 0.11899049,
+        "last": 10.227471689,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_sky",
+        "first": 0.117962679,
+        "last": 7.052281958,
+        "tokens": 876,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ts_queue",
+        "first": 0.114105111,
+        "last": 9.728891007,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_shop",
+        "first": 0.121183501,
+        "last": 9.027067017,
+        "tokens": 958,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ru_rail",
+        "first": 0.120161581,
+        "last": 11.1429456,
+        "tokens": 1085,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "go_pool",
+        "first": 0.123322561,
+        "last": 10.518630084,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_city",
+        "first": 0.119084297,
+        "last": 9.810838832,
+        "tokens": 1087,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "rust_csv",
+        "first": 0.124253289,
+        "last": 10.512849872,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_clock",
+        "first": 0.125794145,
+        "last": 7.10671947,
+        "tokens": 804,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ru_weather",
+        "first": 0.12792068,
+        "last": 13.874432807,
+        "tokens": 1282,
+        "finish": "stop",
+        "equal": true
+      }
+    ],
+    "forward-4": [
+      {
+        "task": "py_cache",
+        "first": 0.12080817,
+        "last": 9.895087844,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_sky",
+        "first": 0.122060235,
+        "last": 7.281247071,
+        "tokens": 876,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ts_queue",
+        "first": 0.114139023,
+        "last": 9.458383955,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_shop",
+        "first": 0.120142688,
+        "last": 8.904650798,
+        "tokens": 958,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ru_rail",
+        "first": 0.118058312,
+        "last": 11.181570059,
+        "tokens": 1085,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "go_pool",
+        "first": 0.122144631,
+        "last": 9.668157162,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_city",
+        "first": 0.119328917,
+        "last": 9.740038617,
+        "tokens": 1087,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "rust_csv",
+        "first": 0.12443947,
+        "last": 10.905942397,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_clock",
+        "first": 0.124775871,
+        "last": 7.012431647,
+        "tokens": 804,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ru_weather",
+        "first": 0.131108521,
+        "last": 13.682453326,
+        "tokens": 1282,
+        "finish": "stop",
+        "equal": true
+      }
+    ],
+    "reverse-stock": [
+      {
+        "task": "ru_weather",
+        "first": 0.127556015,
+        "last": 13.628536423,
+        "tokens": 1282,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "en_clock",
+        "first": 0.116442252,
+        "last": 7.22450725,
+        "tokens": 804,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "rust_csv",
+        "first": 0.118250169,
+        "last": 10.432763825,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_city",
+        "first": 0.122575497,
+        "last": 10.037989792,
+        "tokens": 1087,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "go_pool",
+        "first": 0.116375376,
+        "last": 9.769971679,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "ru_rail",
+        "first": 0.127890404,
+        "last": 11.358607822,
+        "tokens": 1085,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "en_shop",
+        "first": 0.119024454,
+        "last": 9.104365455,
+        "tokens": 958,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ts_queue",
+        "first": 0.119468739,
+        "last": 9.65831464,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_sky",
+        "first": 0.126523094,
+        "last": 7.25256948,
+        "tokens": 876,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "py_cache",
+        "first": 0.119893397,
+        "last": 9.608733133,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      }
+    ],
+    "reverse-0": [
+      {
+        "task": "ru_weather",
+        "first": 0.124660495,
+        "last": 13.711614392,
+        "tokens": 1282,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "en_clock",
+        "first": 0.115881077,
+        "last": 7.098135209,
+        "tokens": 804,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "rust_csv",
+        "first": 0.119262672,
+        "last": 10.984129254,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_city",
+        "first": 0.119035484,
+        "last": 9.746366424,
+        "tokens": 1087,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "go_pool",
+        "first": 0.115731978,
+        "last": 9.876356223,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "ru_rail",
+        "first": 0.127938254,
+        "last": 11.094158496,
+        "tokens": 1085,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "en_shop",
+        "first": 0.118801004,
+        "last": 9.111925562,
+        "tokens": 958,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ts_queue",
+        "first": 0.11902808,
+        "last": 9.268040481,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_sky",
+        "first": 0.128343455,
+        "last": 7.303254821,
+        "tokens": 876,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "py_cache",
+        "first": 0.120184163,
+        "last": 10.407916967,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      }
+    ],
+    "reverse-4": [
+      {
+        "task": "ru_weather",
+        "first": 0.123933388,
+        "last": 13.562077132,
+        "tokens": 1282,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "en_clock",
+        "first": 0.116762985,
+        "last": 6.983532194,
+        "tokens": 804,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "rust_csv",
+        "first": 0.118745229,
+        "last": 10.091690588,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_city",
+        "first": 0.120428462,
+        "last": 9.691841739,
+        "tokens": 1087,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "go_pool",
+        "first": 0.118455335,
+        "last": 9.45964079,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "ru_rail",
+        "first": 0.129504557,
+        "last": 11.020300953,
+        "tokens": 1085,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "en_shop",
+        "first": 0.119981432,
+        "last": 9.04096381,
+        "tokens": 958,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "ts_queue",
+        "first": 0.121036966,
+        "last": 8.863813434,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      },
+      {
+        "task": "en_sky",
+        "first": 0.126136407,
+        "last": 7.35719618,
+        "tokens": 876,
+        "finish": "stop",
+        "equal": true
+      },
+      {
+        "task": "py_cache",
+        "first": 0.117666623,
+        "last": 10.008548931,
+        "tokens": 2048,
+        "finish": "length",
+        "equal": true
+      }
+    ]
+  }
+}
