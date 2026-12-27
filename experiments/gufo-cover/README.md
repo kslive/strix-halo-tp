@@ -1,6 +1,6 @@
 # Qwen4 35B · how many blocks should wait for the other GPU?
 
-[Model](../../models/qwen4-35b-a3b/) · [Incremental HIP patch](cover.patch) · [Long answers on both Qwen4 variants](long/) · [Measurements](runs.json) · [Report](../../native/src/trials.cpp)
+[Model](../../models/qwen4-35b-a3b/) · [Incremental HIP patch](cover.patch) · [Long answers and 432 follow-up checks](long/) · [Measurements](runs.json) · [Report](../../native/src/trials.cpp)
 
 **Halving the reader blocks raised pooled throughput from 124.33 to 126.17 tok/s (+1.48%).** Mode 4 won 22 of 40 requests across two matched rounds. On the ten prompts, omitting one prompt at a time leaves a gain of +1.02% to +2.07%. Code moved from 177.53 to 182.25 tok/s and prose from 103.63 to 104.69. These are short, 320-token responses.
 

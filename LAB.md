@@ -24,6 +24,8 @@
 
 [Qwen4 prefetch](experiments/gufo-prefetch/) · Six side-stream variants matched the control on 234 requests. The best pooled result was only 0.10% above the original.
 
+[Short follow-up](experiments/gufo-cover/long/#short-answers-and-correctness) · All 288 comparisons matched stock. The 320-token result varied by less than 1% in both variants.
+
 ## GLM-5.3 Flash
 
 [GLM draft length](experiments/glm-prefix/) · Six policies, two control runs and 160 measured responses. The fastest Python request reached **52.50 tok/s**. The first-pass winner reached **34.48 vs 34.29 tok/s** over both rounds and lost one thinking check. We kept the original policy.

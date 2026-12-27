@@ -28,7 +28,20 @@ void scan(const fs::path& dir,std::set<fs::path>& docs){
 Text slug(View s){
     while(s.starts_with('#'))s.remove_prefix(1);
     Text value;
-    for(unsigned char c:trim(s)){
+    // GitHub also lowercases Cyrillic headings in the Russian guides.
+    s=trim(s);
+    for(size_t i=0;i<s.size();++i){
+        auto c=static_cast<unsigned char>(s[i]);
+        if(c==0xd0&&i+1<s.size()){
+            auto next=static_cast<unsigned char>(s[i+1]);
+            if(next==0x81||(next>=0x90&&next<=0xaf)){
+                const auto lower=next==0x81?0x451:0x430+(next-0x90);
+                value+=static_cast<char>(0xc0|(lower>>6));
+                value+=static_cast<char>(0x80|(lower&0x3f));
+                ++i;
+                continue;
+            }
+        }
         if(c==' ')value+='-';
         else if(c>='A'&&c<='Z')value+=c+32;
         else if((c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='-'||c=='_'||c>=128)value+=c;

@@ -114,6 +114,7 @@ void publish(bool edit){
         probe=region(probe,"transfers",exchange.table);
         files.image(probe,ru?"strix-rdma-ru":"strix-rdma",exchange.chart,Words{ru?"LAB.ru.md":"LAB.md"});
         auto& longer=files.page(ru?"experiments/gufo-cover/long/README.ru.md":"experiments/gufo-cover/long/README.md");
+        longer=region(longer,"controls",controls_table(json(root()/"experiments/gufo-cover/long/controls.json"),ru));
         longer=region(longer,"readers",reader_table(json(root()/"experiments/gufo-cover/long/runs.json"),ru));
         auto& current=files.page(ru?"experiments/serving/README.ru.md":"experiments/serving/README.md");
         current=region(region(current,"speeds",check.speeds),"split",check.split);

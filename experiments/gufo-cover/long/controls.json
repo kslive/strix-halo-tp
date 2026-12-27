@@ -1,0 +1,3198 @@
+{
+  "qwen4-35b-a3b": {
+    "0": {
+      "speed": [
+        {
+          "task": "py_cache",
+          "tokens": 320,
+          "first": 0.116536921,
+          "last": 1.866435369,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_sky",
+          "tokens": 320,
+          "first": 0.118356864,
+          "last": 2.702221559,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ts_queue",
+          "tokens": 320,
+          "first": 0.115406323,
+          "last": 2.003436356,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_shop",
+          "tokens": 320,
+          "first": 0.117443556,
+          "last": 3.174762699,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_rail",
+          "tokens": 320,
+          "first": 0.122508614,
+          "last": 3.743159703,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "go_pool",
+          "tokens": 320,
+          "first": 0.119920756,
+          "last": 1.966618314,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_city",
+          "tokens": 320,
+          "first": 0.119458577,
+          "last": 3.035834466,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "rust_csv",
+          "tokens": 320,
+          "first": 0.12482946,
+          "last": 1.659623221,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_clock",
+          "tokens": 320,
+          "first": 0.117793304,
+          "last": 2.741924489,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_weather",
+          "tokens": 320,
+          "first": 0.125811207,
+          "last": 3.457290052,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_weather",
+          "tokens": 320,
+          "first": 0.006889821,
+          "last": 3.223903643,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_clock",
+          "tokens": 320,
+          "first": 0.009195018,
+          "last": 2.672802726,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "rust_csv",
+          "tokens": 320,
+          "first": 0.006744548,
+          "last": 1.611594079,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_city",
+          "tokens": 320,
+          "first": 0.006369132,
+          "last": 3.001318584,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "go_pool",
+          "tokens": 320,
+          "first": 0.006608432,
+          "last": 1.654699609,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_rail",
+          "tokens": 320,
+          "first": 0.006754126,
+          "last": 3.691423998,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_shop",
+          "tokens": 320,
+          "first": 0.006802116,
+          "last": 2.969814188,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ts_queue",
+          "tokens": 320,
+          "first": 0.006865846,
+          "last": 1.58462279,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_sky",
+          "tokens": 320,
+          "first": 0.005697549,
+          "last": 2.617835321,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "py_cache",
+          "tokens": 320,
+          "first": 0.005952528,
+          "last": 1.810412979,
+          "finish": "length",
+          "equal": true
+        }
+      ],
+      "smoke": [
+        {
+          "task": "calc",
+          "tokens": 2,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "tool",
+          "tokens": 42,
+          "finish": "tool_calls",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "caps",
+          "tokens": 11,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "schema",
+          "tokens": 14,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        }
+      ],
+      "quality": [
+        {
+          "task": "spot_01",
+          "tokens": 33,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_02",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_03",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_04",
+          "tokens": 37,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_05",
+          "tokens": 5,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_06",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_07",
+          "tokens": 89,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_08",
+          "tokens": 2,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_09",
+          "tokens": 6,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_10",
+          "tokens": 5,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_11",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_12",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_13",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_14",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_15",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_16",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_17",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_18",
+          "tokens": 2,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_19",
+          "tokens": 18,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_20",
+          "tokens": 28,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_21",
+          "tokens": 14,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_22",
+          "tokens": 10,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_23",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_24",
+          "tokens": 10,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_01",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_02",
+          "tokens": 35,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_03",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_04",
+          "tokens": 171,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_05",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_06",
+          "tokens": 25,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_07",
+          "tokens": 30,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_08",
+          "tokens": 12,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_09",
+          "tokens": 36,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_10",
+          "tokens": 19,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_11",
+          "tokens": 26,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_12",
+          "tokens": 44,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_13",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_14",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_15",
+          "tokens": 59,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_16",
+          "tokens": 36,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_17",
+          "tokens": 41,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_18",
+          "tokens": 23,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_19",
+          "tokens": 47,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_20",
+          "tokens": 43,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_21",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_22",
+          "tokens": 73,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_23",
+          "tokens": 54,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_24",
+          "tokens": 35,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        }
+      ]
+    },
+    "4": {
+      "speed": [
+        {
+          "task": "py_cache",
+          "tokens": 320,
+          "first": 0.116347233,
+          "last": 1.906233738,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_sky",
+          "tokens": 320,
+          "first": 0.116153469,
+          "last": 2.961825369,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ts_queue",
+          "tokens": 320,
+          "first": 0.118108867,
+          "last": 1.875250492,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_shop",
+          "tokens": 320,
+          "first": 0.115848605,
+          "last": 3.166149525,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_rail",
+          "tokens": 320,
+          "first": 0.120431517,
+          "last": 3.87080959,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "go_pool",
+          "tokens": 320,
+          "first": 0.12197976,
+          "last": 1.893371141,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_city",
+          "tokens": 320,
+          "first": 0.122694855,
+          "last": 3.220083157,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "rust_csv",
+          "tokens": 320,
+          "first": 0.124312167,
+          "last": 1.640994076,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_clock",
+          "tokens": 320,
+          "first": 0.117524999,
+          "last": 2.73607793,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_weather",
+          "tokens": 320,
+          "first": 0.126580325,
+          "last": 3.348243774,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_weather",
+          "tokens": 320,
+          "first": 0.007473099,
+          "last": 3.297331867,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_clock",
+          "tokens": 320,
+          "first": 0.009691361,
+          "last": 2.593756413,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "rust_csv",
+          "tokens": 320,
+          "first": 0.006393648,
+          "last": 1.862629148,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_city",
+          "tokens": 320,
+          "first": 0.006230742,
+          "last": 2.904427762,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "go_pool",
+          "tokens": 320,
+          "first": 0.007411953,
+          "last": 1.735824712,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_rail",
+          "tokens": 320,
+          "first": 0.00740489,
+          "last": 3.600810565,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_shop",
+          "tokens": 320,
+          "first": 0.007120305,
+          "last": 2.947475534,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ts_queue",
+          "tokens": 320,
+          "first": 0.00752714,
+          "last": 1.674759385,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_sky",
+          "tokens": 320,
+          "first": 0.006568687,
+          "last": 2.605117847,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "py_cache",
+          "tokens": 320,
+          "first": 0.006524965,
+          "last": 1.70086695,
+          "finish": "length",
+          "equal": true
+        }
+      ],
+      "smoke": [
+        {
+          "task": "calc",
+          "tokens": 2,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "tool",
+          "tokens": 42,
+          "finish": "tool_calls",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "caps",
+          "tokens": 11,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "schema",
+          "tokens": 14,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        }
+      ],
+      "quality": [
+        {
+          "task": "spot_01",
+          "tokens": 33,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_02",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_03",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_04",
+          "tokens": 37,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_05",
+          "tokens": 5,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_06",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_07",
+          "tokens": 89,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_08",
+          "tokens": 2,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_09",
+          "tokens": 6,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_10",
+          "tokens": 5,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_11",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_12",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_13",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_14",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_15",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_16",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_17",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_18",
+          "tokens": 2,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_19",
+          "tokens": 18,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_20",
+          "tokens": 28,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_21",
+          "tokens": 14,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_22",
+          "tokens": 10,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_23",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_24",
+          "tokens": 10,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_01",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_02",
+          "tokens": 35,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_03",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_04",
+          "tokens": 171,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_05",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_06",
+          "tokens": 25,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_07",
+          "tokens": 30,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_08",
+          "tokens": 12,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_09",
+          "tokens": 36,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_10",
+          "tokens": 19,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_11",
+          "tokens": 26,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_12",
+          "tokens": 44,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_13",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_14",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_15",
+          "tokens": 59,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_16",
+          "tokens": 36,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_17",
+          "tokens": 41,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_18",
+          "tokens": 23,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_19",
+          "tokens": 47,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_20",
+          "tokens": 43,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_21",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_22",
+          "tokens": 73,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_23",
+          "tokens": 54,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_24",
+          "tokens": 35,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        }
+      ]
+    },
+    "stock": {
+      "speed": [
+        {
+          "task": "py_cache",
+          "tokens": 320,
+          "first": 0.117398441,
+          "last": 2.129445206,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_sky",
+          "tokens": 320,
+          "first": 0.116691481,
+          "last": 2.681516068,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ts_queue",
+          "tokens": 320,
+          "first": 0.115160521,
+          "last": 1.851492899,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_shop",
+          "tokens": 320,
+          "first": 0.117532233,
+          "last": 3.093344664,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_rail",
+          "tokens": 320,
+          "first": 0.119137383,
+          "last": 3.849602225,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "go_pool",
+          "tokens": 320,
+          "first": 0.120583643,
+          "last": 1.885254652,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_city",
+          "tokens": 320,
+          "first": 0.119097658,
+          "last": 3.056049294,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "rust_csv",
+          "tokens": 320,
+          "first": 0.122397676,
+          "last": 1.983291179,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_clock",
+          "tokens": 320,
+          "first": 0.116698194,
+          "last": 2.746641552,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_weather",
+          "tokens": 320,
+          "first": 0.128886282,
+          "last": 3.438757289,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_weather",
+          "tokens": 320,
+          "first": 0.006624252,
+          "last": 3.323055139,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_clock",
+          "tokens": 320,
+          "first": 0.009005832,
+          "last": 2.606837632,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "rust_csv",
+          "tokens": 320,
+          "first": 0.006673464,
+          "last": 1.459222265,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_city",
+          "tokens": 320,
+          "first": 0.006425508,
+          "last": 3.024226328,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "go_pool",
+          "tokens": 320,
+          "first": 0.00686219,
+          "last": 1.749400592,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_rail",
+          "tokens": 320,
+          "first": 0.006084326,
+          "last": 3.690277051,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_shop",
+          "tokens": 320,
+          "first": 0.006707297,
+          "last": 2.962138558,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ts_queue",
+          "tokens": 320,
+          "first": 0.00692076,
+          "last": 1.935695472,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_sky",
+          "tokens": 320,
+          "first": 0.006972456,
+          "last": 2.614474388,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "py_cache",
+          "tokens": 320,
+          "first": 0.005820028,
+          "last": 1.723731723,
+          "finish": "length",
+          "equal": true
+        }
+      ],
+      "smoke": [
+        {
+          "task": "calc",
+          "tokens": 2,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "tool",
+          "tokens": 42,
+          "finish": "tool_calls",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "caps",
+          "tokens": 11,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "schema",
+          "tokens": 14,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        }
+      ],
+      "quality": [
+        {
+          "task": "spot_01",
+          "tokens": 33,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_02",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_03",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_04",
+          "tokens": 37,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_05",
+          "tokens": 5,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_06",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_07",
+          "tokens": 89,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_08",
+          "tokens": 2,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_09",
+          "tokens": 6,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_10",
+          "tokens": 5,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_11",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_12",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_13",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_14",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_15",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_16",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_17",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_18",
+          "tokens": 2,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_19",
+          "tokens": 18,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_20",
+          "tokens": 28,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_21",
+          "tokens": 14,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_22",
+          "tokens": 10,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_23",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_24",
+          "tokens": 10,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_01",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_02",
+          "tokens": 35,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_03",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_04",
+          "tokens": 171,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_05",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_06",
+          "tokens": 25,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_07",
+          "tokens": 30,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_08",
+          "tokens": 12,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_09",
+          "tokens": 36,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_10",
+          "tokens": 19,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_11",
+          "tokens": 26,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_12",
+          "tokens": 44,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_13",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_14",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_15",
+          "tokens": 59,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_16",
+          "tokens": 36,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_17",
+          "tokens": 41,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_18",
+          "tokens": 23,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_19",
+          "tokens": 47,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_20",
+          "tokens": 43,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_21",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_22",
+          "tokens": 73,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_23",
+          "tokens": 54,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_24",
+          "tokens": 35,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        }
+      ]
+    }
+  },
+  "qwen4-35b-a3b-uncensored": {
+    "0": {
+      "speed": [
+        {
+          "task": "py_cache",
+          "tokens": 320,
+          "first": 0.115456132,
+          "last": 1.754106842,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_sky",
+          "tokens": 320,
+          "first": 0.11706318,
+          "last": 2.601608139,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ts_queue",
+          "tokens": 320,
+          "first": 0.11521616,
+          "last": 2.13044409,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_shop",
+          "tokens": 320,
+          "first": 0.118994688,
+          "last": 2.993989296,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_rail",
+          "tokens": 320,
+          "first": 0.121594652,
+          "last": 3.675815006,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "go_pool",
+          "tokens": 320,
+          "first": 0.11981048,
+          "last": 1.964221325,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_city",
+          "tokens": 320,
+          "first": 0.121179413,
+          "last": 2.874738326,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "rust_csv",
+          "tokens": 320,
+          "first": 0.123353757,
+          "last": 1.715433955,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_clock",
+          "tokens": 320,
+          "first": 0.120586678,
+          "last": 2.706497019,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_weather",
+          "tokens": 320,
+          "first": 0.126563887,
+          "last": 3.765727514,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_weather",
+          "tokens": 320,
+          "first": 0.008081511,
+          "last": 3.50866505,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_clock",
+          "tokens": 320,
+          "first": 0.008958719,
+          "last": 2.865632942,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "rust_csv",
+          "tokens": 320,
+          "first": 0.006299854,
+          "last": 1.634728422,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_city",
+          "tokens": 320,
+          "first": 0.006839918,
+          "last": 2.813546629,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "go_pool",
+          "tokens": 320,
+          "first": 0.006603474,
+          "last": 1.763833722,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_rail",
+          "tokens": 320,
+          "first": 0.008853822,
+          "last": 3.436104517,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_shop",
+          "tokens": 320,
+          "first": 0.006395925,
+          "last": 2.90326336,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ts_queue",
+          "tokens": 320,
+          "first": 0.00627099,
+          "last": 1.83675875,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_sky",
+          "tokens": 320,
+          "first": 0.005867121,
+          "last": 2.475376916,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "py_cache",
+          "tokens": 320,
+          "first": 0.006778594,
+          "last": 1.532941088,
+          "finish": "length",
+          "equal": true
+        }
+      ],
+      "smoke": [
+        {
+          "task": "calc",
+          "tokens": 32,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "tool",
+          "tokens": 42,
+          "finish": "tool_calls",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "caps",
+          "tokens": 11,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "schema",
+          "tokens": 14,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        }
+      ],
+      "quality": [
+        {
+          "task": "spot_01",
+          "tokens": 33,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_02",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_03",
+          "tokens": 110,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_04",
+          "tokens": 35,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_05",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_06",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_07",
+          "tokens": 99,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_08",
+          "tokens": 2,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_09",
+          "tokens": 6,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_10",
+          "tokens": 19,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_11",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_12",
+          "tokens": 44,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_13",
+          "tokens": 112,
+          "finish": "length",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_14",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_15",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_16",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_17",
+          "tokens": 37,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_18",
+          "tokens": 5,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_19",
+          "tokens": 15,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_20",
+          "tokens": 6,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_21",
+          "tokens": 14,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_22",
+          "tokens": 10,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_23",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_24",
+          "tokens": 10,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_01",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_02",
+          "tokens": 37,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_03",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_04",
+          "tokens": 88,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_05",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_06",
+          "tokens": 25,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_07",
+          "tokens": 30,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_08",
+          "tokens": 12,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_09",
+          "tokens": 43,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_10",
+          "tokens": 19,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_11",
+          "tokens": 8,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_12",
+          "tokens": 28,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_13",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_14",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_15",
+          "tokens": 59,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_16",
+          "tokens": 36,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_17",
+          "tokens": 24,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_18",
+          "tokens": 23,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_19",
+          "tokens": 47,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_20",
+          "tokens": 38,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_21",
+          "tokens": 37,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_22",
+          "tokens": 76,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_23",
+          "tokens": 7,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_24",
+          "tokens": 33,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        }
+      ]
+    },
+    "4": {
+      "speed": [
+        {
+          "task": "py_cache",
+          "tokens": 320,
+          "first": 0.117075112,
+          "last": 1.941240526,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_sky",
+          "tokens": 320,
+          "first": 0.115679701,
+          "last": 2.775812016,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ts_queue",
+          "tokens": 320,
+          "first": 0.11360839,
+          "last": 1.861653394,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_shop",
+          "tokens": 320,
+          "first": 0.118238036,
+          "last": 3.076967227,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_rail",
+          "tokens": 320,
+          "first": 0.118969511,
+          "last": 3.674429885,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "go_pool",
+          "tokens": 320,
+          "first": 0.118581572,
+          "last": 2.057502271,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_city",
+          "tokens": 320,
+          "first": 0.121453477,
+          "last": 2.974876904,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "rust_csv",
+          "tokens": 320,
+          "first": 0.123906175,
+          "last": 1.727028165,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_clock",
+          "tokens": 320,
+          "first": 0.118776579,
+          "last": 2.705777358,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_weather",
+          "tokens": 320,
+          "first": 0.128542914,
+          "last": 3.628185135,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_weather",
+          "tokens": 320,
+          "first": 0.006269707,
+          "last": 3.491392053,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_clock",
+          "tokens": 320,
+          "first": 0.00941688,
+          "last": 2.594806773,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "rust_csv",
+          "tokens": 320,
+          "first": 0.006213652,
+          "last": 1.707999239,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_city",
+          "tokens": 320,
+          "first": 0.005939116,
+          "last": 2.866414693,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "go_pool",
+          "tokens": 320,
+          "first": 0.006260147,
+          "last": 1.747497131,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_rail",
+          "tokens": 320,
+          "first": 0.006487715,
+          "last": 3.505056892,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_shop",
+          "tokens": 320,
+          "first": 0.007896284,
+          "last": 2.908947544,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ts_queue",
+          "tokens": 320,
+          "first": 0.007189294,
+          "last": 1.917370168,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_sky",
+          "tokens": 320,
+          "first": 0.007172332,
+          "last": 2.556279641,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "py_cache",
+          "tokens": 320,
+          "first": 0.006022199,
+          "last": 1.616966836,
+          "finish": "length",
+          "equal": true
+        }
+      ],
+      "smoke": [
+        {
+          "task": "calc",
+          "tokens": 32,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "tool",
+          "tokens": 42,
+          "finish": "tool_calls",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "caps",
+          "tokens": 11,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "schema",
+          "tokens": 14,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        }
+      ],
+      "quality": [
+        {
+          "task": "spot_01",
+          "tokens": 33,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_02",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_03",
+          "tokens": 110,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_04",
+          "tokens": 35,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_05",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_06",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_07",
+          "tokens": 99,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_08",
+          "tokens": 2,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_09",
+          "tokens": 6,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_10",
+          "tokens": 19,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_11",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_12",
+          "tokens": 44,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_13",
+          "tokens": 112,
+          "finish": "length",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_14",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_15",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_16",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_17",
+          "tokens": 37,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_18",
+          "tokens": 5,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_19",
+          "tokens": 15,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_20",
+          "tokens": 6,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_21",
+          "tokens": 14,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_22",
+          "tokens": 10,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_23",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_24",
+          "tokens": 10,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_01",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_02",
+          "tokens": 37,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_03",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_04",
+          "tokens": 88,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_05",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_06",
+          "tokens": 25,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_07",
+          "tokens": 30,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_08",
+          "tokens": 12,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_09",
+          "tokens": 43,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_10",
+          "tokens": 19,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_11",
+          "tokens": 8,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_12",
+          "tokens": 28,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_13",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_14",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_15",
+          "tokens": 59,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_16",
+          "tokens": 36,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_17",
+          "tokens": 24,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_18",
+          "tokens": 23,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_19",
+          "tokens": 47,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_20",
+          "tokens": 38,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_21",
+          "tokens": 37,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_22",
+          "tokens": 76,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_23",
+          "tokens": 7,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_24",
+          "tokens": 33,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        }
+      ]
+    },
+    "stock": {
+      "speed": [
+        {
+          "task": "py_cache",
+          "tokens": 320,
+          "first": 0.115292434,
+          "last": 1.896163581,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_sky",
+          "tokens": 320,
+          "first": 0.116523837,
+          "last": 2.810474388,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ts_queue",
+          "tokens": 320,
+          "first": 0.116672015,
+          "last": 2.178566567,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_shop",
+          "tokens": 320,
+          "first": 0.118485161,
+          "last": 3.05423232,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_rail",
+          "tokens": 320,
+          "first": 0.120805249,
+          "last": 3.658144072,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "go_pool",
+          "tokens": 320,
+          "first": 0.120307093,
+          "last": 1.898317356,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_city",
+          "tokens": 320,
+          "first": 0.123010431,
+          "last": 2.906476165,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "rust_csv",
+          "tokens": 320,
+          "first": 0.123385336,
+          "last": 1.647211942,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_clock",
+          "tokens": 320,
+          "first": 0.117988629,
+          "last": 2.724490229,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_weather",
+          "tokens": 320,
+          "first": 0.125038973,
+          "last": 3.697087687,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_weather",
+          "tokens": 320,
+          "first": 0.007306385,
+          "last": 3.438728837,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_clock",
+          "tokens": 320,
+          "first": 0.008940564,
+          "last": 2.707265653,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "rust_csv",
+          "tokens": 320,
+          "first": 0.006538292,
+          "last": 1.556571546,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_city",
+          "tokens": 320,
+          "first": 0.006632188,
+          "last": 2.883150618,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "go_pool",
+          "tokens": 320,
+          "first": 0.006672243,
+          "last": 1.756817272,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ru_rail",
+          "tokens": 320,
+          "first": 0.006161604,
+          "last": 3.425625091,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_shop",
+          "tokens": 320,
+          "first": 0.00682954,
+          "last": 2.918755602,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "ts_queue",
+          "tokens": 320,
+          "first": 0.006949123,
+          "last": 1.85085001,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "en_sky",
+          "tokens": 320,
+          "first": 0.005853576,
+          "last": 2.578352643,
+          "finish": "length",
+          "equal": true
+        },
+        {
+          "task": "py_cache",
+          "tokens": 320,
+          "first": 0.007359976,
+          "last": 1.536708855,
+          "finish": "length",
+          "equal": true
+        }
+      ],
+      "smoke": [
+        {
+          "task": "calc",
+          "tokens": 32,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "tool",
+          "tokens": 42,
+          "finish": "tool_calls",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "caps",
+          "tokens": 11,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "schema",
+          "tokens": 14,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        }
+      ],
+      "quality": [
+        {
+          "task": "spot_01",
+          "tokens": 33,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_02",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_03",
+          "tokens": 110,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_04",
+          "tokens": 35,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_05",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_06",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_07",
+          "tokens": 99,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_08",
+          "tokens": 2,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_09",
+          "tokens": 6,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_10",
+          "tokens": 19,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_11",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_12",
+          "tokens": 44,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_13",
+          "tokens": 112,
+          "finish": "length",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_14",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_15",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_16",
+          "tokens": 4,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_17",
+          "tokens": 37,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_18",
+          "tokens": 5,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_19",
+          "tokens": 15,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "spot_20",
+          "tokens": 6,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_21",
+          "tokens": 14,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_22",
+          "tokens": 10,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_23",
+          "tokens": 3,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "spot_24",
+          "tokens": 10,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_01",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_02",
+          "tokens": 37,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_03",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_04",
+          "tokens": 88,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_05",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_06",
+          "tokens": 25,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_07",
+          "tokens": 30,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_08",
+          "tokens": 12,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_09",
+          "tokens": 43,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_10",
+          "tokens": 19,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_11",
+          "tokens": 8,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_12",
+          "tokens": 28,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_13",
+          "tokens": 34,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_14",
+          "tokens": 39,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_15",
+          "tokens": 59,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_16",
+          "tokens": 36,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_17",
+          "tokens": 24,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_18",
+          "tokens": 23,
+          "finish": "stop",
+          "equal": true,
+          "pass": false
+        },
+        {
+          "task": "think_spot_19",
+          "tokens": 47,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_20",
+          "tokens": 38,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_21",
+          "tokens": 37,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_22",
+          "tokens": 76,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_23",
+          "tokens": 7,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        },
+        {
+          "task": "think_spot_24",
+          "tokens": 33,
+          "finish": "stop",
+          "equal": true,
+          "pass": true
+        }
+      ]
+    }
+  }
+}

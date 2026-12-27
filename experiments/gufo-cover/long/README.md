@@ -26,6 +26,29 @@ Cutting the number of GPU blocks that read ahead from **40 to 20** helped Uncens
 - Wins and matching outputs compare 4 with 0 on the same request in the same pass. All 40 stock outputs also matched mode 0. The comparison ran locally before stripping text and digests. Equality measures repeatability. This test does not grade accuracy.
 - Leaving out one prompt and its reverse at a time gives +0.56% to +1.02% for A3B and +1.47% to +2.31% for Uncensored. The sample contains ten distinct prompts. A separate CPU build overlapped part of the run. Small differences warrant another pass.
 
+## Short answers and correctness
+
+**Keep the stock profile for mixed use.** A separate 320-token check gave mode 4 a 0.54% lead on A3B and a 0.43% loss on Uncensored against stock. Holding the engine build fixed, mode 4 trailed mode 0 by 0.69% and 0.78%, respectively.
+
+<!-- controls -->
+| Model | Build | tok/s | vs stock | Wins | Smoke | Direct | Thinking | Same |
+| :-- | :-- | --: | --: | --: | --: | --: | --: | --: |
+| A3B | Stock | 126.23 | — | — | 3/4 | 6/24 | 21/24 | — |
+| A3B | 0 | 127.79 | +1.24% | 9/20 | 3/4 | 6/24 | 21/24 | 72/72 |
+| A3B | 4 | 126.92 | +0.54% | 13/20 | 3/4 | 6/24 | 21/24 | 72/72 |
+| Uncensored | Stock | 127.97 | — | — | 3/4 | 8/24 | 22/24 | — |
+| Uncensored | 0 | 128.42 | +0.35% | 11/20 | 3/4 | 8/24 | 22/24 | 72/72 |
+| Uncensored | 4 | 127.42 | -0.43% | 9/20 | 3/4 | 8/24 | 22/24 | 72/72 |
+<!-- /controls -->
+
+[Control data](controls.json) · [C++ calculation](../../../native/src/controls.cpp) · [Strict grading rules](../../../native/src/bench.cpp)
+
+- Each build answered ten prompts in both directions and then ran four smoke checks and 24 tasks twice, with reasoning off and on. We excluded warm-ups. A3B ran 4, 0, stock. Uncensored ran stock, 0, 4.
+- The speed column divides 6,380 decode intervals by total decode time. Wins count faster requests against stock. All 288 comparisons matched stock on visible output, tool calls, output token count and stop reason. We kept only the comparison outcomes and numbers.
+- Matching a baseline can preserve errors. All builds failed the arithmetic smoke check and passed the other three, including tool use. Uncensored reached the 112-token limit on direct task 13 in all three builds. The [24 fixed prompts](../../../bench/fixed24.json) measure exact answers on this set.
+
+Run the same [benchmark](../../../native/cli/bench.cpp) as below with `--suite speed`, `--suite smoke` and `--suite quality` in sequence. Use a fresh output file for each. Run `native/build/readers --short` to print the table.
+
 ## Reproduce one pass
 
 Build [the reader experiment](../) on both hosts and follow [the private link setup](../../../docs/RUN.md). Choose the same model and mode on each host. For regular A3B use `qwen4-35b-a3b`. Start rank 0 on A and rank 1 on B from separate terminals.
