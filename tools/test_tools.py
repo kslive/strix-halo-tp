@@ -105,6 +105,21 @@ class TestRoles(unittest.TestCase):
                 _, _, argv, _ = launch.resolve(config(model, role))
                 self.assertEqual(Path(argv[0]).parent.name, "gufo-rx4" if rx4 else "gufo")
 
+    def test_dflash_experiment(self):
+        args = config("qwen35-397b-a17b", "http")
+        for mode, count in [(None, "3"), ("shared", "6"), ("per-width", "6")]:
+            args.experimental_graphs = mode
+            _, _, argv, env = launch.resolve(args)
+            self.assertEqual(argv[argv.index("--spec-draft-n-max") + 1], count)
+            self.assertEqual("GGML_MS_WIDTH167" in env, mode == "per-width")
+            self.assertEqual("GGML_MS_DYN166" in env, mode is not None)
+        for model, role in (("qwen35-397b-a17b", "rpc1"), ("minimax-m31-flash", "http"),
+                            ("qwen4-35b-a3b", "rank0")):
+            args = config(model, role)
+            args.experimental_graphs = "per-width"
+            with self.assertRaises(ValueError):
+                launch.resolve(args)
+
     def test_experimental_width_is_opt_in(self):
         args = config("qwen4-35b-a3b", "rank0")
         self.assertNotIn("GUFO_MS_TP_TEST56", launch.resolve(args)[3])

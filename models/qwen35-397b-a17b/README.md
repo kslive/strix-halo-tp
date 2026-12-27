@@ -14,6 +14,10 @@ Both builds used a 262,144-token context and a three-token DFlash draft on the p
 
 The fastest prompt was **Rust · CSV parser** at 32.61 tok/s. The slowest was **RU · weather** at 17.60 tok/s.
 
+## Experimental graph reuse
+
+[Six verification widths on the same pair](../../experiments/dflash-graphs/) · A scheduler per width reduced graph rebuilds from 773 to 95 in 1,251 steps. The new policy reached 23.65 tok/s against 16.63 with shared state. The original fixed-width preset above had a higher median.
+
 ## What changed
 
 ### Local expert reads and a cached Vulkan reduction path

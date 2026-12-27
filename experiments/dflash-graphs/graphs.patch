@@ -1,0 +1,192 @@
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -676,34 +676,46 @@
+ }
+ 
+ // Opt-in for one non-shared two-rank Qwen3.5 context in the benchmark process.
+-// Keep the original scheduler for prompt processing. Only the long candidate
+-// batch has a second scheduler, with its own inputs and compute allocations.
++// Reserve bank zero for prefill, with lazy per-width schedulers for up to six
++// draft tokens plus the current token. The single active bank lives in the context.
+ extern "C" void ggml_ms126_set(unsigned);
+ namespace {
+ struct State126 {
+     llama_context * owner=nullptr;
+     unsigned current=0;
+     uint64_t flips=0;
+-    ggml_backend_sched_ptr sched;
+-    std::array<llm_graph_result_ptr,2> arenas;
+-    llm_graph_result * active=nullptr;
+-    void flip(ggml_backend_sched_ptr & other, std::array<llm_graph_result_ptr,2> & graphs,llm_graph_result *& last){
+-        GGML_ASSERT(sched && other && owner);
++    struct Slot {
++        ggml_backend_sched_ptr sched;
++        std::array<llm_graph_result_ptr,2> arenas;
++        llm_graph_result * active=nullptr;
++        void exchange(ggml_backend_sched_ptr & other, std::array<llm_graph_result_ptr,2> & graphs,llm_graph_result *& last){
++            sched.swap(other);arenas.swap(graphs);std::swap(active,last);
++        }
++    } slots[7];
++    void flip(unsigned target,ggml_backend_sched_ptr & other, std::array<llm_graph_result_ptr,2> & graphs,llm_graph_result *& last){
++        GGML_ASSERT(owner && other && target<7 && target!=current);
++        GGML_ASSERT(slots[target].sched && !slots[current].sched);
+         ggml_backend_sched_synchronize(other.get());
+-        ggml_backend_sched_synchronize(sched.get());
+-        sched.swap(other);arenas.swap(graphs);std::swap(active,last);
+-        current^=1;ggml_ms126_set(current);
++        ggml_backend_sched_synchronize(slots[target].sched.get());
++        slots[current].exchange(other,graphs,last);
++        slots[target].exchange(other,graphs,last);
++        current=target;ggml_ms126_set(current);
+         ++flips;
+     }
+     void close_if(llama_context * own,ggml_backend_sched_ptr & other,std::array<llm_graph_result_ptr,2> & graphs,llm_graph_result *& last){
+         if(!owner || owner!=own)return;
+-        if(current)flip(other,graphs,last);
+-        ggml_backend_sched_synchronize(sched.get());
+-        ggml_ms126_set(1);
+-        sched.reset();for(auto &a:arenas)a.reset();
++        if(current)flip(0,other,graphs,last);
++        for(unsigned j=1;j<7;++j) {
++            auto & s=slots[j];
++            if(!s.sched)continue;
++            ggml_ms126_set(j);
++            ggml_backend_sched_synchronize(s.sched.get());
++            s.sched.reset();for(auto &a:s.arenas)a.reset();
++            s.active=nullptr;
++        }
+         ggml_ms126_set(0);
+-        std::fprintf(stderr,"MS126 close %llu\n",(unsigned long long)flips);
+-        active=nullptr;flips=0;owner=nullptr;
++        std::fprintf(stderr,"MS167 close %llu\n",(unsigned long long)flips);
++        flips=0;owner=nullptr;
+     }
+ };
+ static State126 ms126;
+@@ -2126,7 +2138,10 @@
+     if (std::getenv("GGML_MS_BANK126") && model.arch==LLM_ARCH_QWEN35MOE &&
+         model.hparams.n_embd==4096 && model.hparams.n_layer()==60 && model.hparams.n_expert==512 &&
+         cparams.ctx_type==LLAMA_CONTEXT_TYPE_DEFAULT && !graph_reuse_disable) {
+-        const unsigned which = ubatch.n_tokens==7 && n_outputs==7 ? 1u : 0u;
++        const bool multiple=std::getenv("GGML_MS_WIDTH167")!=nullptr;
++        const unsigned nt=ubatch.n_tokens;
++        const unsigned which=multiple ? (nt>=2 && nt<=7 && unsigned(n_outputs)==nt ? nt-1 : 0u)
++                                      : (nt==7 && n_outputs==7 ? 1u : 0u);
+         if(!ms126.owner && which) {
+             unsigned meta_count=0;
+             for(auto *b:backend_ptrs)if(ggml_backend_dev_type(ggml_backend_get_device(b))==GGML_BACKEND_DEVICE_TYPE_META)++meta_count;
+@@ -2135,20 +2150,26 @@
+                 std::fprintf(stderr,"MS126 not eligible %d %d %zu %d %d %u %u %d %zu\n",int(ctx_parent!=nullptr),int(sched_child),
+                     ctx_children.size(),int(bool(sched)),int(sched_params_cur.parallel),cparams.n_seq_max,meta_count,int(bool(moe_cache)),sampling.samplers.size());
+             } else {
+-                const auto nodes=graph_max_nodes();
+-                for(auto &a:ms126.arenas)a=std::make_unique<llm_graph_result>(nodes);
+-                ms126.sched.reset(ggml_backend_sched_new(backend_ptrs.data(),backend_buft.data(),backend_ptrs.size(),
+-                       nodes,false,sched_params_cur.op_offload));
+-                GGML_ASSERT(ms126.sched);
+-                ggml_backend_sched_set_copy_callback(ms126.sched.get(),sched_copy_experts,this);
+-                ggml_backend_sched_set_realloc_callback(ms126.sched.get(),sched_graph_realloc,this);
+                 ms126.owner=this;
+-                std::fprintf(stderr,"MS126 ready %zu\n",size_t(nodes));
+             }
+         }
+         if(ms126.owner) {
+             GGML_ASSERT(ms126.owner==this && ctx_children.empty() && !sched_child && !moe_cache);
+-            if(which!=ms126.current)ms126.flip(sched,gf_res_prev,gf_res_prev_active);
++            if(which!=ms126.current){
++                auto & next=ms126.slots[which];
++                if(!next.sched){
++                    GGML_ASSERT(which>0 && which<7);
++                    const auto nodes=graph_max_nodes();
++                    for(auto & a:next.arenas)a=std::make_unique<llm_graph_result>(nodes);
++                    next.sched.reset(ggml_backend_sched_new(backend_ptrs.data(),backend_buft.data(),backend_ptrs.size(),
++                       nodes,false,sched_params_cur.op_offload));
++                    GGML_ASSERT(next.sched);
++                    ggml_backend_sched_set_copy_callback(next.sched.get(),sched_copy_experts,this);
++                    ggml_backend_sched_set_realloc_callback(next.sched.get(),sched_graph_realloc,this);
++                    std::fprintf(stderr,"MS167 ready %u %zu\n",which,size_t(nodes));
++                }
++                ms126.flip(which,sched,gf_res_prev,gf_res_prev_active);
++            }
+         }
+     }
+     auto * res = get_gf_res_prev();
+--- a/ggml/src/ggml-backend-meta.cpp
++++ b/ggml/src/ggml-backend-meta.cpp
+@@ -425,7 +425,7 @@
+ static unsigned ms126_select(){return ms126_bank.load(std::memory_order_relaxed);}
+ extern "C" { GGML_API void ggml_ms126_set(unsigned index);
+ GGML_API void ggml_ms126_set(unsigned index){
+-    GGML_ASSERT(index<2 && std::getenv("GGML_MS_BANK126"));
++    GGML_ASSERT(index<7 && std::getenv("GGML_MS_BANK126"));
+     ms126_bank.store(index,std::memory_order_relaxed);
+ } }
+ struct ggml_backend_meta_buffer_context {
+@@ -437,9 +437,9 @@
+     // Long-term: tie the lifetime of external views to the meta backend executing the graph instead,
+     //     currently not possible due to graph-external operations in the backend scheduler.
+     ggml_backend_meta_simple_tensor_container stc_static;
+-    ggml_backend_meta_simple_tensor_container stc_compute[4];
+-    int stc_compute_index[2]      = {0,2};
+-    int stc_compute_index_next[2] = {0,2};
++    ggml_backend_meta_simple_tensor_container stc_compute[14];
++    int stc_compute_index[7]      = {0,2,4,6,8,10,12};
++    int stc_compute_index_next[7] = {0,2,4,6,8,10,12};
+     std::vector<ggml_backend_buffer_ptr> bufs;
+ 
+     // FIXME
+@@ -465,7 +465,10 @@
+                 const auto & simple=stc_compute[n];
+                 GGML_ASSERT(simple.ctxs.size()==bufs.size() && !simple.ctxs.empty());
+                 ggml_init_params params{ggml_get_mem_size(simple.ctxs[0].get()),nullptr,true};
+-                stc_compute[n+2]=ggml_backend_meta_simple_tensor_container(params,int(bufs.size()));
++                const int last=std::getenv("GGML_MS_WIDTH167")?7:2;
++                for (int j=1; j<last; ++j) {
++                    stc_compute[n+2*j]=ggml_backend_meta_simple_tensor_container(params,int(bufs.size()));
++                }
+             }
+         }
+         const char * GGML_META_DEBUG = getenv("GGML_META_DEBUG");
+@@ -2059,22 +2062,29 @@
+         int max_nnodes=0;
+         size_t max_tmp_size=0, max_subgraphs=0, n_subgraphs=0;
+         uint64_t uid=0;
+-    } alt;
++        void exchange(ggml_backend_meta_context & dst) {
++            backend_configs.swap(dst.backend_configs);ctx.swap(dst.ctx);
++            cgraphs_aux.swap(dst.cgraphs_aux);nodes_aux.swap(dst.nodes_aux);
++            std::swap(max_nnodes,dst.max_nnodes);std::swap(max_tmp_size,dst.max_tmp_size);
++            std::swap(max_subgraphs,dst.max_subgraphs);std::swap(n_subgraphs,dst.n_subgraphs);
++            std::swap(uid,dst.uid);
++        }
++    } parked[7];
+     unsigned current=0;
+     void activate126(){
+         const unsigned bank=ms126_select();
+-        if (bank==current) return;
+-        if(alt.backend_configs.empty()){
+-            alt.backend_configs.reserve(backend_configs.size());
+-            for(auto & bc:backend_configs) alt.backend_configs.emplace_back(bc.backend,n_reduce_steps);
+-        }
+-        GGML_ASSERT(alt.backend_configs.size()==backend_configs.size());
+-        for(size_t j=0;j<backend_configs.size();++j) GGML_ASSERT(backend_configs[j].backend==alt.backend_configs[j].backend);
+-        backend_configs.swap(alt.backend_configs);ctx.swap(alt.ctx);
+-        cgraphs_aux.swap(alt.cgraphs_aux);nodes_aux.swap(alt.nodes_aux);
+-        std::swap(max_nnodes,alt.max_nnodes);std::swap(max_tmp_size,alt.max_tmp_size);
+-        std::swap(max_subgraphs,alt.max_subgraphs);std::swap(n_subgraphs,alt.n_subgraphs);
+-        std::swap(uid,alt.uid);current=bank;
++        if(bank==current)return;
++        GGML_ASSERT(bank<7 && current<7 && parked[current].backend_configs.empty());
++        auto & next=parked[bank];
++        if(next.backend_configs.empty()){
++            next.backend_configs.reserve(backend_configs.size());
++            for(auto & bc:backend_configs)next.backend_configs.emplace_back(bc.backend,n_reduce_steps);
++        }
++        GGML_ASSERT(next.backend_configs.size()==backend_configs.size());
++        for(size_t j=0;j<backend_configs.size();++j)GGML_ASSERT(backend_configs[j].backend==next.backend_configs[j].backend);
++        parked[current].exchange(*this);
++        next.exchange(*this);
++        current=bank;
+     }
+     ggml_backend_meta_context(ggml_backend_dev_t meta_dev, const char * params) {
+         const size_t n_devs = ggml_backend_meta_dev_n_devs(meta_dev);

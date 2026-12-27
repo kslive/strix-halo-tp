@@ -1,0 +1,66 @@
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1191,17 +1191,17 @@
+     }
+ 
+     // Only the explicit, single-sequence lab profile uses this policy.
+-    int ms_width=0, ms_req=0, ms_group=0, ms_yield=0, ms_full=0;
++    int ms_bins=0, ms_width=0, ms_req=0, ms_group=0, ms_yield=0, ms_full=0;
+     int64_t ms_start=0, ms_check=0;
+     int ms_conf[6]{},ms_margin[6]{}, ms_submitted=0;
+     void begin(llama_seq_id seq_id, const llama_tokens & prompt) override {
+-        const auto *v=std::getenv("GGML_MS_DYN81");
++        const auto *v=std::getenv("GGML_MS_DYN166");
+         ms_width=0;
+-        if (v && n_seq==1 && seq_id==0 && params.n_max==6 && params.n_min==0 && params.p_min==0.0f && std::string(v)=="two-six") {
+-            ms_width=6;
++        if (v && n_seq==1 && seq_id==0 && params.n_max==6 && params.n_min==0 && params.p_min==0.0f && (std::string(v)=="all" || std::string(v)=="three" || std::string(v)=="four")) {
++            ms_width=6; ms_bins=std::string(v)=="all" ? 6 : std::string(v)=="four" ? 4 : 3;
+             ms_group=ms_yield=ms_full=0;
+             ++ms_req;
+-            if(std::getenv("GGML_MS_TIME118"))std::fprintf(stderr,"MS81 start %d %d\n",ms_req,ms_width);
++            if(std::getenv("GGML_MS_TIME118"))std::fprintf(stderr,"MS166 start %d %d\n",ms_req,ms_width);
+         }
+         if (seq_id < 0 || seq_id >= (llama_seq_id) n_seq) {
+             return;
+@@ -1429,14 +1429,23 @@
+             // No state or choice in the target sampler is modified.
+             if (ms_width && seq_id==0) {
+                 if (result.size()==6 && n_block_tokens==7) {
+-                    double p=1.0, tail=0.0;
++                    // The prefix survival estimate is intentionally conservative.
++                    // Keep the entire prediction block whenever its scores are invalid.
++                    static constexpr double cost_us[7] = {0, 78100, 88700, 99000, 110700, 122400, 133600};
++                    double joint=1.0, tokens=1.0, best=0.0;
++                    size_t keep=6;
+                     bool ok=true;
+                     for (int j=0;j<6;++j) {
+                         if (ms_conf[j]<0 || ms_conf[j]>10000) {ok=false; break;}
+-                        p*=ms_conf[j]/10000.0;
+-                        if (j>=2) tail+=p;
++                        joint*=double(ms_conf[j])*0.0001;
++                        tokens+=joint*(0.45+0.55*joint);
++                        const auto n=size_t(j+1);
++                        if (ms_bins==3 && n!=1 && n!=3 && n!=6) continue;
++                        if (ms_bins==4 && n!=1 && n!=2 && n!=3 && n!=6) continue;
++                        const double rate=tokens / cost_us[n];
++                        if (rate>best) { best=rate; keep=n; }
+                     }
+-                    if (ok && tail<1.8) result.resize(2);
++                    if (ok) result.resize(keep);
+                 }
+                 ms_submitted=int(result.size());
+             }
+@@ -1450,10 +1459,10 @@
+     void accept(llama_seq_id seq, uint16_t accepted, bool is_other) override {
+         if (std::getenv("GGML_MS_TIME118") && ms_width && !is_other && seq==0 && ms_check>=ms_start) {
+             const int64_t now=ggml_time_us();
+-            std::fprintf(stderr,"MS81 step %d %d %d %u %lld %lld\n",
++            std::fprintf(stderr,"MS166 step %d %d %d %u %lld %lld\n",
+                  ms_req, ++ms_group, ms_submitted, (unsigned) accepted,
+                  (long long)(ms_check-ms_start), (long long)(now-ms_check));
+-            std::fprintf(stderr,"MS81 stats %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
++            std::fprintf(stderr,"MS166 stats %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
+                ms_req,ms_group,ms_conf[0],ms_conf[1],ms_conf[2],ms_conf[3],ms_conf[4],ms_conf[5],
+                ms_margin[0],ms_margin[1],ms_margin[2],ms_margin[3],ms_margin[4],ms_margin[5]);
+         }

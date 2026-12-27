@@ -36,6 +36,10 @@ How much faster is a second Strix Halo when both machines generate the **same re
 
 </details>
 
+### Does the published code reproduce the 35B result?
+
+[We rebuilt it and tested the pair with the public client.](models/qwen4-35b-a3b/#public-rebuild) Median **118.43 tok/s** against the initial 121.67. Pooled throughput was within **0.17%** and the same 48 checks passed or failed in both runs. The rebuild record includes all 75 numerical measurements.
+
 ### What changed on the 397B model?
 
 Two builds on the **same pair** went from **22.37 to 24.82 tok/s (+10.95%)**. All 20 timed responses improved. The output digests and lengths matched for all 76 requests. [See the per-prompt comparison, source changes and the seven remaining standard-mode misses](models/qwen35-397b-a17b/#same-hardware-two-builds).
@@ -64,6 +68,8 @@ The first link opens a model recipe. The middle column jumps to the implementati
 [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) has a pinned weight manifest. No speed claim yet.
 
 [Qwen4 verifier experiment](experiments/gufo-width/) · See why a faster median can still mean more time to generate all 6,400 tokens. Includes a separate source patch and six measured runs.
+
+[397B DFlash graph reuse](experiments/dflash-graphs/) · We cut graph rebuilds from **773 to 95** across the same 1,251 decisions. The default fixed-length draft retains a higher median.
 
 [397B Vulkan experiments](experiments/iq3-s/) · Seven IQ3_S kernel variations passed the bitwise checks. The timing runs explain why the reference kernel stayed in use.
 
@@ -132,6 +138,8 @@ python3 tools/test_tools.py
 python3 models/minimax-m31-flash/report.py
 python3 experiments/gufo-width/report.py
 python3 experiments/iq3-s/report.py
+python3 experiments/dflash-graphs/report.py
+python3 models/qwen4-35b-a3b/rebuild.py
 ```
 
 With a compatible server on loopback, send a sequential speed run. The client also supports `--suite smoke` and `--suite quality`. The output file must be new.

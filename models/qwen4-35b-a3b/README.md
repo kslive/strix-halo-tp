@@ -8,6 +8,26 @@
 
 The fastest prompt was **Rust · CSV parser** at 201.77 tok/s. The slowest was **RU · railways** at 85.10 tok/s. The largest relative improvement was on **EN · short story** (79.59 → 106.78 tok/s).
 
+## Public rebuild
+
+We built the RX4 binary from the pinned upstream tree and both diffs, then used the launcher and preset from the public checkout at `61dd294` on two stations. The coordinator ran the public benchmark client. Both nodes ran the same binary. This test used the existing authenticated tunnel on the private pair for control traffic. The payload went over RDMA. The SSH alternative in the launch guide was outside this test.
+
+| Matched set | First pair run | Public rebuild |
+| :-- | --: | --: |
+| 20 × 320 token median | **121.67 tok/s** | **118.43 tok/s** |
+| Pooled decode rate | 126.06 tok/s | 125.84 tok/s |
+| Median first token | 67 ms | 76 ms |
+| Strict answers, standard | 6/24 | 6/24 |
+| Strict answers, thinking | 21/24 | 21/24 |
+
+Every one of the 48 verdicts agreed. All 20 response character counts matched. The public client discards completions, so this check cannot establish byte-for-byte identity. Both runs passed the tool, JSON and key-sorting controls and missed the standard arithmetic control. All 20 speed samples reached the 320-token limit with visible content.
+
+[75 numerical request records](rebuild.json) · [Verification script](rebuild.py)
+
+```sh
+python3 models/qwen4-35b-a3b/rebuild.py
+```
+
 ## What changed
 
 ### Split draft head and a second draft for tool calls
