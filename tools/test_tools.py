@@ -97,6 +97,41 @@ class TestRoles(unittest.TestCase):
         _, _, _, env = launch.resolve(config("qwen4-35b-a3b-uncensored", "rank1"))
         self.assertNotIn("GUFO_MS_TP_TOOL42", env)
 
+    def test_minimax_graphs(self):
+        name = "minimax-m31-flash"
+        p = config(name, "http")
+        default = launch.resolve(p)
+        for k in (1, 2, 3, 4, 5, 6):
+            p.minimax_dspark_width = k
+            _, _, cmd, env = launch.resolve(p)
+            self.assertEqual(cmd[cmd.index("--spec-draft-n-max") + 1], str(k))
+            self.assertNotIn("--spec-draft-p-min", cmd)
+            if k == 2:
+                self.assertEqual(default, launch.resolve(p))
+        p.minimax_dspark_width = None
+        for mode in ("shared", "per-width"):
+            p.minimax_graphs = mode
+            _, _, cmd, env = launch.resolve(p)
+            self.assertEqual(cmd[cmd.index("--spec-draft-n-max") + 1], "4")
+            self.assertEqual(cmd[-2:], ["--spec-draft-p-min", "0.45"])
+            self.assertEqual(env["GGML_MS_TIME118"], "1")
+            for flag in ("GGML_MS_BANK126", "GGML_MS_WIDTH167"):
+                self.assertEqual(env.get(flag), "1" if mode == "per-width" else None)
+        for model, role, draft, n in [(name, "http", "target-only", None),
+                                      (name, "http", "dflash2", None),
+                                      (name, "http", None, 2),
+                                      (name, "rpc0", None, None),
+                                      ("qwen35-397b-a17b", "http", None, None)]:
+            p = config(model, role)
+            p.minimax_graphs, p.minimax_draft, p.minimax_dspark_width = "shared", draft, n
+            with self.assertRaises(ValueError):
+                launch.resolve(p)
+        for width in (0, True, 7, "2"):
+            p = config(name, "http")
+            p.minimax_dspark_width = width
+            with self.assertRaises(ValueError):
+                launch.resolve(p)
+
     def test_minimax_target_only(self):
         name = "minimax-m31-flash"
         p = config(name, "http")

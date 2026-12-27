@@ -1,0 +1,42 @@
+diff --git a/src/core/hip_pair_topk.hpp b/src/core/hip_pair_topk.hpp
+index 3839a9d4fec2d2114826eb148e792483e4f3f5e8..9b6193b6a0607814ac02383940352f97c2c5b545 100644
+--- a/src/core/hip_pair_topk.hpp
++++ b/src/core/hip_pair_topk.hpp
+@@ -33,7 +33,8 @@ __device__ __forceinline__ std::uint32_t float_to_order_key(float v) {
+ // One workgroup (256 threads) per active row: extracts the exact local top-K
+ // (logit desc, global token id asc) plus a non-finite flag over [0, valid_count).
+ // Exact 4-pass 8-bit MSB radix select in LDS (~2.1 KiB LDS, 0 scratch spills).
+-__global__ void pair_topk_radix_kernel(const float* __restrict__ logits, std::size_t stride,
++// Strix Halo TP: this header is compiled by several HIP translation units.
++static __global__ void pair_topk_radix_kernel(const float* __restrict__ logits, std::size_t stride,
+                                        std::uint32_t base, std::uint32_t valid_count,
+                                        const std::uint32_t* __restrict__ row_indices,
+                                        const std::uint32_t* __restrict__ row_ks,
+diff --git a/src/dist_communicator.cpp b/src/dist_communicator.cpp
+index 8f701d9e2f435c1210c4df292c14d894f3dc2f2a..b78ade6af61301a27bb67fa00a52a75be9321735 100644
+--- a/src/dist_communicator.cpp
++++ b/src/dist_communicator.cpp
+@@ -2388,7 +2388,8 @@ std::unique_ptr<Transport> tcp_listen(std::uint16_t port, std::chrono::milliseco
+     ::setsockopt(server, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
+     sockaddr_in address{};
+     address.sin_family = AF_INET;
+-    address.sin_addr.s_addr = htonl(INADDR_ANY);
++    // Strix Halo TP: terminate the authenticated tunnel locally.
++    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+     address.sin_port = htons(port);
+     if (::bind(server, reinterpret_cast<sockaddr*>(&address), sizeof(address)) != 0 || ::listen(server, 1) != 0) {
+         ::close(server);
+diff --git a/src/dist_rdma.cpp b/src/dist_rdma.cpp
+index 4cb92e854f2cb4f791cdab00d888ec8b7e8b4405..6d190182171cf07128f4cf49f8d09ea7f4aae6fc 100644
+--- a/src/dist_rdma.cpp
++++ b/src/dist_rdma.cpp
+@@ -2348,7 +2348,8 @@ std::unique_ptr<Transport> rdma_listen(std::uint16_t port, std::chrono::millisec
+     ::setsockopt(server, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(one));
+     sockaddr_in address{};
+     address.sin_family = AF_INET;
+-    address.sin_addr.s_addr = htonl(INADDR_ANY);
++    // Strix Halo TP: terminate the authenticated tunnel locally.
++    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+     address.sin_port = htons(port);
+     if (::bind(server, reinterpret_cast<sockaddr*>(&address), sizeof(address)) != 0 ||
+         ::listen(server, 1) != 0) {

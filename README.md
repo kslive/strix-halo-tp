@@ -75,6 +75,8 @@ The first link opens a model recipe. The middle column jumps to the implementati
 
 [MiniMax M3.1 Flash](models/minimax-m31-flash/#reasoning-budget) produced **16.82 tok/s** on 20 visible-only responses at zero reasoning budget. It missed all six code questions in a separate short test. A budget of 128 passed all six. [See the DSpark settings, source and trade-off](models/minimax-m31-flash/).
 
+[MiniMax verification graphs](experiments/minimax-graphs/) · Reusing graphs raised pooled speed by **23.16%** at the same confidence cutoff. A fixed proposal limit of two still won the test.
+
 [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) has a pinned weight manifest. No speed claim yet.
 
 [Qwen4 verifier experiment](experiments/gufo-width/) · See why a faster median can still mean more time to generate all 6,400 tokens. The [Uncensored repeat](experiments/gufo-width/#uncensored-repeat) shrank the apparent gain from 1.58% to **0.13%**. Eight runs and the patch are included.
@@ -134,6 +136,7 @@ python3 tools/prepare.py donnerkeule
 | [Laguna](engines/laguna/) | GLM-5.3 Flash sharding, custom link and batched quantized matrix operations |
 | [llama.cpp for Qwen](engines/llama-qwen/) | Vulkan, RPC communication, local expert loading and DFlash |
 | [llama.cpp for MiniMax](engines/llama-minimax/) | Experimental tensor split, key cache, query tiling and DSpark support |
+| [Strix HIP and Trellis](engines/strix/) | Separate EXL3 build for MiniMax, loopback transport setup and dual-node link measurements |
 | [Donnerkeule](engines/donnerkeule/) | Two direct USB4 links sharing a controller, with symmetric routes |
 
 The two llama.cpp patches target separate checkouts. The kernel patch is hardware-specific. Use isolated, trusted hosts and keep the HTTP and RPC endpoints private.
@@ -157,6 +160,7 @@ python3 experiments/iq3-s/report.py
 python3 experiments/q8-0/report.py
 python3 experiments/gufo-prefetch/report.py
 python3 experiments/dflash-graphs/report.py
+python3 experiments/minimax-graphs/report.py
 python3 models/qwen4-35b-a3b/rebuild.py
 ```
 
@@ -176,4 +180,4 @@ python3 bench/stream.py --model qwen4-35b-a3b --family qwen --port 8080 --out ru
 
 ## Licenses
 
-Original tools and documentation use [MIT](LICENSE). Upstream copyright and license texts are preserved in [LICENSES](LICENSES/). The separate Donnerkeule kernel patch is [GPL-2.0-only](LICENSES/driver/LICENSE). Model weights and runtime credentials are excluded. Check each model publisher’s terms before obtaining weights.
+The [Strix](LICENSES/strix/) and [Trellis](LICENSES/strix-trellis/) changes use Apache-2.0. Original tools and documentation use [MIT](LICENSE). Upstream copyright and license texts are preserved in [LICENSES](LICENSES/). The separate Donnerkeule kernel patch is [GPL-2.0-only](LICENSES/driver/LICENSE). Model weights and runtime credentials are excluded. Check each model publisher’s terms before obtaining weights.

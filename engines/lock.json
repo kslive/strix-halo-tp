@@ -48,5 +48,19 @@
     "patch": "engines/donnerkeule/engine.patch",
     "sha256": "dc20236a85852f261b3651704ec2cf255d3d86afc281a694cd319efffd0d22c2",
     "license": "GPL-2.0-only"
+  },
+  "strix": {
+    "upstream": "https://github.com/hyukudan/strix-halo-engine-lab.git",
+    "commit": "aeed68ca18aa906cbaa38cdaaacd51b7ad4a4d90",
+    "patch": "engines/strix/engine.patch",
+    "sha256": "8e955c1faeb906d58a65161b3f0ad90289be06f40582982599cce47e2d7bc1c4",
+    "license": "Apache-2.0"
+  },
+  "strix-trellis": {
+    "upstream": "https://github.com/hyukudan/strix-trellis.git",
+    "commit": "a34516bf91b9c66166bf6d3678d10fc68d6c122c",
+    "patch": "engines/strix-trellis/engine.patch",
+    "sha256": "7f84c53cc8031347fc49dde2fde6af4f8cc5f0f940c90393a1b33bbe92c8b0b1",
+    "license": "Apache-2.0"
   }
 }

@@ -14,6 +14,7 @@ The patches target Linux x86-64 on AMD Strix Halo. Use two matching source trees
 | GLM-5.3 Flash | `python3 tools/prepare.py gufo muse laguna` | Build Gufo first, then `bash tools/build.sh laguna` |
 | Qwen3.5 397B | `python3 tools/prepare.py llama-qwen` | `bash tools/build.sh llama-qwen` |
 | MiniMax M3.1 Flash | `python3 tools/prepare.py llama-minimax` | `bash tools/build.sh llama-minimax` |
+| [MiniMax EXL3 pilot](../engines/strix/) | `python3 tools/prepare.py strix strix-trellis` | `bash tools/build-strix.sh` |
 
 Run preparation once per tree. A nonempty destination stops the checkout. Use `--out` with the preparation tool and set `SRC_DIR` on the build command for an alternate location. Set `JOBS` for parallel compilation and `BUILD_DIR` for an alternate build root. Additional arguments after the engine go to CMake.
 

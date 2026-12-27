@@ -123,6 +123,23 @@ def resolve(args):
     if getattr(args, "minimax_draft", None) == "dflash2" and args.role == "http":
         argv[argv.index("--spec-type") + 1] = "draft-dflash2"
         argv[argv.index("--spec-draft-n-max") + 1] = "4"
+    drafts = getattr(args, "minimax_dspark_width", None)
+    policy = getattr(args, "minimax_graphs", None)
+    if drafts is not None or policy is not None:
+        if (args.role != "http" or args.model != "minimax-m31-flash" or
+                getattr(args, "minimax_draft", None) not in (None, "dspark")):
+            raise ValueError("use these options only on MiniMax HTTP with DSpark")
+        if drafts is not None and (type(drafts) is not int or drafts not in range(1, 7)):
+            raise ValueError("expected one to six proposals")
+        if policy is not None:
+            if drafts is not None or policy not in ("shared", "per-width"):
+                raise ValueError("the graph comparison fixes the maximum at 4")
+            drafts = 4
+            argv += ["--spec-draft-p-min", "0.45"]
+            env["GGML_MS_TIME118"] = "1"
+            if policy == "per-width":
+                env.update(GGML_MS_BANK126="1", GGML_MS_WIDTH167="1")
+        argv[argv.index("--spec-draft-n-max") + 1] = str(drafts)
     width = getattr(args, "experimental_width", None)
     if width is not None:
         if (args.role != "rank0" or args.model not in
@@ -172,6 +189,14 @@ def preflight(root, runtime, args, argv):
             with library.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
                 if image.find(marker) < 0:
                     raise ValueError("apply experiments/dflash-graphs patches before rebuilding " + name)
+    if getattr(args, "minimax_graphs", None) is not None:
+        import mmap
+        for name, marker in (("libllama.so.1", b"GGML_MS_WIDTH167"),
+                             ("libggml-base.so.1", b"ggml_ms126_set")):
+            library = Path(argv[0]).parent / name
+            with library.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
+                if image.find(marker) < 0:
+                    raise ValueError("apply experiments/minimax-graphs/graphs.patch before rebuilding " + name)
     if getattr(args, "experimental_prefetch", None) is not None:
         import mmap
         with Path(argv[0]).open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
@@ -224,6 +249,10 @@ def main():
     parser.add_argument("--sockets", type=Path, help="private GLM socket directory on this machine")
     parser.add_argument("--minimax-draft", choices=["dspark", "dflash2", "target-only"],
                         help="MiniMax HTTP process on A, use target-only to disable drafting (default DSpark)")
+    parser.add_argument("--minimax-dspark-width", choices=range(1, 7), type=int,
+                        help="MiniMax DSpark HTTP only, fixed proposal limit (default 2)")
+    parser.add_argument("--minimax-graphs", choices=["shared", "per-width"],
+                        help="MiniMax graph experiment on HTTP, fixed limit 4 and confidence cutoff 0.45")
     parser.add_argument("--experimental-prefetch", choices=range(7), type=int,
                         help="Qwen4 35B RX4 only, apply the prefetch patch and use the same setting on both ranks")
     parser.add_argument("--experimental-width", choices=[100, 180], type=int,

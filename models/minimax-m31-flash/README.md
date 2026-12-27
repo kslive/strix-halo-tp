@@ -48,6 +48,8 @@ python3 models/minimax-m31-flash/report.py
 
 [Inspect all 20 pairs and the APU readings](target.json) · [See the speed command below](#reasoning-budget)
 
+The [graph experiment](../../experiments/minimax-graphs/) reduced rebuilds from **1,153 to 114** for the same verification sequence. The two-proposal run still led on speed. A separate [Strix HIP build](../../engines/strix/) uses EXL3 and has its own transport checks. The numbers here come from the Vulkan pair.
+
 ## Which draft to use
 
 [![MiniMax decode rate for both drafters on each of twenty 320-token responses](../../assets/minimax-drafts.svg)](drafts.json)
