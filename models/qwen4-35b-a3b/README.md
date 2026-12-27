@@ -34,6 +34,10 @@ python3 models/qwen4-35b-a3b/rebuild.py
 
 The two ranks each work on a slice of the draft output head. For eligible greedy requests they share the selected candidates. The tool path can attach a second draft with the feature layout the engine expects.
 
+[![Both ranks run the draft, project different vocabulary rows, and merge candidates.](../../assets/dflash2-head.svg)](../../engines/gufo/engine.patch#L2370)
+
+With `GUFO_MS_TP_DRAFT_HEAD=replicate`, each rank [runs the draft body](../../engines/gufo/engine.patch#L2370) on its own. For a full 248,320-row vocabulary, each rank [scores 124,160 rows](../../engines/gufo/engine.patch#L2380). Rank 1 sends its shortlist and hidden states. Rank 0 [checks the states and merges the candidates](../../engines/gufo/engine.patch#L2511). The target model still verifies proposed tokens. Sampling and constrained requests [skip this path](../../engines/gufo/engine.patch#L3306).
+
 | Part of the engine | Implementation |
 | :-- | :-- |
 | [Four receive windows](../../engines/gufo/rx4.patch#L19) | This profile uses the RX4 transport on **both** ranks. It can post a receive one operation earlier after checking completion. Build `gufo-rx4` separately. |
@@ -57,7 +61,7 @@ Keep the standard and Uncensored checkpoints in different directories. Their sha
 
 **Near the context limit.** A separate input with 1,045,294 tokens produced 320 output tokens at 89.58 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
-The [optional verifier experiment](../../experiments/gufo-width/) compares two alternative cost models with the same control on both Qwen4 variants. It includes a separate source patch and six sets of measurements.
+The [optional verifier experiment](../../experiments/gufo-width/) compares two alternative cost models with the same control on both Qwen4 variants. It includes the source patch, six initial runs and a second Uncensored comparison. The median advantage of policy 100 fell from 1.58% to 0.13% on repeat.
 
 ## Reproduce
 

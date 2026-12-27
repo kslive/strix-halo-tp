@@ -14,6 +14,10 @@ The fastest prompt was **Rust · CSV parser** at 211.57 tok/s. The slowest was *
 
 The alternative checkpoint uses the same paired shortlist and verification cost policy as the standard 35B. It uses just the general DFlash2 draft. Its first shard and its score distribution differ from the standard checkpoint.
 
+[![Both ranks run the draft, project different vocabulary rows, and merge candidates.](../../assets/dflash2-head.svg)](../../engines/gufo/engine.patch#L2370)
+
+With `GUFO_MS_TP_DRAFT_HEAD=replicate`, each rank [runs the draft body](../../engines/gufo/engine.patch#L2370) on its own. For a full 248,320-row vocabulary, each rank [scores 124,160 rows](../../engines/gufo/engine.patch#L2380). Rank 1 sends its shortlist and hidden states. Rank 0 [checks the states and merges the candidates](../../engines/gufo/engine.patch#L2511). The target model still verifies proposed tokens. Sampling and constrained requests [skip this path](../../engines/gufo/engine.patch#L3306).
+
 | Part of the engine | Implementation |
 | :-- | :-- |
 | [Output head](../../engines/gufo/engine.patch#L3306) | `GUFO_MS_TP_DRAFT_HEAD=replicate` enables paired draft projection on eligible greedy requests. |
@@ -36,7 +40,7 @@ Use the Uncensored source listed here even though its filenames look exactly lik
 
 **Near the context limit.** A separate input with 1,045,294 tokens produced 320 output tokens at 84.55 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
-The [optional verifier experiment](../../experiments/gufo-width/) compares two alternative cost models with the same control on both Qwen4 variants. It includes a separate source patch and six sets of measurements.
+The [optional verifier experiment](../../experiments/gufo-width/) compares two alternative cost models with the same control on both Qwen4 variants. It includes the source patch, six initial runs and a second Uncensored comparison. The median advantage of policy 100 fell from 1.58% to 0.13% on repeat.
 
 ## Reproduce
 

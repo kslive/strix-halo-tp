@@ -20,7 +20,7 @@ For GGUF and safetensors, compare the SHA-256 digest. For small files with a `gi
 | [GLM-5.3 Flash](../models/glm53-flash/) | Both AJ-IQ2_XXS shards and DFlash2 Q4_K_M |
 | [Muse Glimmer](../models/muse-glimmer-15-30b/) | INT4 target directory and matching INT4 assistant directory |
 | [Qwen3.5 397B](../models/qwen35-397b-a17b/) | Five target shards plus a standalone draft with the output and embedding tensors copied from target shard 2 |
-| [MiniMax M3.1 Flash](../models/minimax-m31-flash/) | Five UD-IQ3_S shards and the DSpark Q8_0 draft |
+| [MiniMax M3.1 Flash](../models/minimax-m31-flash/) | Five UD-IQ3_S shards on A and B. DSpark Q8_0 or [DFlash2 BF16](../models/minimax-m31-flash/#which-draft-to-use) on A only |
 
 ## Pinned downloads
 
@@ -38,6 +38,10 @@ python3 tools/weights.py paths "$MODEL" "$ROOT"
 ```
 
 The verify command checks **source files**. The paths command shows what the engine will load after conversion. Three profiles use derivatives. Build these on each node, or copy your derived files through an authenticated channel to the same relative path on the other node and verify the checksums. The converters reject a pre-existing destination. Run Python with assertions enabled.
+
+### MiniMax on two hosts
+
+On **B** append `--minimax-draft target-only` to the plan and verify commands. On **A** use the default DSpark draft or pass `--minimax-draft dflash2` for the alternative. The [comparison](../models/minimax-m31-flash/#which-draft-to-use) includes the data, launch flag and both file hashes.
 
 ### Qwen4 tool draft
 

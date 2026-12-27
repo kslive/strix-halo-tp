@@ -100,7 +100,7 @@ def resolve(args):
         raise ValueError("choose a role from " + ", ".join(p["processes"]))
     role = p["processes"][args.role]
     runtime = p["engine"]
-    mapping = weights.paths(args.model, root)
+    mapping = weights.paths(args.model, root, getattr(args, "minimax_draft", None))
     mapping.update(root=root, token=root / "conf/tp.token", rail=device(args.rail))
     if runtime.startswith("llama-"):
         executable = "llama-server" if args.role == "http" else "ggml-rpc-server"
@@ -112,6 +112,9 @@ def resolve(args):
         binary = build / ("gufo" if runtime == "muse" else runtime) / "gufo"
     argv = [str(binary)] + [item.format_map(mapping) for item in role["args"]]
     env = {k: v.format_map(mapping) for k, v in role["env"].items()}
+    if getattr(args, "minimax_draft", None) == "dflash2" and args.role == "http":
+        argv[argv.index("--spec-type") + 1] = "draft-dflash2"
+        argv[argv.index("--spec-draft-n-max") + 1] = "4"
     width = getattr(args, "experimental_width", None)
     if width is not None:
         if (args.role != "rank0" or args.model not in
@@ -130,6 +133,12 @@ def resolve(args):
             env["GGML_MS_WIDTH167"] = "1"
     env["LD_LIBRARY_PATH"] = os.pathsep.join([str(binary.parent), str(build), str(args.rocm.expanduser().resolve() / "lib")])
     return root, runtime, argv, env
+
+
+def source_selection(args):
+    if args.model == "minimax-m31-flash" and args.role in ("rpc0", "rpc1"):
+        return "target-only"
+    return getattr(args, "minimax_draft", None)
 
 
 def preflight(root, runtime, args, argv):
@@ -153,10 +162,12 @@ def preflight(root, runtime, args, argv):
         with Path(argv[0]).open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
             if image.find(b"GUFO_MS_TP_TEST56") < 0:
                 raise ValueError("apply experiments/gufo-width/width.patch and rebuild first")
-    for _, path, item in weights.entries(args.model, root):
+    # Both RPC roles read only the five target shards. Only HTTP on A owns the drafter.
+    selection = source_selection(args)
+    for _, path, item in weights.entries(args.model, root, selection):
         if not path.is_file() or path.stat().st_size != item["size"]:
             raise ValueError(f"run weights.py verify on this node, missing or wrong size: {path.name}")
-    for path in weights.paths(args.model, root).values():
+    for path in weights.paths(args.model, root, selection).values():
         if not path.exists():
             raise ValueError(f"prepare the derived input first: {path.name}")
     if not (Path("/sys/class/infiniband") / args.rail).is_dir():
@@ -191,6 +202,8 @@ def main():
     parser.add_argument("--local", help="this host's link-local IPv6 address")
     parser.add_argument("--peer", help="other host's link-local IPv6 address")
     parser.add_argument("--sockets", type=Path, help="private GLM socket directory on this machine")
+    parser.add_argument("--minimax-draft", choices=["dspark", "dflash2"],
+                        help="MiniMax HTTP process on A, default DSpark")
     parser.add_argument("--experimental-width", choices=[100, 180], type=int,
                         help="Qwen4 rank 0 only, requires the optional width patch")
     parser.add_argument("--experimental-graphs", choices=["shared", "per-width"],

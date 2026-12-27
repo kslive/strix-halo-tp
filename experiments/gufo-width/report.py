@@ -1,4 +1,4 @@
-"""Recompute the six two-station Qwen4 comparisons."""
+"""Recompute the eight two-station Qwen4 comparisons."""
 import json
 from pathlib import Path
 import statistics
@@ -8,10 +8,15 @@ runs = json.loads((here / "runs.json").read_text())
 page = (here / "README.md").read_text()
 if not __debug__:
     raise RuntimeError("Run Python without -O to retain validation")
-for slug, variant in [("qwen4-35b-a3b", "Standard"), ("qwen4-35b-a3b-uncensored", "Uncensored")]:
+for slug, variant in [("qwen4-35b-a3b", "Standard"), ("qwen4-35b-a3b-uncensored", "Uncensored"),
+                      ("qwen4-35b-a3b-uncensored-repeat", "Repeat")]:
     order = [row["task"] for row in runs[slug]["wr"]["samples"]]
     assert len(order) == 20 and order == order[::-1] and len(set(order)) == 10
-    for name, label in [("wr", "Reference"), ("v100", "100"), ("v180", "180")]:
+    policies = [("wr", "Reference"), ("v100", "100")]
+    if variant != "Repeat":
+        policies.append(("v180", "180"))
+    assert set(runs[slug]) == {k for k, _ in policies}
+    for name, label in policies:
         trial = runs[slug][name]
         rows = trial["samples"]
         assert [row["task"] for row in rows] == order
@@ -28,3 +33,12 @@ for slug, variant in [("qwen4-35b-a3b", "Standard"), ("qwen4-35b-a3b-uncensored"
         if summary not in page:
             raise ValueError(f"Stale summary for {variant}, {label}")
         print(summary)
+
+rep = runs["qwen4-35b-a3b-uncensored-repeat"]
+ref, new = rep["wr"], rep["v100"]
+assert (ref['standard'],ref['thinking']) == (new['standard'],new['thinking'])
+wins = sum(b['rate']>a['rate'] for a,b in zip(ref['samples'],new['samples']))
+assert wins == 12
+for fn, expected in [(statistics.median, "0.13"),(statistics.harmonic_mean, "0.12")]:
+    a,b = [fn([r['rate'] for r in run['samples']]) for run in (ref,new)]
+    assert f"{100 * (b/a - 1):.2f}" == expected and expected + '%' in page

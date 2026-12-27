@@ -96,6 +96,8 @@ The launchers pass the connected descriptors to the patched engine. Start B with
 
 ## 2c. Qwen 397B and MiniMax
 
+For MiniMax, only the HTTP process on A loads the draft. Both RPC processes use the same target shards. The default uses DSpark with two proposals. To [repeat the comparison](../models/minimax-m31-flash/#which-draft-to-use), pass `--minimax-draft dflash2` to the HTTP command after preparing the alternative draft on A.
+
 Build the matching Vulkan variant on **both** stations. The RPC server on A is local only. B accepts mutually authenticated TLS from A over a single selected IPv6 link-local interface. Both machines need identical model files in their local data roots. The process starts in that root because the expert index uses relative paths.
 
 Use a separate short-lived key pair on each host. Run the following in a fresh private configuration directory, once per host. Retain the private key only on the machine that created it.

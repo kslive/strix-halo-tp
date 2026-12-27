@@ -71,6 +71,17 @@ def report(check=False):
                     f"stale quality data for {slug}")
         results.append((two["median"], result))
     require(results, "no measured profiles found")
+    pilot = ROOT / "models/minimax-m31-flash"
+    trial = json.loads((pilot / "drafts.json").read_text())["dspark"]
+    samples = trial["speed"]
+    require([r["task"] for r in samples] == FIXED + FIXED[::-1], "MiniMax speed order")
+    ds = summary([dict(r, limit=r["n"]) for r in samples])
+    result = (f"| [MiniMax M3.1 Flash · pilot](models/{pilot.name}/) | UD-IQ3_S | 1,000,000 | "
+              f"— | **{ds['median']:.2f}** | — | {round(ds['ttft']*1000):,} ms |")
+    if check:
+        require(page.count(result) == 1, "stale README for MiniMax")
+        require(f"{ds['median']:.2f}" in (ROOT / 'assets/throughput.svg').read_text(), "MiniMax graph")
+    results.append((ds["median"], result))
     if check:
         for name, engine in json.loads((ROOT / "engines/lock.json").read_text()).items():
             content = (ROOT / engine["patch"]).read_bytes()

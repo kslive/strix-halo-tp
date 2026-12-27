@@ -21,7 +21,18 @@ Each row uses the same ten 320-token prompts twice, in forward and reverse order
 | Uncensored | 100 | 121.12 | 125.93 | 8 | 22 |
 | Uncensored | 180 | 117.95 | 123.16 | 8 | 22 |
 
-On Standard, the higher median with 180 came at a cost in pooled throughput. On Uncensored, 100 gained 1.58% in median rate and 2.08% in pooled rate. Both gains need a repeat. The regular presets still select the reference verifier.
+On Standard, the higher median with 180 came at a cost in pooled throughput. On Uncensored, 100 gained 1.58% in median rate and 2.08% in pooled rate. The regular presets still select the reference verifier.
+
+## Uncensored repeat
+
+We ran policy 100 first, then the reference. The same 20 speed prompts and 48 separate grading checks ran in each trial.
+
+| Variant | Policy | Median tok/s | Pooled tok/s | Standard / 24 | Thinking / 24 |
+| :-- | :-- | --: | --: | --: | --: |
+| Repeat | Reference | 119.91 | 125.74 | 8 | 22 |
+| Repeat | 100 | 120.06 | 125.89 | 8 | 22 |
+
+Policy 100 was quicker on **12 of 20** responses. The median gain shrank to **0.13%** and the pooled gain to **0.12%**. All 48 pass/fail decisions matched. At this scale we cannot distinguish the gain from variation between runs.
 
 ## Reproduce
 

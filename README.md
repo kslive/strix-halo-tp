@@ -18,7 +18,7 @@ How much faster is a second Strix Halo when both machines generate the **same re
 
 ![Median single-stream speed on one and two machines, with each model’s measured gain.](assets/throughput.svg)
 
-**Four of six** profiles with matched single-station measurements gained at least 25%. The two Qwen4 variants each lost two standard exact-match checks on the pair. The 397B and Flash Next Q4 rows have no matched single-system result.
+**Four of six** profiles with matched single-station measurements gained at least 25%. The two Qwen4 variants each lost two standard exact-match checks on the pair. The 397B, Flash Next Q4 and MiniMax rows have no matched single-system result.
 
 <details>
 <summary><strong>Numbers and time to first token</strong></summary>
@@ -33,10 +33,17 @@ How much faster is a second Strix Halo when both machines generate the **same re
 | [GLM-5.3 Flash](models/glm53-flash/) | AJ-IQ2_XXS | 1M | 20.34 | **34.13** | +67.83% | 664 ms |
 | [Qwen3.8-27B](models/qwen38-27b/) | UD-Q4_K_XL | 256K | 26.14 | **32.91** | +25.89% | 327 ms |
 | [Qwen3.5-397B-A17B](models/qwen35-397b-a17b/) | UD-IQ4_XS | 256K | — | **24.82** | — | 833 ms |
+| [MiniMax M3.1 Flash · pilot](models/minimax-m31-flash/) | UD-IQ3_S | 1,000,000 | — | **16.82** | — | 1,392 ms |
 
 </details>
 
+### Which draft was faster for MiniMax?
+
+**DSpark won 19 of 20** on the same pair. Median speed went from **14.93 to 16.82 tok/s**. Combined APU energy went from **14.39 to 12.65 J/token**. Both configurations passed 10 of 24 strict questions at zero reasoning budget. [Compare each response and try either draft](models/minimax-m31-flash/#which-draft-to-use).
+
 ### Does the published code reproduce the 35B result?
+
+[See how each station scores half the draft vocabulary.](models/qwen4-35b-a3b/#what-changed) The target model verifies the merged proposals.
 
 [We rebuilt it and tested the pair with the public client.](models/qwen4-35b-a3b/#public-rebuild) Median **118.43 tok/s** against the initial 121.67. Pooled throughput was within **0.17%** and the same 48 checks passed or failed in both runs. The rebuild record includes all 75 numerical measurements.
 
@@ -58,6 +65,7 @@ The first link opens a model recipe. The middle column jumps to the implementati
 | [GLM-5.3 Flash](models/glm53-flash/#what-changed) | [Laguna · HIP](engines/laguna/engine.patch#L842) | Split expert routing, shared-branch overlap, custom Q4_K kernels |
 | [Qwen3.8-27B](models/qwen38-27b/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L635) | WMMA attention, transposed values and packed output projection |
 | [Qwen3.5-397B-A17B](models/qwen35-397b-a17b/#what-changed) | [llama.cpp · Vulkan](engines/llama-qwen/engine.patch#L421) | Local expert reads, cached reductions, graph reuse and DFlash |
+| [MiniMax M3.1 Flash · pilot](models/minimax-m31-flash/#what-changed) | [llama.cpp · Vulkan](engines/llama-minimax/engine.patch#L32) | Sharded attention heads, Q4_0 K/V and DSpark with two proposals |
 
 ## Inside the experiments
 
@@ -67,7 +75,7 @@ The first link opens a model recipe. The middle column jumps to the implementati
 
 [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) has a pinned weight manifest. No speed claim yet.
 
-[Qwen4 verifier experiment](experiments/gufo-width/) · See why a faster median can still mean more time to generate all 6,400 tokens. Includes a separate source patch and six measured runs.
+[Qwen4 verifier experiment](experiments/gufo-width/) · See why a faster median can still mean more time to generate all 6,400 tokens. The [Uncensored repeat](experiments/gufo-width/#uncensored-repeat) shrank the apparent gain from 1.58% to **0.13%**. Eight runs and the patch are included.
 
 [397B DFlash graph reuse](experiments/dflash-graphs/) · We cut graph rebuilds from **773 to 95** across the same 1,251 decisions. The default fixed-length draft retains a higher median.
 
@@ -85,6 +93,8 @@ The first link opens a model recipe. The middle column jumps to the implementati
 The [USB4 driver patch](engines/donnerkeule/engine.patch#L38) uses the negotiated route to distinguish two direct cables sharing a controller UUID. The measured profiles select a device per operation. Two attached cables do not imply double bandwidth for every kernel.
 
 ## Long context and quality
+
+The [MiniMax pilot](models/minimax-m31-flash/#reasoning-budget) uses a different output allowance and has no near-limit result yet. Its tests are reported separately.
 
 The long-input column uses a separate run with 320 generated tokens. Quality comes from 24 synthetic checks in each of two modes on short prompts. Click a model for per-run results and raw timings.
 

@@ -15,6 +15,55 @@ def check(value, label):
         raise ValueError(f"Invalid record(s) for {label}")
 
 
+def draft_comparison():
+    from statistics import harmonic_mean
+    here = Path(__file__).resolve().parent
+    data = json.loads((here / "drafts.json").read_text())
+    page = (here / "README.md").read_text()
+    speed = {}
+    power = {}
+    cases = ["calc", "tool", "schema", "ctx_620"] + list(spotcheck.prompts())
+    outcomes = []
+    for key, name, n in [("dspark", "DSpark Q8_0", 2), ("dflash2", "DFlash2 BF16", 4)]:
+        run = data[key]
+        check(run["draft"] == "draft-" + key and run["proposals"] == n, "draft")
+        rows = run["speed"]
+        check([r["task"] for r in rows] == stream.FIXED + stream.FIXED[::-1], "speed prompts")
+        for r in rows:
+            check(r["tokens"] == r["n"] == 320 and r["finish"] == "length", r["task"])
+            check(r["first"] == r["visible"] and 0 < r["first"] < r["last"] <= r["seconds"], r["task"])
+            check(r["reason_chars"] == 0 and r["chars"] > 0, r["task"])
+            check(abs(319 / (r["last"] - r["first"]) - r["rate"]) < .0001, r["task"])
+        tests = run["checks"]
+        check([r["task"] for r in tests] == cases, "ordered controls")
+        check(all(type(r["valid"]) is bool and r["reason_chars"] == 0 and
+                  0 < r["tokens"] <= r["limit"] for r in tests), "checks")
+        outcomes.append([r["valid"] for r in tests])
+        seconds = sum(r["seconds"] for r in rows)
+        tele = run["telemetry"]
+        check(len(tele["sensors"]) == len(tele["usb4_bytes"]) == 2, "two nodes and two rails")
+        check(all(2.8 < s["samples"] / seconds < 5.5 and 1 < s["watts_apu"] < 225
+                  for s in tele["sensors"]), "sensor coverage")
+        watts = sum(s["watts_apu"] for s in tele["sensors"])
+        joules = watts * seconds / sum(r["tokens"] for r in rows)
+        traffic = sum(tele["usb4_bytes"]) / 2**30
+        first = median(r["first"] for r in rows)
+        rates = [r["rate"] for r in rows]
+        speed[key] = rates
+        power[key] = joules
+        summary = (f"| {name} | {n} | {median(rates):.2f} | {harmonic_mean(rates):.2f} | "
+                   f"{first:.2f} s | {seconds:.1f} s | {watts:.0f} W | {joules:.2f} | {traffic:.2f} GiB |")
+        check(summary in page, "table " + key)
+        print(summary)
+    check(outcomes[0] == outcomes[1] and sum(outcomes[0][4:]) == 10, "same strict verdicts")
+    wins = sum(a > b for a,b in zip(speed["dspark"], speed["dflash2"]))
+    check(wins == 19, "per-prompt wins")
+    delta = (median(speed["dspark"]) / median(speed["dflash2"]) - 1) * 100
+    saving = (1 - power["dspark"] / power["dflash2"]) * 100
+    check(f"{delta:.2f}%" in page and f"{saving:.2f}%" in page, "relative improvements")
+    print(f"DSpark faster on {wins}/20, median +{delta:.2f}%, energy per token -{saving:.2f}%")
+
+
 def main():
     data = json.loads(Path(__file__).with_name("budget.json").read_text())
     speed = data["speed"]
@@ -48,3 +97,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    draft_comparison()

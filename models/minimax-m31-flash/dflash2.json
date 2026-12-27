@@ -1,0 +1,12 @@
+{
+  "directory": "mx31dfl",
+  "files": [
+    {
+      "repo": "smalinin/MiniMax-M3.1-Flash-Q2_K-GGUF",
+      "revision": "b76b284e12dc99ab9d6dc55d30fb2cc1f24f6f92",
+      "path": "MiniMax-M3.1-Flash-DFlash2-BF16.gguf",
+      "size": 4256656096,
+      "sha256": "b93eaddb1597a1691db2accce51574d364c1d1bfbce3903ebacf322dcb383a33"
+    }
+  ]
+}

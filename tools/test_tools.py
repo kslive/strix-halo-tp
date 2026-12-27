@@ -97,6 +97,37 @@ class TestRoles(unittest.TestCase):
         _, _, _, env = launch.resolve(config("qwen4-35b-a3b-uncensored", "rank1"))
         self.assertNotIn("GUFO_MS_TP_TOOL42", env)
 
+    def test_minimax_drafts(self):
+        name = "minimax-m31-flash"
+        p = config(name, "http")
+        default = launch.resolve(p)
+        for choice, n, folder in (("dspark", "2", "mx31dsp"), ("dflash2", "4", "mx31dfl")):
+            p.minimax_draft = choice
+            root, engine, cmd, env = launch.resolve(p)
+            if choice == "dspark":
+                self.assertEqual(default, (root, engine, cmd, env))
+            self.assertEqual(cmd[cmd.index("--spec-draft-n-max") + 1], n)
+            self.assertEqual(cmd[cmd.index("--spec-type") + 1], "draft-" + choice)
+            path = Path(cmd[cmd.index("--spec-draft-model") + 1])
+            self.assertEqual(path.parent.name, folder)
+            self.assertEqual(path, weights.paths(name, root, choice)["draft"])
+            self.assertIn(path, [f for _, f, _ in weights.entries(name, root, choice)])
+            for role in ("rpc0", "rpc1"):
+                rpc = config(name, role)
+                rpc.minimax_draft = choice
+                self.assertEqual(launch.resolve(rpc), launch.resolve(config(name, role)))
+                selected = launch.source_selection(rpc)
+                self.assertEqual(selected, "target-only")
+                self.assertEqual(len(list(weights.entries(name, root, selected))), 5)
+                self.assertEqual(set(weights.paths(name, root, selected)), {"model"})
+            self.assertEqual(launch.source_selection(p), choice)
+        other = config("qwen35-397b-a17b", "http")
+        other.minimax_draft = "dflash2"
+        with self.assertRaises(ValueError):
+            launch.resolve(other)
+        with self.assertRaises(ValueError):
+            weights.manifest(name, "unknown")
+
     def test_transport_builds(self):
         for model in ["qwen4-35b-a3b", "qwen38-flash-next-q2", "qwen38-flash-next-q4",
                       "qwen4-35b-a3b-uncensored", "qwen38-27b", "muse-glimmer-15-30b"]:

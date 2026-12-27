@@ -28,15 +28,23 @@ def models():
     return sorted(f.parent.name for f in MODELS.glob("*/weights.json"))
 
 
-def manifest(name):
+def manifest(name, minimax_draft=None):
     if name not in models():
         raise ValueError(f"unknown model {name!r}")
-    return json.loads((MODELS / name / "weights.json").read_text())
+    data = json.loads((MODELS / name / "weights.json").read_text())
+    if minimax_draft is not None:
+        if name != "minimax-m31-flash" or minimax_draft not in ("dspark", "dflash2", "target-only"):
+            raise ValueError("the draft selector is only for MiniMax M3.1 Flash")
+        if minimax_draft == "target-only":
+            del data["draft"]
+        elif minimax_draft == "dflash2":
+            data["draft"] = json.loads((MODELS / name / "dflash2.json").read_text())
+    return data
 
 
-def entries(name, root):
+def entries(name, root, minimax_draft=None):
     seen = set()
-    for part in manifest(name).values():
+    for part in manifest(name, minimax_draft).values():
         folder = root / "large" / relative(part["directory"])
         for f in part["files"]:
             repo = relative(f["repo"])
@@ -55,9 +63,9 @@ def entries(name, root):
             yield folder, path, f
 
 
-def paths(name, root):
+def paths(name, root, minimax_draft=None):
     locations = {}
-    groups = manifest(name)
+    groups = manifest(name, minimax_draft)
     for role, part in groups.items():
         folder = root / "large" / relative(part["directory"])
         first = relative(part["files"][0]["path"])
@@ -92,11 +100,15 @@ def main():
     parser.add_argument("action", choices=["plan", "verify", "paths"])
     parser.add_argument("model", choices=models())
     parser.add_argument("root", type=Path)
+    parser.add_argument("--minimax-draft", choices=("dspark", "dflash2", "target-only"),
+                        help="MiniMax input on A (default DSpark) or target-only on B")
     args = parser.parse_args()
+    if args.minimax_draft and args.model != "minimax-m31-flash":
+        parser.error("--minimax-draft requires minimax-m31-flash")
     root = args.root.expanduser().resolve()
-    files = list(entries(args.model, root))
+    files = list(entries(args.model, root, args.minimax_draft))
     if args.action == "paths":
-        for key, path in paths(args.model, root).items():
+        for key, path in paths(args.model, root, args.minimax_draft).items():
             print(f"{key} = {path}")
         return 0
     size = sum(f["size"] for _, _, f in files)

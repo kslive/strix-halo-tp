@@ -1,0 +1,1002 @@
+{
+  "dspark": {
+    "draft": "draft-dspark",
+    "proposals": 2,
+    "speed": [
+      {
+        "task": "py_cache",
+        "prompt": 234,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.44483,
+        "visible": 1.44483,
+        "last": 17.44519,
+        "seconds": 17.44544,
+        "chars": 1294,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 19.93705
+      },
+      {
+        "task": "en_sky",
+        "prompt": 233,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.54494,
+        "visible": 1.54494,
+        "last": 21.00211,
+        "seconds": 21.0023,
+        "chars": 1616,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 16.39498
+      },
+      {
+        "task": "ts_queue",
+        "prompt": 233,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.30033,
+        "visible": 1.30033,
+        "last": 16.44819,
+        "seconds": 16.44842,
+        "chars": 1359,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 21.05909
+      },
+      {
+        "task": "en_shop",
+        "prompt": 238,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.38899,
+        "visible": 1.38899,
+        "last": 24.1189,
+        "seconds": 24.11909,
+        "chars": 1423,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 14.03437
+      },
+      {
+        "task": "ru_rail",
+        "prompt": 255,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.56568,
+        "visible": 1.56568,
+        "last": 20.94817,
+        "seconds": 20.95051,
+        "chars": 1085,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 16.45815
+      },
+      {
+        "task": "go_pool",
+        "prompt": 236,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.39451,
+        "visible": 1.39451,
+        "last": 16.44026,
+        "seconds": 16.44043,
+        "chars": 1378,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 21.20201
+      },
+      {
+        "task": "en_city",
+        "prompt": 236,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.38331,
+        "visible": 1.38331,
+        "last": 23.31907,
+        "seconds": 23.31928,
+        "chars": 1560,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 14.54247
+      },
+      {
+        "task": "rust_csv",
+        "prompt": 241,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.48254,
+        "visible": 1.48254,
+        "last": 18.23967,
+        "seconds": 18.23976,
+        "chars": 1251,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 19.03667
+      },
+      {
+        "task": "en_clock",
+        "prompt": 236,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.35316,
+        "visible": 1.35316,
+        "last": 20.87874,
+        "seconds": 20.87884,
+        "chars": 1563,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 16.33754
+      },
+      {
+        "task": "ru_weather",
+        "prompt": 256,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.57718,
+        "visible": 1.57718,
+        "last": 23.0182,
+        "seconds": 23.02074,
+        "chars": 968,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 14.87802
+      },
+      {
+        "task": "ru_weather",
+        "prompt": 256,
+        "tokens": 320,
+        "n": 320,
+        "first": 0.42744,
+        "visible": 0.42744,
+        "last": 18.68201,
+        "seconds": 18.68212,
+        "chars": 1035,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 17.47508
+      },
+      {
+        "task": "en_clock",
+        "prompt": 236,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.43725,
+        "visible": 1.43725,
+        "last": 22.19234,
+        "seconds": 22.19251,
+        "chars": 1528,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 15.36972
+      },
+      {
+        "task": "rust_csv",
+        "prompt": 241,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.43112,
+        "visible": 1.43112,
+        "last": 17.12649,
+        "seconds": 17.12662,
+        "chars": 1288,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 20.32446
+      },
+      {
+        "task": "en_city",
+        "prompt": 236,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.36574,
+        "visible": 1.36574,
+        "last": 22.94086,
+        "seconds": 22.94096,
+        "chars": 1576,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 14.78555
+      },
+      {
+        "task": "go_pool",
+        "prompt": 236,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.33257,
+        "visible": 1.33257,
+        "last": 16.73666,
+        "seconds": 16.73675,
+        "chars": 1216,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 20.70878
+      },
+      {
+        "task": "ru_rail",
+        "prompt": 255,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.46264,
+        "visible": 1.46264,
+        "last": 21.55503,
+        "seconds": 21.55511,
+        "chars": 1120,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 15.87666
+      },
+      {
+        "task": "en_shop",
+        "prompt": 238,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.4011,
+        "visible": 1.4011,
+        "last": 24.41906,
+        "seconds": 24.41924,
+        "chars": 1502,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 13.85874
+      },
+      {
+        "task": "ts_queue",
+        "prompt": 233,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.34174,
+        "visible": 1.34174,
+        "last": 16.3862,
+        "seconds": 16.38636,
+        "chars": 1313,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 21.20381
+      },
+      {
+        "task": "en_sky",
+        "prompt": 233,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.31741,
+        "visible": 1.31741,
+        "last": 19.88663,
+        "seconds": 19.88675,
+        "chars": 1658,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 17.17896
+      },
+      {
+        "task": "py_cache",
+        "prompt": 234,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.30747,
+        "visible": 1.30747,
+        "last": 17.29724,
+        "seconds": 17.29737,
+        "chars": 1268,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 19.95026
+      }
+    ],
+    "checks": [
+      {
+        "task": "calc",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "tool",
+        "valid": true,
+        "limit": 768,
+        "tokens": 39,
+        "reason_chars": 0
+      },
+      {
+        "task": "schema",
+        "valid": true,
+        "limit": 768,
+        "tokens": 14,
+        "reason_chars": 0
+      },
+      {
+        "task": "ctx_620",
+        "valid": true,
+        "limit": 768,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_01",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 15,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_02",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_03",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 31,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_04",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_05",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_06",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_07",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_08",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 5,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_09",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 5,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_10",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_11",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 7,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_12",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_13",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_14",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_15",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_16",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_17",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_18",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 5,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_19",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 19,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_20",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 9,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_21",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 16,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_22",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 9,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_23",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 5,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_24",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 12,
+        "reason_chars": 0
+      }
+    ],
+    "telemetry": {
+      "sensors": [
+        {
+          "samples": 1584,
+          "watts_apu": 106.07218371212122
+        },
+        {
+          "samples": 1588,
+          "watts_apu": 96.8426322418136
+        }
+      ],
+      "usb4_bytes": [
+        30123134400,
+        30123134400
+      ]
+    }
+  },
+  "dflash2": {
+    "draft": "draft-dflash2",
+    "proposals": 4,
+    "speed": [
+      {
+        "task": "py_cache",
+        "prompt": 234,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.45023,
+        "visible": 1.45023,
+        "last": 18.53568,
+        "seconds": 18.53582,
+        "chars": 1250,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 18.67085
+      },
+      {
+        "task": "en_sky",
+        "prompt": 233,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.41746,
+        "visible": 1.41746,
+        "last": 22.85649,
+        "seconds": 22.85997,
+        "chars": 1620,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 14.87941
+      },
+      {
+        "task": "ts_queue",
+        "prompt": 233,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.4362,
+        "visible": 1.4362,
+        "last": 18.10072,
+        "seconds": 18.10167,
+        "chars": 1285,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 19.14246
+      },
+      {
+        "task": "en_shop",
+        "prompt": 238,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.48426,
+        "visible": 1.48426,
+        "last": 28.3234,
+        "seconds": 28.32566,
+        "chars": 1466,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 11.88563
+      },
+      {
+        "task": "ru_rail",
+        "prompt": 255,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.69059,
+        "visible": 1.69059,
+        "last": 27.43576,
+        "seconds": 27.43745,
+        "chars": 1092,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 12.39067
+      },
+      {
+        "task": "go_pool",
+        "prompt": 236,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.4979,
+        "visible": 1.4979,
+        "last": 18.8706,
+        "seconds": 18.87289,
+        "chars": 1386,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 18.36214
+      },
+      {
+        "task": "en_city",
+        "prompt": 236,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.46306,
+        "visible": 1.46306,
+        "last": 26.3405,
+        "seconds": 26.3407,
+        "chars": 1590,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 12.82286
+      },
+      {
+        "task": "rust_csv",
+        "prompt": 241,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.68895,
+        "visible": 1.68895,
+        "last": 21.70323,
+        "seconds": 21.70574,
+        "chars": 1248,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 15.93862
+      },
+      {
+        "task": "en_clock",
+        "prompt": 236,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.43254,
+        "visible": 1.43254,
+        "last": 22.73597,
+        "seconds": 22.73684,
+        "chars": 1555,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 14.97411
+      },
+      {
+        "task": "ru_weather",
+        "prompt": 256,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.65234,
+        "visible": 1.65234,
+        "last": 26.02322,
+        "seconds": 26.02434,
+        "chars": 1005,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 13.08939
+      },
+      {
+        "task": "ru_weather",
+        "prompt": 256,
+        "tokens": 320,
+        "n": 320,
+        "first": 0.5125,
+        "visible": 0.5125,
+        "last": 22.29229,
+        "seconds": 22.29465,
+        "chars": 996,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 14.64661
+      },
+      {
+        "task": "en_clock",
+        "prompt": 236,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.3995,
+        "visible": 1.3995,
+        "last": 22.95642,
+        "seconds": 22.95903,
+        "chars": 1548,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 14.79803
+      },
+      {
+        "task": "rust_csv",
+        "prompt": 241,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.48602,
+        "visible": 1.48602,
+        "last": 20.13964,
+        "seconds": 20.1422,
+        "chars": 1305,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 17.10124
+      },
+      {
+        "task": "en_city",
+        "prompt": 236,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.44733,
+        "visible": 1.44733,
+        "last": 26.19066,
+        "seconds": 26.1932,
+        "chars": 1701,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 12.89236
+      },
+      {
+        "task": "go_pool",
+        "prompt": 236,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.42421,
+        "visible": 1.42421,
+        "last": 19.42068,
+        "seconds": 19.42087,
+        "chars": 1382,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 17.7257
+      },
+      {
+        "task": "ru_rail",
+        "prompt": 255,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.54535,
+        "visible": 1.54535,
+        "last": 24.66322,
+        "seconds": 24.6658,
+        "chars": 1085,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 13.79885
+      },
+      {
+        "task": "en_shop",
+        "prompt": 238,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.51034,
+        "visible": 1.51034,
+        "last": 26.89288,
+        "seconds": 26.89557,
+        "chars": 1463,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 12.56769
+      },
+      {
+        "task": "ts_queue",
+        "prompt": 233,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.34827,
+        "visible": 1.34827,
+        "last": 17.22935,
+        "seconds": 17.2295,
+        "chars": 1269,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 20.0868
+      },
+      {
+        "task": "en_sky",
+        "prompt": 233,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.39594,
+        "visible": 1.39594,
+        "last": 21.3326,
+        "seconds": 21.33282,
+        "chars": 1697,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 16.00068
+      },
+      {
+        "task": "py_cache",
+        "prompt": 234,
+        "tokens": 320,
+        "n": 320,
+        "first": 1.40256,
+        "visible": 1.40256,
+        "last": 17.18201,
+        "seconds": 17.18224,
+        "chars": 1250,
+        "reason_chars": 0,
+        "finish": "length",
+        "rate": 20.21617
+      }
+    ],
+    "checks": [
+      {
+        "task": "calc",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "tool",
+        "valid": true,
+        "limit": 768,
+        "tokens": 39,
+        "reason_chars": 0
+      },
+      {
+        "task": "schema",
+        "valid": true,
+        "limit": 768,
+        "tokens": 14,
+        "reason_chars": 0
+      },
+      {
+        "task": "ctx_620",
+        "valid": true,
+        "limit": 768,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_01",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 15,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_02",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_03",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 31,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_04",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_05",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_06",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_07",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_08",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 5,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_09",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 5,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_10",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_11",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 7,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_12",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_13",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_14",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_15",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_16",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_17",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 4,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_18",
+        "valid": false,
+        "limit": 1024,
+        "tokens": 5,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_19",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 19,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_20",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 9,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_21",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 16,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_22",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 9,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_23",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 5,
+        "reason_chars": 0
+      },
+      {
+        "task": "spot_24",
+        "valid": true,
+        "limit": 1024,
+        "tokens": 12,
+        "reason_chars": 0
+      }
+    ],
+    "telemetry": {
+      "sensors": [
+        {
+          "samples": 1781,
+          "watts_apu": 111.148430095452
+        },
+        {
+          "samples": 1773,
+          "watts_apu": 93.91770219966159
+        }
+      ],
+      "usb4_bytes": [
+        39116108906,
+        39116108906
+      ]
+    }
+  }
+}

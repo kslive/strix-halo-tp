@@ -4,7 +4,7 @@
 
 **Experimental · two systems · 1,000,000 configured positions · Q4_0 K/V**
 
-The pilot includes both visible-only and reasoning runs. The results are kept separate from the main chart.
+The main chart reports **16.82 tok/s** for DSpark without a reasoning budget. For short questions where accuracy matters, [allowing 128 tokens of reasoning](#reasoning-budget) improved the score from 10/24 to 24/24.
 
 ## What changed
 
@@ -20,6 +20,35 @@ This is an experimental MiniMax-specific llama.cpp build. It splits attention wo
 | [Large-context path](../../engines/llama-minimax/engine.patch#L2325) | `GGML_MS_MX_TILE=64` limits the query tile for eligible shapes at 65,536 or more KV positions. The short output tests did not exercise a 65K user prompt. |
 
 The experimental preset uses one million positions, a Q4_0 K/V cache and DSpark Q8_0 with two proposed tokens. Reasoning time must be reported separately.
+
+## Which draft to use
+
+[![MiniMax decode rate for both drafters on each of twenty 320-token responses](../../assets/minimax-drafts.svg)](drafts.json)
+
+**DSpark won 19 of 20 comparisons** on this pair. Switching from DFlash2 with four proposals to DSpark with two raised median decode rate by **12.67%**. The two profiles made the same 14 mistakes on the 24 short questions. We use DSpark for this pilot.
+
+| Draft | Proposals | Median tok/s | Pooled tok/s | First text | 20 requests | Both APUs | J/token | USB4 |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: |
+| DSpark Q8_0 | 2 | 16.82 | 17.16 | 1.39 s | 399.1 s | 203 W | 12.65 | 56.11 GiB |
+| DFlash2 BF16 | 4 | 14.93 | 15.17 | 1.45 s | 449.3 s | 205 W | 14.39 | 72.86 GiB |
+
+Both runs used UD-IQ3_S, Q4_0 K/V, 128-token microbatches, one stream, low effort and a zero reasoning budget. We held the target fixed and changed both drafter and proposal width. The tests ran in separate sessions, so these numbers measure the configurations together. A 1,000,000-position cache was allocated. Timed prompts were short.
+
+**Energy per generated token fell 12.10%.** For each node we averaged its APU sensor readings during the twenty requests. We summed the two averages and multiplied by total request time, including prompt processing, then divided by 6,400 output tokens. Wall power and model loading are excluded. USB4 counts both directions across the two links on a single endpoint. [Measurements and sensor counts](drafts.json) · [Calculation](report.py)
+
+### Try the other drafter
+
+The regular preset uses DSpark. To try DFlash2, keep the target shards and fetch [this BF16 draft](https://huggingface.co/smalinin/MiniMax-M3.1-Flash-Q2_K-GGUF/blob/b76b284e12dc99ab9d6dc55d30fb2cc1f24f6f92/MiniMax-M3.1-Flash-DFlash2-BF16.gguf) on **A**, the host running HTTP. Keep the same five UD-IQ3_S shards on both hosts. [Pinned size and hash](dflash2.json)
+
+```bash
+export MODEL=minimax-m31-flash
+export ROOT="$HOME/strix-data"
+python3 tools/weights.py plan "$MODEL" "$ROOT" --minimax-draft dflash2
+# Download the listed files you don't already have
+python3 tools/weights.py verify "$MODEL" "$ROOT" --minimax-draft dflash2
+```
+
+Append `--minimax-draft dflash2` to the **HTTP** `tools/launch.py` command in the [launch guide](../../docs/RUN.md). The RPC processes only require the target shards. The HTTP process uses `--spec-type draft-dflash2 --spec-draft-n-max 4`. Rerun the speed and quality commands below with new output names. Leave the selector out to use DSpark again.
 
 ## Reasoning budget
 
@@ -76,7 +105,7 @@ python3 tools/prepare.py llama-minimax
 bash tools/build.sh llama-minimax
 ```
 
-On each station, set `ROOT` to an owner-only directory outside the clone. Review the pinned download commands, fetch those files, then check every input.
+On each station, set `ROOT` to an owner-only directory outside the clone. A holds the five target shards and the draft. On B, pass `--minimax-draft target-only` to both weight commands to omit the draft. Review each plan, fetch the files and verify them.
 
 ```bash
 export MODEL=minimax-m31-flash
