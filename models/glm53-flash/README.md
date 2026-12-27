@@ -40,6 +40,8 @@ Use the Q4_K_M DFlash2 draft with the 1,048,576-token profile. The full window i
 
 The [prefix experiment](../../experiments/glm-prefix/) measures five alternatives to the stock selector. The strongest first-round setting improved pooled throughput by **0.54%** across the two rounds but lost one check with thinking enabled. The main result above uses the original policy. The [chart](../../assets/glm-prefix.svg) separates code, prose and single-request peaks.
 
+The [dense Q6_K experiment](../../experiments/glm-q6/) replaces the batched vector path for selected shapes. A [32-case benchmark](../../assets/glm-q6.svg) measured a 9.12% median reduction in kernel time. In two matched rounds the full model improved from **34.28 to 34.68 tok/s (+1.14%)**. All four full runs passed 11/24 direct and 21/24 thinking checks. The main table above retains the original one- and two-machine comparison.
+
 ## Reproduce
 
 | Input | Source revision | Files |

@@ -95,6 +95,8 @@ The first link opens a model recipe. The middle column jumps to the implementati
 
 [GLM draft length](experiments/glm-prefix/) · Six policies, two control runs and 160 measured responses. The fastest Python request reached **52.50 tok/s**. The first-pass winner reached **34.48 vs 34.29 tok/s** over both rounds and lost one thinking check. We kept the original policy.
 
+[GLM dense Q6_K](experiments/glm-q6/) · Two HIP kernels saved a median of **9.12%** in isolation. The complete model went from **34.28 to 34.68 tok/s (+1.14%)** over two rounds. All 100 timed replies after the control matched it. [32-case heatmap](assets/glm-q6.svg)
+
 [Qwen4 prefetch](experiments/gufo-prefetch/) · Six side-stream variants matched the control on 234 requests. The best pooled result was only 0.10% above the original.
 
 [397B Vulkan experiments](experiments/iq3-s/) · Seven IQ3_S kernel variations passed the bitwise checks. The timing runs explain why the reference kernel stayed in use.
@@ -171,6 +173,8 @@ python3 experiments/q8-0/report.py
 python3 experiments/q397-dense/report.py
 python3 experiments/q397-router/report.py
 python3 experiments/glm-prefix/report.py
+python3 experiments/glm-q6/kernels.py
+python3 experiments/glm-q6/report.py
 python3 experiments/gufo-prefetch/report.py
 python3 experiments/dflash-graphs/report.py
 python3 experiments/minimax-graphs/report.py

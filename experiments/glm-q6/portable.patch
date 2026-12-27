@@ -1,0 +1,15 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1070,3 +1070,12 @@
+ target_sources(gufo PRIVATE src/models/glm53_flash/kernels/rocm/qk23.hip)
+ target_include_directories(gufo PRIVATE "${CMAKE_SOURCE_DIR}")
+ target_link_options(gufo PRIVATE "-Wl,--wrap=_ZN4gufo3hip26LaunchBatchedQuantGEMMFp32ENS_4core8GgmlTypeEPKvPKfPfmmmP12ihipStream_t")
++
++# Keep the launcher in control of the library paths on each rank.
++set_target_properties(gufo PROPERTIES
++  INSTALL_RPATH "" INSTALL_RPATH_USE_LINK_PATH FALSE
++  BUILD_WITH_INSTALL_RPATH TRUE)
++if(CMAKE_HIP_COMPILER_ID STREQUAL "Clang")
++  target_link_options(gufo PRIVATE
++    "$<$<LINK_LANGUAGE:HIP>:-fno-rtlib-add-rpath>")
++endif()

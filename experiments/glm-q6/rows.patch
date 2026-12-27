@@ -1,0 +1,122 @@
+--- a/src/models/deepseek_v4_flash/kernels/rocm/mmq/mmvq.hip.cpp
++++ b/src/models/deepseek_v4_flash/kernels/rocm/mmq/mmvq.hip.cpp
+@@ -4,6 +4,8 @@
+ #include "vecdotq.hip.hpp"
+ 
+ #include <cstdint>
++#include <cstdlib>
++#include <cstdio>
+ 
+ typedef float (*ds4_vec_dot_q_hip_t)(const void * __restrict__ vbq, const block_q8_1 * __restrict__ bq8_1, const int & kbx, const int & iqs);
+ 
+@@ -596,6 +598,84 @@
+     }
+ }
+ 
++// Dense GLM Q6_K only. A 32-lane wave traverses one complete Q6_K block
++// at a time in the original order. Independent waves share no partial sum.
++template<int tokens, int rows_per_wave, int unroll_k, int waves>
++static __global__ __launch_bounds__(waves*32) void StrixQ6Rows(
++        const block_q6_K* __restrict__ w, const block_q8_1* __restrict__ q,
++        float* __restrict__ out, int blocks, int rows) {
++    constexpr int qi = ds4_ggml_hip_type_traits<GGML_TYPE_Q6_K>::qi;
++    static_assert(qi == 32 && VDR_Q6_K_Q8_1_MMVQ == 1);
++    const int lane = threadIdx.x & 31;
++    const int row0 = (blockIdx.x * waves + (threadIdx.x >> 5)) * rows_per_wave;
++    float sum[rows_per_wave][tokens] = {};
++#pragma unroll(unroll_k)
++    for (int b = 0; b < blocks; ++b) {
++#pragma unroll
++        for (int i = 0; i < rows_per_wave; ++i) {
++#pragma unroll
++            for (int t = 0; t < tokens; ++t) {
++                sum[i][t] += vec_dot_q6_K_q8_1(w, q + (t*blocks+b)*8, (row0+i)*blocks+b, lane);
++            }
++        }
++    }
++#pragma unroll
++    for (int i = 0; i < rows_per_wave; ++i) {
++#pragma unroll
++        for (int t = 0; t < tokens; ++t) {
++            const float dot = warp_reduce_sum<32>(sum[i][t]);
++            if (lane == 0) out[t*rows+row0+i] = dot;
++        }
++    }
++}
++
++template<int tokens>
++static bool TryStrixQ6(int mode, const void* weights, const void* input, float* output,
++                       int k, int rows, hipStream_t stream) {
++    if (mode < 1 || mode > 6 || (k != 2048 && k != 4096 && k != 8192 && k != 12288) ||
++        (rows != 2048 && rows != 4096 && rows != 6144)) return false;
++    const auto* w = static_cast<const block_q6_K*>(weights);
++    const auto* q = static_cast<const block_q8_1*>(input);
++    const int blocks = k/256;
++    switch (mode) {
++      case 1: StrixQ6Rows<tokens,1,1,1><<<rows,32,0,stream>>>(w,q,output,blocks,rows); break;
++      case 2: StrixQ6Rows<tokens,1,1,4><<<rows/4,128,0,stream>>>(w,q,output,blocks,rows); break;
++      case 3: StrixQ6Rows<tokens,1,2,4><<<rows/4,128,0,stream>>>(w,q,output,blocks,rows); break;
++      case 4: StrixQ6Rows<tokens,2,1,4><<<rows/8,128,0,stream>>>(w,q,output,blocks,rows); break;
++      case 5: StrixQ6Rows<tokens,2,1,1><<<rows/2,32,0,stream>>>(w,q,output,blocks,rows); break;
++      case 6: StrixQ6Rows<tokens,2,1,2><<<rows/4,64,0,stream>>>(w,q,output,blocks,rows); break;
++    }
++    return true;
++}
++
++static int StrixGlmQ6Policy() {
++    static const int mode = [] {
++        const char* v = std::getenv("STRIX_GLM_Q6_ROWS");
++        return v && v[0] >= '0' && v[0] <= '3' && !v[1] ? v[0] - '0' : 0;
++    }();
++    return mode;
++}
++
++static bool StrixGlmQ6(int policy, const void* weights, const void* input, float* output,
++                       int k, int rows, int tokens, hipStream_t stream) {
++    // Limit automatic selection to the seven dense matrix layouts checked
++    // against the original gfx1151 kernel. All rows are full, contiguous.
++    if (!policy || policy > 3 || policy < 0 ||
++        !((rows == 4096 && (k == 2048 || k == 4096 || k == 8192 || k == 12288)) ||
++          (rows == 2048 && (k == 4096 || k == 8192)) ||
++          (rows == 6144 && k == 4096))) return false;
++    const bool paired = rows == 2048 || k == 12288;
++    if ((policy == 2 && paired) || (policy == 3 && !paired)) return false;
++    const int mode = paired ? 4 : 3;
++    switch (tokens) {
++      case 2: return TryStrixQ6<2>(mode, weights, input, output, k, rows, stream);
++      case 3: return TryStrixQ6<3>(mode, weights, input, output, k, rows, stream);
++      case 4: return TryStrixQ6<4>(mode, weights, input, output, k, rows, stream);
++      case 6: return TryStrixQ6<6>(mode, weights, input, output, k, rows, stream);
++      default: return false;
++    }
++}
++
+ // Dedicated MoE multi-token kernel.
+ // Grid: (ceil(nrows_x / c_rows_per_block), nchannels_dst)
+ // Block: (warp_size, ncols_dst) - each warp handles one token independently.
+@@ -753,6 +833,25 @@
+ 
+     const bool has_fusion = fusion.gate != nullptr || fusion.x_bias != nullptr || fusion.gate_bias != nullptr;
+     const bool has_ids = ids != nullptr;
++    if constexpr (type == GGML_TYPE_Q6_K) {
++        const int policy = StrixGlmQ6Policy();
++        if (policy && cc == DS4_GGML_HIP_CC_OFFSET_AMD + 0x1151 && warp_size == 32 &&
++            !has_fusion && !has_ids && nchannels_x == 1 && nchannels_y == 1 &&
++            nchannels_dst == 1 && nsamples_x == 1 && nsamples_dst == 1 &&
++            stride_row_x == ncols_x/256 && stride_col_y == ncols_x/32 &&
++            stride_col_dst == nrows_x && vx && vy && dst &&
++            StrixGlmQ6(policy, vx, vy, dst, ncols_x, nrows_x, ncols_dst, stream)) {
++            static thread_local unsigned seen = 0;
++            const unsigned bit = 1u << (3 * (ncols_x / 2048 - 1) + nrows_x / 2048 - 1);
++            if (!(seen & bit)) {
++                seen |= bit;
++                std::fprintf(stderr, "STRIX_GLM_Q6_LAYOUT %d %d %d %d\n",
++                             policy, ncols_x, nrows_x, ncols_dst);
++            }
++            return;
++        }
++    }
++
+ 
+     const auto should_use_small_k = [&](int c_ncols_dst) {
+         // When K is small, increase rows_per_block to match nwarps so each warp has more work to do

@@ -379,6 +379,35 @@ class TestRoles(unittest.TestCase):
             with self.assertRaises(ValueError):
                 launch.resolve(args)
 
+    def test_glm_q6_selects_only_the_glm_pair(self):
+        for role in ("rank0", "rank1"):
+            args = config("glm53-flash", role)
+            expected = launch.resolve(args)
+            self.assertNotIn("STRIX_GLM_Q6_ROWS", expected[3])
+            self.assertEqual(expected[2][expected[2].index("--port") + 1], "8080")
+            for mode in range(4):
+                args.experimental_glm_q6 = mode
+                root, runtime, argv, env = launch.resolve(args)
+                self.assertEqual(env.pop("STRIX_GLM_Q6_ROWS"), str(mode))
+                self.assertEqual(env.pop("GUFO_MS_TP_TIMING"), "1")
+                p = argv.index("--port") + 1
+                self.assertEqual(argv[p], "19561")
+                argv[p] = "8080"
+                self.assertEqual((root, runtime, argv, env), expected)
+            for bad in (4, -1, "1", True):
+                args.experimental_glm_q6 = bad
+                with self.assertRaises(ValueError):
+                    launch.resolve(args)
+            args.experimental_glm_q6 = 1
+            args.experimental_glm_prefix = 0
+            with self.assertRaises(ValueError):
+                launch.resolve(args)
+        for name in ("qwen4-35b-a3b", "qwen4-35b-a3b-uncensored", "qwen38-flash-next-q2"):
+            args = config(name, "rank0")
+            args.experimental_glm_q6 = 2
+            with self.assertRaises(ValueError):
+                launch.resolve(args)
+
     def test_prefetch_is_opt_in_and_limited_to_rx4(self):
         for role in ("rank0", "rank1"):
             p = config("qwen4-35b-a3b", role)
