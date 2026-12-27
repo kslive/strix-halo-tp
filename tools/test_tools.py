@@ -166,6 +166,56 @@ class TestRoles(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     launch.verify_dense(path, n, sha)
 
+    def test_q397_weights(self):
+        import q397_draft
+        name = "qwen35-397b-a17b"
+        root = Path("/example/data")
+        self.assertEqual(weights.manifest(name), weights.manifest(name, q397_draft="q4_k_m"))
+        for kind, expected in (("q4_k_m", q397_draft.DRAFT), ("q8_0", q397_draft.Q8_DRAFT)):
+            items = list(weights.entries(name, root, q397_draft=kind))
+            self.assertEqual(len(items), 6)
+            _, path, item = next(i for i in items if i[1].name.endswith(expected[0].split("/")[-1]))
+            self.assertEqual((str(path.relative_to(root)), item["size"], item["sha256"]), expected)
+        self.assertEqual(q397_draft.Q8_EXPECTED, launch.Q8_DRAFT[1])
+        self.assertEqual(len(list(weights.entries(name, root, q397_draft="target-only"))), 5)
+        self.assertNotIn("draft", weights.paths(name, root, q397_draft="target-only"))
+        for mod, draft in ((name, "unknown"), ("minimax-m31-flash", "q8_0")):
+            with self.assertRaises(ValueError):
+                weights.manifest(mod, q397_draft=draft)
+
+    def test_q397_variants(self):
+        name = "qwen35-397b-a17b"
+        original = launch.resolve(config(name, "http"))
+        for draft in (None, "q4_k_m", "q8_0"):
+            for router in (None, "bf16"):
+                q = config(name, "http")
+                q.q397_draft, q.q397_router = draft, router
+                root, _, argv, env = launch.resolve(q)
+                actual = argv[argv.index("--spec-draft-model") + 1]
+                target = "q397-q8-draft.gguf" if draft == "q8_0" else "q397-standalone.gguf"
+                self.assertEqual(actual, str(root / "derived" / target))
+                self.assertEqual("STRIX_Q397_ROUTER" in env, bool(router))
+                self.assertEqual("GGML_MS_ALIAS106" in env, bool(router or draft))
+                if router:
+                    self.assertEqual(env["STRIX_Q397_ROUTER"], str(root / "derived/q397-router.gguf"))
+                if draft != "q8_0":
+                    self.assertEqual(original[2], argv)
+                q.q397_dense = "q4_0"
+                self.assertIn("STRIX_Q397_DENSE", launch.resolve(q)[3])
+
+    def test_invalid_q397_variants(self):
+        name = "qwen35-397b-a17b"
+        for mod, role, draft, router, graphs in [
+            (name, "http", "q8", None, None), (name, "http", None, "fp16", None),
+            (name, "http", "q4_k_m", None, "shared"), (name, "http", None, "bf16", "per-width"),
+            (name, "rpc0", "q8_0", None, None), (name, "rpc1", None, "bf16", None),
+            ("minimax-m31-flash", "http", "q8_0", None, None),
+        ]:
+            q = config(mod, role)
+            q.q397_draft, q.q397_router, q.experimental_graphs = draft, router, graphs
+            with self.assertRaises(ValueError):
+                launch.resolve(q)
+
     def test_q397_dense(self):
         name = "qwen35-397b-a17b"
         q = config(name, "http")

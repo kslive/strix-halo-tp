@@ -1,5 +1,7 @@
 # MiniMax M3.1 Flash · UD-IQ3_S
 
+> **Archived experiment.** The final DSpark repeat reached 16.96 tok/s median and 17.39 tok/s pooled. The fastest single prompt reached 21.40 tok/s. The scripts and settings below reproduce the GGUF experiments.
+
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/llama-minimax/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
 **Experimental · two systems · 1,000,000 configured positions · Q4_0 K/V**

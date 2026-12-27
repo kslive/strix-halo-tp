@@ -25,8 +25,10 @@ def settings(family, thinking, budget):
     return dict(chat_template_kwargs={"enable_thinking": False})
 
 
-def q397_tasks():
+def q397_tasks(screen=False):
     """Order after warm-up for the paired 397B experiments."""
+    if screen:
+        return FIXED.copy()
     keys = list(spotcheck.prompts())
     extra = ["tool", "calc", "schema", "caps", "think_calc", "ctx_620", "ctx_620"]
     return FIXED + FIXED[::-1] + extra + keys + ["think_" + k for k in keys]
@@ -185,7 +187,7 @@ def main():
     parser.add_argument("--model", required=True, help="served model alias")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--family", choices=["qwen", "glm", "muse", "minimax"], required=True)
-    parser.add_argument("--suite", choices=["speed", "quality", "smoke", "budget", "q397"], default="speed")
+    parser.add_argument("--suite", choices=["speed", "quality", "smoke", "budget", "q397", "q397-screen"], default="speed")
     parser.add_argument("--budget", type=int, help="MiniMax reasoning budget (speed uses 0, other suites default to 128)")
     parser.add_argument("--out", type=Path, required=True, help="new JSON Lines file")
     a = parser.parse_args()
@@ -193,10 +195,10 @@ def main():
         a.budget = 0 if a.suite == "speed" else 128
     if a.family == "minimax" and a.suite == "speed" and a.budget != 0:
         parser.error("Use --budget 0 for the visible-only speed comparison")
-    if a.suite == "q397":
+    if a.suite in ("q397", "q397-screen"):
         if a.family != "qwen":
             parser.error("--suite q397 needs --family qwen")
-        tasks = q397_tasks()
+        tasks = q397_tasks(screen=a.suite == "q397-screen")
     elif a.suite == "budget":
         if a.family != "minimax" or a.budget < 0:
             parser.error("Budget comparisons require --family minimax and a nonnegative budget")
@@ -213,7 +215,7 @@ def main():
     rows = []
     with a.out.open("x", encoding="utf-8") as out:
         for name in ["warm"] + tasks:
-            row = measure(a.port, name, request(a.model, a.family, name, a.budget, q397=a.suite == "q397"))
+            row = measure(a.port, name, request(a.model, a.family, name, a.budget, q397=a.suite in ("q397", "q397-screen")))
             if a.family == "minimax":
                 row["reasoning_budget"] = None if name.startswith("think_") else a.budget
             print(json.dumps(row), file=out, flush=True)
@@ -224,7 +226,7 @@ def main():
         print(json.dumps(summary(rows[:20]), indent=2))
         for label, group in (("controls", rows[20:27]), ("standard", rows[27:51]), ("thinking", rows[51:])):
             print(label, sum(r["valid"] for r in group), "/", len(group))
-    elif a.suite == "speed":
+    elif a.suite in ("speed", "q397-screen"):
         print(json.dumps(summary(rows), indent=2))
     elif a.suite == "budget":
         for label, group in (("controls", rows[:3]), ("strict", rows[3:])):

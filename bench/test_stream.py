@@ -22,6 +22,7 @@ def read(deltas, task="py_cache", tokens=320, finish="length", complete=True):
 
 class StreamTest(unittest.TestCase):
     def test_397_sequence(self):
+        self.assertEqual(stream.q397_tasks(screen=True), stream.q397_tasks()[:10])
         names = ["warm"] + stream.q397_tasks()
         self.assertEqual(len(names), 76)
         self.assertEqual(names[1:21], stream.FIXED + stream.FIXED[::-1])

@@ -28,7 +28,7 @@ def models():
     return sorted(f.parent.name for f in MODELS.glob("*/weights.json"))
 
 
-def manifest(name, minimax_draft=None):
+def manifest(name, minimax_draft=None, q397_draft=None):
     if name not in models():
         raise ValueError(f"unknown model {name!r}")
     data = json.loads((MODELS / name / "weights.json").read_text())
@@ -39,12 +39,19 @@ def manifest(name, minimax_draft=None):
             del data["draft"]
         elif minimax_draft == "dflash2":
             data["draft"] = json.loads((MODELS / name / "dflash2.json").read_text())
+    if q397_draft is not None:
+        if name != "qwen35-397b-a17b" or q397_draft not in ("q4_k_m", "q8_0", "target-only"):
+            raise ValueError("the Qwen 397B draft selector requires qwen35-397b-a17b")
+        if q397_draft == "target-only":
+            del data["draft"]
+        elif q397_draft == "q8_0":
+            data["draft"] = json.loads((MODELS / name / "q8.json").read_text())
     return data
 
 
-def entries(name, root, minimax_draft=None):
+def entries(name, root, minimax_draft=None, q397_draft=None):
     seen = set()
-    for part in manifest(name, minimax_draft).values():
+    for part in manifest(name, minimax_draft, q397_draft).values():
         folder = root / "large" / relative(part["directory"])
         for f in part["files"]:
             repo = relative(f["repo"])
@@ -63,9 +70,9 @@ def entries(name, root, minimax_draft=None):
             yield folder, path, f
 
 
-def paths(name, root, minimax_draft=None):
+def paths(name, root, minimax_draft=None, q397_draft=None):
     locations = {}
-    groups = manifest(name, minimax_draft)
+    groups = manifest(name, minimax_draft, q397_draft)
     for role, part in groups.items():
         folder = root / "large" / relative(part["directory"])
         first = relative(part["files"][0]["path"])
@@ -76,8 +83,8 @@ def paths(name, root, minimax_draft=None):
         locations["model"] = root / "derived/fast" / locations["model"].name
     if name == "qwen4-35b-a3b":
         locations["tool_draft"] = root / DB4
-    if name == "qwen35-397b-a17b":
-        locations["draft"] = root / Q397
+    if name == "qwen35-397b-a17b" and "draft" in groups:
+        locations["draft"] = root / ("derived/q397-q8-draft.gguf" if q397_draft == "q8_0" else Q397)
     return locations
 
 
@@ -104,13 +111,17 @@ def main():
     parser.add_argument("root", type=Path)
     parser.add_argument("--minimax-draft", choices=("dspark", "dflash2", "target-only"),
                         help="MiniMax input on A (default DSpark) or target-only on B")
+    parser.add_argument("--q397-draft", choices=("q4_k_m", "q8_0", "target-only"),
+                        help="Qwen 397B DFlash precision on A or target-only on B")
     args = parser.parse_args()
+    if args.q397_draft and args.model != "qwen35-397b-a17b":
+        parser.error("--q397-draft requires qwen35-397b-a17b")
     if args.minimax_draft and args.model != "minimax-m31-flash":
         parser.error("--minimax-draft requires minimax-m31-flash")
     root = args.root.expanduser().resolve()
-    files = list(entries(args.model, root, args.minimax_draft))
+    files = list(entries(args.model, root, args.minimax_draft, args.q397_draft))
     if args.action == "paths":
-        for key, path in paths(args.model, root, args.minimax_draft).items():
+        for key, path in paths(args.model, root, args.minimax_draft, args.q397_draft).items():
             print(f"{key} = {path}")
         return 0
     size = sum(f["size"] for _, _, f in files)

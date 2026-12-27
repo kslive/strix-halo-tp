@@ -16,6 +16,8 @@ How much faster is a second Strix Halo when both machines generate the **same re
 
 ## Decode speed
 
+> **Archived experiments.** The 397B and MiniMax rows preserve measured runs. Neither configuration reached 30 tok/s across the mixed workload. Their patches, settings and results remain available for reproduction. The [BF16 router test](experiments/q397-router/) reached 25.78 tok/s median on 397B with all 55 control verdicts unchanged.
+
 ![Median single-stream speed on one and two machines, with each model’s measured gain.](assets/throughput.svg)
 
 **Four of six** profiles with matched single-station measurements gained at least 25%. The two Qwen4 variants each lost two standard exact-match checks on the pair. The 397B, Flash Next Q4 and MiniMax rows have no matched single-system result.
@@ -56,6 +58,8 @@ The main table uses the [latest DSpark repeat](models/minimax-m31-flash/) at **1
 Two builds on the **same pair** went from **22.37 to 24.82 tok/s (+10.95%)**. All 20 timed responses improved. The output digests and lengths matched for all 76 requests. [See the per-prompt comparison, source changes and the seven remaining standard-mode misses](models/qwen35-397b-a17b/#same-hardware-two-builds).
 
 A separate [dense weight experiment](experiments/q397-dense/) changed 375 matrices. Pooled decode was **24.72 → 27.28 tok/s** with Q4_0. It was faster on 18/20 requests, with 0/20 identical outputs. Scores on the reasoning checks went from 24/24 to 22/24. The main table keeps the original weights.
+
+The [router and draft comparison](experiments/q397-router/) tests BF16 router weights and a larger DFlash draft independently. With the original draft, BF16 gave **25.33 tok/s** pooled versus 24.72 for F32, with 24/24 reasoning checks passed. The router file preserves every weight value. Outputs matched on 2/20 timed prompts.
 
 ## What changed per model
 
@@ -163,6 +167,7 @@ python3 experiments/gufo-width/report.py
 python3 experiments/iq3-s/report.py
 python3 experiments/q8-0/report.py
 python3 experiments/q397-dense/report.py
+python3 experiments/q397-router/report.py
 python3 experiments/gufo-prefetch/report.py
 python3 experiments/dflash-graphs/report.py
 python3 experiments/minimax-graphs/report.py

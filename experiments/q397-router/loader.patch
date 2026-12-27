@@ -1,0 +1,77 @@
+diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
+--- a/src/llama-model-loader.cpp
++++ b/src/llama-model-loader.cpp
+@@ -803,6 +803,18 @@
+             paths.emplace_back(dense_path);
+         }
+ 
++        const char * router_path = std::getenv("STRIX_Q397_ROUTER");
++        const bool router = router_path && *router_path && arch_name=="qwen35moe" && n_backbone==5;
++        size_t router_count=0, router_old=0, router_bytes=0;
++        if (router) {
++            const auto leaf=fname.substr(fname.find_last_of("/\\")+1);
++            if (leaf!="Qwen3.5-397B-A17B-UD-IQ4_XS-00001-of-00005.gguf" ||
++                n_split!=5 || paths.size()!=size_t(5+dense)) {
++                throw std::runtime_error("router pilot requires five Qwen3.5 397B UD-IQ4_XS shards");
++            }
++            paths.emplace_back(router_path);
++        }
++
+         if (paths.size() > UINT16_MAX) {
+             throw std::runtime_error("too many model files");
+         }
+@@ -864,6 +876,18 @@
+                     throw std::runtime_error("unsupported dense pilot format");
+                 }
+             }
++            const bool is_router = router && idx==size_t(n_backbone)+size_t(dense);
++            if (is_router) {
++                auto has_key = [&](const char * name, uint32_t value) {
++                    const auto pos=gguf_find_key(ctx_gguf.get(),name);
++                    return pos>=0 && gguf_get_kv_type(ctx_gguf.get(),pos)==GGUF_TYPE_UINT32 &&
++                           gguf_get_val_u32(ctx_gguf.get(),pos)==value;
++                };
++                if (!has_key("strix.router.version",1) || !has_key("strix.router.type",GGML_TYPE_BF16) ||
++                    gguf_get_n_tensors(ctx_gguf.get())!=60) {
++                    throw std::runtime_error("unsupported router pilot format");
++                }
++            }
+             bool allow_override_tensor = false;
+             if (idx < n_backbone) {
+                 const int kid = gguf_find_key(ctx_gguf.get(), kv_split_no.c_str());
+@@ -926,6 +950,21 @@
+                     dense_old+=ggml_nbytes(prev);
+                     allow_override_tensor=true;
+                 }
++                if (is_router) {
++                    const auto * prev = it==weights_map.end() ? nullptr : it->second.tensor;
++                    const auto pos=tensor_name.find('.',4);
++                    if (tensor_name.rfind("blk.",0)!=0 || pos==std::string::npos ||
++                        tensor_name.substr(pos+1)!="ffn_gate_inp.weight" || !prev ||
++                        prev->type!=GGML_TYPE_F32 || cur->type!=GGML_TYPE_BF16 ||
++                        !ggml_are_same_shape(prev,cur) || prev->ne[0]!=4096 || prev->ne[1]!=512 ||
++                        prev->ne[2]!=1 || prev->ne[3]!=1 || it->second.idx>=n_backbone_files) {
++                        throw std::runtime_error("router pilot target, type or dimensions do not match");
++                    }
++                    ++router_count;
++                    router_bytes+=ggml_nbytes(cur);
++                    router_old+=ggml_nbytes(prev);
++                    allow_override_tensor=true;
++                }
+                 if (it != weights_map.end()) {
+                     // only override tensors of the model, not of another extra shard
+                     if (!allow_override_tensor || it->second.idx >= n_backbone_files) {
+@@ -952,6 +991,13 @@
+             LLAMA_LOG_INFO("%s: STRIX dense %s count=%zu old=%zu new=%zu\n",
+                 __func__,dense_mode.c_str(),dense_count,dense_old,dense_bytes);
+         }
++        if (router) {
++            if (router_count!=60 || router_old!=503316480ULL || router_bytes!=251658240ULL) {
++                throw std::runtime_error("incomplete router pilot or wrong original weight set");
++            }
++            LLAMA_LOG_INFO("%s: STRIX router count=%zu old=%zu new=%zu\n",
++                __func__,router_count,router_old,router_bytes);
++        }
+         if (n_skipped > 0) {
+             // the external table can only replace one tensor of the numbered set
+             int declared_tensors = 0;

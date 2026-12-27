@@ -20,6 +20,14 @@ BASE = (
 EXPECTED = "97facd26f4d7d738889b6bdf0c1dcf11738cbf1af79e3d1501b2cb643c4c4316"
 
 
+Q8_DRAFT = (
+    "large/df397/Qwen3.5-397B-A17B-DFlash-Q8_0.gguf",
+    1_383_768_384,
+    "8e62fe5f759646fa0d3d693b9c99793090791f2b66b4328af047ed013e3cd270",
+)
+Q8_EXPECTED = "af22e173b0dcebdcea21373ee01d3c82c3e09b2feab1fff867da56059fe6a0e5"
+
+
 def source(root, info):
     name, size, digest = info
     p = root / name
@@ -41,12 +49,17 @@ def copy_block(path, start, length, dest):
             length -= len(buf)
 
 
-def assemble(root):
-    out = root / "derived/q397-standalone.gguf"
+def assemble(root, draft_type="q4_k_m"):
+    if draft_type not in ("q4_k_m", "q8_0"):
+        raise ValueError("use q4_k_m or q8_0")
+    use_q8 = draft_type == "q8_0"
+    details = Q8_DRAFT if use_q8 else DRAFT
+    expected = Q8_EXPECTED if use_q8 else EXPECTED
+    out = root / ("derived/q397-q8-draft.gguf" if use_q8 else "derived/q397-standalone.gguf")
     out.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     if os.path.lexists(out):
         raise FileExistsError(out)
-    draft = source(root, DRAFT)
+    draft = source(root, details)
     base = source(root, BASE)
     # Offsets below belong only to the two exact revisions above.
     first_tensor = 10_946_880
@@ -59,7 +72,7 @@ def assemble(root):
         ):
             raise ValueError("unexpected GGUF header")
     struct.pack_into("<Q", header, 8, 71)
-    parts = [(draft, first_tensor, DRAFT[1] - first_tensor)]
+    parts = [(draft, first_tensor, details[1] - first_tensor)]
     for name, kind, offset, length in [
         (b"output.weight", 14, 0, 834_355_200),
         (b"token_embd.weight", 8, 834_371_584, 1_080_688_640),
@@ -76,7 +89,7 @@ def assemble(root):
         temp.flush()
         os.fsync(temp.fileno())
         temp.seek(0)
-        if hashlib.file_digest(temp.file, "sha256").hexdigest() != EXPECTED:
+        if hashlib.file_digest(temp.file, "sha256").hexdigest() != expected:
             raise ValueError("standalone draft differs from the measured file")
         os.link(temp.name, out)
     print("verified", out.name, out.stat().st_size, "bytes")
@@ -85,4 +98,6 @@ def assemble(root):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("weight_root", type=Path)
-    assemble(cli.parse_args().weight_root.resolve())
+    cli.add_argument("--q397-draft", choices=("q4_k_m", "q8_0"), default="q4_k_m")
+    args = cli.parse_args()
+    assemble(args.weight_root.resolve(), args.q397_draft)

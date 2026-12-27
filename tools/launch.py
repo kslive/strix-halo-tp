@@ -27,15 +27,19 @@ DENSE = {
 }
 
 
+ROUTER = (251663264, "89e17ae0159a7714889123b0fdd9d1f5fd8521fb63e6b4a28ca07e8ee53225f5")
+Q8_DRAFT = (3298812352, "af22e173b0dcebdcea21373ee01d3c82c3e09b2feab1fff867da56059fe6a0e5")
+
+
 def verify_dense(path, size, expected):
     if path.is_symlink() or not path.is_file() or path.stat().st_size != size:
-        raise ValueError(f"missing dense overlay or wrong size for {path.name}")
+        raise ValueError(f"missing derived input or wrong size for {path.name}")
     digest = hashlib.sha256()
     with path.open("rb") as stream:
         while chunk := stream.read(4 << 20):
             digest.update(chunk)
     if digest.hexdigest() != expected:
-        raise ValueError(f"dense overlay checksum failed for {path.name}")
+        raise ValueError(f"derived input checksum failed for {path.name}")
 
 
 def profile(name):
@@ -119,7 +123,14 @@ def resolve(args):
         raise ValueError("choose a role from " + ", ".join(p["processes"]))
     role = p["processes"][args.role]
     runtime = p["engine"]
-    mapping = weights.paths(args.model, root, getattr(args, "minimax_draft", None))
+    draft = getattr(args, "q397_draft", None)
+    router = getattr(args, "q397_router", None)
+    if draft is not None or router is not None:
+        if (args.role != "http" or args.model != "qwen35-397b-a17b" or
+                draft not in (None, "q4_k_m", "q8_0") or router not in (None, "bf16") or
+                getattr(args, "experimental_graphs", None) is not None):
+            raise ValueError("use Qwen3.5 397B draft/router options only with its fixed-width HTTP process")
+    mapping = weights.paths(args.model, root, getattr(args, "minimax_draft", None), draft)
     mapping.update(root=root, token=root / "conf/tp.token", rail=device(args.rail))
     if runtime.startswith("llama-"):
         executable = "llama-server" if args.role == "http" else "ggml-rpc-server"
@@ -174,6 +185,11 @@ def resolve(args):
         env["STRIX_Q4_PREFETCH"] = str(prefetch)
     dense = getattr(args, "q397_dense", None)
     scope = getattr(args, "q397_scope", None)
+    if draft is not None or router is not None:
+        if dense is None:
+            dense = "reference"
+        if router is not None:
+            env["STRIX_Q397_ROUTER"] = str(root / "derived" / "q397-router.gguf")
     if dense is not None or scope is not None:
         if (args.role != "http" or args.model != "qwen35-397b-a17b" or
                 dense not in ("reference", "q5_0", "q4_0") or
@@ -222,13 +238,21 @@ def preflight(root, runtime, args, argv):
                 if image.find(marker) < 0:
                     raise ValueError("apply experiments/dflash-graphs patches before rebuilding " + name)
     dense = getattr(args, "q397_dense", None)
-    if dense is not None:
+    router = getattr(args, "q397_router", None)
+    draft = getattr(args, "q397_draft", None)
+    if draft == "q8_0":
+        verify_dense(root / "derived" / "q397-q8-draft.gguf", *Q8_DRAFT)
+    if dense is not None or router is not None or draft is not None:
         import mmap
         library = Path(argv[0]).parent / "libllama.so.1"
         with library.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
             if image.find(b"STRIX_Q397_DENSE") < 0:
                 raise ValueError("apply experiments/q397-dense/loader.patch before rebuilding llama-qwen")
-        if dense != "reference":
+            if router is not None and image.find(b"STRIX_Q397_ROUTER") < 0:
+                raise ValueError("apply experiments/q397-router/loader.patch and rebuild llama-qwen")
+        if router is not None:
+            verify_dense(root / "derived" / "q397-router.gguf", *ROUTER)
+        if dense is not None and dense != "reference":
             verify_dense(root / "derived" / f"q397-{dense}.gguf", *DENSE[dense])
     if getattr(args, "minimax_graphs", None) is not None:
         import mmap
@@ -250,13 +274,15 @@ def preflight(root, runtime, args, argv):
                 raise ValueError("apply experiments/gufo-width/width.patch and rebuild first")
     # Both RPC roles read only the five target shards. Only HTTP on A owns the drafter.
     selection = source_selection(args)
-    for _, path, item in weights.entries(args.model, root, selection):
+    if args.model == "qwen35-397b-a17b" and args.role in ("rpc0", "rpc1"):
+        draft = "target-only"
+    for _, path, item in weights.entries(args.model, root, selection, draft):
         if not path.is_file() or path.stat().st_size != item["size"]:
             raise ValueError(f"run weights.py verify on this node, missing or wrong size: {path.name}")
     if args.model == m31.MODEL and args.role == "http":
         if m31.prepare(root) != Path(argv[argv.index("--model") + 1]):
             raise ValueError("unexpected MiniMax model argument")
-    for path in weights.paths(args.model, root, selection).values():
+    for path in weights.paths(args.model, root, selection, draft).values():
         if args.model == m31.MODEL and args.role in ("rpc0", "rpc1"):
             continue
         if not path.exists():
@@ -305,6 +331,10 @@ def main():
                         help="Qwen4 rank 0 only, requires the optional width patch")
     parser.add_argument("--q397-dense", choices=["reference", "q5_0", "q4_0"],
                         help="397B HTTP only, requires the dense overlay loader patch")
+    parser.add_argument("--q397-draft", choices=["q4_k_m", "q8_0"],
+                        help="397B HTTP only, runs the fixed-width test with a standalone draft")
+    parser.add_argument("--q397-router", choices=["bf16"],
+                        help="397B HTTP only, requires the router patch on top of the dense patch")
     parser.add_argument("--q397-scope", choices=["all", "mixed", "mixer"],
                         help="select which tensors to replace when loading a dense overlay")
     parser.add_argument("--experimental-graphs", choices=["shared", "per-width"],

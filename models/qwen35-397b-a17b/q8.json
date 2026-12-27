@@ -1,0 +1,12 @@
+{
+  "directory": "df397",
+  "files": [
+    {
+      "repo": "Anbeeld/Qwen3.5-397B-A17B-DFlash-GGUF",
+      "revision": "6ce950f6bcf8a73af590d2e65925c7e2c69844a8",
+      "path": "Qwen3.5-397B-A17B-DFlash-Q8_0.gguf",
+      "size": 1383768384,
+      "sha256": "8e62fe5f759646fa0d3d693b9c99793090791f2b66b4328af047ed013e3cd270"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Qwen3.5-397B-A17B · UD-IQ4_XS
 
+> **Archived experiment.** The [BF16 router trial](../../experiments/q397-router/) reached a median of 25.78 tok/s with all 55 control verdicts unchanged. The [Q4 projection trial](../../experiments/q397-dense/) reached 27.75 tok/s and lost two reasoning checks. Both fell short of 30 tok/s on the mixed workload.
+
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/llama-qwen/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
 **24.82 tok/s on two systems**　/　No matched single-station measurement　/　262,144 context
@@ -55,6 +57,12 @@ The [Q8_0 dense projection experiment](../../experiments/q8-0/) tested six more 
 In a [second experiment](../../experiments/q397-dense/) the loader can substitute **375 dense weight matrices**. We kept routed experts and DFlash at the same precision. The experimental Q5_0 overlay reached 26.56 tok/s and Q4_0 reached 27.28 tok/s pooled, against 24.72 for the matching Q8_0 control. Their thinking-mode scores were 22/24 and 22/24. The [converter](../../experiments/q397-dense/convert.cpp), [loader](../../experiments/q397-dense/loader.patch) and [full 76-request procedure](../../experiments/q397-dense/#reproduce) are available separately.
 
 ![Decode and quality by matrix format](../../assets/q397-dense.svg)
+
+## Router and draft precision
+
+We [compared four combinations](../../experiments/q397-router/) of two router formats and two standalone DFlash variants. The [BF16 converter](../../experiments/q397-router/convert.cpp) checks all 125,829,120 F32 inputs before reducing storage by 240 MiB per full copy. The [Q8_0 draft](q8.json) is a separate change. The full BF16 run with Q4_K_M drafting achieved 25.33 tok/s pooled and 17/24 direct, 24/24 thinking. All 55 functional and scoring verdicts agreed with the control. Only 2 of 20 timed outputs matched byte-for-byte. The 2.47% pooled gain comes from one full comparison. We kept the original preset for reproducibility.
+
+![Router and draft screen](../../assets/q397-router.svg)
 
 ## Reproduce
 

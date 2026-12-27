@@ -92,6 +92,8 @@ python3 tools/q397_draft.py "$ROOT"
 
 Expected SHA-256 of `derived/q397-standalone.gguf` is `97facd26f4d7d738889b6bdf0c1dcf11738cbf1af79e3d1501b2cb643c4c4316`.
 
+For the [Q8_0 and BF16 experiment](../experiments/q397-router/), use `--q397-draft q8_0` with `tools/weights.py plan`, `tools/weights.py verify` and `tools/q397_draft.py` on A. The prepared `derived/q397-q8-draft.gguf` has its own checksum. Both draft variants can coexist. Only HTTP on A uses a drafter. With either variant, use `--q397-draft target-only` for `plan` and `verify` on B.
+
 ### Flash Next Q2 auxiliary tensors
 
 The Gufo extension reads the 144 Q2_0 routed expert tensors directly. The [repacker](../tools/fast.py) and [C++ converter](../tools/fastconvert.cpp) convert selected auxiliary weights to Q8_0 and F32. Shard 2 stays byte-identical. Allow at least 70 GB of **additional** space in the data root. This converter needs the ggml library built by the Qwen Vulkan target, even though the serving engine is Gufo.
