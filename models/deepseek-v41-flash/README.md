@@ -6,6 +6,8 @@
 
 **Code sustained 57.75 tok/s.** Seven of eight code responses broke 50 tok/s. All twelve prose responses stayed below that mark. Averaging the three bars would give a misleading number, so each overall rate uses the measured decode time for every prompt.
 
+The [full API repeat](../../experiments/stream-languages/#deepseek-full) reached **39.87 tok/s median**. With the extra C++ stream reader it reached **39.75**. Both use the same ten prompts in forward and reverse order. The original 1M result remains in the cross-model table.
+
 ## Does the model return a working patch?
 
 [![Hidden tests passed per task and reasoning budget](../../assets/repair.svg)](../../experiments/repair/)
@@ -58,15 +60,17 @@ The [short pilot](pilot.json) used a 32,768 context. The first DSpark run includ
 | **Total** | **15 / 24** | **24 / 24** |
 | Output tokens including reasoning | 71 | 1,581 |
 
-The [questions and grader](../../bench/spotcheck.py) cover short, verifiable tasks. Direct replies had a 112-token budget and low-effort replies had 1,024 tokens. No answer hit either cap. Direct tool calling and schema tests passed. These checks do not establish parity with any hosted model or measure success editing a software repository.
+The [questions and grader](../../bench/fixed24.json) cover short, verifiable tasks. Direct replies had a 112-token budget and low-effort replies had 1,024 tokens. No answer hit either cap. Direct tool calling and schema tests passed. These checks do not establish parity with any hosted model or measure success editing a software repository.
 
 ## Run it
 
 Build the [two experimental overlays](../../experiments/deepseek-load/#build) on top of the pinned Gufo RX4 tree. Follow [RUN](../../docs/RUN.md) for private control links, permissions and the shared 64-byte session file. Pick the actual RDMA rail on each machine. Use a private, absolute path for `ROOT`.
 
 ~~~bash
-cargo build --manifest-path native/Cargo.toml --release --locked --bins
-BIN=$PWD/native/target/release
+cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build native/build --parallel 4
+ctest --test-dir native/build --output-on-failure
+BIN=$PWD/native/build
 MODEL=deepseek-v41-flash
 "$BIN/weights" plan "$MODEL" "$ROOT"
 # After fetching the pinned files on both machines
@@ -79,4 +83,4 @@ Set `RANK=rank0` on A and `RANK=rank1` on B. Launch A first. Omit `--run` to pri
 
 Use `--context 131072` for the smaller full run, `--context 32768` for the pilot, add `--no-draft` on both ranks for the target-only control, and keep the draft enabled for the loader comparison. For the speed series use the ten fixed [prompts](../../bench/prompts.json) in the order stored in [speed.json](speed.json) after one warm-up. Send the task as a user message with `stream=true`, usage enabled, temperature 0 and `max_tokens=320`. Request `chat_template_kwargs.enable_thinking=true` and `reasoning_effort=low` for the thinking checks.
 
-Run `native/target/release/scores` to recompute the pooled and median speeds offline.
+Run `native/build/scores` to recompute the pooled and median speeds offline.

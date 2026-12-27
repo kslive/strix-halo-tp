@@ -22,14 +22,14 @@ Each speed series starts with a warm-up. Ten fixed prompts run in both direction
 
 Modes 0, 1 and 6 also ran the four smoke checks and two sets of 24 strict checks, with one warm-up per suite. All three passed tool use, schema and sorting, missed arithmetic and scored **6/24** direct and **21/24** with thinking. The other modes have speed data only. Counts in the final column include warm-ups.
 
-For each request, the runner compared the digest of the visible answer and assembled tool calls, using the same JSON serialization on both runs. Reasoning text, timestamps and opaque call identifiers are outside this comparison. The [data](runs.json) retain equality flags, task names, timings and verdicts. The [report](report.py) checks the workload, reconstructs the rates from timestamps and prints the table values. It cannot recompute the equality flags without the discarded response text.
+For each request, the runner compared the digest of the visible answer and assembled tool calls, using the same JSON serialization on both runs. Reasoning text, timestamps and opaque call identifiers are outside this comparison. The [data](runs.json) retain equality flags, task names, timings and verdicts. The [report](../../native/src/trials.cpp) checks the workload, reconstructs the rates from timestamps and prints the table values. It cannot recompute the equality flags without the discarded response text.
 
 ## Run it on a separate build
 
 Use the [build prerequisites](../../docs/BUILD.md) and [Qwen4 card](../../models/qwen4-35b-a3b/). From the repository root on both machines, use a fresh directory.
 
 ~~~bash
-python3 tools/prepare.py --out work/prefetch gufo-rx4 muse
+native/build/prepare --out work/prefetch gufo-rx4 muse
 git -C work/prefetch/gufo-rx4 apply --check "$PWD/experiments/gufo-prefetch/prefetch.patch"
 git -C work/prefetch/gufo-rx4 apply "$PWD/experiments/gufo-prefetch/prefetch.patch"
 SRC_DIR="$PWD/work/prefetch" BUILD_DIR="$PWD/build/prefetch" bash tools/build.sh gufo-rx4
@@ -41,19 +41,19 @@ Set up the two ranks, files, authentication and private transport from [RUN](../
 export MODEL=qwen4-35b-a3b MODE=6
 args=(--root "$ROOT" --rail "$RAIL" --build "$PWD/build/prefetch" --experimental-prefetch "$MODE")
 # A
-python3 tools/launch.py "$MODEL" rank0 "${args[@]}" --run
+native/build/launch "$MODEL" rank0 "${args[@]}" --run
 # B once A is listening
-python3 tools/launch.py "$MODEL" rank1 "${args[@]}" --run
+native/build/launch "$MODEL" rank1 "${args[@]}" --run
 ~~~
 
 On A, use fresh filenames for each round. For a speed-only run, keep only the speed suite. Run the final command on any machine to inspect the published series.
 
 ~~~bash
 for suite in smoke speed quality; do
-    python3 bench/stream.py --model "$MODEL" --family qwen --suite "$suite" \
+    native/build/bench --model "$MODEL" --family qwen --suite "$suite" \
       --out "$ROOT/prefetch-$MODE-$suite.jsonl"
 done
-python3 experiments/gufo-prefetch/report.py
+native/build/report gufo-prefetch
 ~~~
 
 The launcher sets `STRIX_Q4_PREFETCH` for the experimental build. A stock binary cannot implement these switches. Return to the regular RX4 command by omitting the alternate build path and the flag.

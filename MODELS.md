@@ -39,8 +39,9 @@ The [USB4 driver patch](engines/donnerkeule/engine.patch#L38) uses the negotiate
 The [source lock](engines/lock.json) pins six base patches and the four-window Gufo overlay by upstream commit and SHA-256 digest. The setup tool fetches the source, checks the revision, and verifies that the diff applies and can be reversed. Use a fresh directory for each run.
 
 ~~~sh
-cargo build --locked --release --manifest-path native/Cargo.toml --bin prepare
-native/target/release/prepare --out work/example gufo-rx4 muse
+cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build native/build --parallel 4 --target prepare
+native/build/prepare --out work/example gufo-rx4 muse
 ~~~
 
 | Component | Purpose |

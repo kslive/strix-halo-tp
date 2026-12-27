@@ -44,7 +44,7 @@ The main weights and the assistant are separate INT4 directories. Install the Mu
 From the repository root, prepare each engine once per host. Skip the first lines for trees you already prepared. The [weight guide](../../docs/WEIGHTS.md) describes the additional conversion steps.
 
 ```sh
-python3 tools/prepare.py gufo muse
+native/build/prepare gufo muse
 bash tools/build.sh gufo
 ```
 
@@ -53,13 +53,13 @@ On each station, set `ROOT` to an owner-only directory outside the clone. Review
 ```bash
 export MODEL=muse-glimmer-15-30b
 export ROOT="$HOME/strix-data"
-python3 tools/weights.py plan "$MODEL" "$ROOT"
+native/build/weights plan "$MODEL" "$ROOT"
 # After fetching the files
-python3 tools/weights.py verify "$MODEL" "$ROOT"
+native/build/weights verify "$MODEL" "$ROOT"
 ```
 
 Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). Once the server is ready on A, run this check there.
 
 ```sh
-python3 bench/stream.py --model muse-glimmer-15-30b --family muse --port 8080 --suite speed --out muse-glimmer-15-30b.jsonl
+native/build/bench --model muse-glimmer-15-30b --family muse --port 8080 --suite speed --out muse-glimmer-15-30b.jsonl
 ```

@@ -1,6 +1,6 @@
 # Q8_0 dense projections on the Radeon 8060S
 
-[Qwen3.5 397B](../../models/qwen35-397b-a17b/) · [1,320 measurements](timings.csv) · [Recompute](report.py)
+[Qwen3.5 397B](../../models/qwen35-397b-a17b/) · [1,320 measurements](timings.csv) · [Recompute](../../native/src/csv.cpp)
 
 **Keep the stock kernel.** A loop unrolled twice looked promising on a single buffer. Its 6.50% reduction in microbenchmark time fell to 0.60% in the larger test. In four of the seven rounds the change made the run slower. We left the recommended build unchanged.
 
@@ -29,7 +29,7 @@ Start with the [Qwen Vulkan build](../../docs/BUILD.md) and a fresh second tree.
 ```bash
 set -eu
 candidate=b
-python3 tools/prepare.py --out work/q8 llama-qwen
+native/build/prepare --out work/q8 llama-qwen
 git -C work/q8/llama-qwen apply "$PWD/experiments/q8-0/$candidate.patch"
 SRC_DIR="$PWD/work/q8" BUILD_DIR="$PWD/build/q8" bash tools/build.sh llama-qwen
 
@@ -49,7 +49,7 @@ do
   LD_LIBRARY_PATH="$lib" build/q8-bank check "$ref"
   LD_LIBRARY_PATH="$lib" build/q8-bank timing "$ref"
 done
-python3 experiments/q8-0/report.py
+native/build/report q8-0
 ```
 
 The report reads the committed CSV. A local timing run prints input dimension, output dimension, width and three order statistics to the terminal. The fixtures store low, median and high times from samples 16, 51 and 86 of 100 (upper median) for a single buffer and samples 4, 13, 22 of 25 for twelve buffers after sorting. All times exclude warm-up iterations.

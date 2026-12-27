@@ -5,9 +5,6 @@
 #include <atomic>
 #include <cstdint>
 
-#ifdef STRIX_RS_BURST
-extern "C" std::uint32_t strix_rs_probe(std::uint64_t*, std::uint64_t, std::uint32_t) noexcept;
-#endif
 namespace strix_rx {
 static_assert(std::atomic_ref<std::uint64_t>::is_always_lock_free);
 
@@ -32,10 +29,6 @@ inline unsigned Policy(const char* setting) noexcept {
     case '3': return 3;
     case '4': return 4;
     case '6': return 6;
-#ifdef STRIX_RS_BURST
-    case '2': return 2;
-    case '5': return 5;
-#endif
     default: return 0;
   }
 }

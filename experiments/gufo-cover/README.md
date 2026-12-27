@@ -1,6 +1,6 @@
 # Qwen4 35B · how many blocks should wait for the other GPU?
 
-[Model](../../models/qwen4-35b-a3b/) · [Incremental HIP patch](cover.patch) · [Measurements](runs.json) · [Report](report.py)
+[Model](../../models/qwen4-35b-a3b/) · [Incremental HIP patch](cover.patch) · [Measurements](runs.json) · [Report](../../native/src/trials.cpp)
 
 **Halving the reader blocks raised pooled throughput from 124.33 to 126.17 tok/s (+1.48%).** Mode 4 won 22 of 40 requests across two matched rounds. On the ten prompts, omitting one prompt at a time leaves a gain of +1.02% to +2.07%. Code moved from 177.53 to 182.25 tok/s and prose from 103.63 to 104.69. These are short, 320-token responses.
 
@@ -70,7 +70,7 @@ These estimates use the APU power sensors during 20 requests, including time to 
 
 All model runs use two Radeon 8060S systems, the **standard** Qwen4-35B-A3B preset and a single stream. The [uncensored variant](../../models/qwen4-35b-a3b-uncensored/) has separate results. Each run starts a new pair of processes. The same [ten prompts](../../bench/prompts.json) run in forward and reverse order, with 320 generated tokens each.
 
-The pooled rate divides the 6,380 inter-token intervals by the total time from first token to last. Code uses eight answers, English and Russian prose use twelve. TTFT is the median time to the first token. The [paired analysis](../../bench/paired.py) compares identical prompt positions within a round. It combines each prompt's two times to count prompt wins. It also recomputes the gain after removing one prompt at a time.
+The pooled rate divides the 6,380 inter-token intervals by the total time from first token to last. Code uses eight answers, English and Russian prose use twelve. TTFT is the median time to the first token. The [paired analysis](../../native/src/paired.cpp) compares identical prompt positions within a round. It combines each prompt's two times to count prompt wins. It also recomputes the gain after removing one prompt at a time.
 
 The shorter runs cover speed and one warm-up. Full runs include four smoke checks, 24 direct and 24 thinking tasks, plus two additional warm-ups. Equality covers visible text and tool names and arguments, relative to the first control. Separate reasoning text was excluded. The public data contains match flags, with no raw prompts from users, completions or hashes.
 
@@ -79,7 +79,7 @@ The shorter runs cover speed and one warm-up. Full runs include four smoke check
 Use the [RX4 build environment](../../docs/BUILD.md) and [Qwen4 weights](../../models/qwen4-35b-a3b/weights.json) on each host. Each experiment has its own Gufo tree. The patch is incremental and the release presets stay unchanged.
 
 ~~~bash
-python3 tools/prepare.py --out work/gufo-cover gufo-rx4 muse
+native/build/prepare --out work/gufo-cover gufo-rx4 muse
 git -C work/gufo-cover/gufo-rx4 apply --check "$PWD/experiments/gufo-cover/cover.patch"
 git -C work/gufo-cover/gufo-rx4 apply "$PWD/experiments/gufo-cover/cover.patch"
 SRC_DIR="$PWD/work/gufo-cover" BUILD_DIR="$PWD/build/gufo-cover" bash tools/build.sh gufo-rx4
@@ -91,9 +91,9 @@ Set up the two ranks, files, authentication and private transport described in [
 export MODEL=qwen4-35b-a3b MODE=6
 args=(--root "$ROOT" --rail "$RAIL" --build "$PWD/build/gufo-cover" --experimental-cover "$MODE")
 # A
-python3 tools/launch.py "$MODEL" rank0 "${args[@]}" --run
+native/build/launch "$MODEL" rank0 "${args[@]}" --run
 # B once A is listening
-python3 tools/launch.py "$MODEL" rank1 "${args[@]}" --run
+native/build/launch "$MODEL" rank1 "${args[@]}" --run
 ~~~
 
 For a speed-only run keep just the speed suite. Run the final command on any machine to inspect the published series. The local test harness checked equality using visible output and tool call fields before discarding them. The public stream script saves only measurements and verdicts.
@@ -101,10 +101,10 @@ For a speed-only run keep just the speed suite. Run the final command on any mac
 ~~~bash
 OUT=$(mktemp -d "$ROOT/gufo-cover-${MODE}.XXXXXX")
 for suite in smoke speed quality; do
-    python3 bench/stream.py --model "$MODEL" --family qwen --suite "$suite" --port 19561 \
+    native/build/bench --model "$MODEL" --family qwen --suite "$suite" --port 19561 \
       --out "$OUT/$suite.jsonl"
 done
-python3 -B experiments/gufo-cover/report.py
+native/build/report gufo-cover
 ~~~
 
 Omit the alternate build path and the experimental flag to return to the regular RX4 command.

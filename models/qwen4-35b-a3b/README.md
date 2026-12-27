@@ -22,10 +22,10 @@ We built the RX4 binary from the pinned upstream tree and both diffs, then used 
 
 Every one of the 48 verdicts agreed. All 20 response character counts matched. The public client discards completions, so this check cannot establish byte-for-byte identity. Both runs passed the tool, JSON and key-sorting controls and missed the standard arithmetic control. All 20 speed samples reached the 320-token limit with visible content.
 
-[75 numerical request records](rebuild.json) · [Verification script](rebuild.py)
+[75 numerical request records](rebuild.json) · [C++ verification](../../native/src/baselines.cpp)
 
 ```sh
-python3 models/qwen4-35b-a3b/rebuild.py
+native/build/report qwen4-35b-a3b rebuild
 ```
 
 ## What changed
@@ -84,7 +84,7 @@ The [stream-language comparison](../../experiments/stream-languages/) used four 
 From the repository root, prepare each engine once per host. Skip the first lines for trees you already prepared. The [weight guide](../../docs/WEIGHTS.md) describes the additional conversion steps.
 
 ```sh
-python3 tools/prepare.py gufo-rx4 muse
+native/build/prepare gufo-rx4 muse
 bash tools/build.sh gufo-rx4
 ```
 
@@ -93,17 +93,17 @@ On each station, set `ROOT` to an owner-only directory outside the clone. Review
 ```bash
 export MODEL=qwen4-35b-a3b
 export ROOT="$HOME/strix-data"
-python3 tools/weights.py plan "$MODEL" "$ROOT"
+native/build/weights plan "$MODEL" "$ROOT"
 # After fetching the files
-python3 tools/weights.py verify "$MODEL" "$ROOT"
+native/build/weights verify "$MODEL" "$ROOT"
 ```
 
-Prepare the tool draft with [dblaze.py](../../tools/dblaze.py). See [DBlaze instructions](../../docs/WEIGHTS.md#qwen4-tool-draft).
+Prepare the tool draft with [derive dblaze](../../native/src/derive.cpp). See [DBlaze instructions](../../docs/WEIGHTS.md#qwen4-tool-draft).
 
 Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). Once the server is ready on A, run this check there.
 
 ```sh
-python3 bench/stream.py --model qwen4-35b-a3b --family qwen --port 8080 --suite speed --out qwen4-35b-a3b.jsonl
+native/build/bench --model qwen4-35b-a3b --family qwen --port 8080 --suite speed --out qwen4-35b-a3b.jsonl
 ```
 
 ## Polling the peer's ready flag

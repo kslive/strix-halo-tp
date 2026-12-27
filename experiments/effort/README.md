@@ -1,6 +1,6 @@
 # Selecting reasoning effort
 
-[Measured responses](checks.json) · [OMP model fields](omp-fields.json) · [Rust and C++ observer](../../native/events/)
+[Measured responses](checks.json) · [OMP model fields](omp-fields.json) · [C++ observer](../../native/events/)
 
 Eight models, seven reasoning settings, one forced tool per model. The same models also passed 448 serialization checks across four clients (8 × 7 × 2 tool configurations × 4). Serialization checks have no GPU cost and count separately from the 64 model requests.
 

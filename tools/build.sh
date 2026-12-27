@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the already patched sources created by prepare.py. Never installs a driver.
+# Build the already patched sources created by the native prepare command. Never installs a driver.
 set -euo pipefail
 umask 077
 root=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
@@ -17,7 +17,7 @@ case "$engine" in
     llama-qwen|llama-minimax|gufo|gufo-rx4|laguna) ;;
     *) echo "Unknown engine" >&2; exit 2 ;;
 esac
-test -e "$src/$engine/CMakeLists.txt" || { echo "Run tools/prepare.py first" >&2; exit 1; }
+test -e "$src/$engine/CMakeLists.txt" || { echo "Run native/build/prepare first" >&2; exit 1; }
 mkdir -p "$W"
 W=$(cd "$W" && pwd -P)
 src=$(cd "$src" && pwd -P)
@@ -35,7 +35,7 @@ export ROCM_PATH="$R" HIP_PATH="${HIP_PATH:-$R}"
 export PATH="$R/bin:$PATH"
 common=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DGUFO_ENABLE_WARNINGS=OFF
     -DCMAKE_PREFIX_PATH="$R" -DCMAKE_HIP_COMPILER="$R/llvm/bin/clang++"
-    -DCMAKE_HIP_COMPILER_ROCM_ROOT="$R" -DCMAKE_HIP_FLAGS="--rocm-path=$R"
+    -DCMAKE_HIP_COMPILER_ROCM_ROOT="$R" -DCMAKE_HIP_FLAGS="--rocm-path=\"$R\" -isystem \"$R/include\""
     -DCMAKE_HIP_ARCHITECTURES=gfx1151 -DBUILD_TESTING=OFF -DGUFO_BUILD_TOOLS=OFF)
 G="$src/gufo"
 GB="$W/gufo"

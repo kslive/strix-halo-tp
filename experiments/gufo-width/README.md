@@ -45,6 +45,6 @@ git -C "work/$engine" apply "$PWD/experiments/gufo-width/width.patch"
 bash tools/build.sh "$engine"
 ```
 
-Follow the [launch guide](../../docs/RUN.md) and add `--experimental-width 100` or `--experimental-width 180` to the rank 0 command. For the control, omit this flag on the unmodified public build. Run `bench/stream.py` with `--suite speed` and `--suite quality` for each variant. Keep output files separate.
+Follow the [launch guide](../../docs/RUN.md) and add `--experimental-width 100` or `--experimental-width 180` to the rank 0 command. For the control, omit this flag on the unmodified public build. Run `native/build/bench` with `--suite speed` and `--suite quality` for each variant. Keep output files separate.
 
-To recheck the published summary offline, run `python3 experiments/gufo-width/report.py`.
+To recheck the published summary offline, run `native/build/report gufo-width`.

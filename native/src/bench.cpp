@@ -1,0 +1,127 @@
+// Fixed public workloads. A token budget is a ceiling, never a measured output length.
+#include "bench.hpp"
+namespace st {
+namespace {
+Text records(){
+    std::ostringstream s;s<<std::setfill('0')<<"Read this sequence of numbered records. Find the code for record 417. Return just the code, nothing else.\n";
+    for(int i=0;i<620;++i)s<<std::setw(5)<<i<<" value "<<std::setw(6)<<(i*787+761)%1000000<<'\n';
+    s<<"Question: what is the code for 417? Return only the digits.";return s.str();
+}
+void family_check(View s){require(one_of(s,{"qwen","minimax","muse","glm","deepseek"}),"unknown family");}
+View bare(View task){return task.starts_with("think_")?task.substr(6):task;}
+}
+Json settings(View family,bool thinking,u32 budget){
+    family_check(family);
+    if(family=="minimax"){
+        auto effort=thinking?"max":"low";
+        Json result={{"reasoning_effort",effort},{"chat_template_kwargs",{{"reasoning_effort",effort}}}};
+        if(!thinking)result["reasoning_budget_tokens"]=budget;
+        return result;
+    }
+    if(thinking)return {{"chat_template_kwargs",{{"enable_thinking",true}}},{"reasoning_effort","low"}};
+    if(family=="glm")return {{"reasoning_effort","low"},{"reasoning_budget_tokens",0}};
+    return {{"chat_template_kwargs",{{"enable_thinking",false}}}};
+}
+Suite::Suite():prompts(json(root()/"bench/prompts.json")),checks(json(root()/"bench/fixed24.json")){
+    Words expected;for(int i=1;i<=24;++i)expected.push_back(Text(i<10?"spot_0":"spot_")+std::to_string(i));
+    require(keys(prompts.at("fixed")).size()==10&&keys(prompts.at("test")).size()==4&&keys(checks)==expected,"unexpected suite version");
+}
+Words Suite::tasks(View family,View suite,u32 budget)const{
+    family_check(family);
+    require(one_of(suite,{"q397","q397-screen","speed","budget","smoke","quality"}),"unknown suite");
+    require(!suite.starts_with("q397")||family=="qwen","397B uses the Qwen template");
+    require(suite!="budget"||family=="minimax","budget suite requires minimax");
+    require(suite!="speed"||family!="minimax"||!budget,"MiniMax speed requires a zero budget");
+    auto prompts_fixed=keys(prompts.at("fixed"));Words result={"warm"};
+    auto extend=[&](const Words& tasks){result.insert(result.end(),tasks.begin(),tasks.end());};
+    if(suite=="speed"||suite.starts_with("q397")){
+        if(family!="muse")extend(prompts_fixed);
+        if(suite!="q397-screen")result.insert(result.end(),prompts_fixed.rbegin(),prompts_fixed.rend());
+    }
+    if(suite=="smoke")extend(keys(prompts.at("test")));
+    if(suite=="q397")extend({"tool","calc","schema","caps","think_calc","ctx_620","ctx_620"});
+    if(suite=="budget")extend({"calc","tool","schema"});
+    if(one_of(suite,{"q397","quality","budget"})){
+        auto names=keys(checks);extend(names);
+        if(suite!="budget")for(auto& t:names)result.push_back("think_"+t);
+    }
+    return result;
+}
+Json Suite::spec(View model,View family,View task,u32 budget,bool large)const{
+    require(!large||family=="qwen","unexpected 397B template");validate_model(model);
+    auto key=bare(task);bool thinking=key!=task;
+    int limit=320;Text prompt;
+    if(key=="warm"){prompt=str(prompts.at(key));limit=26;}
+    else if(large&&key=="ctx_620")prompt=records();
+    else if(prompts.at("fixed").contains(key))prompt=str(prompts.at("fixed").at(key));
+    else if(prompts.at("test").contains(key)){prompt=str(prompts.at("test").at(key));limit=256;}
+    else{prompt=str(checks.at(key).at("prompt"));limit=thinking?1024:112;}
+    if(family=="minimax"){
+        if(key=="warm")limit=128;
+        if(key=="tool"||key=="schema")limit=768;
+        if(key=="calc"||key.starts_with("spot_"))limit=1024;
+        if(key=="caps")limit=512;
+    }
+    if(large){
+        if(thinking)limit=1024;
+        else if(key=="tool")limit=210;
+        else if(key=="calc")limit=160;
+        else if(key=="schema"||key=="caps")limit=128;
+    }
+    Json body={{"model",model},{"messages",Json::array({{{"role","user"},{"content",prompt}}})},
+            {"stream",true},{"stream_options",{{"include_usage",true}}},{"max_tokens",limit},{"temperature",0}};
+    if(key=="tool"){body["tools"]=prompts.at("tools");body["tool_choice"]="auto";}
+    body.update(settings(family,thinking,budget));return {{"task",task},{"body",std::move(body)}};
+}
+std::optional<bool> Suite::grade(View task,const Stream& s)const{
+    auto key=bare(task);
+    if(prompts.at("fixed").contains(key))return {};
+    if(!s.done||s.finish.empty()||s.finish=="length")return false;
+    auto text=trim(s.content);
+    if(key=="tool")return s.calls.size()==1&&s.calls.contains(0)&&s.calls.at(0).first=="check_stock"&&
+        strict_json(s.calls.at(0).second,{{"sku","AX-381"},{"warehouse",7}});
+    if(!s.calls.empty())return false;
+    if(key=="warm")return lower(Text(trim(text,".")))=="ok";
+    if(key=="ctx_620")return text==std::to_string(417*787+761);
+    if(key=="calc")return trim(text,".")=="44";
+    if(key=="schema"){
+        text=trim(text,View("\x60"));if(text.starts_with("json"))text.remove_prefix(4);
+        return strict_json(trim(text),{{"name","Mira"},{"days",29}});
+    }
+    if(key=="caps"){Text data(text);std::erase(data,' ');return data=="F6,R2,R4,W5";}
+    auto& test=checks.at(key);auto& answer=test.at("answer");auto type=str(test.at("format"));
+    if(type=="int")return answer.is_number_integer()&&text==answer.dump();
+    if(type=="raw")return text==str(answer);
+    if(type=="json")return strict_json(text,answer);
+    fail("unknown grading type");
+}
+Json Suite::row(const Stream& s,const Json& spec,double seconds)const{
+    auto task=str(spec.at("task"));auto limit=count(spec.at("body").at("max_tokens"));
+    count(s.usage.at("completion_tokens"));
+    auto result=s.summarize(spec,seconds);
+    for(auto key:{"sha256","valid","calls","deltas"})result.erase(key);
+    for(auto key:{"first","last","visible","seconds","rate"}){
+        auto& sample=result.at(key);
+        if(!sample.is_null())sample=std::nearbyint(real(sample)*100000.)/100000.;
+    }
+    result["limit"]=limit;result["cache"]=nullptr;
+    if(s.usage.contains("prompt_tokens_details")){
+        auto& d=s.usage.at("prompt_tokens_details");
+        if(d.contains("cached_tokens")&&!d.at("cached_tokens").is_null())result["cache"]=count(d.at("cached_tokens"));
+    }
+    if(auto valid=grade(task,s))result["valid"]=*valid;
+    return result;
+}
+Json summary(std::span<const Json> rows){
+    require(!rows.empty(),"empty speed group");
+    std::vector<double> rates,first;
+    for(auto& row:rows){
+        double t=real(row.at("first")),r=real(row.at("rate"));
+        require(count(row.at("tokens"))==320&&count(row.at("limit"))==320&&r>0&&count(row.at("chars"))&&
+            !count(row.at("reason_chars"))&&real(row.at("visible"))>=t&&t>=0&&str(row.at("finish"))=="length",
+            "incomplete speed sample or hidden reasoning");
+        rates.push_back(r);first.push_back(t);
+    }
+    return {{"count",rows.size()},{"median",median(rates)},{"ttft",median(first)},{"pooled",harmonic(rates)}};
+}
+}

@@ -1,6 +1,6 @@
-// Same packet protocol as worker.py. One state per completion.
+// Little-endian packet protocol shared by all scanners. One state per completion.
 #include <algorithm>
-#include <array>
+#include <string>
 #include <cstdint>
 #include <cstdlib>
 #include <cstdio>
@@ -10,8 +10,8 @@
 
 using Bytes = std::vector<char>;
 struct Scan {
-    std::array<char, 65536 + 64> carry;
-    std::size_t kept = 0;
+    std::string partial;
+    bool previous = false, skipped = false;
     unsigned events = 0;
     bool done = false;
 
@@ -25,23 +25,28 @@ struct Scan {
     }
 
     unsigned char feed(const Bytes& data) {
-        std::memcpy(carry.data() + kept, data.data(), data.size());
-        const auto n = kept + data.size();
-        const std::string_view all(carry.data(), n);
+        std::string_view input(data.data(), data.size());
         bool safe = false;
-        for (std::size_t left = 0;;) {
-            const auto nl = all.find('\n', left);
-            if (nl == all.npos) break;
-            if (!done) done = sentinel(all.substr(left, nl-left));
-            if (nl >= kept && ((nl && all[nl-1] == '\n') ||
-                 (nl > 1 && all[nl-1] == '\r' && all[nl-2] == '\n'))) {
-                ++events;
-                safe = (nl+1 == n);
+        while (!input.empty()) {
+            const auto nl = input.find('\n');
+            const auto n = std::min(nl, input.size());
+            skipped |= n > 65536 - partial.size();
+            safe = false;
+            if (!skipped && (!partial.empty() || nl == input.npos)) {
+                partial.append(input.data(), n);
             }
-            left = nl+1;
+            if (nl == input.npos) break;
+            if (!skipped) {
+                const auto line = partial.empty() ? input.substr(0, n) : std::string_view(partial);
+                if (!done) done = sentinel(line);
+                safe = previous && (line.empty() || line == "\r");
+                events += static_cast<unsigned>(safe);
+            }
+            previous = true;
+            skipped = false;
+            partial.clear();
+            input.remove_prefix(n + 1);
         }
-        kept = std::min(n, std::size_t(64));
-        std::memmove(carry.data(), carry.data() + n - kept, kept);
         return static_cast<unsigned char>(((events & 63u) << 2) | (done ? 2 : 0) | unsigned(safe));
     }
 };
@@ -86,8 +91,7 @@ int main() {
         if (size > 65536) return 2;
         if (size == 0) {
             if (reps) break;
-            state.kept = state.events = 0;
-            state.done = false;
+            state = Scan{};
             send8(0);
             continue;
         }

@@ -40,11 +40,7 @@ int main() {
   assert(Policy("7")==0 && Policy("x")==0 && Policy(" 4")==0 && Policy("00")==0);
   for(unsigned i=0;i<7;i++) {
     char x[2] = {char('0'+i),0};
-#ifdef STRIX_RS_BURST
-    assert(Policy(x)==i);
-#else
     assert(Policy(x)==((i==2||i==5)?0u:i));
-#endif
   }
   constexpr Word m=std::numeric_limits<Word>::max();
   std::array<Word,10> cases{0,1,2,63,64,65535,1ull<<32,1ull<<63,m-1,m};
@@ -53,15 +49,9 @@ int main() {
     Flag f{v};
     const auto expected = unsigned(probe && v>=threshold);
     assert(strix_rx::Probe(&f.n,threshold,probe)==expected);
-#ifdef STRIX_RS_BURST
-    assert(strix_rs_probe(&f.n,threshold,probe)==expected);
-#endif
     assert(f.n==v);
     ++n;
   }
   handshake(strix_rx::Probe);
-#ifdef STRIX_RS_BURST
-  handshake(strix_rs_probe);
-#endif
-  std::printf("%u boundary checks and 50000 handshakes per backend passed\n",n);
+  std::printf("%u boundary checks and 50000 handshakes on C++ passed\n",n);
 }

@@ -56,4 +56,4 @@ A separate run measures decode after a near-limit prompt. Standard and thinking 
 - Exact-match tests check arithmetic, code reading and structured output. Standard allows 112 tokens, thinking allows 1,024. Strict grading rejects extra text or truncation. These checks are a small regression suite.
 - 256K means 262,144 tokens. 1M means 1,048,576. The pair uses two direct USB4 connections and a separate network interface. Each engine has its own communication path.
 
-Rebuild the public summaries and validate the model list locally with [the Rust tools](native/).
+Rebuild the public summaries and validate the model list locally with [the C++ tools](native/).

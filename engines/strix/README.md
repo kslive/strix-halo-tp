@@ -17,7 +17,7 @@ The MiniMax benchmark in the main table uses the [Vulkan pair](../llama-minimax/
 Use CMake 3.24 or newer, Ninja, a recent C++ compiler, ROCm with HIP and gfx1151 support, and the development package for libibverbs. The script builds the Trellis archive in the subdirectory expected by Strix before configuring the engine. Both [source revisions and patch hashes](../lock.json) are pinned. The script checks the five changed source files against the pair build.
 
 ~~~bash
-python3 tools/prepare.py strix strix-trellis
+native/build/prepare strix strix-trellis
 ROCM_PATH=/opt/rocm JOBS=4 bash tools/build-strix.sh
 ~~~
 
@@ -65,7 +65,7 @@ Numbers below are in microseconds. The left number is the average of the two per
 
 Back-to-back 96 KiB exchanges took **92.1 µs** at the median on RDMA with a 220 µs spin window. Inserting a 500 µs pause before each operation exposed stalls of over **70 ms** at p99. TCP kept the corresponding p99 below 0.18 ms. The two paths buffer messages differently, so a symmetric exchange can finish much sooner than a complete ping-pong. Use real decode measurements to choose between them.
 
-To run the TCP control, substitute `listen` and `connect` for `rdma-listen` and `rdma-connect` and keep the tunnel. To inspect all seven message sizes, ping-pong latency and mean times from the [recorded measurements](transport.json), run `python3 engines/strix/report.py`. The two repeated sweeps used RDMA 220 / 0, RDMA 10 / 256, RDMA 0 / 0 and TCP, then the reverse order.
+To run the TCP control, substitute `listen` and `connect` for `rdma-listen` and `rdma-connect` and keep the tunnel. To inspect all seven message sizes, ping-pong latency and mean times from the [recorded measurements](transport.json), run `native/build/report strix`. The two repeated sweeps used RDMA 220 / 0, RDMA 10 / 256, RDMA 0 / 0 and TCP, then the reverse order.
 
 ## Attribution
 

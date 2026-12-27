@@ -42,10 +42,10 @@ The seven other checks cover a tool call, arithmetic, JSON, sorting, arithmetic 
 | en_clock | 24.04 | 25.25 | 25.67 | 5.1% | 6.8% |
 | ru_weather | 18.24 | 21.53 | 21.26 | 18.1% | 16.6% |
 
-The earlier ten-prompt screen gave 24.62 / 26.10 / 27.33 tok/s pooled in Q8_0, Q5_0 and Q4_0 order. The [report](report.py) recomputes both rounds separately. These small samples are useful for choosing what to test. They do not establish equivalence across arbitrary tasks.
+The earlier ten-prompt screen gave 24.62 / 26.10 / 27.33 tok/s pooled in Q8_0, Q5_0 and Q4_0 order. The [report](../../native/src/overlays.cpp) recomputes both rounds separately. These small samples are useful for choosing what to test. They do not establish equivalence across arbitrary tasks.
 
 ```bash
-python3 experiments/q397-dense/report.py
+native/build/report q397-dense
 ```
 
 ## What changes on disk
@@ -69,7 +69,7 @@ set -eu
 export MODEL=qwen35-397b-a17b
 export ROOT="$HOME/strix-data"
 export SRC_DIR="$PWD/work/dense" BUILD_DIR="$PWD/build/dense"
-python3 tools/prepare.py --out "$SRC_DIR" llama-qwen
+native/build/prepare --out "$SRC_DIR" llama-qwen
 git -C "$SRC_DIR/llama-qwen" apply "$PWD/experiments/q397-dense/loader.patch"
 bash tools/build.sh llama-qwen
 bash experiments/q397-dense/build.sh
@@ -92,18 +92,18 @@ mkdir -p "$ROOT/derived"
 )
 ```
 
-Follow the [two-host setup](../../docs/RUN.md) to define the Bash array `pair` on A and start the RPC servers. Replace only the HTTP launch command. First use `reference`, then repeat with `q5_0` and `q4_0`, stopping the previous coordinator and starting with fresh RPC processes for each run. The [launcher](../../tools/launch.py) verifies the loader and checks the requested overlay against its pinned size and SHA-256. A custom file with a different digest requires a separate review.
+Follow the [two-host setup](../../docs/RUN.md) to define the Bash array `pair` on A and start the RPC servers. Replace only the HTTP launch command. First use `reference`, then repeat with `q5_0` and `q4_0`, stopping the previous coordinator and starting with fresh RPC processes for each run. The [launcher](../../native/src/launch.cpp) verifies the loader and checks the requested overlay against its pinned size and SHA-256. A custom file with a different digest requires a separate review.
 
 ```bash
 mode=reference
-python3 tools/launch.py "$MODEL" http "${pair[@]}" \
+native/build/launch "$MODEL" http "${pair[@]}" \
   --build "$BUILD_DIR" --q397-dense "$mode" --run
 ```
 
 On A in another shell with the same model name, root and mode, run the 76-request sequence. The output path must be new.
 
 ```bash
-python3 bench/stream.py --model "$MODEL" --family qwen --suite q397 \
+native/build/bench --model "$MODEL" --family qwen --suite q397 \
   --out "$ROOT/dense-$mode.jsonl"
 ```
 

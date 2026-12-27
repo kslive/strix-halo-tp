@@ -21,22 +21,24 @@ The loader read 46,080 qualifying ranges per rank in each sliced run. Both ranks
 
 ## Build
 
-Start from the [Linux HIP prerequisites](../../docs/BUILD.md) and a clean output path. The measured executable also includes the [RDMA comparison](../rdma-ready/) with policy 0. Apply both overlays to reproduce that tree.
+Start from the [Linux HIP prerequisites](../../docs/BUILD.md) and a clean output path. The measured executable also includes the [RDMA comparison](../rdma-ready/) with policy 0. Apply both overlays to rebuild the C++ path used by policy 0. The optional Rust flag reader from the historical experiment is no longer built. The engine itself retains Gufo’s upstream dependencies.
 
 ~~~bash
-cargo build --manifest-path native/Cargo.toml --release --locked --bins
+cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build native/build --parallel 4
+ctest --test-dir native/build --output-on-failure
 bash experiments/deepseek-load/check.sh --sanitizers
-bash experiments/rdma-ready/check.sh --rust
-native/target/release/prepare --out work/deepseek gufo-rx4 muse
+bash experiments/rdma-ready/check.sh
+native/build/prepare --out work/deepseek gufo-rx4 muse
 G=work/deepseek/gufo-rx4
 P="$PWD/experiments"
 git -C "$G" apply --check "$P/rdma-ready/policy.patch"
 git -C "$G" apply "$P/rdma-ready/policy.patch"
-cp "$P/rdma-ready/ready.rs" "$P/rdma-ready/strix_ready.hpp" "$G/src/runtime/distributed/"
+cp "$P/rdma-ready/strix_ready.hpp" "$G/src/runtime/distributed/"
 git -C "$G" apply --check "$P/deepseek-load/rows.patch"
 git -C "$G" apply "$P/deepseek-load/rows.patch"
 cp "$P/deepseek-load/strix_rows.hpp" "$G/src/runtime/hip/"
-SRC_DIR="$PWD/work/deepseek" BUILD_DIR="$PWD/build/deepseek" bash tools/build.sh gufo-rx4 -DSTRIX_RX_RUST=ON
+SRC_DIR="$PWD/work/deepseek" BUILD_DIR="$PWD/build/deepseek" bash tools/build.sh gufo-rx4
 ~~~
 
 Use the [DeepSeek launch commands](../../models/deepseek-v41-flash/#run-it) on both hosts. Select `--read-slice 0` for the original path and `--read-slice 1` for the new path. Look for `STRIX_SLICED` followed by the range count, source bytes, aligned bytes requested and fallback count. A host without compatible direct reads may stay on the original path. Compare actual reads, startup, outputs and memory headroom before adopting the change.

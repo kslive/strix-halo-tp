@@ -1,14 +1,16 @@
 # RDMA completion polling on Qwen4 35B
 
-[Model and baseline](../../models/qwen4-35b-a3b/) · [C++ transport patch](policy.patch) · [C++ reader](strix_ready.hpp) · [Rust reader](ready.rs) · [Eleven runs](runs.json)
+[Model and baseline](../../models/qwen4-35b-a3b/) · [C++ transport patch](policy.patch) · [C++ reader](strix_ready.hpp) · [Eleven runs](runs.json)
 
 **C++ led the first pass. Rust led the repeat.** The C++ burst ran at 125.84 and 123.66 tok/s. Rust reached 123.95 and 125.51 tok/s. Three controls ranged from 123.68 to 124.84 tok/s. The ordering changed, so the deployed preset keeps mode 0.
 
+Use **0, 1, 3, 4 or 6** in this checkout. Modes 2 and 5 are historical controls from the [original experiment](https://github.com/kslive/strix-halo-tp/tree/584afea15dec56ac16a25a527279e187d4ee1fdf/experiments/rdma-ready). The C++ launcher rejects them. The recorded timings below belong to that experiment.
+
 ## Where the change runs
 
-One rank waits for the other rank to make a buffer visible. The outer loop normally observes a monotonically increasing flag, checks its deadline and occasionally yields. Modes 1 and 2 run seven additional acquire loads with a CPU pause before returning to that loop. Both implementations have the same ordering and threshold check. The Rust object is built ahead of time with `no_std`. There is no interpreter or data marshalling in the wait loop.
+One rank waits for the other rank to make a buffer visible. The outer loop normally observes a monotonically increasing flag, checks its deadline and occasionally yields. Modes 1 and 2 run seven additional acquire loads with a CPU pause before returning to that loop. Both implementations have the same ordering and threshold check. The original Rust object used `no_std`. There is no interpreter or data marshalling in the wait loop.
 
-| Mode | Change in this build |
+| Mode | Change in the measured build |
 | --: | :-- |
 | 0 | Existing RX4 loop |
 | 1 | C++ burst |
@@ -54,25 +56,27 @@ The last column counts identical outputs against the original run. A repeated mi
 On each station, start in a clean checkout and use the [HIP prerequisites](../../docs/BUILD.md). Run these commands from the repository root.
 
 ~~~bash
-bash experiments/rdma-ready/check.sh --rust
-cargo build --manifest-path native/Cargo.toml --release --locked --bins
-native/target/release/prepare --out work/ready gufo-rx4 muse
+bash experiments/rdma-ready/check.sh
+cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build native/build --parallel 4
+ctest --test-dir native/build --output-on-failure
+native/build/prepare --out work/ready gufo-rx4 muse
 G=work/ready/gufo-rx4
 P="$PWD/experiments/rdma-ready"
 git -C "$G" apply --check "$P/policy.patch"
 git -C "$G" apply "$P/policy.patch"
-cp "$P/ready.rs" "$P/strix_ready.hpp" "$G/src/runtime/distributed/"
-SRC_DIR="$PWD/work/ready" BUILD_DIR="$PWD/build/ready" bash tools/build.sh gufo-rx4 -DSTRIX_RX_RUST=ON
+cp "$P/strix_ready.hpp" "$G/src/runtime/distributed/"
+SRC_DIR="$PWD/work/ready" BUILD_DIR="$PWD/build/ready" bash tools/build.sh gufo-rx4
 ~~~
 
 Follow the [Qwen4 weight preparation](../../models/qwen4-35b-a3b/) and [private control tunnel](../../docs/RUN.md). Choose the local RDMA device on each host. Start rank0 on A and rank1 on B. Match the mode on both. Preview the command by omitting `--run`.
 
 ~~~bash
 export MODE=1
-native/target/release/pair qwen4-35b-a3b "$RANK" \
+native/build/pair qwen4-35b-a3b "$RANK" \
   --root "$ROOT" --rail "$RAIL" --build "$PWD/build/ready" --policy "$MODE" --run
 ~~~
 
-Look for `STRIX_RX <rank> <mode> <mask>` on each rank and `windows=device`. Run the [same client suite](../gufo-cover/) for every policy. A control on either side of the sweep helps separate changes from ordinary timing variation. Use `native/target/release/scores` to validate and recompute the included runs without model files.
+Look for `STRIX_RX <rank> <mode> <mask>` on each rank and `windows=device`. Run the [same client suite](../gufo-cover/) for every policy. A control on either side of the sweep helps separate changes from ordinary timing variation. Use `native/build/scores` to validate and recompute the included runs without model files.
 
-The standalone checker validates 1,700 boundary conditions and 50,000 producer/consumer handshakes per backend. The model tests additionally exercised peer-visible writes over RDMA. To revert, select mode 0 or restore the original engine executable.
+The standalone checker validates 1,700 boundary conditions and 50,000 producer/consumer handshakes in C++. The model tests additionally exercised peer-visible writes over RDMA. To revert, select mode 0 or restore the original engine executable.

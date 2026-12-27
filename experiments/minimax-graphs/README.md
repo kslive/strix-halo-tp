@@ -1,6 +1,6 @@
 # MiniMax · one computation graph per verification width
 
-[MiniMax card](../../models/minimax-m31-flash/) · [Engine patch](graphs.patch) · [Measurements](runs.json) · [Report](report.py)
+[MiniMax card](../../models/minimax-m31-flash/) · [Engine patch](graphs.patch) · [Measurements](runs.json) · [Report](../../native/src/graphs.cpp)
 
 ![Verification steps and graph rebuilds per prompt](../../assets/minimax-graphs.svg)
 
@@ -25,14 +25,14 @@ A higher acceptance percentage can hide fewer usable tokens. Cutting the proposa
 
 Each `widths` character is the target verification batch size, including the anchor. A `1` at the corresponding index of `rebuilds` means the target graph was rebuilt. A `0` means reuse. Only target steps between the first and last streamed tokens count, excluding prompt processing, draft graphs and hidden-state injection. With 320 tokens per answer, the number of steps plus the accepted tokens must equal 319.
 
-The [report](report.py) checks those identities and compares the verification paths, proposal counts and elapsed time. The `same` flags compare answer digests with the original four-token run. The two-token runs took a different path and returned different output. These fixed-length streams measure speed. They do not establish equal quality between those two policies.
+The [report](../../native/src/graphs.cpp) checks those identities and compares the verification paths, proposal counts and elapsed time. The `same` flags compare answer digests with the original four-token run. The two-token runs took a different path and returned different output. These fixed-length streams measure speed. They do not establish equal quality between those two policies.
 
 ## Reproduce
 
 Use the [Vulkan prerequisites](../../docs/BUILD.md) and [MiniMax weights](../../models/minimax-m31-flash/). On A, build the HTTP coordinator in a separate directory. Keep both RPC workers at the normal MiniMax revision.
 
 ~~~bash
-python3 tools/prepare.py --out work/mx-graphs llama-minimax
+native/build/prepare --out work/mx-graphs llama-minimax
 git -C work/mx-graphs/llama-minimax apply --check "$PWD/experiments/minimax-graphs/graphs.patch"
 git -C work/mx-graphs/llama-minimax apply "$PWD/experiments/minimax-graphs/graphs.patch"
 SRC_DIR="$PWD/work/mx-graphs" BUILD_DIR="$PWD/build/mx-graphs" bash tools/build.sh llama-minimax
@@ -41,16 +41,16 @@ SRC_DIR="$PWD/work/mx-graphs" BUILD_DIR="$PWD/build/mx-graphs" bash tools/build.
 Follow the [RPC setup](../../docs/RUN.md) and set `MODEL=minimax-m31-flash`. Supply the same local `pair` arguments. Run each mode in a fresh process. To reproduce the comparison, start with `per-width`, then use `shared`. Both commands enable timing instrumentation. Keep the server logs private.
 
 ~~~bash
-python3 tools/launch.py "$MODEL" http "${pair[@]}" --build "$PWD/build/mx-graphs" \
+native/build/launch "$MODEL" http "${pair[@]}" --build "$PWD/build/mx-graphs" \
     --minimax-graphs per-width --run
 ~~~
 
 Use the first ten measurements after warm-up from the normal speed suite. Run the analysis command from the repository root to reproduce the published statistics.
 
 ~~~bash
-python3 bench/stream.py --model "$MODEL" --family minimax --suite speed --budget 0 \
+native/build/bench --model "$MODEL" --family minimax --suite speed --budget 0 \
     --out "$ROOT/mx-per-width.jsonl"
-python3 experiments/minimax-graphs/report.py
+native/build/report minimax-graphs
 ~~~
 
 The launcher sets `--spec-draft-n-max 4 --spec-draft-p-min 0.45`. Both modes set `GGML_MS_TIME118=1`. Only the per-width mode sets `GGML_MS_BANK126=1` and `GGML_MS_WIDTH167=1`. To return to the standard two-proposal preset, omit the alternate build and the graph flag. For a separate fixed-width sweep use `--minimax-dspark-width N` on the normal HTTP coordinator.

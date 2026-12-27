@@ -2,6 +2,8 @@
 
 Every model directory has a `weights.json` manifest. The registry name, commit, file path, byte count and checksum identify each input. Obtain the files from the publisher under its terms. The repository contains source code and numeric measurements only.
 
+Build the [native tools](BUILD.md#build-the-local-tools) first. Run the examples from the repository root.
+
 ## Directory layout
 
 Pick a private data root on each host. Each entry belongs at `ROOT/large/<directory>/<path>` using the two fields in the manifest. The same names can refer to different bytes across publishers. In particular, keep the 35B and 35B Uncensored targets separate. Use the same files on both ranks.
@@ -17,6 +19,7 @@ For GGUF and safetensors, compare the SHA-256 digest. For small files with a `gi
 | [Flash Next Q2](../models/qwen38-flash-next-q2/) | Repacked auxiliary tensors and the original Q2_0 routed experts. The first converted shard is 40,084,637,472 bytes |
 | [Flash Next Q4](../models/qwen38-flash-next-q4/) | All four UD-Q4_K_XL shards plus DFlash2 Q4_K_M |
 | [Qwen3.8 27B](../models/qwen38-27b/) | UD-Q4_K_XL plus DFlash2 Q4_K_M |
+| [DeepSeek V4.1 Flash](../models/deepseek-v41-flash/) | Seven UD-Q2_K_XL shards, DSpark draft and BF16 projector. The [manifest](../models/deepseek-v41-flash/weights.json) lists 340,688,805,085 bytes per host. |
 | [GLM-5.3 Flash](../models/glm53-flash/) | Both AJ-IQ2_XXS shards and DFlash2 Q4_K_M |
 | [Muse Glimmer](../models/muse-glimmer-15-30b/) | INT4 target directory and matching INT4 assistant directory |
 | [Qwen3.5 397B](../models/qwen35-397b-a17b/) | Five target shards plus a standalone draft with the output and embedding tensors copied from target shard 2 |
@@ -24,20 +27,20 @@ For GGUF and safetensors, compare the SHA-256 digest. For small files with a `gi
 
 ## Pinned downloads
 
-Use the [manifest tool](../tools/weights.py) on both hosts. It prints a shell-quoted download plan for the Hugging Face CLI. Inspect the commands, check free disk space, accept any publisher terms and run the relevant lines. Use a local credential store for restricted weights. Keep the data root outside the repository.
+Use the [manifest tool](../native/cli/weights.cpp) on both hosts. It prints a shell-quoted download plan for the Hugging Face CLI. Inspect the commands, check free disk space, accept any publisher terms and run the relevant lines. Use a local credential store for restricted weights. Keep the data root outside the repository.
 
 ```bash
 umask 077
 export ROOT="$HOME/strix-data"
 export MODEL=qwen4-35b-a3b
 mkdir -p "$ROOT/conf"
-python3 tools/weights.py plan "$MODEL" "$ROOT"
+native/build/weights plan "$MODEL" "$ROOT"
 # After running the printed download commands
-python3 tools/weights.py verify "$MODEL" "$ROOT"
-python3 tools/weights.py paths "$MODEL" "$ROOT"
+native/build/weights verify "$MODEL" "$ROOT"
+native/build/weights paths "$MODEL" "$ROOT"
 ```
 
-The verify command checks **source files**. The paths command shows what the engine will load after conversion. Three profiles use derivatives. Build these on each node, or copy your derived files through an authenticated channel to the same relative path on the other node and verify the checksums. The converters reject a pre-existing destination. Run Python with assertions enabled.
+The verify command checks **source files**. The paths command shows what the engine will load after conversion. Four profiles use derivatives. Build these on each node, or copy your derived files through an authenticated channel to the same relative path on the other node and verify the checksums. The converters leave existing outputs intact. The MiniMax tool also verifies a previously prepared directory. Validation runs in release builds.
 
 ### MiniMax on two hosts
 
@@ -45,10 +48,10 @@ On **B** append `--minimax-draft target-only` to the plan and verify commands. O
 
 #### Prepare the M3.1 indexer metadata
 
-On **A**, the HTTP launcher calls [m31.py](../tools/m31.py) for all three draft choices. To prepare the files before starting any service, run the following command after the hash check.
+On **A**, the HTTP launcher calls [derive m31](../native/src/mini.cpp) for all three draft choices. To prepare the files before starting any service, run the following command after the hash check.
 
 ```bash
-python3 tools/m31.py "$ROOT"
+native/build/derive m31 "$ROOT"
 ```
 
 The pinned first GGUF contains only metadata. It lacks `minimax-m3.attention.indexer.types`. The loader assumes the first three dense layers have no indexer and accounts for 1,179 of the 1,191 tensors. Each of these layers actually has four indexer tensors. The helper adds a single UINT32 array of sixty ones, increments the metadata count from 58 to 59 and checks the exact result. The first file grows by 298 bytes to 8,243,630 bytes. Its new SHA-256 is `a4eb95316250353b8632a1bd0bba774df96c7531719e425b2a33dafaac361d4d`.
@@ -74,37 +77,37 @@ LD_LIBRARY_PATH="$lib" "$ROOT/check-m31" \
 
 ### Qwen4 tool draft
 
-Only the standard 35B uses the extra DBlaze model. The [metadata converter](../tools/dblaze.py) inserts the target feature field, recomputes alignment and checks the tensor data byte for byte. It leaves the original intact.
+Only the standard 35B uses the extra DBlaze model. The [metadata converter](../native/src/derive.cpp) inserts the target feature field, recomputes alignment and checks the tensor data byte for byte. It leaves the original intact.
 
 ```bash
-python3 tools/dblaze.py "$ROOT"
+native/build/derive dblaze "$ROOT"
 ```
 
 Expected output under `derived/db4` has SHA-256 `d48d6c0e9017f06154c803cd8c03704c7919f0f9a4849f8823f40896f913af72`.
 
 ### Qwen3.5 397B standalone draft
 
-The [assembly tool](../tools/q397_draft.py) checks the source draft and target shard 2, copies the embedding and output tensors, then verifies the complete result before publishing the local file. Offsets are specific to the pinned inputs.
+The [assembly tool](../native/src/derive.cpp) checks the source draft and target shard 2, copies the embedding and output tensors, then verifies the complete result before publishing the local file. Offsets are specific to the pinned inputs.
 
 ```bash
-python3 tools/q397_draft.py "$ROOT"
+native/build/derive q397 "$ROOT"
 ```
 
 Expected SHA-256 of `derived/q397-standalone.gguf` is `97facd26f4d7d738889b6bdf0c1dcf11738cbf1af79e3d1501b2cb643c4c4316`.
 
-For the [Q8_0 and BF16 experiment](../experiments/q397-router/), use `--q397-draft q8_0` with `tools/weights.py plan`, `tools/weights.py verify` and `tools/q397_draft.py` on A. The prepared `derived/q397-q8-draft.gguf` has its own checksum. Both draft variants can coexist. Only HTTP on A uses a drafter. With either variant, use `--q397-draft target-only` for `plan` and `verify` on B.
+For the [Q8_0 and BF16 experiment](../experiments/q397-router/), use `--q397-draft q8_0` with `native/build/weights plan`, `native/build/weights verify` and `native/build/derive q397` on A. The prepared `derived/q397-q8-draft.gguf` has its own checksum. Both draft variants can coexist. Only HTTP on A uses a drafter. With either variant, use `--q397-draft target-only` for `plan` and `verify` on B.
 
 ### Flash Next Q2 auxiliary tensors
 
-The Gufo extension reads the 144 Q2_0 routed expert tensors directly. The [repacker](../tools/fast.py) and [C++ converter](../tools/fastconvert.cpp) convert selected auxiliary weights to Q8_0 and F32. Shard 2 stays byte-identical. Allow at least 70 GB of **additional** space in the data root. This converter needs the ggml library built by the Qwen Vulkan target, even though the serving engine is Gufo.
+The Gufo extension reads the 144 Q2_0 routed expert tensors directly. The [repacker](../native/src/fast.cpp) and [C++ converter](../tools/fastconvert.cpp) convert selected auxiliary weights to Q8_0 and F32. Shard 2 stays byte-identical. Allow at least 70 GB of **additional** space in the data root. This converter needs the ggml library built by the Qwen Vulkan target, even though the serving engine is Gufo.
 
 ```bash
 # Skip the first two commands if the Qwen Vulkan target is already built
-python3 tools/prepare.py llama-qwen
+native/build/prepare llama-qwen
 bash tools/build.sh llama-qwen
 bash tools/build-converter.sh
-python3 tools/fast.py build "$ROOT" build
-python3 tools/fast.py check "$ROOT" build
+native/build/derive fast build "$ROOT" build
+native/build/derive fast check "$ROOT" build
 ```
 
 The expected SHA-256 of the first file under `derived/fast` is `bb3e425e0c674c9ff1d53fbcafb2ca4c59598a3e5679bee635c8f7b7fbc6261e`. The conversion also writes a numerical error summary to `derived/fast/proof.json`. The check command reads both original and derived files.

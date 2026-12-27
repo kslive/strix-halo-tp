@@ -1,6 +1,6 @@
 # Measuring two systems during one response stream
 
-[Benchmark client](stream.py) · [Paired analysis](paired.py) · [GLM example](../experiments/glm-q6/)
+[Benchmark client](../native/src/stream.cpp) · [Paired analysis](../native/src/paired.cpp) · [GLM example](../experiments/glm-q6/)
 
 ## What is in the readings?
 
@@ -33,4 +33,4 @@ Our harness wrote one JSONL record immediately after each request. We used the f
 
 For each rank, multiply mean watts by the measured interval in seconds and divide by 6,400 for joules per output token. Add the two ranks for the pair. Raw sensor values, sampling noise, the exact alignment of the intervals and other system load can all affect this estimate. Small differences deserve a repeat.
 
-The report in each experiment validates timing, sample counts, gaps, energy arithmetic and agreement between endpoints with [paired.py](paired.py). We publish the numerical summaries without raw timestamps, process identifiers, device names, network addresses or prompt text from users.
+The report in each experiment validates timing, sample counts, gaps, energy arithmetic and agreement between endpoints with [the paired checker](../native/src/paired.cpp). We publish the numerical summaries without raw timestamps, process identifiers, device names, network addresses or prompt text from users.

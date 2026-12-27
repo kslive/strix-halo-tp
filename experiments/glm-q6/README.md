@@ -1,6 +1,6 @@
 # GLM-5.3 Flash · tuning the dense Q6_K layers
 
-[Model and baseline](../../models/glm53-flash/) · [Engine diff](rows.patch) · [Single-kernel timings](kernels.json) · [Paired runs](runs.json) · [Report](report.py)
+[Model and baseline](../../models/glm53-flash/) · [Engine diff](rows.patch) · [Single-kernel timings](kernels.json) · [Paired runs](runs.json) · [Report](../../native/src/trials.cpp)
 
 **34.28 → 34.68 tok/s on one stream (+1.14%).** The automatic selector won 38 of 40 requests across the two matched rounds. All 100 timed responses after the first control matched it exactly. The median time saving in the isolated kernel was 9.12%.
 
@@ -28,7 +28,7 @@ We ran the full control first, then the full selector. The next two runs tested 
 
 The full runs include 52 graded checks and three warm-ups. Matching covers visible text, tool names and arguments, including warm-ups. The benchmark records only a length for any separate reasoning field. The public [runs.json](runs.json) contains match flags. Text and hashes stay out of the repository. The shorter runs skip smoke and quality, which can affect the initial state of the adaptive draft selector.
 
-The [comparison code](../../bench/paired.py) reports both request wins and wins by prompt, adding forward and reverse times before comparing each pair. The sensitivity range repeats the comparison ten times, leaving out a different prompt and its reverse each time. This measures how much the result depends on one prompt. It does not estimate the error on unseen prompts.
+The [comparison code](../../native/src/paired.cpp) reports both request wins and wins by prompt, adding forward and reverse times before comparing each pair. The sensitivity range repeats the comparison ten times, leaving out a different prompt and its reverse each time. This measures how much the result depends on one prompt. It does not estimate the error on unseen prompts.
 
 ## Two-machine cost
 
@@ -90,7 +90,7 @@ Four token counts and eight buffer configurations give 32 measurements. One shap
 Use the [build environment](../../docs/BUILD.md) and [GLM weights](../../models/glm53-flash/weights.json) on each host. Start with a separate prepared source tree and no other experimental patch. Build Gufo before Laguna. The check script reads the HIP compiler command from that Ninja build. Run the tests on an idle gfx1151. Omit `--run` to compile only.
 
 ~~~bash
-python3 tools/prepare.py --out work/glm-q6 gufo muse laguna
+native/build/prepare --out work/glm-q6 gufo muse laguna
 git -C work/glm-q6/laguna apply --check "$PWD/experiments/glm-q6/rows.patch"
 git -C work/glm-q6/laguna apply "$PWD/experiments/glm-q6/rows.patch"
 # Include this optional link change for round 2.
@@ -99,10 +99,11 @@ for engine in gufo laguna; do
     SRC_DIR="$PWD/work/glm-q6" BUILD_DIR="$PWD/build/glm-q6" \
       bash tools/build.sh "$engine" -DCMAKE_LINK_DEPENDS_USE_LINKER=OFF
 done
+export HIP_PATH="${ROCM_PATH:-/opt/rocm}"
 export LD_LIBRARY_PATH="${ROCM_PATH:-/opt/rocm}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 build=(--source work/glm-q6/laguna --build build/glm-q6/laguna)
-python3 -B experiments/glm-q6/check.py "${build[@]}" --sweep --run
-python3 -B experiments/glm-q6/check.py "${build[@]}" --run
+native/build/report glm-q6 check "${build[@]}" --sweep --run
+native/build/report glm-q6 check "${build[@]}" --run
 ~~~
 
 For the repeat we relinked the same object files with the build-tree search path removed. The optional [linker patch](portable.patch) scopes this change to Gufo. We prepared the pinned CMake tree again with both diffs and relinked the existing object files using the resulting Ninja link command. The executable matched the file used in round 2 byte for byte. This check covers the link step only. Verify dependencies before launching. The launcher supplies the binary directory, build directory and ROCm libraries with `LD_LIBRARY_PATH`. Set `--rocm` to the runtime prefix on each machine if necessary. The transport library, JPEG and WebP libraries must resolve on both ranks.
@@ -119,9 +120,9 @@ Set up the two control sockets and RDMA link following [the GLM launch guide](..
 export MODE=1
 args=(--root "$ROOT" --rail "$RAIL" --build "$PWD/build/glm-q6" --experimental-glm-q6 "$MODE")
 # A
-python3 tools/launch.py glm53-flash rank0 "${args[@]}" --run
+native/build/launch glm53-flash rank0 "${args[@]}" --run
 # B
-python3 tools/launch.py glm53-flash rank1 "${args[@]}" --run
+native/build/launch glm53-flash rank1 "${args[@]}" --run
 ~~~
 
 On A, choose just `speed` for a speed-only run. The last two commands read the published measurements on any host.
@@ -129,9 +130,9 @@ On A, choose just `speed` for a speed-only run. The last two commands read the p
 ~~~bash
 OUT=$(mktemp -d "$ROOT/glm-q6-${MODE}.XXXXXX")
 for SUITE in smoke speed quality; do
-  python3 bench/stream.py --model glm53-flash --family glm --port 19561 \
+  native/build/bench --model glm53-flash --family glm --port 19561 \
     --suite "$SUITE" --out "$OUT/$SUITE.jsonl"
 done
-python3 -B experiments/glm-q6/kernels.py
-python3 -B experiments/glm-q6/report.py
+native/build/report glm-q6 kernels
+native/build/report glm-q6
 ~~~

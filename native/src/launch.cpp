@@ -1,0 +1,178 @@
+// Launch plans are data. Only execve sees the final, separately validated argument list.
+#include "launch.hpp"
+#include <arpa/inet.h>
+#include <net/if.h>
+namespace st {
+namespace {
+Text render(const Text& value,const Env& mapping){
+    if(value.find_first_of("{}")==Text::npos)return value;
+    require(value.starts_with('{')&&value.ends_with('}'),"partial placeholder");
+    auto key=value.substr(1,value.size()-2);require(identifier(key)&&mapping.contains(key),"unknown placeholder "+key);
+    return mapping.at(key);
+}
+size_t value_index(const Words& v,View flag){
+    auto i=std::find(v.begin(),v.end(),flag);
+    require(i!=v.end()&&i+1!=v.end()&&std::find(i+1,v.end(),flag)==v.end(),"missing or repeated option "+Text(flag));
+    return static_cast<size_t>(i+1-v.begin());
+}
+void one(const Args& a,std::initializer_list<View> keys){
+    require(std::count_if(keys.begin(),keys.end(),[&](View k){return a.has(k);})<=1,"use one experiment at a time");
+}
+Text draft(const Args& a){return a.get("--q397-draft",a.get("--minimax-draft"));}
+Text address(View text){
+    in6_addr ip{};char canonical[INET6_ADDRSTRLEN]{};
+    require(text.find('%')==text.npos&&::inet_pton(AF_INET6,Text(text).c_str(),&ip)==1&&IN6_IS_ADDR_LINKLOCAL(&ip),"use link-local IPv6 without scope ID");
+    syscheck(::inet_ntop(AF_INET6,&ip,canonical,sizeof canonical)!=nullptr,"format IPv6");return canonical;
+}
+}
+Text endpoints(View nic,View a,View b){
+    require(identifier(nic),"invalid interface");
+    auto first=address(a),second=address(b);
+    require(first!=second,"expected two different endpoints");return Text(nic)+" "+first+" "+second;
+}
+Launch::Launch(Words words,bool pair_format):
+    args(std::move(words),{"--root","--build","--rocm","--rail","--nic","--local","--peer","--sockets",
+        "--minimax-draft","--minimax-dspark-width","--minimax-graphs","--experimental-glm-q6","--experimental-glm-prefix",
+        "--experimental-prefetch","--experimental-q8-rows","--experimental-cover","--experimental-width","--experimental-graphs",
+        "--q397-dense","--q397-draft","--q397-router","--q397-scope","--policy","--read-slice","--context"},{"--no-draft","--run"}),pair(pair_format){
+    require(args.positional.size()==2,"expected model and role");
+    model=args.positional[0];role=args.positional[1];
+    require(!pair||model==q4||model==deep,"use launch for other presets");
+    for(auto& [key,v]:args.flags){
+        if(key.starts_with("--q397-"))require(model==big&&role=="http","397B options require its HTTP process");
+        if(key.starts_with("--minimax-"))require(model==mini,"wrong MiniMax model");
+        if(one_of(key,{"--read-slice","--context","--no-draft"}))require(model==deep,"DeepSeek option");
+        if(key=="--sockets")require(model==glm,"GLM socket option");
+    }
+    data=absolute_path(args.need("--root"));rail=args.need("--rail");require(identifier(rail),"invalid RDMA device");
+    build=absolute_path(args.get("--build",(root()/"build").string()));rocm=absolute_path(args.get("--rocm",env("ROCM_PATH","/opt/rocm")));
+    sockets=args.has("--sockets")?fs::absolute(args.need("--sockets")):data/"sockets";
+    Weights inputs(model,data,draft(args));
+    auto p=json(inputs.dir/"preset.json");
+    require(p.at("alias")==model&&p.at("processes").contains(role),"preset model or role mismatch");
+    auto& process=p.at("processes").at(role);engine=str(p.at("engine"));
+    argv=process.at("args").get<Words>();vars=process.at("env").get<Env>();
+    Env map={{"root",data.string()},{"token",(data/"conf/tp.token").string()},{"rail",rail}};
+    for(auto& [key,value]:inputs.paths)map[key]=value.string();
+    if(one_of(engine,{"llama-qwen","llama-minimax"})){
+        binary=build/engine/"bin"/(role=="http"?"llama-server":"ggml-rpc-server");
+        map["nic"]=args.need("--nic");map["paths"]=endpoints(map.at("nic"),args.need("--local"),args.need("--peer"));
+    }else{
+        require(one_of(engine,{"laguna","gufo","gufo-rx4","muse"}),"unsupported engine");
+        binary=build/(engine=="muse"?"gufo":engine)/"gufo";
+    }
+    overrides();
+    for(auto& arg:argv)arg=render(arg,map);
+    require(std::find(argv.begin(),argv.end(),"127.0.0.1")!=argv.end()&&
+            std::find(argv.begin(),argv.end(),"0.0.0.0")==argv.end(),"expected loopback preset");
+    for(auto& [key,value]:vars){
+        require(identifier(key)&&(key.starts_with("GUFO_")||key.starts_with("STRIX_")||key.starts_with("GGML_")||
+            key.starts_with("MS_PAIR_")||one_of(key,{"HIP_VISIBLE_DEVICES","HF_HUB_OFFLINE","LLAMA_DFLASH_DEV","STATION_DIO_STAGE"})),"unexpected environment variable");
+        value=render(value,map);
+    }
+    require(build.string().find(':')==Text::npos&&rocm.string().find(':')==Text::npos,"invalid library search path");
+    vars["LD_LIBRARY_PATH"]=join({binary.parent_path().string(),build.string(),(rocm/"lib").string()},":");
+}
+void Launch::overrides(){
+    auto set=[&](View key,const Text& v){argv.at(value_index(argv,key))=v;};
+    if(model==deep){
+        const auto mode=args.get("--read-slice","1");
+        require(one_of(mode,{"0","1"}),"unsupported DeepSeek read mode");
+        vars["STRIX_READ_SLICE"]=mode;markers.push_back("STRIX_READ_SLICE");
+        if(args.has("--context")){
+            auto n=args.need("--context");require(one_of(n,{"32768","131072","1048576"}),"unsupported context");
+            set("--context",n);
+        }
+        if(args.has("--no-draft")){
+            set("--speculative","off");auto i=value_index(argv,"--dspark-model");
+            require(argv.at(i)=="{draft}","unexpected draft model");argv.erase(argv.begin()+i-1,argv.begin()+i+1);
+        }
+    }
+    one(args,{"--experimental-width","--experimental-prefetch","--experimental-q8-rows","--experimental-cover","--policy"});
+    one(args,{"--experimental-glm-prefix","--experimental-glm-q6"});
+    if(args.has("--experimental-width")){
+        auto value=args.need("--experimental-width");
+        require((model==q4||model==uncensored)&&role=="rank0"&&one_of(value,{"100","180"}),"invalid Qwen4 width");
+        vars["GUFO_MS_TP_TEST56"]=value;markers.push_back("GUFO_MS_TP_TEST56");
+    }
+    struct Mode{Text option,variable;View name;Words allowed;bool test_port;};
+    const std::array<Mode,6> modes={{
+        {"--policy","STRIX_RX_POLICY",q4,{"0","1","3","4","6"},false},
+        {"--experimental-prefetch","STRIX_Q4_PREFETCH",q4,{"0","1","2","3","4","5","6"},false},
+        {"--experimental-cover","STRIX_TP_COVER",q4,{"0","1","2","3","4","5","6"},true},
+        {"--experimental-q8-rows","STRIX_Q8_ROWS",q4,{"0","10","11","12"},true},
+        {"--experimental-glm-prefix","STRIX_GLM_PREFIX",glm,{"0","1","2","3","4","5"},true},
+        {"--experimental-glm-q6","STRIX_GLM_Q6_ROWS",glm,{"0","1","2","3"},true}
+    }};
+    for(auto& item:modes){
+        if(!args.has(item.option)&&!(pair&&model==q4&&item.option=="--policy"))continue;
+        auto value=args.get(item.option,"0");
+        require(model==item.name&&engine==(model==glm?"laguna":"gufo-rx4")&&one_of(role,{"rank0","rank1"})&&
+          std::find(item.allowed.begin(),item.allowed.end(),value)!=item.allowed.end(),"unsupported setting for "+item.option);
+        vars[item.variable]=value;markers.push_back(item.variable);
+        if(item.test_port){
+            require(argv.at(value_index(argv,"--port"))=="8080","unexpected port");set("--port","19561");
+        }
+        if(model==glm)vars["GUFO_MS_TP_TIMING"]="1";
+    }
+    if(args.has("--experimental-graphs"))require(model==big&&role=="http","397B HTTP graph setting");
+    if(model==big||model==mini)llama_options();
+}
+void Launch::llama_options(){
+    auto set=[&](View key,const Text& v){argv.at(value_index(argv,key))=v;};
+    if(model==mini){
+        auto choice=args.get("--minimax-draft","dspark");
+        if(role=="http"&&choice=="target-only"){
+            auto first=value_index(argv,"--spec-type")-1;
+            Words expected={"--spec-type","--spec-draft-n-max","--spec-draft-model","--spec-draft-device","--spec-draft-ngl"};
+            require(argv.size()==first+2*expected.size(),"draft arguments changed");
+            for(size_t i=0;i<expected.size();++i)require(argv.at(first+2*i)==expected[i],"draft options changed");
+            argv.resize(first);
+        }else if(role=="http"&&choice=="dflash2"){
+            set("--spec-type","draft-dflash2");set("--spec-draft-n-max","4");
+        }
+        one(args,{"--minimax-dspark-width","--minimax-graphs"});
+        if(args.has("--minimax-dspark-width")||args.has("--minimax-graphs"))
+            require(role=="http"&&choice=="dspark","use with MiniMax DSpark HTTP only");
+        if(args.has("--minimax-dspark-width")){
+            auto n=args.need("--minimax-dspark-width");require(n.size()==1&&integer(n,6)>0,"width must be 1 to 6");set("--spec-draft-n-max",n);
+        }
+        if(args.has("--minimax-graphs")){
+            auto m=args.need("--minimax-graphs");require(one_of(m,{"shared","per-width"}),"invalid graph setting");
+            set("--spec-draft-n-max","4");argv.insert(argv.end(),{"--spec-draft-p-min","0.45"});vars["GGML_MS_TIME118"]="1";
+            if(m=="per-width"){vars["GGML_MS_BANK126"]="1";vars["GGML_MS_WIDTH167"]="1";}
+        }
+        return;
+    }
+    const auto router=args.get("--q397-router"),source=args.get("--q397-draft");
+    require(one_of(router,{"","bf16"})&&one_of(source,{"","q4_k_m","q8_0"}),"invalid 397B input");
+    auto dense=args.get("--q397-dense",(!router.empty()||!source.empty())?"reference":"");
+    if(!dense.empty()||args.has("--q397-scope")){
+        auto scope=args.get("--q397-scope","all");
+        require(!args.has("--experimental-graphs")&&one_of(dense,{"reference","q4_0","q5_0"})&&
+            one_of(scope,{"all","mixed","mixer"})&&!(dense=="reference"&&args.has("--q397-scope")),"invalid 397B dense experiment");
+        vars["GGML_MS_ALIAS106"]="1";
+        if(!router.empty())vars["STRIX_Q397_ROUTER"]=(data/"derived/q397-router.gguf").string();
+        if(dense!="reference"){
+            vars["STRIX_Q397_DENSE"]=(data/"derived"/("q397-"+dense+".gguf")).string();
+            vars["STRIX_Q397_SCOPE"]=scope;
+        }
+    }
+    if(args.has("--experimental-graphs")){
+        auto graph=args.need("--experimental-graphs");require(one_of(graph,{"shared","per-width"}),"invalid graph setting");
+        set("--spec-draft-n-max","6");vars["GGML_MS_DYN166"]="all";
+        for(auto key:{"GGML_MS_BANK126","GGML_MS_ALIAS106","GGML_MS_TIME118"})vars[key]="1";
+        if(graph=="per-width")vars["GGML_MS_WIDTH167"]="1";
+    }
+}
+Text Launch::preview()const{
+    if(pair)return Json{{"executable",binary.string()},{"argv",argv},{"env",vars}}.dump(2);
+    Text s="Working directory: "+data.string()+"\n";
+    if(engine=="laguna")s+="GLM sockets: "+sockets.string()+" link.sock control.sock\n";
+    Words words={"env"};
+    for(auto& [k,v]:vars)words.push_back(quote(k+"="+v));
+    words.push_back(quote(binary.string()));
+    for(auto& arg:argv)words.push_back(quote(arg));
+    return s+join(words," ");
+}
+}

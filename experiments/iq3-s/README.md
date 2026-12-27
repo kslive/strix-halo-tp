@@ -34,7 +34,7 @@ Use the [Qwen Vulkan build](../../docs/BUILD.md) and a second fresh tree for a c
 # From the repository root with work/llama-qwen and build/llama-qwen already present
 set -eu
 candidate=f
-python3 tools/prepare.py --out work/iq3 llama-qwen
+native/build/prepare --out work/iq3 llama-qwen
 git -C work/iq3/llama-qwen apply "$PWD/experiments/iq3-s/$candidate.patch"
 SRC_DIR="$PWD/work/iq3" BUILD_DIR="$PWD/build/iq3" bash tools/build.sh llama-qwen
 
@@ -51,4 +51,4 @@ LD_LIBRARY_PATH="$testlib" build/iq3-probe timing build/reference.bin
 
 The save command requires a new file. Use the same host, driver and compiler for the reference and the candidate. A mismatch fails the run. The file is local and contains synthetic floating-point outputs only.
 
-To recompute the table from the committed CSV, run `python3 experiments/iq3-s/report.py`.
+To recompute the table from the committed CSV, run `native/build/report iq3-s`.

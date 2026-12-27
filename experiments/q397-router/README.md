@@ -41,14 +41,14 @@ Rates are in tokens per second. The first-token column is the median latency. Ea
 
 All 55 functional and scoring verdicts agreed with the control. Only 2 of 20 timed outputs matched byte-for-byte. The 2.47% pooled gain comes from one full comparison. We kept the original preset for reproducibility.
 
-See the [numeric measurements](runs.json) and [report](report.py) for per-request rates, acceptance counts and digest equality flags. No answer text is stored in this repository.
+See the [numeric measurements](runs.json) and [report](../../native/src/overlays.cpp) for per-request rates, acceptance counts and digest equality flags. No answer text is stored in this repository.
 
 ## Weights and draft
 
 We kept the 397B target and tested two independent changes.
 
 * In [convert.cpp](convert.cpp), read 60 F32 routing matrices. Each tensor has 4,096 × 512 values. The converter rejects nonfinite inputs and any word whose low 16 bits are nonzero. All 125,829,120 values in this pinned target passed. Stored BF16 payload falls from 480 to 240 MiB per full copy. This preserves weight values exactly. Different device instructions or reductions can still change output.
-* [q397_draft.py](../../tools/q397_draft.py) assembles a standalone [Q8_0 DFlash](https://huggingface.co/Anbeeld/Qwen3.5-397B-A17B-DFlash-GGUF/tree/6ce950f6bcf8a73af590d2e65925c7e2c69844a8) with the same target embedding and output tensors as the original Q4_K_M draft. The derived file grows from 2,681,004,480 to 3,298,812,352 bytes. Both use a maximum of three proposals per step.
+* [derive q397](../../native/src/derive.cpp) assembles a standalone [Q8_0 DFlash](https://huggingface.co/Anbeeld/Qwen3.5-397B-A17B-DFlash-GGUF/tree/6ce950f6bcf8a73af590d2e65925c7e2c69844a8) with the same target embedding and output tensors as the original Q4_K_M draft. The derived file grows from 2,681,004,480 to 3,298,812,352 bytes. Both use a maximum of three proposals per step.
 
 ### Prepare on A
 
@@ -58,16 +58,16 @@ Read the [weight instructions](../../docs/WEIGHTS.md#qwen35-397b-standalone-draf
 set -eu
 export MODEL=qwen35-397b-a17b
 export ROOT="$HOME/strix-data"
-python3 tools/weights.py plan "$MODEL" "$ROOT" --q397-draft q8_0
+native/build/weights plan "$MODEL" "$ROOT" --q397-draft q8_0
 ```
 
 Review the printed pinned downloads. If the five target shards are already installed, only the [new draft](../../models/qwen35-397b-a17b/q8.json) is needed. After downloading, verify the sources and assemble the standalone file once.
 
 ```bash
-python3 tools/weights.py verify "$MODEL" "$ROOT" --q397-draft q8_0
-python3 tools/q397_draft.py "$ROOT" --q397-draft q8_0
+native/build/weights verify "$MODEL" "$ROOT" --q397-draft q8_0
+native/build/derive q397 "$ROOT" --q397-draft q8_0
 export SRC_DIR="$PWD/work/routers" BUILD_DIR="$PWD/build/routers"
-python3 tools/prepare.py --out "$SRC_DIR" llama-qwen
+native/build/prepare --out "$SRC_DIR" llama-qwen
 git -C "$SRC_DIR/llama-qwen" apply "$PWD/experiments/q397-dense/loader.patch"
 git -C "$SRC_DIR/llama-qwen" apply "$PWD/experiments/q397-router/loader.patch"
 bash tools/build.sh llama-qwen
@@ -91,14 +91,14 @@ LD_LIBRARY_PATH="$lib" "$BUILD_DIR/router-check" \
 Start fresh RPC processes for each run. Launch the coordinator on A. The example uses Q8_0 with BF16. Omit `--q397-router bf16` for F32 and substitute `--q397-draft q4_k_m` for the original draft. Keep the explicit draft flag even in the control run to enable the same alias path. Leave the dense matrices at their original precision.
 
 ```bash
-python3 tools/launch.py "$MODEL" http "${pair[@]}" --build "$BUILD_DIR" \
+native/build/launch "$MODEL" http "${pair[@]}" --build "$BUILD_DIR" \
   --q397-draft q8_0 --q397-router bf16 --run
 ```
 
 From another shell on A with the same `ROOT` and `MODEL`, choose a new output file for each run. The screen consists of a warm-up and ten sequential responses of 320 tokens. Use `--suite q397` for a 76-request round with answer checks.
 
 ```bash
-python3 bench/stream.py --model "$MODEL" --family qwen --suite q397-screen \
+native/build/bench --model "$MODEL" --family qwen --suite q397-screen \
   --out "$ROOT/q8-bf16-screen.jsonl"
-python3 experiments/q397-router/report.py
+native/build/report q397-router
 ```

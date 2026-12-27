@@ -1,0 +1,43 @@
+// Read benchmark evidence once, then render the same data in both languages and sizes.
+#pragma once
+#include "results.hpp"
+#include "weights.hpp"
+namespace st::pages {
+struct Label{View id,name,engine,link;};
+struct Entry:Label{
+    u64 context;
+    std::optional<double> single;
+    Measurements pair;
+    std::optional<double> gain()const{
+        if(!single)return {};
+        return 100*(pair.central()/ *single-1);
+    }
+    const char* window()const{return context==1048576?"1M":"256K";}
+};
+using List=std::vector<Entry>;
+struct Focus{
+    double code,prose,before,after;
+    size_t fast,pass;
+};
+inline View tr(bool ru,View en,View local){return ru?local:en;}
+inline Text fmt(double x,bool ru=false){
+    auto s=fixed(x,2);if(ru)std::replace(s.begin(),s.end(),'.',',');return s;
+}
+inline Text gain(const Entry& m,bool ru){
+    auto g=m.gain();if(!g)return "—";return (*g>=0?"+":"")+fmt(*g,ru)+"%";
+}
+Measurements decode(const Json& rows,bool reverse=false);
+List models();
+Focus focus(const Entry& ds);
+Text table(const List& list,bool ru);
+Text overview(const List& list,bool ru,bool narrow);
+Text detail(const Entry& ds,const Focus& f,bool ru,bool narrow);
+std::pair<Text,Text> detailed(const List& list);
+Text archive();
+Text region(Text doc,View tag,View body);
+Text current_asset(View doc,View stem);
+Text fingerprint(View stem,View body);
+Words targets(View line);
+void check_links();
+void publish(bool edit);
+}

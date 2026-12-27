@@ -1,0 +1,16 @@
+#pragma once
+#include "stream.hpp"
+namespace st {
+struct Suite{
+    Json prompts,checks;
+    Suite();
+    Words tasks(View family,View suite,u32 budget)const;
+    Json spec(View model,View family,View task,u32 budget,bool large=false)const;
+    std::optional<bool> grade(View task,const Stream& s)const;
+    Json row(const Stream& s,const Json& spec,double seconds)const;
+};
+Json settings(View family,bool thinking,u32 budget);
+Json summary(std::span<const Json> rows);
+void paired(const Json& trials,std::ostream& out);
+void telemetry(const Json& trials,std::ostream& out);
+}

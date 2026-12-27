@@ -1,14 +1,45 @@
 # Live token streams · where the time goes
 
-[Python](worker.py) · [C++](worker.cpp) · [Rust](worker.rs) · [Live client](live.py) · [Replays](driver.py) · [Raw timings](results.json)
+[C++ scanner](worker.cpp) · [Client](../../native/cli/streams.cpp) · [Checks](../../native/src/replay.cpp) · [Raw timings](results.json) · [Original experiment](https://github.com/kslive/strix-halo-tp/tree/584afea15dec56ac16a25a527279e187d4ee1fdf/experiments/stream-languages)
 
 **The C++ scanner saved 0.626–0.662 ms per 320-token answer compared with Python.** This is a small fraction of a response that takes several seconds to generate. The fastest live client varied by model. We kept the existing API.
 
 ![Time spent scanning response chunks](../../assets/stream-languages.svg)
 
+## DeepSeek full
+
+**The repeat reached 39.87 tok/s on the same ten prompts.** That is 1.52 tok/s above the [original 38.35 median](../../models/deepseek-v41-flash/speed-1m.json). The original trial and the local API repeat were separate runs. Both used the same 1M context setting and DSpark. The change between dates cannot be attributed to one component.
+
+| 320 tokens per answer | Median | Pooled | Code¹ | Prose¹ | First token |
+| :-- | --: | --: | --: | --: | --: |
+| Original benchmark | 38.35 | 41.54 | 58.11 | 34.90 | 252 ms |
+| API, direct reader | **39.87** | **42.39** | **58.64** | **35.78** | 249 ms |
+| API, extra C++ scanner | 39.75 | 41.62 | 56.38 | 35.43 | 246 ms |
+
+¹ All speeds are in tokens per second. Each reader saw eight code answers and twelve prose answers. Pooled, code and prose rates use the total decode time. The first-token column gives the median.
+
+[All 40 measurements](deepseek-full.json) · [Verification](../../native/src/full.cpp) · [Model card](../../models/deepseek-v41-flash/)
+
+The two API readers ran **in the same session** on one loaded model. Both used the C++ driver. For each task one reader captured the stream directly. The other waited for a separate C++ process to acknowledge each chunk. The order alternated by prompt and was reversed on the return pass.
+
+All 20 pairs matched by visible text digest. Prompt token counts and answer character counts also matched the original sample. The original file has no text hashes for this cross-run comparison. The additional scanner won 9 of 20 pairs. Two slower first-pass responses, `en_shop` and `go_pool`, account for much of the pooled difference. Both stayed in the sample. This result gives no evidence that adding a scanner speeds up generation.
+
+## DeepSeek · four-prompt diagnostic
+
+[Raw samples](deepseek-cpp.json) · [Reader order and validation](../../native/src/replay_results.cpp) · [Full model benchmark](../../models/deepseek-v41-flash/)
+
+Both readers used the same local API on the first system with two GPUs serving a single request. After a warm-up, we sent four prompts twice per block, reversing order for the second block. All 16 replies matched their direct control within the block. The C++ worker acknowledged each chunk before the client recorded its arrival.
+
+| Reader | Replies | Median tok/s | Pooled tok/s | Block 1 pooled | Block 2 pooled |
+| :-- | --: | --: | --: | --: | --: |
+| Direct | 8 | 44.48 | 46.25 | 45.72 | 46.79 |
+| C++ subprocess | 8 | 44.59 | 47.10 | 47.15 | 47.05 |
+
+The median difference was **0.11 tok/s**. The first and second blocks disagree on the size of the gain. Replaying a complete response took **2.93 µs** on the CPU. These timings do not establish a model speedup. The main chart uses a broader mix of prompts and retains its separate 38.35 tok/s result.
+
 ## Same data, same chunk boundaries
 
-We replayed the body segments of four real model responses per model. The scanners detect the end marker, track whether a keepalive can be inserted safely between events and count event boundaries modulo 64. The benchmark retains 64 bytes across HTTP reads, like the service used here. It measures this specific marker convention. It does not validate JSON, implement the full SSE standard, tokenize, or run the model.
+We replayed the body segments of four real model responses per model. The scanners detect the end marker, track whether a keepalive can be inserted safely between events and count event boundaries modulo 64. The original benchmark retained 64 bytes across HTTP reads. The current scanner buffers at most one 65,536-byte line so padded or fragmented markers can be distinguished from text inside a larger line. It measures this specific marker convention. It does not validate JSON, implement the full SSE standard, tokenize, or run the model.
 
 | Model | Python, µs | C++, µs | Rust, µs | Python minus C++ |
 | :-- | --: | --: | --: | --: |
@@ -33,26 +64,33 @@ For each prompt, a warmed worker processed the captured stream 32 times per roun
 - The direct and worker columns use the same local HTTP reader and the same C++/HIP model engine. A worker runs in its own persistent process. The reader sends one length-prefixed body segment, waits for a one-byte reply, then records arrival. The direct column skips that round trip. Model speed can vary between otherwise identical requests.
 - Each prompt visits all four paths in a rotation. Pooled throughput divides 1,276 intervals by the sum of first-to-last arrival times. Token counts and matching text are checked after streaming. The timing resolution is a body segment, which can carry multiple tokens.
 - The API column uses the regular frontend, with two requests before and two after the direct block. It provides context. Cache state differs between cold and repeated prompts, so we do not infer router latency from this ordering. The four-prompt suite is smaller than the main ranking and deliberately includes repeated prompts.
-- These measurements use the standard paired Qwen presets and the new [GLM Q6 mode 1](../glm-q6/). The 35B [work-distribution experiment](../gufo-cover/) uses another executable. The API and model services did not load new language runtimes for this test.
+- These measurements use the standard paired Qwen presets and the new [GLM Q6 mode 1](../glm-q6/). The 35B [work-distribution experiment](../gufo-cover/) uses another executable. The API and model services kept their existing runtimes during the test.
 
-## Reproduce
+## Check the data
 
-From the repository root on x86-64 Linux, use a C++17 compiler, Rust with edition 2021 support, and Python 3.10 or later. We used GCC 15.2 and Rust 1.99 nightly from 2026-08-15 on the stations.
+Run the [C++20 build](../../docs/BUILD.md#build-the-local-tools) first. The current checkout runs a C++ worker. The historical table above comes from the [archived implementations](https://github.com/kslive/strix-halo-tp/tree/584afea15dec56ac16a25a527279e187d4ee1fdf/experiments/stream-languages). The verification program reads their saved results without installing or running those workers.
 
-```bash
-cd experiments/stream-languages
-g++ -std=c++17 -march=native -O3 -Wall -Wextra -Werror worker.cpp -o scan-cpp
-rustc --edition=2021 -C opt-level=3 -C target-cpu=native -D warnings worker.rs -o scan-rust
-python3 -B driver.py
-python3 -B report.py
-```
+~~~bash
+native/build/streams --history
+native/build/streams --verify
+native/build/streams
+~~~
 
-The first command after compiling compares all three workers on 92 test streams split into 888 pieces, then times a synthetic fixture. The second checks the saved measurements and recomputes both tables. Our test input included partial terminal markers, CRLF boundaries and UTF-8 bytes split across reads.
+The first command checks the 40 full-suite responses, the 16 DeepSeek responses and eight replays, the earlier 80 responses and 16 grouped replays, and the synthetic archive. The second compares the C++ scanner with an independent byte-at-a-time reader on 96 streams split into 898 fragments. Cases include UTF-8, padded terminal events, oversize lines and a false marker at a read boundary. The last command also measures a synthetic response with 320 deltas and a terminal marker.
 
-With a pair already running using the [launch guide](../../docs/RUN.md), generate a fresh four-path block. Substitute the alias, family and loopback port of the local test server. The optional service-specific API column above was recorded with the same `measure` function against a separate frontend.
+### Earlier CPU-only test
 
-```bash
-python3 -B live.py --port 8080 --family qwen --model qwen4-35b-a3b --out fresh.json
-```
+The [six recorded orders](synthetic-archive.json) used a 59,744-byte synthetic fixture, 15 rounds per order and 256 replays per round. Median times per complete stream were about **6.03 µs in C++**, **26.55 µs in Rust** and **24.19 µs in Rattle**. Each build passed the original 92 cases. These numbers measure event scanning on one CPU. They exclude model execution, GPU memory access and the connection between stations.
 
-The live test uses one warm-up followed by 16 timed requests. Model-generated text, hashes and HTTP bytes live in memory only. Output files include timings, counts and match indicators. Keep the loopback server and the local pipe workers on the same host.
+## Run the C++ comparison
+
+Start a pair with the [launch guide](../../docs/RUN.md). Choose an idle local endpoint and use its own alias, family and port. The example uses DeepSeek. The command creates a new file and refuses to replace an existing report.
+
+~~~bash
+native/build/streams --model deepseek-v41-flash --family deepseek --port 19561 \
+  --full --out full.json
+native/build/streams --model deepseek-v41-flash --family deepseek --port 19561 \
+  --blocks 2 --out fresh.json
+~~~
+
+One warm-up precedes each comparison. The `--full` option runs 20 prompt pairs in the same order used by the main speed suite, with no replay stage. In the shorter diagnostic, each block sends four tasks twice, rotating direct reads and reads through the C++ subprocess. The next block reverses task order and swaps the first reader. Arrival time includes the worker acknowledgement. Text and call data remain in memory. The output contains counters, elapsed times and flags for equal responses. A mismatch makes the command fail. Each direct stream is also replayed seven times in batches of 32. For a compatible frontend with an idle-state endpoint, add `--guard-router` to stop if another job intervenes.

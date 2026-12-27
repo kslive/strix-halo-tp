@@ -1,30 +1,3 @@
---- a/CMakeLists.txt
-+++ b/CMakeLists.txt
-@@ -838,6 +838,24 @@
- target_link_libraries(gufo PRIVATE gufo_cache gufo_diagnostics gufo_core
-   gufo_llm_cli gufo_cli_host gufo_serve_launch gufo_http gufo_serving
-   gufo_rust)
-+option(STRIX_RX_RUST "Build the optional no_std flag reader" OFF)
-+if(STRIX_RX_RUST)
-+  if(NOT TARGET gufo_distributed_hip OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-+    message(FATAL_ERROR "The RDMA experiment requires Linux and HIP")
-+  endif()
-+  find_program(STRIX_RX_RUSTC NAMES rustc REQUIRED)
-+  set(rx_dir "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/distributed")
-+  set(rx_obj "${CMAKE_CURRENT_BINARY_DIR}/strix_ready.o")
-+  add_custom_command(OUTPUT "${rx_obj}"
-+    COMMAND "${STRIX_RX_RUSTC}" --edition=2021 --crate-type=lib --emit=obj
-+            -C opt-level=3 -C panic=abort -C relocation-model=pic -D warnings
-+            "${rx_dir}/ready.rs" -o "${rx_obj}"
-+    DEPENDS "${rx_dir}/ready.rs" VERBATIM)
-+  set_source_files_properties("${rx_obj}" PROPERTIES EXTERNAL_OBJECT TRUE)
-+  target_sources(gufo PRIVATE "${rx_obj}")
-+  set_property(SOURCE "${rx_dir}/rdma_communicator.cpp"
-+    TARGET_DIRECTORY gufo_distributed_hip APPEND PROPERTY COMPILE_DEFINITIONS STRIX_RS_BURST=1)
-+endif()
- # Extension directories register their own tests, so CTest is enabled before
- # they are added.
- include(CTest)
 --- a/src/runtime/distributed/rdma_communicator.cpp
 +++ b/src/runtime/distributed/rdma_communicator.cpp
 @@ -7,6 +7,7 @@
@@ -41,7 +14,7 @@
      std::array<rdma::Completion, 16> completions{};
 +    // Only batch the clock check, never the completion stream.
 +    // Re-check the deadline after at most eight consecutive empty polls.
-+    const bool batch_clock = ms_policy_ >= 3 && ms_policy_ <= 5;
++    const bool batch_clock = ms_policy_ == 3 || ms_policy_ == 4;
 +    bool active_spin = batch_clock;
 +    unsigned empty = 0;
      while (!sequence_->done()) {
@@ -67,27 +40,23 @@
        const auto remaining =
            std::chrono::ceil<std::chrono::milliseconds>(deadline - now);
        switch (cq_->Await(static_cast<int>(remaining.count()), watch_, error)) {
-@@ -1498,6 +1510,19 @@
+@@ -1498,6 +1510,15 @@
        if (now >= spin_deadline) {
          std::this_thread::sleep_for(std::chrono::microseconds(20));
        } else {
 +        // Bound each burst to seven more acquire loads. The initial check,
 +        // timeout, poison checks and slow fallback are shared with mode 0.
 +        const bool cpp = ms_policy_ == 1 || ms_policy_ == 4;
-+        const bool rs = ms_policy_ == 2 || ms_policy_ == 5;
-+        if ((cpp || rs) && (spins & 7U) == 0) {
++        if (cpp && (spins & 7U) == 0) {
 +          auto* word = reinterpret_cast<std::uint64_t*>(
 +              static_cast<std::uint8_t*>(flags_) + kReadyOffset);
-+          if (cpp && strix_rx::Probe(word, value, 7)) return true;
-+#ifdef STRIX_RS_BURST
-+          if (rs && strix_rs_probe(word, value, 7)) return true;
-+#endif
++          if (strix_rx::Probe(word, value, 7)) return true;
 +          spins += 7U;
 +        }
          SpinPause(&spins);
        }
      }
-@@ -1533,6 +1558,9 @@
+@@ -1533,6 +1554,9 @@
          try {
            if (!ms_lane_cpu_.empty()) {
              const bool applied=platform::PinCurrentThread(ms_lane_cpu_);
@@ -97,7 +66,7 @@
        if (applied && std::getenv("GUFO_MS_TP_POLL")) {
          ms_yield_mask=1023U;
          std::fprintf(stderr,"MS_POLL %u %u\n",config_.rank,ms_yield_mask);
-@@ -1562,6 +1590,7 @@
+@@ -1562,6 +1586,7 @@
    /// work queued behind it; a queued exchange's GPU stages it and publishes
    /// it, and learns of its arrival through the arrived flag.
    bool ms_ahead_logged_{false};

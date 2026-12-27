@@ -1,12 +1,13 @@
 # Running the two stations
 
-The recipes here are for one model at a time on two isolated Linux hosts. **A** is the coordinator, **B** the other station. On A the HTTP server listens on loopback port 8080. Send one stream at a time. Stop both ranks before switching models. The launcher runs in the foreground and performs no installation or service changes.
+The recipes here are for one model at a time on two isolated Linux hosts. **A** is the coordinator, **B** the other station. On A the HTTP server listens on loopback port 8080 for the standard presets. DeepSeek and selected experiments use port 19561. Send one stream at a time. Stop both ranks before switching models. The launcher runs in the foreground and performs no installation or service changes.
 
-Start with the [build](BUILD.md) and [input files](WEIGHTS.md) on **each** host. Replace the example device names with the local names on that host. Use a private, local filesystem for inputs and run the Python commands from the repository root. The following shell examples assume Bash.
+Start with the [build](BUILD.md) and [input files](WEIGHTS.md) on **each** host. Replace the example device names with the local names on that host. Use a private, local filesystem for inputs and run the commands from the repository root. The following shell examples assume Bash.
 
 | Engine | Host A | Host B | Model examples |
 | :-- | :-- | :-- | :-- |
 | Gufo RX4 + HIP | rank0 | rank1 | [Qwen4 35B](../models/qwen4-35b-a3b/), [Flash Next Q2](../models/qwen38-flash-next-q2/), [Flash Next Q4](../models/qwen38-flash-next-q4/) |
+| Gufo RX4 + sliced reads | rank0 | rank1 | [DeepSeek V4.1 Flash](../models/deepseek-v41-flash/#run-it) · port 19561 |
 | Gufo + HIP | rank0 | rank1 | [Qwen4 Uncensored](../models/qwen4-35b-a3b-uncensored/), [Qwen3.8 27B](../models/qwen38-27b/), [Muse](../models/muse-glimmer-15-30b/) |
 | Laguna + HIP | rank0 | rank1 | [GLM-5.3 Flash](../models/glm53-flash/) |
 | llama.cpp + Vulkan | rpc0 and http | rpc1 | [Qwen3.5 397B](../models/qwen35-397b-a17b/), [MiniMax M3.1 Flash](../models/minimax-m31-flash/) |
@@ -25,8 +26,8 @@ ibv_devinfo
 ip -6 -br address show scope link
 ulimit -l
 export RAIL=rdma0                       # example only, use the local active verbs device
-python3 tools/weights.py verify "$MODEL" "$ROOT"
-python3 tools/weights.py paths "$MODEL" "$ROOT"
+native/build/weights verify "$MODEL" "$ROOT"
+native/build/weights paths "$MODEL" "$ROOT"
 ~~~
 
 The measured hardware uses port 1 and GID index 1. Check that the selected port and GID match the peer on the same link. The user must have permission to access the GPU and pin RDMA buffers. The lab allowed 2 GiB of locked memory per process. Choose a free pair of machines with ample shared-memory headroom. Abort the run if either starts swapping.
@@ -35,17 +36,24 @@ Every command below can be inspected first by **omitting** `--run`. Dry runs req
 
 ## 2a. Gufo and Muse
 
+For **DeepSeek**, follow the private token setup below, then use the [DeepSeek launch arguments](../models/deepseek-v41-flash/#run-it) with the dedicated build directory. The generic launch lines below use the default build tree.
+
 Choose the [matching build](BUILD.md#two-gufo-transports) for both hosts. The two ranks use the same private 64-byte token. Use a fresh path in a private directory on each host. Generate the token only on A, transfer it over authenticated SSH, then check on B that it is owned by the calling user and mode 600. Use the SSH alias for B in place of NODE_B. The example assumes the default data directory on both hosts.
 
 ~~~bash
 # A, once per pair. Start with empty conf directories.
-python3 - "$ROOT/conf/tp.token" <<'PY'
-import os, pathlib, sys
-os.umask(0o077)
-with pathlib.Path(sys.argv[1]).open("xb") as f:
-    f.write(os.urandom(64))
-PY
-ssh NODE_B 'test ! -e strix-data/conf/tp.token' && scp -p "$ROOT/conf/tp.token" NODE_B:strix-data/conf/tp.token
+(
+  set -eC
+  umask 077
+  openssl rand 64 > "$ROOT/conf/tp.token"
+  test "$(wc -c < "$ROOT/conf/tp.token")" -eq 64
+  ssh -T NODE_B 'set -eC
+    umask 077
+    cd strix-data/conf
+    cat > tp.token
+    test "$(wc -c < tp.token)" -eq 64
+    test "$(stat -c %a tp.token)" = 600' < "$ROOT/conf/tp.token"
+)
 ~~~
 
 On B, create a private control tunnel to A. Keep it open for the entire run. The server and forwarded listeners stay on loopback.
@@ -60,9 +68,9 @@ ssh -N -T -o ExitOnForwardFailure=yes \
 
 ~~~bash
 # A
-python3 tools/launch.py "$MODEL" rank0 --root "$ROOT" --rail "$RAIL" --run
+native/build/launch "$MODEL" rank0 --root "$ROOT" --rail "$RAIL" --run
 # B, terminal 2, once A is listening
-python3 tools/launch.py "$MODEL" rank1 --root "$ROOT" --rail "$RAIL" --run
+native/build/launch "$MODEL" rank1 --root "$ROOT" --rail "$RAIL" --run
 ~~~
 
 The bootstrap setting in the preset is TCP. Check the runtime logs for the negotiated tensor data path. Extra SSH forwarding overhead can change throughput. The same procedure covers Gufo’s integrated Muse extension and both Qwen4 variants.
@@ -74,7 +82,7 @@ Laguna uses two inherited Unix sockets for control and RDMA initialization. Have
 ~~~bash
 # A
 export MODEL=glm53-flash
-python3 tools/launch.py "$MODEL" rank0 --root "$ROOT" --rail "$RAIL" --run
+native/build/launch "$MODEL" rank0 --root "$ROOT" --rail "$RAIL" --run
 ~~~
 
 ~~~bash
@@ -89,7 +97,7 @@ ssh -N -T -o ExitOnForwardFailure=yes \
 ~~~bash
 # B, terminal 2
 export MODEL=glm53-flash
-python3 tools/launch.py "$MODEL" rank1 --root "$ROOT" --rail "$RAIL" --run
+native/build/launch "$MODEL" rank1 --root "$ROOT" --rail "$RAIL" --run
 ~~~
 
 The launchers pass the connected descriptors to the patched engine. Start B within three minutes of A. If an earlier SSH session left a socket behind, first confirm that the old session has ended. A new private directory with the matching forward destinations and `--sockets` avoids reusing stale paths.
@@ -138,11 +146,11 @@ export MODEL=qwen35-397b-a17b           # or minimax-m31-flash
 export NIC=link0 LOCAL=fe80::1 PEER=fe80::2
 pair=(--root "$ROOT" --rail "$RAIL" --nic "$NIC" --local "$LOCAL" --peer "$PEER")
 # B
-python3 tools/launch.py "$MODEL" rpc1 "${pair[@]}" --run
+native/build/launch "$MODEL" rpc1 "${pair[@]}" --run
 # A, terminal 1
-python3 tools/launch.py "$MODEL" rpc0 "${pair[@]}" --run
+native/build/launch "$MODEL" rpc0 "${pair[@]}" --run
 # A, terminal 2, after both RPC servers are up
-python3 tools/launch.py "$MODEL" http "${pair[@]}" --run
+native/build/launch "$MODEL" http "${pair[@]}" --run
 ```
 
 The two RPC processes and the coordinator need to stay alive. These presets read validated local slices directly. Optional machine-specific warm-start packs are omitted. Cold loading can take appreciably longer than the warm decode rate suggests.
@@ -152,11 +160,13 @@ The two RPC processes and the coordinator need to stay alive. These presets read
 Run on A once the model is loaded. Select the matching family from the card. Use fresh output filenames for repeated trials.
 
 ```bash
-export FAMILY=qwen                      # qwen, muse, glm or minimax
-curl --fail --silent --show-error http://127.0.0.1:8080/v1/models
-python3 bench/stream.py --model "$MODEL" --family "$FAMILY" --suite smoke --out "$ROOT/smoke.jsonl"
-python3 bench/stream.py --model "$MODEL" --family "$FAMILY" --suite speed --out "$ROOT/speed.jsonl"
-python3 bench/stream.py --model "$MODEL" --family "$FAMILY" --suite quality --out "$ROOT/quality.jsonl"
+export FAMILY=qwen                      # qwen, muse, glm, minimax or deepseek
+PORT=8080
+if [ "$FAMILY" = deepseek ]; then PORT=19561; fi
+curl --fail --silent --show-error "http://127.0.0.1:$PORT/v1/models"
+native/build/bench --model "$MODEL" --family "$FAMILY" --suite smoke --out "$ROOT/smoke.jsonl"
+native/build/bench --model "$MODEL" --family "$FAMILY" --suite speed --out "$ROOT/speed.jsonl"
+native/build/bench --model "$MODEL" --family "$FAMILY" --suite quality --out "$ROOT/quality.jsonl"
 ```
 
 Check both GPU activity counters, the server logs and the finish reasons. A short control response is useful for checking the route. It cannot establish sustained speed. On MiniMax, also check time to visible text and the reasoning budget. See the [benchmark notes](../README.md#measurement-method) for what is counted.

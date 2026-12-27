@@ -1,15 +1,6 @@
 // Event scanning is allocation-free. The caller owns carry and every byte of input.
 // No outbound bytes are modified, including whitespace in data records.
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-
-struct Scan {
-    std::size_t used;
-    unsigned char skip, boundary, done, cr;
-    unsigned char line[65536];
-};
-using visit = void(*)(void *, const unsigned char *, std::size_t);
+#include "sse.hpp"
 
 extern "C" std::size_t station_scan_size() noexcept { return sizeof(Scan); }
 

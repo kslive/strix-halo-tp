@@ -60,7 +60,7 @@ The [stream-language comparison](../../experiments/stream-languages/) used four 
 From the repository root, prepare each engine once per host. Skip the first lines for trees you already prepared. The [weight guide](../../docs/WEIGHTS.md) describes the additional conversion steps.
 
 ```sh
-python3 tools/prepare.py gufo muse laguna
+native/build/prepare gufo muse laguna
 bash tools/build.sh gufo
 bash tools/build.sh laguna
 ```
@@ -70,13 +70,13 @@ On each station, set `ROOT` to an owner-only directory outside the clone. Review
 ```bash
 export MODEL=glm53-flash
 export ROOT="$HOME/strix-data"
-python3 tools/weights.py plan "$MODEL" "$ROOT"
+native/build/weights plan "$MODEL" "$ROOT"
 # After fetching the files
-python3 tools/weights.py verify "$MODEL" "$ROOT"
+native/build/weights verify "$MODEL" "$ROOT"
 ```
 
 Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). To match the current pair, use the [patched build and launch recipe](../../experiments/glm-q6/#reproduce) with `MODE=1` on both machines. Once the server is ready on A, run this check there.
 
 ```sh
-python3 bench/stream.py --model glm53-flash --family glm --port 8080 --suite speed --out glm53-flash.jsonl
+native/build/bench --model glm53-flash --family glm --port 8080 --suite speed --out glm53-flash.jsonl
 ```

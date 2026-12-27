@@ -1,6 +1,6 @@
 # GLM-5.3 Flash · choosing a speculative prefix
 
-[Model and baseline](../../models/glm53-flash/) · [Engine diff](prefix.patch) · [Raw timings](runs.json) · [Check the numbers](report.py)
+[Model and baseline](../../models/glm53-flash/) · [Engine diff](prefix.patch) · [Raw timings](runs.json) · [Check the numbers](../../native/src/trials.cpp)
 
 **52.50 tok/s on one Python request, 33.30 across the same run.** Mode 3 made the most impressive single example. Mode 2 finished the initial mixed workload fastest at **34.56 tok/s**, just 0.65% ahead of the control. It won five of the ten prompt pairs.
 
@@ -57,9 +57,9 @@ Only the number of proposals submitted in an eligible adaptive step changes. The
 Use the [build dependencies](../../docs/BUILD.md) and [weight manifest](../../models/glm53-flash/weights.json) on each machine. Run from a fresh repository root. The patch applies on top of the prepared Laguna sources.
 
 ~~~bash
-python3 -B experiments/glm-prefix/check.py
-python3 -B experiments/glm-prefix/report.py
-python3 tools/prepare.py gufo muse laguna
+native/build/report glm-prefix check
+native/build/report glm-prefix
+native/build/prepare gufo muse laguna
 git -C work/laguna apply --check "$PWD/experiments/glm-prefix/prefix.patch"
 git -C work/laguna apply "$PWD/experiments/glm-prefix/prefix.patch"
 bash tools/build.sh gufo
@@ -71,9 +71,9 @@ Set up the two control sockets, model files and RDMA interface as described in [
 ~~~bash
 export MODE=0  # 0 through 5
 # A
-python3 tools/launch.py glm53-flash rank0 --root "$ROOT" --rail "$RAIL" --experimental-glm-prefix "$MODE" --run
+native/build/launch glm53-flash rank0 --root "$ROOT" --rail "$RAIL" --experimental-glm-prefix "$MODE" --run
 # B
-python3 tools/launch.py glm53-flash rank1 --root "$ROOT" --rail "$RAIL" --experimental-glm-prefix "$MODE" --run
+native/build/launch glm53-flash rank1 --root "$ROOT" --rail "$RAIL" --experimental-glm-prefix "$MODE" --run
 ~~~
 
 The experimental flag enables step timing and selects loopback port 19561. The initial reference used 8080. Our runs used a private authenticated tunnel for setup. The guide uses SSH, which may change timing. After both ranks are ready, in a separate terminal on A run the following. Choose a new output directory for each repeat. For speed-only rows, run just the speed suite.
@@ -81,11 +81,11 @@ The experimental flag enables step timing and selects loopback port 19561. The i
 ~~~bash
 OUT=$(mktemp -d "$ROOT/prefix-${MODE}.XXXXXX")
 for SUITE in smoke speed quality; do
-  python3 bench/stream.py --model glm53-flash --family glm --port 19561 \
+  native/build/bench --model glm53-flash --family glm --port 19561 \
     --suite "$SUITE" --out "$OUT/$SUITE.jsonl"
 done
 ~~~
 
-[check.py](check.py) extracts the selector from the diff and compiles [the test](check.cpp) with C++20. It runs 420,000 valid seeded cases across six policies, plus checks for invalid scores, rates, flags and empty input. [report.py](report.py) recomputes the tables offline from [runs.json](runs.json). The stream tool records timings. Response equality in the published runs was computed locally before removing all output and hashes.
+[The C++ check](../../native/src/kernel_check.cpp) extracts the selector from the diff and compiles [the test](check.cpp) with C++20. It runs 420,000 valid seeded cases across six policies, plus checks for invalid scores, rates, flags and empty input. [The C++ report](../../native/src/trials.cpp) recomputes the tables offline from [runs.json](runs.json). The stream tool records timings. Response equality in the published runs was computed locally before removing all output and hashes.
 
 The timing rows in `runs.json` contain total width, number of steps, total rows kept including anchors, total proposal time, total forward time, total finish time and median end-to-end step time. Times are in microseconds. The window includes the speed warm-up. These counters measure internal work. Public decode rates use only the 20 timed responses, from first to last token.

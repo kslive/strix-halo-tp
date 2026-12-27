@@ -1,6 +1,6 @@
 # Qwen4 35B · grouping rows for Q8 matrix products
 
-[Model](../../models/qwen4-35b-a3b/) · [Incremental HIP patch](rows.patch) · [Measurements](runs.json) · [Report](report.py)
+[Model](../../models/qwen4-35b-a3b/) · [Incremental HIP patch](rows.patch) · [Measurements](runs.json) · [Report](../../native/src/trials.cpp)
 
 **The combined selector gained 0.69% in pooled decoding and won 10 of 20 requests.** Its result ranges from −0.04% to +1.78% when omitting one prompt at a time. Neither isolated change gained 0.5%. The evidence is too weak to switch the default.
 
@@ -48,7 +48,7 @@ These estimates use the APU power sensors during 20 requests, including time to 
 
 All model runs use two Radeon 8060S systems, the **standard** Qwen4-35B-A3B preset and a single stream. The [uncensored variant](../../models/qwen4-35b-a3b-uncensored/) has separate results. Each run starts a new pair of processes. The same [ten prompts](../../bench/prompts.json) run in forward and reverse order, with 320 generated tokens each.
 
-The pooled rate divides the 6,380 inter-token intervals by the total time from first token to last. Code uses eight answers, English and Russian prose use twelve. TTFT is the median time to the first token. The [paired analysis](../../bench/paired.py) compares identical prompt positions within a round. It combines each prompt's two times to count prompt wins. It also recomputes the gain after removing one prompt at a time.
+The pooled rate divides the 6,380 inter-token intervals by the total time from first token to last. Code uses eight answers, English and Russian prose use twelve. TTFT is the median time to the first token. The [paired analysis](../../native/src/paired.cpp) compares identical prompt positions within a round. It combines each prompt's two times to count prompt wins. It also recomputes the gain after removing one prompt at a time.
 
 The shorter runs cover speed and one warm-up. Full runs include four smoke checks, 24 direct and 24 thinking tasks, plus two additional warm-ups. Equality covers visible text and tool names and arguments, relative to the first control. Separate reasoning text was excluded. The public data contains match flags, with no raw prompts from users, completions or hashes.
 
@@ -96,20 +96,21 @@ The component sweep checked **1,293,408** output values per pass. The selector c
 Use the [RX4 build environment](../../docs/BUILD.md) and [Qwen4 weights](../../models/qwen4-35b-a3b/weights.json) on each host. Each experiment has its own Gufo tree. The patch is incremental and the release presets stay unchanged.
 
 ~~~bash
-python3 tools/prepare.py --out work/q8-rows gufo-rx4 muse
+native/build/prepare --out work/q8-rows gufo-rx4 muse
 git -C work/q8-rows/gufo-rx4 apply --check "$PWD/experiments/q8-rows/rows.patch"
 git -C work/q8-rows/gufo-rx4 apply "$PWD/experiments/q8-rows/rows.patch"
 SRC_DIR="$PWD/work/q8-rows" BUILD_DIR="$PWD/build/q8-rows" bash tools/build.sh gufo-rx4
 ~~~
 
-On an idle gfx1151 host, run the two numerical checks with the same ROCm installation used for the build. The harness compiles the original reference and the added kernel in one translation unit. Omit `--run` to compile only. [kernels.py](kernels.py) checks the stored timing and comparison data without a GPU.
+On an idle gfx1151 host, run the two numerical checks with the same ROCm installation used for the build. The harness compiles the original reference and the added kernel in one translation unit. Omit `--run` to compile only. [The C++ report](../../native/src/kernels.cpp) checks the stored timing and comparison data without a GPU.
 
 ~~~bash
+export HIP_PATH="${ROCM_PATH:-/opt/rocm}"
 export LD_LIBRARY_PATH="${ROCM_PATH:-/opt/rocm}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 build=(--source work/q8-rows/gufo-rx4 --build build/q8-rows/gufo-rx4)
-python3 -B experiments/q8-rows/check.py "${build[@]}" --sweep --run
-python3 -B experiments/q8-rows/check.py "${build[@]}" --run
-python3 -B experiments/q8-rows/kernels.py
+native/build/report q8-rows check "${build[@]}" --sweep --run
+native/build/report q8-rows check "${build[@]}" --run
+native/build/report q8-rows kernels
 ~~~
 
 Set up the two ranks, files, authentication and private transport described in [RUN](../../docs/RUN.md). Choose the same mode on both ranks. Use mode 0 for the control. Restart both processes between modes. The experimental launcher sets `STRIX_Q8_ROWS` and uses port 19561. The measured runs used a private authenticated tunnel for setup.
@@ -118,9 +119,9 @@ Set up the two ranks, files, authentication and private transport described in [
 export MODEL=qwen4-35b-a3b MODE=10
 args=(--root "$ROOT" --rail "$RAIL" --build "$PWD/build/q8-rows" --experimental-q8-rows "$MODE")
 # A
-python3 tools/launch.py "$MODEL" rank0 "${args[@]}" --run
+native/build/launch "$MODEL" rank0 "${args[@]}" --run
 # B once A is listening
-python3 tools/launch.py "$MODEL" rank1 "${args[@]}" --run
+native/build/launch "$MODEL" rank1 "${args[@]}" --run
 ~~~
 
 For a speed-only run keep just the speed suite. Run the final command on any machine to inspect the published series. The local test harness checked equality using visible output and tool call fields before discarding them. The public stream script saves only measurements and verdicts.
@@ -128,10 +129,10 @@ For a speed-only run keep just the speed suite. Run the final command on any mac
 ~~~bash
 OUT=$(mktemp -d "$ROOT/q8-rows-${MODE}.XXXXXX")
 for suite in smoke speed quality; do
-    python3 bench/stream.py --model "$MODEL" --family qwen --suite "$suite" --port 19561 \
+    native/build/bench --model "$MODEL" --family qwen --suite "$suite" --port 19561 \
       --out "$OUT/$suite.jsonl"
 done
-python3 -B experiments/q8-rows/report.py
+native/build/report q8-rows
 ~~~
 
 Omit the alternate build path and the experimental flag to return to the regular RX4 command.

@@ -74,7 +74,7 @@ We [compared four combinations](../../experiments/q397-router/) of two router fo
 From the repository root, prepare each engine once per host. Skip the first lines for trees you already prepared. The [weight guide](../../docs/WEIGHTS.md) describes the additional conversion steps.
 
 ```sh
-python3 tools/prepare.py llama-qwen
+native/build/prepare llama-qwen
 bash tools/build.sh llama-qwen
 ```
 
@@ -83,15 +83,15 @@ On each station, set `ROOT` to an owner-only directory outside the clone. Review
 ```bash
 export MODEL=qwen35-397b-a17b
 export ROOT="$HOME/strix-data"
-python3 tools/weights.py plan "$MODEL" "$ROOT"
+native/build/weights plan "$MODEL" "$ROOT"
 # After fetching the files
-python3 tools/weights.py verify "$MODEL" "$ROOT"
+native/build/weights verify "$MODEL" "$ROOT"
 ```
 
-Assemble the draft with [q397_draft.py](../../tools/q397_draft.py). See the [standalone draft instructions](../../docs/WEIGHTS.md#qwen35-397b-standalone-draft).
+Assemble the draft with [derive q397](../../native/src/derive.cpp). See the [standalone draft instructions](../../docs/WEIGHTS.md#qwen35-397b-standalone-draft).
 
 Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). Once the server is ready on A, run this check there.
 
 ```sh
-python3 bench/stream.py --model qwen35-397b-a17b --family qwen --port 8080 --suite speed --out qwen35-397b-a17b.jsonl
+native/build/bench --model qwen35-397b-a17b --family qwen --port 8080 --suite speed --out qwen35-397b-a17b.jsonl
 ```

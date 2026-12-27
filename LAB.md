@@ -36,6 +36,8 @@
 
 [Python, Rust and C++ on four running models](experiments/stream-languages/) · 80 matching replies. C++ saved **0.63–0.66 ms per complete answer** scanning event boundaries. No consistent decode gain across models.
 
+[DeepSeek C++ check](experiments/stream-languages/deepseek-cpp.json) · 16 of 16 responses matched. Median throughput was 44.48 tok/s for direct reads and 44.59 with the additional scanner. No clear decode gain.
+
 ## Reproduction
 
 [Native launchers and stream reader](native/) · [Public build settings](MODELS.md) · [Method](RESULTS.md#method) · [Older 397B and MiniMax experiments](ARCHIVE.md)

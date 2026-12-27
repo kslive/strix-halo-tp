@@ -44,3 +44,26 @@ extern "C" int fast_convert(int type, int target, int64_t n, const uint8_t* src,
     errors[0]+=src2;errors[1]+=e2;errors[2]=std::max(errors[2],amax);
     return 0;
 }
+
+// The native reader allocates in whole blocks, using this exact copy of ggml.
+extern "C" int fast_layout(int type, uint64_t* block, uint64_t* bytes) {
+    if (!block || !bytes || type < 0 || type >= GGML_TYPE_COUNT) return -1;
+    auto traits = ggml_get_type_traits(static_cast<ggml_type>(type));
+    if (!traits || traits->blck_size <= 0 || !traits->type_size) return -2;
+    *block = traits->blck_size;
+    *bytes = traits->type_size;
+    return 0;
+}
+
+extern "C" int fast_checked(int type, int target, int64_t n, const uint8_t* src, uint64_t nr,
+                             uint8_t* dst, uint64_t nw, double* errors) {
+    uint64_t a, b, c, d;
+    if (!src || !dst || !errors || n <= 0 || n > (1 << 22) ||
+        fast_layout(type, &a, &b) || fast_layout(target, &c, &d) ||
+        n % a || n % c || (n / a) * b != nr || (n / c) * d != nw) return -8;
+    try {
+        return fast_convert(type, target, n, src, dst, errors);
+    } catch (...) {
+        return -9;
+    }
+}

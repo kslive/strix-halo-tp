@@ -38,11 +38,11 @@ Although four of 128 routed experts are selected in each mixture layer, most of 
 
 The example totals 15.80 decimal GB when all index projections and the output head run. It counts one embedding row. It excludes activation and KV traffic, replication and reuse between speculative tokens. Measuring memory traffic or predicting a hardware speed limit would require a separate device trace. The [draft comparison](#does-drafting-actually-help) measures end-to-end effects on these prompts.
 
-The [inventory](inventory.json) groups 1,191 tensors by name, shape and format. The [calculation](footprint.py) checks their storage against the model loader's 175,442,135,040 bytes. Use the first command for an offline summary. The optional second command reads only the headers from your five verified source shards.
+The [inventory](inventory.json) groups 1,191 tensors by name, shape and format. The [calculation](../../native/src/inventory.cpp) checks their storage against the model loader's 175,442,135,040 bytes. Use the first command for an offline summary. The optional second command reads only the headers from your five verified source shards.
 
 ```bash
-python3 models/minimax-m31-flash/footprint.py
-python3 models/minimax-m31-flash/footprint.py "$ROOT/large/mx31/UD-IQ3_S"
+native/build/report minimax-m31-flash footprint
+native/build/report minimax-m31-flash footprint "$ROOT/large/mx31/UD-IQ3_S"
 ```
 
 ## Does drafting actually help?
@@ -66,8 +66,8 @@ Each mode ran the same [ten prompts](../../bench/prompts.json) in both direction
 Use the [same two RPC processes](../../docs/RUN.md) and add `--minimax-draft target-only` to **station A’s HTTP** launch command. The launcher omits every speculation option and checks only the five target shards. To verify those inputs on either station and recompute the comparison offline, run these from the repository root.
 
 ```bash
-python3 tools/weights.py verify minimax-m31-flash "$HOME/strix-data" --minimax-draft target-only
-python3 models/minimax-m31-flash/report.py
+native/build/weights verify minimax-m31-flash "$HOME/strix-data" --minimax-draft target-only
+native/build/report minimax-m31-flash
 ```
 
 [Inspect all 20 pairs and the APU readings](target.json) · [See the speed command below](#reasoning-budget)
@@ -87,7 +87,7 @@ The [graph experiment](../../experiments/minimax-graphs/) reduced rebuilds from 
 
 Both runs used UD-IQ3_S, Q4_0 K/V, 128-token microbatches, one stream, low effort and a zero reasoning budget. We held the target fixed and changed both drafter and proposal width. The tests ran in separate sessions, so these numbers measure the configurations together. A 1,000,000-position cache was allocated. Timed prompts were short.
 
-**Energy per generated token fell 12.10%.** For each node we averaged its APU sensor readings during the twenty requests. We summed the two averages and multiplied by total request time, including prompt processing, then divided by 6,400 output tokens. Wall power and model loading are excluded. USB4 counts both directions across the two links on a single endpoint. [Measurements and sensor counts](drafts.json) · [Calculation](report.py)
+**Energy per generated token fell 12.10%.** For each node we averaged its APU sensor readings during the twenty requests. We summed the two averages and multiplied by total request time, including prompt processing, then divided by 6,400 output tokens. Wall power and model loading are excluded. USB4 counts both directions across the two links on a single endpoint. [Measurements and sensor counts](drafts.json) · [Calculation](../../native/src/budgets.cpp)
 
 ### Try the other drafter
 
@@ -96,18 +96,18 @@ The regular preset uses DSpark. To try DFlash2, keep the target shards and fetch
 ```bash
 export MODEL=minimax-m31-flash
 export ROOT="$HOME/strix-data"
-python3 tools/weights.py plan "$MODEL" "$ROOT" --minimax-draft dflash2
+native/build/weights plan "$MODEL" "$ROOT" --minimax-draft dflash2
 # Download the listed files you don't already have
-python3 tools/weights.py verify "$MODEL" "$ROOT" --minimax-draft dflash2
+native/build/weights verify "$MODEL" "$ROOT" --minimax-draft dflash2
 ```
 
-Append `--minimax-draft dflash2` to the **HTTP** `tools/launch.py` command in the [launch guide](../../docs/RUN.md). The RPC processes only require the target shards. The HTTP process uses `--spec-type draft-dflash2 --spec-draft-n-max 4`. Rerun the speed and quality commands below with new output names. Leave the selector out to use DSpark again.
+Append `--minimax-draft dflash2` to the **HTTP** `native/build/launch` command in the [launch guide](../../docs/RUN.md). The RPC processes only require the target shards. The HTTP process uses `--spec-type draft-dflash2 --spec-draft-n-max 4`. Rerun the speed and quality commands below with new output names. Leave the selector out to use DSpark again.
 
 ## Reasoning budget
 
 ![MiniMax strict answers by category and median time to first visible text.](../../assets/minimax-budget.svg)
 
-We used the same DSpark build, two proposals, Q4_0 K/V and `reasoning_effort=low`. The 24 [short questions](../../bench/spotcheck.py) had the same order, input token counts, cached token counts and 1,024-token limit in both runs. The budget limits reasoning inside that response. Each setting was tested once. These numbers describe this small set of checks.
+We used the same DSpark build, two proposals, Q4_0 K/V and `reasoning_effort=low`. The 24 [short questions](../../bench/fixed24.json) had the same order, input token counts, cached token counts and 1,024-token limit in both runs. The budget limits reasoning inside that response. Each setting was tested once. These numbers describe this small set of checks.
 
 | Budget | Arithmetic | Russian | Code | Data | Passed | First text | Full response |
 | --: | --: | --: | --: | --: | --: | --: | --: |
@@ -118,16 +118,16 @@ Times are medians. **1.25 seconds** of extra wait to first text corresponded to 
 
 At **zero** budget, a separate speed test completed 20 × 320 tokens with visible text and zero reported reasoning characters. Median **16.82 tok/s**, pooled **17.16 tok/s**, median time to first text **1.39 s**. There is no single-system control for this pilot. The speed figure belongs to the setting that missed 14 questions.
 
-[Numeric rows](budget.json) · [Summary code](report.py) · [Request parameters](../../bench/stream.py)
+[Numeric rows](budget.json) · [Summary code](../../native/src/budgets.cpp) · [Request parameters](../../native/src/bench.cpp)
 
 ```sh
 # From the repository root, offline
-python3 models/minimax-m31-flash/report.py
+native/build/report minimax-m31-flash
 
 # With both ranks and the HTTP server running
-python3 bench/stream.py --model minimax-m31-flash --family minimax --suite speed --budget 0 --out speed-0.jsonl
+native/build/bench --model minimax-m31-flash --family minimax --suite speed --budget 0 --out speed-0.jsonl
 for b in 0 128; do
-  python3 bench/stream.py --model minimax-m31-flash --family minimax --suite budget --budget "$b" --out "budget-$b.jsonl"
+  native/build/bench --model minimax-m31-flash --family minimax --suite budget --budget "$b" --out "budget-$b.jsonl"
 done
 ```
 
@@ -154,7 +154,7 @@ In the uncapped-reasoning run DSpark generated 20.04 tok/s on Python and 19.85 t
 From the repository root, prepare each engine once per host. Skip the first lines for trees you already prepared. The [weight guide](../../docs/WEIGHTS.md) describes the additional conversion steps.
 
 ```sh
-python3 tools/prepare.py llama-minimax
+native/build/prepare llama-minimax
 bash tools/build.sh llama-minimax
 ```
 
@@ -163,15 +163,15 @@ On each station, set `ROOT` to an owner-only directory outside the clone. A hold
 ```bash
 export MODEL=minimax-m31-flash
 export ROOT="$HOME/strix-data"
-python3 tools/weights.py plan "$MODEL" "$ROOT"
+native/build/weights plan "$MODEL" "$ROOT"
 # After fetching the files
-python3 tools/weights.py verify "$MODEL" "$ROOT"
+native/build/weights verify "$MODEL" "$ROOT"
 ```
 
-**Station A needs a prepared header.** The pinned GGUF omits the indexer flags for this loader. Run `python3 tools/m31.py "$ROOT"` on A after checking the weights. The HTTP launcher also prepares and verifies this file automatically. The [header check](../../docs/WEIGHTS.md#prepare-the-m31-indexer-metadata) explains the 12 missing tensors and includes the loader regression test. The four tensor files stay unchanged.
+**Station A needs a prepared header.** The pinned GGUF omits the indexer flags for this loader. Run `native/build/derive m31 "$ROOT"` on A after checking the weights. The HTTP launcher also prepares and verifies this file automatically. The [header check](../../docs/WEIGHTS.md#prepare-the-m31-indexer-metadata) explains the 12 missing tensors and includes the loader regression test. The four tensor files stay unchanged.
 
 Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). Once the server is ready on A, run this check there.
 
 ```sh
-python3 bench/stream.py --model minimax-m31-flash --family minimax --port 8080 --suite smoke --out minimax-m31-flash.jsonl
+native/build/bench --model minimax-m31-flash --family minimax --port 8080 --suite smoke --out minimax-m31-flash.jsonl
 ```

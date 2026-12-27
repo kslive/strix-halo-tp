@@ -1,6 +1,6 @@
 # Six draft lengths, one repeating cost
 
-[397B recipe](../../models/qwen35-397b-a17b/) · [DFlash policy](policy.patch) · [Graph reuse](graphs.patch) · [Requests](runs.json) · [Step timings](steps.csv) · [Check the numbers](report.py)
+[397B recipe](../../models/qwen35-397b-a17b/) · [DFlash policy](policy.patch) · [Graph reuse](graphs.patch) · [Requests](runs.json) · [Step timings](steps.csv) · [Check the numbers](../../native/src/graphs.cpp)
 
 **Qwen3.5-397B-A17B · UD-IQ4_XS · 2 × MS-S1 MAX · single response · 262,144 configured context**
 
@@ -31,7 +31,7 @@ The first two runs used the ten public prompts once, with 320 generated tokens e
 From the repository root, recompute the comparison offline with Python 3.11+.
 
 ```sh
-python3 experiments/dflash-graphs/report.py
+native/build/report dflash-graphs
 ```
 
 For the hardware experiment, use the [build prerequisites](../../docs/BUILD.md) and [two-host setup](../../docs/RUN.md). Keep the normal build separate. Prepare the following **fresh trees on the coordinator**. Both variants use the original two RPC ranks from the 397B recipe. Only the HTTP process loads the changed libraries.
@@ -40,7 +40,7 @@ For the hardware experiment, use the [build prerequisites](../../docs/BUILD.md) 
 exp="$PWD/experiments/dflash-graphs"
 for mode in shared per-width; do
   export SRC_DIR="$PWD/work-$mode" BUILD_DIR="$PWD/build-$mode"
-  python3 tools/prepare.py llama-qwen --out "$SRC_DIR"
+  native/build/prepare llama-qwen --out "$SRC_DIR"
   git -C "$SRC_DIR/llama-qwen" apply "$exp/policy.patch"
   if [ "$mode" = per-width ]; then
     git -C "$SRC_DIR/llama-qwen" apply "$exp/graphs.patch"
@@ -59,7 +59,7 @@ Pass the following two extra arguments to the [397B HTTP command](../../docs/RUN
 
 ```sh
 # Run once per mode, using a fresh filename
-python3 bench/stream.py --model qwen35-397b-a17b --family qwen --suite speed --out speed.jsonl
+native/build/bench --model qwen35-397b-a17b --family qwen --suite speed --out speed.jsonl
 ```
 
 The client performs two passes. Compare the first ten timed responses to this pilot. The launcher enables **MS166** and **MS118** diagnostic records on stderr. Keep full server logs private. The CSV contains only timings, widths, counters and the rebuild flag. The graph selection mechanism assumes a single active target context in the benchmark process. Keep other requests off the instance.

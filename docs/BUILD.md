@@ -4,32 +4,43 @@
 
 The patches target Linux x86-64 on AMD Strix Halo. Use two matching source trees. Initial checks were done on Radeon 8060S with the RADV Vulkan driver, Vulkan 1.4.341, GNU C++ 15.2, a Clang 24 HIP compiler and the gfx1151 target.
 
+## Build the local tools
+
+From the repository root, build the [native tools](../native/) once on each Linux host. Install the development packages listed [below](#linux-prerequisites) first. Pass `-DSTRIX_JSON_INCLUDE_DIR=/path/to/include` when `nlohmann/json.hpp` is outside the standard include paths. Keep them in this checkout so they can find the pinned manifests.
+
+~~~bash
+cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build native/build --parallel 4
+ctest --test-dir native/build --output-on-failure
+~~~
+
 ## Choose a path
 
 | Model | Prepare | Build |
 | :-- | :-- | :-- |
-| Qwen4 35B, Flash Next Q4 | `python3 tools/prepare.py gufo-rx4 muse` | `bash tools/build.sh gufo-rx4` |
-| Flash Next Q2 | `python3 tools/prepare.py gufo-rx4 muse llama-qwen` | `bash tools/build.sh gufo-rx4` and `bash tools/build.sh llama-qwen` for the converter |
-| Qwen4 Uncensored, Qwen3.8 27B, Muse, DeepSeek | `python3 tools/prepare.py gufo muse` | `bash tools/build.sh gufo` |
-| GLM-5.3 Flash | `python3 tools/prepare.py gufo muse laguna` | Build Gufo first, then `bash tools/build.sh laguna` |
-| Qwen3.5 397B | `python3 tools/prepare.py llama-qwen` | `bash tools/build.sh llama-qwen` |
-| MiniMax M3.1 Flash | `python3 tools/prepare.py llama-minimax` | `bash tools/build.sh llama-minimax` |
-| [MiniMax EXL3 pilot](../engines/strix/) | `python3 tools/prepare.py strix strix-trellis` | `bash tools/build-strix.sh` |
+| Qwen4 35B, Flash Next Q4 | `native/build/prepare gufo-rx4 muse` | `bash tools/build.sh gufo-rx4` |
+| Flash Next Q2 | `native/build/prepare gufo-rx4 muse llama-qwen` | `bash tools/build.sh gufo-rx4` and `bash tools/build.sh llama-qwen` for the converter |
+| Qwen4 Uncensored, Qwen3.8 27B, Muse | `native/build/prepare gufo muse` | `bash tools/build.sh gufo` |
+| [DeepSeek V4.1 Flash](../models/deepseek-v41-flash/) | Use the [separate RX4 tree](../experiments/deepseek-load/#build) | Apply the receive and sliced-read patches on both hosts before building |
+| GLM-5.3 Flash | `native/build/prepare gufo muse laguna` | Build Gufo first, then `bash tools/build.sh laguna` |
+| Qwen3.5 397B | `native/build/prepare llama-qwen` | `bash tools/build.sh llama-qwen` |
+| MiniMax M3.1 Flash | `native/build/prepare llama-minimax` | `bash tools/build.sh llama-minimax` |
+| [MiniMax EXL3 pilot](../engines/strix/) | `native/build/prepare strix strix-trellis` | `bash tools/build-strix.sh` |
 
 Run preparation once per tree. A nonempty destination stops the checkout. Use `--out` with the preparation tool and set `SRC_DIR` on the build command for an alternate location. Set `JOBS` for parallel compilation and `BUILD_DIR` for an alternate build root. Additional arguments after the engine go to CMake.
 
 ## Two Gufo transports
 
-The standard build uses three receive windows. The [RX4 overlay](../engines/gufo/rx4.patch) makes the next receive eligible one step earlier. It changes the wire version. Keep the two binaries together in separate build directories and always use the same one on both ranks. A mixed pair will fail the handshake. `tools/launch.py` selects the binary from each preset.
+The standard build uses three receive windows. The [RX4 overlay](../engines/gufo/rx4.patch) makes the next receive eligible one step earlier. It changes the wire version. Keep the two binaries together in separate build directories and always use the same one on both ranks. A mixed pair will fail the handshake. `native/build/launch` selects the binary from each preset.
 
 Preparation of `gufo-rx4` applies the base Gufo diff first, then the RX4 overlay in a separate checkout. If `work/muse` already exists, omit `muse` from the preparation command. The normal Gufo build is still the prerequisite for Laguna.
 
 ## Linux prerequisites
 
-- Git, CMake, Ninja, a C++20 compiler and Python 3.11 or newer. The published timing analysis itself only needs Python.
+- For the tools, install Git, CMake 3.20+, Ninja, a C++20 compiler, libcurl, OpenSSL and the nlohmann/json headers (tested with 3.12.0). Include development headers for curl and OpenSSL. See individual upstream projects for additional build dependencies.
 - Vulkan builds use the Vulkan headers, loader and `glslc`, OpenSSL 3 development files and libibverbs development files. The custom transport uses verbs directly. Keep the upstream `GGML_RPC_RDMA` setting from [build.sh](../tools/build.sh).
 - Gufo requires the HIP toolchain, hipBLAS, hipBLASLt, rocWMMA including its internal headers, OpenMP, Rust/Cargo, ICU, Opus, UUID, libibverbs and the upstream dependencies. The pinned Gufo CMake checks for XRT coreutil even on GPU-only runs. Follow the [Gufo build notes at this commit](https://github.com/gufo-org/gufo/tree/b69ed7ec661604c1f813e79c78694ef02f7a9810).
-- Laguna also checks the development files for curl, OpenSSL, JPEG, PNG, WebP and zlib. Set `ROCM_PATH` when ROCm is outside `/opt/rocm`. For split development packages, point `-DROCWMMA_INCLUDE_DIR=` to a directory containing both `rocwmma/rocwmma.hpp` and `rocwmma/internal/accessors.hpp`.
+- Laguna also checks the development files for curl, OpenSSL, JPEG, PNG, WebP and zlib. Set `ROCM_PATH` when ROCm is outside `/opt/rocm`. On a host with multiple HIP installations, set `HIP_PATH` to the same prefix. The build and numerical checks put its `include` directory ahead of the system HIP headers with `-isystem`. For split development packages, point `-DROCWMMA_INCLUDE_DIR=` to a directory containing both `rocwmma/rocwmma.hpp` and `rocwmma/internal/accessors.hpp`.
 - For Gufo and Laguna, use a matching HIP compiler and runtime. Supply local SDK roots with `-DCMAKE_PREFIX_PATH=` if the installation is not in the default locations.
 
 ## Why separate trees

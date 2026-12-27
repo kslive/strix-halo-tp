@@ -1,0 +1,161 @@
+{
+  "spot_01": {
+    "group": "arithmetic",
+    "prompt": "A rack has 53 books. 17 are removed, 4 crates with 6 books each are added. How many books are on it? Return only the final integer.",
+    "answer": 60,
+    "format": "int"
+  },
+  "spot_02": {
+    "group": "arithmetic",
+    "prompt": "How many complete boxes of 13 can you fill using 275 identical jars? Return only the final integer.",
+    "answer": 21,
+    "format": "int"
+  },
+  "spot_03": {
+    "group": "arithmetic",
+    "prompt": "A sweater at 8500 rubles receives a discount of 20%, then the reduced price rises 15%. What is its final price in rubles? Return only the final integer.",
+    "answer": 7820,
+    "format": "int"
+  },
+  "spot_04": {
+    "group": "arithmetic",
+    "prompt": "I buy 5 notebooks at 47 each and get 9 back. How much did I hand the cashier? Return only the final integer.",
+    "answer": 244,
+    "format": "int"
+  },
+  "spot_05": {
+    "group": "arithmetic",
+    "prompt": "It is 21:46 now. How many minutes remain until 01:19 tomorrow? Return only the final integer.",
+    "answer": 213,
+    "format": "int"
+  },
+  "spot_06": {
+    "group": "arithmetic",
+    "prompt": "An empty bus admits 19 passengers. Seven leave. Five board, then nine leave. How many passengers remain? Return only the final integer.",
+    "answer": 8,
+    "format": "int"
+  },
+  "spot_07": {
+    "group": "russian",
+    "prompt": "На складе 18 белых ящиков, синих в два раза больше. Треть всех ящиков увезли. Сколько ящиков осталось? Return only the final integer.",
+    "answer": 36,
+    "format": "int"
+  },
+  "spot_08": {
+    "group": "russian",
+    "prompt": "Из сообщения «Коля забрал 14 билетов, Глеб вернул 8 билетов, Вера забрала 9 билетов» выпиши имя человека, который вернул билеты. Return just that value. Do not include an explanation.",
+    "answer": "Глеб",
+    "format": "raw"
+  },
+  "spot_09": {
+    "group": "russian",
+    "prompt": "В каком году закончился февраль с датой 29 февраля из вариантов 1900, 2000, 2100? Укажи только год. Return only the final integer.",
+    "answer": 2000,
+    "format": "int"
+  },
+  "spot_10": {
+    "group": "russian",
+    "prompt": "За час станок выпускает 36 деталей. Сколько получим за 2 часа 15 минут работы с постоянной скоростью? Return only the final integer.",
+    "answer": 81,
+    "format": "int"
+  },
+  "spot_11": {
+    "group": "russian",
+    "prompt": "Корабль «Восток» отправляется из Твери, а «Мир» из Брянска. Дай название города отправления «Мира» в именительном падеже. Return just that value. Do not include an explanation.",
+    "answer": "Брянск",
+    "format": "raw"
+  },
+  "spot_12": {
+    "group": "russian",
+    "prompt": "В списке 51, 15, 75, 12, 45, 99, 60 сколько чисел делится одновременно на 3 и на 5? Return only the final integer.",
+    "answer": 4,
+    "format": "int"
+  },
+  "spot_13": {
+    "group": "code",
+    "prompt": "What integer does Python print?\nx = [3,0,8,2,7]\nprint(sum(x[1::2])+x[-1])\n Return only the final integer.",
+    "answer": 9,
+    "format": "int"
+  },
+  "spot_14": {
+    "group": "code",
+    "prompt": "In Python what does this expression evaluate to?\nlen(set(\"abracadabra\") - set(\"cat\"))\n Return only the final integer.",
+    "answer": 3,
+    "format": "int"
+  },
+  "spot_15": {
+    "group": "code",
+    "prompt": "In Python what integer is printed?\nx = 2\nfor i in range(1,5):\n    x = x*2 - i\nprint(x)\n Return only the final integer.",
+    "answer": 6,
+    "format": "int"
+  },
+  "spot_16": {
+    "group": "code",
+    "prompt": "In JavaScript what is the printed integer?\nconsole.log([1,4,2,5,7].filter(v=>v%2).reduce((a,v)=>a+v*2,0));\n Return only the final integer.",
+    "answer": 26,
+    "format": "int"
+  },
+  "spot_17": {
+    "group": "code",
+    "prompt": "Table t(x) contains integer rows 2, 2, NULL, 5, NULL, 7. What integer is returned by SELECT COUNT(DISTINCT x) FROM t? Return only the final integer.",
+    "answer": 3,
+    "format": "int"
+  },
+  "spot_18": {
+    "group": "code",
+    "prompt": "In Python what exact string is printed, without the newline?\ns = \"abXYcd\"\nprint(s[1:5][::-1])\n Return just that value. Do not include an explanation.",
+    "answer": "cYXb",
+    "format": "raw"
+  },
+  "spot_19": {
+    "group": "data",
+    "prompt": "Order these labels by ascending integer suffix. Give a JSON array of strings. Labels are R52, A4, Z30, D9. Return only JSON without markdown.",
+    "answer": [
+      "A4",
+      "D9",
+      "Z30",
+      "R52"
+    ],
+    "format": "json"
+  },
+  "spot_20": {
+    "group": "data",
+    "prompt": "Read: Ada=7, Bao=4, Cora=9, Dora=3. Give the names whose values exceed 4 as a JSON array ordered by descending value. Return only JSON without markdown.",
+    "answer": [
+      "Cora",
+      "Ada"
+    ],
+    "format": "json"
+  },
+  "spot_21": {
+    "group": "data",
+    "prompt": "Code DB8 is closed, code LD3 is open with 16 seats and code LD8 is open with 9 seats. Report the open code with fewer seats as a JSON object with fields code and seats. Seats must be an integer. Return only JSON without markdown.",
+    "answer": {
+      "code": "LD8",
+      "seats": 9
+    },
+    "format": "json"
+  },
+  "spot_22": {
+    "group": "data",
+    "prompt": "Give the date exactly 26 days after 2024-02-11 in ISO YYYY-MM-DD format. Return just that value. Do not include an explanation.",
+    "answer": "2024-03-08",
+    "format": "raw"
+  },
+  "spot_23": {
+    "group": "data",
+    "prompt": "Record C03 = AA20. Record B29 = ME08. Correction: change C03 to TT42. What is the current value of record C03? Return just that value. Do not include an explanation.",
+    "answer": "TT42",
+    "format": "raw"
+  },
+  "spot_24": {
+    "group": "data",
+    "prompt": "Give sorted unique integers that appear in both lists as a JSON array. First list [8,4,8,7,9,20], second list [2,8,20,20,6,9]. Return only JSON without markdown.",
+    "answer": [
+      8,
+      9,
+      20
+    ],
+    "format": "json"
+  }
+}
