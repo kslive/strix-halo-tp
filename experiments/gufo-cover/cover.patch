@@ -1,0 +1,41 @@
+--- a/src/runtime/distributed/tp_exchange_kernels.hip.cpp
++++ b/src/runtime/distributed/tp_exchange_kernels.hip.cpp
+@@ -2,6 +2,7 @@
+ #include "src/runtime/distributed/ms_replay41.hpp"
+ 
+ #include <algorithm>
++#include <cstdlib>
+ 
+ namespace gufo::distributed {
+ namespace {
+@@ -585,8 +586,28 @@
+       !MsSeparate(q.peer, count*sizeof(float), data, count*sizeof(float)))
+     return false;
+   const auto n=static_cast<unsigned>(count/4);
+-  const auto read_blocks=std::min(16u,(n+kThreads-1)/kThreads);
+-  hipLaunchKernelGGL(MsCoverKernel,dim3(read_blocks+40),dim3(kThreads),
++  // Each receiver block polls the same system-scope signal. Trade that cost
++  // against the number of stripes a block has to add. The other blocks only
++  // bring weights into cache, independent of the reduction.
++  auto read_blocks=std::min(16u,(n+kThreads-1)/kThreads);
++  unsigned cover=40;
++  static const char mode=[] {
++    const auto* v=std::getenv("STRIX_TP_COVER");
++    return v && v[0]>='0' && v[0]<='6' && !v[1] ? v[0] : '0';
++  }();
++  switch(mode){
++    case '1': read_blocks=1; break;
++    case '2': read_blocks=std::min(read_blocks,4u); break;
++    case '3': read_blocks=std::min(read_blocks,2u); cover=16; break;
++    case '4': cover=20; break;
++    case '5': cover=0; break;
++    case '6':
++      read_blocks=std::min(read_blocks, n<=2048 ? 1u : 4u);
++      cover=n<=2048 ? 24u : 40u;
++      break;
++    default: break;
++  }
++  hipLaunchKernelGGL(MsCoverKernel,dim3(read_blocks+cover),dim3(kThreads),
+                      0, stream,q,reinterpret_cast<float4*>(data),
+                      n,read_blocks,hints);
+   return true;

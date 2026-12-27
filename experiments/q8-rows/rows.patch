@@ -1,0 +1,185 @@
+--- a/src/families/qwen/qwen4exp_mmq/mmvq.hip.cpp
++++ b/src/families/qwen/qwen4exp_mmq/mmvq.hip.cpp
+@@ -209,13 +209,13 @@
+ 
+ // Two waves per shared-expert row: independent gate and up loads can run
+ // alongside the routed projection. Only the reduced gate crosses LDS.
+-template<int tokens>
++template<int tokens, int rows = 512, int unroll_k = 1>
+ __launch_bounds__(128, 1) static __global__
+     void mul_mat_q8_gate_pair(const void* __restrict__ up,
+                               const void* __restrict__ gate,
+                               const block_q8_1* __restrict__ input,
+                               float* __restrict__ output) {
+-  constexpr int rows = 512;
++  static_assert(rows == 256 || rows == 512);
+   constexpr int blocks = 2048 / QK8_0;
+   const int pair = threadIdx.x / 64;
+   const int lane = threadIdx.x % 32;
+@@ -223,7 +223,7 @@
+   const bool gating = (threadIdx.x & 32) != 0;
+   const auto* w = static_cast<const block_q8_0*>(gating ? gate : up) + row * blocks;
+   float sums[tokens] = {};
+-#pragma unroll 1
++#pragma unroll(unroll_k)
+   for (int i = lane / 4; i < blocks; i += 8) {
+     const int p = 2 * (lane % 4);
+     const int a = get_int_b2(w[i].qs, p);
+@@ -251,8 +251,139 @@
+   __syncthreads();
+   if (!gating && store)
+     output[token * rows + row] = value * ggml_hip_op_silu_single(gates[pair][token]);
++}
++
++// One wave handles one or two consecutive output rows. Reuse an activation
++// fragment across those rows while keeping the original per-lane K order,
++// packed Q8 dot product, reduction tree and gated output operation.
++template<int tokens, bool gated, int group, int unroll_k>
++__launch_bounds__(128, 1) static __global__ void StrixQ8Rows(
++    const void* __restrict__ raw, const void* __restrict__ raw_gate,
++    const block_q8_1* __restrict__ input, float* __restrict__ output,
++    const int k, const int rows, const int stride) {
++  static_assert(tokens >= 2 && tokens <= 4 && (group == 1 || group == 2));
++  constexpr int vdr = VDR_Q8_0_Q8_1_MMVQ;
++  constexpr int lanes = QI8_0 / vdr;
++  constexpr int advance = 32 / lanes;
++  constexpr int shift = 5 - ScatterLevels(tokens);
++  const int lane = threadIdx.x & 31;
++  const int row = ((blockIdx.x * blockDim.x + threadIdx.x) >> 5) * group;
++  const int blocks = k / QK8_0;
++  const int q = vdr * (lane % lanes);
++  const auto* w = static_cast<const block_q8_0*>(raw);
++  const auto* g = static_cast<const block_q8_0*>(raw_gate);
++  float sum[group][tokens] = {};
++  float gs[group][tokens] = {};
++#pragma unroll(unroll_k)
++  for (int j = lane / lanes; j < blocks; j += advance) {
++    int a[tokens][vdr];
++    float scale[tokens];
++#pragma unroll
++    for (int t = 0; t < tokens; ++t) {
++      const auto& x = input[t * stride + j];
++      scale[t] = __low2float(x.ds);
++#pragma unroll
++      for (int i = 0; i < vdr; ++i) a[t][i] = get_int_b4(x.qs, q + i);
++    }
++#pragma unroll
++    for (int r = 0; r < group; ++r) {
++      const int index = (row + r) * blocks + j;
++      int b[vdr], c[vdr];
++#pragma unroll
++      for (int i = 0; i < vdr; ++i) {
++        b[i] = get_int_b2(w[index].qs, q + i);
++        if constexpr (gated) c[i] = get_int_b2(g[index].qs, q + i);
++      }
++#pragma unroll
++      for (int t = 0; t < tokens; ++t) {
++        // Preserve the two rounding points used by the stock gfx1151 build.
++        int dw = 0, dg = 0;
++#pragma unroll
++        for (int i = 0; i < vdr; ++i) {
++          dw = ggml_hip_dp4a(b[i], a[t][i], dw);
++          if constexpr (gated) dg = ggml_hip_dp4a(c[i], a[t][i], dg);
++        }
++        const float wp = __fmul_rn(__half2float(w[index].d), float(dw));
++        sum[r][t] = __builtin_fmaf(wp, scale[t], sum[r][t]);
++        if constexpr (gated) {
++          const float gp = __fmul_rn(scale[t], float(dg));
++          gs[r][t] = __builtin_fmaf(gp, __half2float(g[index].d), gs[r][t]);
++        }
++      }
++    }
++  }
++  const int t = lane >> shift;
++#pragma unroll
++  for (int r = 0; r < group; ++r) {
++    float v = scatter_reduce_sum(sum[r], lane);
++    float gate = 0.0f;
++    if constexpr (gated) gate = scatter_reduce_sum(gs[r], lane);
++    if ((lane & ((1 << shift) - 1)) == 0 && t < tokens) {
++      if constexpr (gated) v *= ggml_hip_op_silu_single(gate);
++      output[t * rows + row + r] = v;
++    }
++  }
+ }
+ 
++static int StrixQ8Mode() {
++  static const int mode = [] {
++    const char* p = std::getenv("STRIX_Q8_ROWS");
++    if (p && p[0] == '1' && p[1] >= '0' && p[1] <= '2' && !p[2])
++      return 10 + p[1] - '0';
++    return p && p[0] >= '0' && p[0] <= '9' && !p[1] ? p[0]-'0' : 0;
++  }();
++  return mode;
++}
++
++template<int tokens, bool gated>
++static bool TryStrixQ8Rows(int mode, const void* weights, const void* gate,
++                            const block_q8_1* input, float* output, int k,
++                            int rows, int stride, hipStream_t stream) {
++  // 10 applies the per-shape selections. 11 and 12 isolate the
++  // projections without and with a gate respectively.
++  if (mode >= 10 && mode <= 12) {
++    if constexpr (gated) {
++      mode = mode != 11 && k == 2048 && rows == 256 && stride == 64 ? 5 : 0;
++    } else {
++      if (mode == 12) return false;
++      if (k == 256 && rows == 8192) mode = 4;
++      else if (tokens == 4 && k == 2048 && rows == 4608) mode = 4;
++      else if (tokens == 4 && k == 2048 && (rows == 6144 || rows == 2048)) mode = 6;
++      else return false;
++    }
++  }
++  if (mode >= 7 && mode <= 9) {
++    if constexpr (!gated) return false;
++    if (k != 2048 || rows != 256 || stride != 64) return false;
++    if (mode == 7) {
++      mul_mat_q8_gate_pair<tokens, 256, 1><<<128, 128, 0, stream>>>(weights, gate, input, output);
++    } else if (mode == 8) {
++      mul_mat_q8_gate_pair<tokens, 256, 2><<<128, 128, 0, stream>>>(weights, gate, input, output);
++    } else {
++      mul_mat_q8_gate_pair<tokens, 256, 4><<<128, 128, 0, stream>>>(weights, gate, input, output);
++    }
++    return true;
++  }
++  if (mode < 1 || mode > 6 || rows < 64 || rows % 8 != 0 ||
++      k <= 0 || k % QK8_0 != 0 || stride < k / QK8_0) return false;
++  const unsigned waves = mode == 4 || mode == 5 ? 1 : mode == 3 ? 2 : 4;
++  const unsigned threads = 32 * waves;
++  if (mode == 1) {
++    StrixQ8Rows<tokens, gated, 1, 1><<<rows / waves, threads, 0, stream>>>(
++        weights, gate, input, output, k, rows, stride);
++  } else if (mode == 5) {
++    StrixQ8Rows<tokens, gated, 1, 4><<<rows / waves, threads, 0, stream>>>(
++        weights, gate, input, output, k, rows, stride);
++  } else if (mode == 6) {
++    StrixQ8Rows<tokens, gated, 2, 2><<<rows / (waves * 2), threads, 0, stream>>>(
++        weights, gate, input, output, k, rows, stride);
++  } else {
++    StrixQ8Rows<tokens, gated, 2, 1><<<rows / (waves * 2), threads, 0, stream>>>(
++        weights, gate, input, output, k, rows, stride);
++  }
++  return true;
++}
++
+ // Integer matrix products reuse each Q8 weight across up to 48 inputs.
+ // Keep four separate K8 sums per wave: merging them into a K32 integer sum
+ // would change the scalar kernel's rounded products, FMA chain and reduction.
+@@ -1578,6 +1709,17 @@
+             return;
+         }
+     }
++    if constexpr (!planar && tokens >= 2 && tokens <= 4) {
++        const int mode = StrixQ8Mode();
++        if (mode && is_gfx1151_wave32()) {
++            const bool launched = gate
++                ? TryStrixQ8Rows<tokens, true>(mode, weights, gate, input, output,
++                                              k, rows, input_stride, stream)
++                : TryStrixQ8Rows<tokens, false>(mode, weights, nullptr, input, output,
++                                               k, rows, input_stride, stream);
++            if (launched) return;
++        }
++    }
+     if (gate && tokens > 1) {
+         mul_mat_vec_q8<tokens, true, 1, false, true><<<rows, 32, 0, stream>>>(
+             weights, gate, input, output, k, rows, input_stride);

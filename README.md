@@ -10,6 +10,10 @@
 
 How much faster is a second Strix Halo when both machines generate the **same response**? We measured two 128 GB MS-S1 MAX systems over direct USB4 links. Each card below links the model, quantization, engine changes, process arguments and timings.
 
+**Inside the engines**　[Qwen C++ / HIP](engines/gufo/engine.patch#L1225)　·　[GLM HIP](experiments/glm-q6/rows.patch#L19)　·　[Q8 HIP checks](experiments/q8-rows/check.cpp)　·　[RDMA C++](engines/gufo/rx4.patch)
+
+The GPU kernels and the fast communication path are compiled. Python prepares models, starts the two processes and collects the numbers. Our HIP changes live in patch files against pinned upstream revisions.
+
 | Fastest fixed-length run | Largest measured gain | Largest model in this table |
 | :-- | :-- | :-- |
 | **121.67 tok/s** on [Qwen4 35B](models/qwen4-35b-a3b/) | **+67.83%** on [GLM-5.3 Flash](models/glm53-flash/) | **24.82 tok/s** on [Qwen3.5 397B](models/qwen35-397b-a17b/) |
@@ -97,6 +101,8 @@ The first link opens a model recipe. The middle column jumps to the implementati
 
 [GLM dense Q6_K](experiments/glm-q6/) · Two HIP kernels saved a median of **9.12%** in isolation. The complete model went from **34.28 to 34.68 tok/s (+1.14%)** over two rounds. All 100 timed replies after the control matched it. [32-case heatmap](assets/glm-q6.svg)
 
+[Qwen4 35B · GPU work distribution](experiments/gufo-cover/) · Using 20 reader blocks instead of 40 raised pooled throughput by **1.48%** across two rounds (124.33 → 126.17 tok/s). In a [separate Q8 test](experiments/q8-rows/), grouping projection rows gained 0.69% and won 10 of 20 requests.
+
 [Qwen4 prefetch](experiments/gufo-prefetch/) · Six side-stream variants matched the control on 234 requests. The best pooled result was only 0.10% above the original.
 
 [397B Vulkan experiments](experiments/iq3-s/) · Seven IQ3_S kernel variations passed the bitwise checks. The timing runs explain why the reference kernel stayed in use.
@@ -176,6 +182,9 @@ python3 experiments/glm-prefix/report.py
 python3 experiments/glm-q6/kernels.py
 python3 experiments/glm-q6/report.py
 python3 experiments/gufo-prefetch/report.py
+python3 experiments/gufo-cover/report.py
+python3 experiments/q8-rows/kernels.py
+python3 experiments/q8-rows/report.py
 python3 experiments/dflash-graphs/report.py
 python3 experiments/minimax-graphs/report.py
 python3 models/qwen4-35b-a3b/rebuild.py

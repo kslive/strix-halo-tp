@@ -430,6 +430,68 @@ class TestRoles(unittest.TestCase):
             with self.assertRaises(ValueError):
                 launch.resolve(p)
 
+    def test_cover_is_opt_in_and_limited_to_rx4(self):
+        for role in ("rank0", "rank1"):
+            p = config("qwen4-35b-a3b", role)
+            expected = launch.resolve(p)
+            self.assertNotIn("STRIX_TP_COVER", expected[3])
+            for n in range(7):
+                p.experimental_cover = n
+                root, runtime, argv, env = launch.resolve(p)
+                self.assertEqual(env.pop("STRIX_TP_COVER"), str(n))
+                i = argv.index("--port") + 1
+                self.assertEqual(argv[i], "19561")
+                argv[i] = "8080"
+                self.assertEqual((root, runtime, argv, env), expected)
+            for bad in (7, -1, "1", True):
+                p.experimental_cover = bad
+                with self.assertRaises(ValueError):
+                    launch.resolve(p)
+            p.experimental_cover = 2
+            p.experimental_prefetch = 0
+            with self.assertRaises(ValueError):
+                launch.resolve(p)
+        for name in ("qwen4-35b-a3b-uncensored", "qwen38-flash-next-q2", "qwen4-35b-a3b"):
+            p = config(name, "rank0")
+            p.experimental_cover = 2
+            if name == "qwen4-35b-a3b":
+                p.experimental_width = 100
+            with self.assertRaises(ValueError):
+                launch.resolve(p)
+
+    def test_q8_rows_is_opt_in_and_limited_to_rx4(self):
+        for role in ("rank0", "rank1"):
+            p = config("qwen4-35b-a3b", role)
+            expected = launch.resolve(p)
+            self.assertNotIn("STRIX_Q8_ROWS", expected[3])
+            for n in (0, 10, 11, 12):
+                p.experimental_q8_rows = n
+                root, runtime, argv, env = launch.resolve(p)
+                self.assertEqual(env.pop("STRIX_Q8_ROWS"), str(n))
+                i = argv.index("--port") + 1
+                self.assertEqual(argv[i], "19561")
+                argv[i] = "8080"
+                self.assertEqual((root, runtime, argv, env), expected)
+            for bad in (1, 7, 9, 13, -1, "10", True):
+                p.experimental_q8_rows = bad
+                with self.assertRaises(ValueError):
+                    launch.resolve(p)
+            p.experimental_q8_rows = 10
+            p.experimental_cover = 0
+            with self.assertRaises(ValueError):
+                launch.resolve(p)
+            p.experimental_cover = None
+            p.experimental_prefetch = 0
+            with self.assertRaises(ValueError):
+                launch.resolve(p)
+        for name in ("qwen4-35b-a3b-uncensored", "qwen38-flash-next-q2", "qwen4-35b-a3b"):
+            p = config(name, "rank0")
+            p.experimental_q8_rows = 10
+            if name == "qwen4-35b-a3b":
+                p.experimental_width = 100
+            with self.assertRaises(ValueError):
+                launch.resolve(p)
+
     def test_experimental_width_is_opt_in(self):
         args = config("qwen4-35b-a3b", "rank0")
         self.assertNotIn("GUFO_MS_TP_TEST56", launch.resolve(args)[3])

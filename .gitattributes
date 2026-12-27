@@ -1,2 +1,2 @@
-*.patch -text -whitespace linguist-generated=true
+*.patch -text -whitespace linguist-generated=false
 LICENSES/** linguist-vendored=true

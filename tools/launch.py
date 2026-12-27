@@ -177,12 +177,23 @@ def resolve(args):
             raise ValueError("the experimental width policy is for Qwen4 35B rank 0 only")
         env["GUFO_MS_TP_TEST56"] = str(width)
     prefetch = getattr(args, "experimental_prefetch", None)
-    if prefetch is not None:
-        if (runtime != "gufo-rx4" or args.model != "qwen4-35b-a3b" or
-                args.role not in ("rank0", "rank1") or type(prefetch) is not int or
-                prefetch not in range(7) or width is not None):
-            raise ValueError("use the prefetch experiment by itself on the Qwen4 35B RX4 pair")
-        env["STRIX_Q4_PREFETCH"] = str(prefetch)
+    cover = getattr(args, "experimental_cover", None)
+    rows = getattr(args, "experimental_q8_rows", None)
+    if sum(v is not None for v in (prefetch, cover, rows)) > 1:
+        raise ValueError("use one RX4 experiment at a time")
+    for mode, variable, allowed in ((prefetch, "STRIX_Q4_PREFETCH", range(7)),
+                                    (cover, "STRIX_TP_COVER", range(7)),
+                                    (rows, "STRIX_Q8_ROWS", (0, 10, 11, 12))):
+        if mode is not None:
+            if (runtime != "gufo-rx4" or args.model != "qwen4-35b-a3b" or
+                    args.role not in ("rank0", "rank1") or type(mode) is not int or
+                    mode not in allowed or width is not None):
+                raise ValueError("use one RX4 experiment by itself on the Qwen4 35B pair")
+            env[variable] = str(mode)
+    if cover is not None or rows is not None:
+        if argv.count("--port") != 1 or argv[argv.index("--port") + 1] != "8080":
+            raise ValueError("unexpected Gufo port in the preset")
+        argv[argv.index("--port") + 1] = "19561"
     dense = getattr(args, "q397_dense", None)
     scope = getattr(args, "q397_scope", None)
     if draft is not None or router is not None:
@@ -293,6 +304,16 @@ def preflight(root, runtime, args, argv):
         with Path(argv[0]).open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
             if image.find(b"STRIX_Q4_PREFETCH") < 0:
                 raise ValueError("apply experiments/gufo-prefetch/prefetch.patch and rebuild first")
+    if getattr(args, "experimental_q8_rows", None) is not None:
+        import mmap
+        with Path(argv[0]).open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
+            if image.find(b"STRIX_Q8_ROWS") < 0:
+                raise ValueError("apply experiments/q8-rows/rows.patch and rebuild first")
+    if getattr(args, "experimental_cover", None) is not None:
+        import mmap
+        with Path(argv[0]).open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
+            if image.find(b"STRIX_TP_COVER") < 0:
+                raise ValueError("apply experiments/gufo-cover/cover.patch and rebuild first")
     if getattr(args, "experimental_width", None) is not None:
         import mmap
         with Path(argv[0]).open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as image:
@@ -357,6 +378,10 @@ def main():
                         help="GLM-5.3 Flash only, use the same policy on both ranks and benchmark on port 19561")
     parser.add_argument("--experimental-prefetch", choices=range(7), type=int,
                         help="Qwen4 35B RX4 only, apply the prefetch patch and use the same setting on both ranks")
+    parser.add_argument("--experimental-q8-rows", choices=(0, 10, 11, 12), type=int,
+                        help="Qwen4 35B RX4 only, use the same selection on both ranks and port 19561")
+    parser.add_argument("--experimental-cover", choices=range(7), type=int,
+                        help="Qwen4 35B RX4 only, apply the cover patch on both ranks and benchmark on port 19561")
     parser.add_argument("--experimental-width", choices=[100, 180], type=int,
                         help="Qwen4 rank 0 only, requires the optional width patch")
     parser.add_argument("--q397-dense", choices=["reference", "q5_0", "q4_0"],
