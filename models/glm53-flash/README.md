@@ -1,6 +1,6 @@
 # GLM-5.3 Flash · AJ-IQ2_XXS
 
-[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/laguna/engine.patch) · [Build guide](../../docs/BUILD.md)
+[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/laguna/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
 **34.13 tok/s on two systems**　/　20.34 on one　/　**+67.83%**　/　1,048,576 context
 
@@ -51,7 +51,17 @@ bash tools/build.sh gufo
 bash tools/build.sh laguna
 ```
 
-Use [preset.json](preset.json) for the exact engine switches and role-specific environment. The HTTP alias and port are normalized. Once the service is listening on loopback, run the following command on the first host.
+On each station, set `ROOT` to an owner-only directory outside the clone. Review the pinned download commands, fetch those files, then check every input.
+
+```bash
+export MODEL=glm53-flash
+export ROOT="$HOME/strix-data"
+python3 tools/weights.py plan "$MODEL" "$ROOT"
+# After fetching the files
+python3 tools/weights.py verify "$MODEL" "$ROOT"
+```
+
+Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). Once the server is ready on A, run this check there.
 
 ```sh
 python3 bench/stream.py --model glm53-flash --family glm --port 8080 --suite speed --out glm53-flash.jsonl

@@ -1,0 +1,159 @@
+# Running the two stations
+
+The recipes here are for one model at a time on two isolated Linux hosts. **A** is the coordinator, **B** the other station. On A the HTTP server listens on loopback port 8080. Send one stream at a time. Stop both ranks before switching models. The launcher runs in the foreground and performs no installation or service changes.
+
+Start with the [build](BUILD.md) and [input files](WEIGHTS.md) on **each** host. Replace the example device names with the local names on that host. Use a private, local filesystem for inputs and run the Python commands from the repository root. The following shell examples assume Bash.
+
+| Engine | Host A | Host B | Model examples |
+| :-- | :-- | :-- | :-- |
+| Gufo + HIP | rank0 | rank1 | [Qwen4 35B](../models/qwen4-35b-a3b/), [Flash Next Q2](../models/qwen38-flash-next-q2/), [Muse](../models/muse-glimmer-15-30b/) |
+| Laguna + HIP | rank0 | rank1 | [GLM-5.3 Flash](../models/glm53-flash/) |
+| llama.cpp + Vulkan | rpc0 and http | rpc1 | [Qwen3.5 397B](../models/qwen35-397b-a17b/), [MiniMax M3.1 Flash](../models/minimax-m31-flash/) |
+
+## 1. Check the link and data
+
+Use an isolated, trusted interconnect. The handshake authenticates the peer. RDMA data is not encrypted. Never expose the peer listeners or RPC processes to an untrusted network. Verify the SSH host keys independently before transferring anything.
+
+~~~bash
+umask 077
+export ROOT="$HOME/strix-data"
+export MODEL=qwen4-35b-a3b
+mkdir -p "$ROOT/conf"
+ibv_devices
+ibv_devinfo
+ip -6 -br address show scope link
+ulimit -l
+export RAIL=rdma0                       # example only, use the local active verbs device
+python3 tools/weights.py verify "$MODEL" "$ROOT"
+python3 tools/weights.py paths "$MODEL" "$ROOT"
+~~~
+
+The measured hardware uses port 1 and GID index 1. Check that the selected port and GID match the peer on the same link. The user must have permission to access the GPU and pin RDMA buffers. The lab allowed 2 GiB of locked memory per process. Choose a free pair of machines with ample shared-memory headroom. Abort the run if either starts swapping.
+
+Every command below can be inspected first by **omitting** `--run`. Dry runs require no model files. Actual launches check file sizes and private key permissions. Run the full hash checks above when provisioning the files.
+
+## 2a. Gufo and Muse
+
+The two ranks use the same private 64-byte token. Use a fresh path in a private directory on each host. Generate the token only on A, transfer it over authenticated SSH, then check on B that it is owned by the calling user and mode 600. Use the SSH alias for B in place of NODE_B. The example assumes the default data directory on both hosts.
+
+~~~bash
+# A, once per pair. Start with empty conf directories.
+python3 - "$ROOT/conf/tp.token" <<'PY'
+import os, pathlib, sys
+os.umask(0o077)
+with pathlib.Path(sys.argv[1]).open("xb") as f:
+    f.write(os.urandom(64))
+PY
+ssh NODE_B 'test ! -e strix-data/conf/tp.token' && scp -p "$ROOT/conf/tp.token" NODE_B:strix-data/conf/tp.token
+~~~
+
+On B, create a private control tunnel to A. Keep it open for the entire run. The server and forwarded listeners stay on loopback.
+
+~~~bash
+# B, terminal 1
+ssh -N -T -o ExitOnForwardFailure=yes \
+  -L 127.0.0.1:29761:127.0.0.1:29761 \
+  -L 127.0.0.1:29762:127.0.0.1:29762 \
+  -L 127.0.0.1:29763:127.0.0.1:29763 NODE_A
+~~~
+
+~~~bash
+# A
+python3 tools/launch.py "$MODEL" rank0 --root "$ROOT" --rail "$RAIL" --run
+# B, terminal 2, once A is listening
+python3 tools/launch.py "$MODEL" rank1 --root "$ROOT" --rail "$RAIL" --run
+~~~
+
+The bootstrap setting in the preset is TCP. Check the runtime logs for the negotiated tensor data path. Extra SSH forwarding overhead can change throughput. The same procedure covers Gufo’s integrated Muse extension and both Qwen4 variants.
+
+## 2b. GLM-5.3 Flash
+
+Laguna uses two inherited Unix sockets for control and RDMA initialization. Have a private, short path for the sockets on each node. A creates its listeners when the launcher starts. On B, use the **absolute path on A** for the forward destinations. OpenSSH must permit Unix socket forwarding. Do not copy sockets from the other station.
+
+~~~bash
+# A
+export MODEL=glm53-flash
+python3 tools/launch.py "$MODEL" rank0 --root "$ROOT" --rail "$RAIL" --run
+~~~
+
+~~~bash
+# B, terminal 1, after A reports both listeners
+mkdir -m 700 -p "$ROOT/sockets"
+export SOCKETS_A=/absolute/path/on/A/strix-data/sockets
+ssh -N -T -o ExitOnForwardFailure=yes \
+  -L "$ROOT/sockets/link.sock:$SOCKETS_A/link.sock" \
+  -L "$ROOT/sockets/control.sock:$SOCKETS_A/control.sock" NODE_A
+~~~
+
+~~~bash
+# B, terminal 2
+export MODEL=glm53-flash
+python3 tools/launch.py "$MODEL" rank1 --root "$ROOT" --rail "$RAIL" --run
+~~~
+
+The launchers pass the connected descriptors to the patched engine. Start B within three minutes of A. If an earlier SSH session left a socket behind, first confirm that the old session has ended. A new private directory with the matching forward destinations and `--sockets` avoids reusing stale paths.
+
+## 2c. Qwen 397B and MiniMax
+
+Build the matching Vulkan variant on **both** stations. The RPC server on A is local only. B accepts mutually authenticated TLS from A over a single selected IPv6 link-local interface. Both machines need identical model files in their local data roots. The process starts in that root because the expert index uses relative paths.
+
+Use a separate short-lived key pair on each host. Run the following in a fresh private configuration directory, once per host. Retain the private key only on the machine that created it.
+
+```bash
+# Both hosts, using a distinct host identity on each
+(
+  set -eu
+  umask 077
+  cd "$ROOT/conf"
+  test ! -e host.key && test ! -e host.pem || exit 1
+  openssl req -new -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 \
+    -noenc -days 7 -subj '/CN=strix-tp' \
+    -addext 'basicConstraints=critical,CA:FALSE' \
+    -addext 'keyUsage=critical,digitalSignature' \
+    -addext 'extendedKeyUsage=serverAuth,clientAuth' \
+    -keyout host.key -out host.pem
+  openssl x509 -in host.pem -noout -fingerprint -sha256
+)
+```
+
+Exchange only the public certificates. Verify each peer fingerprint against the other station’s display before proceeding.
+
+```bash
+# On A
+scp NODE_B:strix-data/conf/host.pem "$ROOT/conf/peer.pem"
+# On B
+scp NODE_A:strix-data/conf/host.pem "$ROOT/conf/peer.pem"
+# Both
+openssl x509 -in "$ROOT/conf/peer.pem" -noout -fingerprint -sha256
+```
+
+Qwen uses local port 51322 and peer ports 51323 and 52323. MiniMax uses 51372, 51373 and 52373 respectively. The logical loopback addresses in the presets select the authenticated transport in the patched code. Keep the port numbers and device order unchanged. Use each node’s real interface and link-local addresses **without** a zone suffix. The example addresses below are placeholders.
+
+```bash
+# Both hosts, in each terminal, with LOCAL and PEER reversed on B
+export MODEL=qwen35-397b-a17b           # or minimax-m31-flash
+export NIC=link0 LOCAL=fe80::1 PEER=fe80::2
+pair=(--root "$ROOT" --rail "$RAIL" --nic "$NIC" --local "$LOCAL" --peer "$PEER")
+# B
+python3 tools/launch.py "$MODEL" rpc1 "${pair[@]}" --run
+# A, terminal 1
+python3 tools/launch.py "$MODEL" rpc0 "${pair[@]}" --run
+# A, terminal 2, after both RPC servers are up
+python3 tools/launch.py "$MODEL" http "${pair[@]}" --run
+```
+
+The two RPC processes and the coordinator need to stay alive. These presets read validated local slices directly. Optional machine-specific warm-start packs are omitted. Cold loading can take appreciably longer than the warm decode rate suggests.
+
+## 3. Check one answer before benchmarking
+
+Run on A once the model is loaded. Select the matching family from the card. Use fresh output filenames for repeated trials.
+
+```bash
+export FAMILY=qwen                      # qwen, muse, glm or minimax
+curl --fail --silent --show-error http://127.0.0.1:8080/v1/models
+python3 bench/stream.py --model "$MODEL" --family "$FAMILY" --suite smoke --out "$ROOT/smoke.jsonl"
+python3 bench/stream.py --model "$MODEL" --family "$FAMILY" --suite speed --out "$ROOT/speed.jsonl"
+python3 bench/stream.py --model "$MODEL" --family "$FAMILY" --suite quality --out "$ROOT/quality.jsonl"
+```
+
+Check both GPU activity counters, the server logs and the finish reasons. A short control response is useful for checking the route. It cannot establish sustained speed. On MiniMax, also check time to visible text and the reasoning budget. See the [benchmark notes](../README.md#measurement-method) for what is counted.

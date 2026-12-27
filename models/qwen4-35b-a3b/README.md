@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B · UD-Q4_K_XL
 
-[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build guide](../../docs/BUILD.md)
+[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
 **121.67 tok/s on two systems**　/　101.32 on one　/　**+20.09%**　/　1,048,576 context
 
@@ -51,7 +51,19 @@ python3 tools/prepare.py gufo muse
 bash tools/build.sh gufo
 ```
 
-Use [preset.json](preset.json) for the exact engine switches and role-specific environment. The HTTP alias and port are normalized. Once the service is listening on loopback, run the following command on the first host.
+On each station, set `ROOT` to an owner-only directory outside the clone. Review the pinned download commands, fetch those files, then check every input.
+
+```bash
+export MODEL=qwen4-35b-a3b
+export ROOT="$HOME/strix-data"
+python3 tools/weights.py plan "$MODEL" "$ROOT"
+# After fetching the files
+python3 tools/weights.py verify "$MODEL" "$ROOT"
+```
+
+Prepare the tool draft with [dblaze.py](../../tools/dblaze.py). See [DBlaze instructions](../../docs/WEIGHTS.md#qwen4-tool-draft).
+
+Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). Once the server is ready on A, run this check there.
 
 ```sh
 python3 bench/stream.py --model qwen4-35b-a3b --family qwen --port 8080 --suite speed --out qwen4-35b-a3b.jsonl

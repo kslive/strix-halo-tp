@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**[Results](#decode-speed)　·　[Model recipes](#what-changed-per-model)　·　[Build](#build-and-test)　·　[Benchmarks](#measurement-method)　·　[Русский](README.ru.md)**
+**[Results](#decode-speed)　·　[Model recipes](#what-changed-per-model)　·　[Build](#build-and-test)　·　[Launch](docs/RUN.md)　·　[Benchmarks](#measurement-method)　·　[Русский](README.ru.md)**
 
 </div>
 
@@ -35,6 +35,10 @@ How much faster is a second Strix Halo when both machines generate the **same re
 | [Qwen3.5-397B-A17B](models/qwen35-397b-a17b/) | UD-IQ4_XS | 256K | — | **24.82** | — | 833 ms |
 
 </details>
+
+### What changed on the 397B model?
+
+Two builds on the **same pair** went from **22.37 to 24.82 tok/s (+10.95%)**. All 20 timed responses improved. The output digests and lengths matched for all 76 requests. [See the per-prompt comparison, source changes and the seven remaining standard-mode misses](models/qwen35-397b-a17b/#same-hardware-two-builds).
 
 ## What changed per model
 
@@ -103,7 +107,7 @@ The two llama.cpp patches target separate checkouts. The kernel patch is hardwar
 
 ## Build and test
 
-Start with the [build guide](docs/BUILD.md) and [weight manifests](docs/WEIGHTS.md). Use Linux on each node. To build the Qwen Vulkan branch after preparing it above, or to check the published numbers without GPUs, use the commands below.
+On each Linux host, [build the matching engine](docs/BUILD.md), [prepare its weights](docs/WEIGHTS.md) and [start the ranks](docs/RUN.md). To build the Qwen Vulkan branch after preparing it above, or to check the published numbers without GPUs, use the commands below.
 
 ```sh
 # Build the selected engine
@@ -113,6 +117,7 @@ bash tools/build.sh llama-qwen
 python3 bench/report.py --check
 python3 bench/test_stream.py
 python3 bench/spotcheck.py
+python3 tools/test_tools.py
 ```
 
 With a compatible server on loopback, send a sequential speed run. The client also supports `--suite smoke` and `--suite quality`. The output file must be new.

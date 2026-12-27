@@ -1,0 +1,106 @@
+"""Offline checks for the launch plans and source manifest, using no GPUs or model files."""
+
+from argparse import Namespace
+import hashlib
+from pathlib import Path
+import tempfile
+import unittest
+
+import launch
+import weights
+
+
+def config(model, role):
+    return Namespace(model=model, role=role, root=Path("/example/data"), build=Path("/example/build"),
+                     rocm=Path("/opt/rocm"), rail="rdma0", nic="eth0", local="fe80::1", peer="fe80::2")
+
+
+class TestManifests(unittest.TestCase):
+    def test_digest_formats(self):
+        with tempfile.TemporaryDirectory() as folder:
+            f = Path(folder) / "toy"
+            f.write_bytes(b"abc")
+            weights.verify(f, {"size": 3, "git_blob": "f2ba8f84ab5c1bce84a7b441cb1959cfc7093b7f"})
+            item = {"size": 3, "sha256": hashlib.sha256(f.read_bytes()).hexdigest()}
+            weights.verify(f, item)
+            f.write_bytes(b"abd")
+            with self.assertRaises(ValueError):
+                weights.verify(f, item)
+            f.unlink()
+            with self.assertRaises(ValueError):
+                weights.verify(f, item)
+
+    def test_invalid_filenames(self):
+        for name in ("..", "../outside", "repo//file", "/root", "file\n", "--token"):
+            with self.assertRaises(ValueError):
+                weights.relative(name)
+
+    def test_all_entries(self):
+        folder = Path("/data")
+        for name in weights.models():
+            files = list(weights.entries(name, folder))
+            self.assertTrue(files)
+            self.assertTrue(all(path.is_relative_to(folder / "large") for _, path, _ in files))
+            self.assertTrue(all(item.is_relative_to(folder) for item in weights.paths(name, folder).values()))
+
+    def test_glimmer_uses_folders(self):
+        root = Path("/data")
+        paths = weights.paths("muse-glimmer-15-30b", root)
+        self.assertEqual(paths["model"], root / "large/muse/INT4")
+        self.assertEqual(paths["draft"], root / "large/muse/assistant")
+
+    def test_writable_directory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder)
+            p.chmod(0o755)
+            with self.assertRaises(ValueError):
+                launch.prepare_sockets(p)
+            p.chmod(0o700)
+            self.assertEqual(len(launch.prepare_sockets(p)), 2)
+
+
+class TestRoles(unittest.TestCase):
+    def test_endpoints(self):
+        self.assertEqual(launch.endpoints("lan", "fe80::01", "fe80::2"), "lan fe80::1 fe80::2")
+        for pair in [("fe80::1", "fe80::1"), ("fe80::1%lan", "fe80::2"), ("::1", "::2"), ("", "fe80::2")]:
+            with self.assertRaises(ValueError):
+                launch.endpoints("lan", *pair)
+
+    def test_all_roles(self):
+        for name in weights.models():
+            if not (weights.MODELS / name / "preset.json").exists():
+                with self.assertRaises(ValueError):
+                    launch.profile(name)
+                continue
+            spec = launch.profile(name)
+            for role in spec["processes"]:
+                with self.subTest(model=name, role=role):
+                    root, engine, cmd, env = launch.resolve(config(name, role))
+                    self.assertTrue(Path(cmd[0]).is_absolute())
+                    self.assertNotIn("{", " ".join(cmd + list(env.values())))
+                    self.assertIn("127.0.0.1", cmd)
+                    self.assertNotIn("0.0.0.0", cmd)
+                    if role in ("rank0", "rank1", "http"):
+                        self.assertEqual(cmd[cmd.index("--model") + 1], str(weights.paths(name, root)["model"]))
+                    if role.startswith("rpc"):
+                        self.assertTrue(engine.startswith("llama-"))
+                        self.assertEqual(env["MS_PAIR_ROLE"], "local" if role == "rpc0" else "remote")
+
+    def test_special_inputs(self):
+        for name, role, fragment in [
+            ("qwen4-35b-a3b", "rank1", weights.DB4),
+            (weights.FAST, "rank0", "derived/fast/"),
+            ("qwen35-397b-a17b", "http", weights.Q397)
+        ]:
+            _, _, cmd, env = launch.resolve(config(name, role))
+            self.assertIn(fragment, " ".join(cmd + list(env.values())))
+        _, _, _, env = launch.resolve(config("qwen4-35b-a3b-uncensored", "rank1"))
+        self.assertNotIn("GUFO_MS_TP_TOOL42", env)
+
+    def test_wrong_role(self):
+        with self.assertRaises(ValueError):
+            launch.resolve(config("qwen35-397b-a17b", "rank1"))
+
+
+if __name__ == "__main__":
+    unittest.main()

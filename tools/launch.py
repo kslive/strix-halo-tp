@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Resolve a measured two-node preset. Dry run by default. Launch only on trusted, isolated hosts."""
+
+import argparse
+from contextlib import ExitStack
+import ipaddress
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import socket
+import stat
+import sys
+
+import weights
+
+SOCKETS = ("link.sock", "control.sock")
+BUILD = Path(__file__).resolve().parents[1] / "build"
+
+
+def profile(name):
+    if name not in weights.models():
+        raise ValueError(f"unknown model {name!r}")
+    f = weights.MODELS / name / "preset.json"
+    if not f.is_file():
+        raise ValueError("this model has no measured launch preset yet")
+    spec = json.loads(f.read_text())
+    if spec["alias"] != name:
+        raise ValueError("model and preset disagree")
+    return spec
+
+
+def device(value):
+    if not value or not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", value):
+        raise ValueError("expected a local device name")
+    return value
+
+
+def endpoints(nic, local, peer):
+    if not all([nic, local, peer]):
+        raise ValueError("Vulkan requires --nic, --local and --peer on each host")
+    a, b = [ipaddress.IPv6Address(s) for s in (local, peer)]
+    if not (a.is_link_local and b.is_link_local) or a == b or a.scope_id or b.scope_id:
+        raise ValueError("provide two different link-local IPv6 addresses without scope IDs")
+    return f"{device(nic)} {a} {b}"
+
+
+def private(path, directory=False):
+    st = path.lstat()
+    right_type = stat.S_ISDIR(st.st_mode) if directory else stat.S_ISREG(st.st_mode)
+    if not right_type or st.st_uid != os.getuid() or st.st_mode & 0o077:
+        raise ValueError(f"expected a private, owner-only {'directory' if directory else 'file'} at {path}")
+
+
+def prepare_sockets(folder):
+    folder.mkdir(mode=0o700, exist_ok=True)
+    private(folder, directory=True)
+    names = [folder / leaf for leaf in SOCKETS]
+    if any(len(os.fsencode(p)) > 107 for p in names):
+        raise ValueError("use a shorter --sockets path")
+    return names
+
+
+def glm_channels(rank, folder):
+    """Rank 0 listens in a private directory. Rank 1 connects via two SSH local forwards."""
+    names = prepare_sockets(folder)
+    clients = []
+    with ExitStack() as stack:
+        if rank == "rank0":
+            listeners = []
+            for name in names:
+                sock = stack.enter_context(socket.socket(socket.AF_UNIX))
+                sock.settimeout(180)
+                sock.bind(str(name))
+                stack.callback(name.unlink, missing_ok=True)
+                sock.listen(1)
+                listeners.append(sock)
+            print("Waiting for the peer on the two private sockets", file=sys.stderr, flush=True)
+            clients = [server.accept()[0] for server in listeners]
+        else:
+            for name in names:
+                if not stat.S_ISSOCK(name.lstat().st_mode):
+                    raise ValueError("create the Unix socket forwards first")
+                sock = socket.socket(socket.AF_UNIX)
+                sock.settimeout(30)
+                sock.connect(str(name))
+                clients.append(sock)
+    for sock in clients:
+        sock.setblocking(True)
+        sock.set_inheritable(True)
+    return clients
+
+
+def resolve(args):
+    p = profile(args.model)
+    root = args.root.expanduser().resolve()
+    build = args.build.expanduser().resolve()
+    if args.role not in p["processes"]:
+        raise ValueError("choose a role from " + ", ".join(p["processes"]))
+    role = p["processes"][args.role]
+    runtime = p["engine"]
+    mapping = weights.paths(args.model, root)
+    mapping.update(root=root, token=root / "conf/tp.token", rail=device(args.rail))
+    if runtime.startswith("llama-"):
+        executable = "llama-server" if args.role == "http" else "ggml-rpc-server"
+        binary = build / runtime / "bin" / executable
+        mapping.update(nic=args.nic, paths=endpoints(args.nic, args.local, args.peer))
+    else:
+        binary = build / ("laguna" if runtime == "laguna" else "gufo") / "gufo"
+    argv = [str(binary)] + [item.format_map(mapping) for item in role["args"]]
+    env = {k: v.format_map(mapping) for k, v in role["env"].items()}
+    env["LD_LIBRARY_PATH"] = os.pathsep.join([str(binary.parent), str(build), str(args.rocm.expanduser().resolve() / "lib")])
+    return root, runtime, argv, env
+
+
+def preflight(root, runtime, args, argv):
+    private(root, directory=True)
+    if not os.access(argv[0], os.X_OK) or not Path(argv[0]).is_file():
+        raise ValueError(f"build the executable first: {argv[0]}")
+    for _, path, item in weights.entries(args.model, root):
+        if not path.is_file() or path.stat().st_size != item["size"]:
+            raise ValueError(f"run weights.py verify on this node, missing or wrong size: {path.name}")
+    for path in weights.paths(args.model, root).values():
+        if not path.exists():
+            raise ValueError(f"prepare the derived input first: {path.name}")
+    if not (Path("/sys/class/infiniband") / args.rail).is_dir():
+        raise ValueError("RDMA device not found")
+    if runtime == "laguna":
+        return
+    conf = root / "conf"
+    private(conf, directory=True)
+    if runtime.startswith("llama-"):
+        socket.if_nametoindex(args.nic)
+        private(conf / "host.key")
+        for cert in ["host.pem", "peer.pem"]:
+            if not (conf / cert).is_file():
+                raise ValueError(f"expected {cert} under conf/")
+        if (conf / "host.pem").read_bytes() == (conf / "peer.pem").read_bytes():
+            raise ValueError("the two hosts must use distinct identities")
+    else:
+        private(conf / "tp.token")
+        if (conf / "tp.token").stat().st_size != 64:
+            raise ValueError("expected 64 bytes in conf/tp.token")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", choices=weights.models())
+    parser.add_argument("role", choices=["rank0", "rank1", "rpc0", "rpc1", "http"])
+    parser.add_argument("--root", type=Path, required=True, help="private weight directory")
+    parser.add_argument("--build", type=Path, default=BUILD)
+    parser.add_argument("--rocm", type=Path, default=Path(os.environ.get("ROCM_PATH", "/opt/rocm")))
+    parser.add_argument("--rail", required=True, help="local RDMA device name")
+    parser.add_argument("--nic", help="local network interface for the TLS channel")
+    parser.add_argument("--local", help="this host's link-local IPv6 address")
+    parser.add_argument("--peer", help="other host's link-local IPv6 address")
+    parser.add_argument("--sockets", type=Path, help="private GLM socket directory on this machine")
+    parser.add_argument("--run", action="store_true", help="execute instead of printing the launch plan")
+    args = parser.parse_args()
+    os.umask(0o077)
+    try:
+        root, runtime, argv, env = resolve(args)
+        folder = args.sockets.expanduser().absolute() if args.sockets else root / "sockets"
+        if not args.run:
+            print("Working directory:", root)
+            if runtime == "laguna":
+                print("GLM sockets:", folder, *SOCKETS)
+            print(shlex.join(["env", *(f"{k}={v}" for k, v in sorted(env.items())), *argv]))
+            return 0
+        preflight(root, runtime, args, argv)
+        os.chdir(root)
+        if runtime == "laguna":
+            channels = glm_channels(args.role, folder)
+            env["GUFO_MS_GL_LINK"] = str(channels[0].fileno())
+            env["GUFO_MS_GL_CONTROL"] = str(channels[1].fileno())
+        # Preserve the desktop/device runtime, without carrying over unrelated benchmark flags.
+        keep = ("HOME", "PATH", "LANG", "LC_ALL", "XDG_RUNTIME_DIR", "XDG_CACHE_HOME",
+                "VK_DRIVER_FILES", "VK_ICD_FILENAMES", "ROCM_PATH", "HIP_PATH", "TMPDIR")
+        inherited = {key: os.environ[key] for key in keep if key in os.environ}
+        os.execve(argv[0], argv, inherited | env)
+    except (ValueError, KeyError, OSError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

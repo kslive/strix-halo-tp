@@ -22,6 +22,60 @@ For GGUF and safetensors, compare the SHA-256 digest. For small files with a `gi
 | [Qwen3.5 397B](../models/qwen35-397b-a17b/) | Five target shards plus a standalone draft with the output and embedding tensors copied from target shard 2 |
 | [MiniMax M3.1 Flash](../models/minimax-m31-flash/) | Five UD-IQ3_S shards and the DSpark Q8_0 draft |
 
+## Pinned downloads
+
+Use the [manifest tool](../tools/weights.py) on both hosts. It prints a shell-quoted download plan for the Hugging Face CLI. Inspect the commands, check free disk space, accept any publisher terms and run the relevant lines. Use a local credential store for restricted weights. Keep the data root outside the repository.
+
+```bash
+umask 077
+export ROOT="$HOME/strix-data"
+export MODEL=qwen4-35b-a3b
+mkdir -p "$ROOT/conf"
+python3 tools/weights.py plan "$MODEL" "$ROOT"
+# After running the printed download commands
+python3 tools/weights.py verify "$MODEL" "$ROOT"
+python3 tools/weights.py paths "$MODEL" "$ROOT"
+```
+
+The verify command checks **source files**. The paths command shows what the engine will load after conversion. Three profiles use derivatives. Build these on each node, or copy your derived files through an authenticated channel to the same relative path on the other node and verify the checksums. The converters reject a pre-existing destination. Run Python with assertions enabled.
+
+### Qwen4 tool draft
+
+Only the standard 35B uses the extra DBlaze model. The [metadata converter](../tools/dblaze.py) inserts the target feature field, recomputes alignment and checks the tensor data byte for byte. It leaves the original intact.
+
+```bash
+python3 tools/dblaze.py "$ROOT"
+```
+
+Expected output under `derived/db4` has SHA-256 `d48d6c0e9017f06154c803cd8c03704c7919f0f9a4849f8823f40896f913af72`.
+
+### Qwen3.5 397B standalone draft
+
+The [assembly tool](../tools/q397_draft.py) checks the source draft and target shard 2, copies the embedding and output tensors, then verifies the complete result before publishing the local file. Offsets are specific to the pinned inputs.
+
+```bash
+python3 tools/q397_draft.py "$ROOT"
+```
+
+Expected SHA-256 of `derived/q397-standalone.gguf` is `97facd26f4d7d738889b6bdf0c1dcf11738cbf1af79e3d1501b2cb643c4c4316`.
+
+### Flash Next Q2 auxiliary tensors
+
+The Gufo extension reads the 144 Q2_0 routed expert tensors directly. The [repacker](../tools/fast.py) and [C++ converter](../tools/fastconvert.cpp) convert selected auxiliary weights to Q8_0 and F32. Shard 2 stays byte-identical. Allow at least 70 GB of **additional** space in the data root. This converter needs the ggml library built by the Qwen Vulkan target, even though the serving engine is Gufo.
+
+```bash
+# Skip the first two commands if the Qwen Vulkan target is already built
+python3 tools/prepare.py llama-qwen
+bash tools/build.sh llama-qwen
+bash tools/build-converter.sh
+python3 tools/fast.py build "$ROOT" build
+python3 tools/fast.py check "$ROOT" build
+```
+
+The expected SHA-256 of the first file under `derived/fast` is `bb3e425e0c674c9ff1d53fbcafb2ca4c59598a3e5679bee635c8f7b7fbc6261e`. The conversion also writes a numerical error summary to `derived/fast/proof.json`. The check command reads both original and derived files.
+
+Continue with [running the pair](RUN.md).
+
 ## Reading a preset
 
 The per-model `preset.json` is a record of the application flags and environment. The two Gufo sections correspond to ranks 0 and 1. A Vulkan preset has two RPC roles and an HTTP coordinator. The printed role arguments exclude the executable itself.

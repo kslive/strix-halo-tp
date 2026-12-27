@@ -1,10 +1,16 @@
 # Qwen3.5-397B-A17B · UD-IQ4_XS
 
-[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/llama-qwen/engine.patch) · [Build guide](../../docs/BUILD.md)
+[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/llama-qwen/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
 **24.82 tok/s on two systems**　/　No matched single-station measurement　/　262,144 context
 
-![Decode rates by prompt for Qwen3.5-397B-A17B](../../assets/qwen35-397b-a17b.svg)
+## Same hardware, two builds
+
+**22.37 → 24.82 tok/s (+10.95%).** The later configuration was faster in **20 of 20** fixed-length generations. Median time to first token was 826 ms in the [earlier run](earlier-pair.json) and 833 ms in the [later run](measurements.json). The token counts and recorded output digests matched across all 76 requests, including warm-up and correctness checks. That includes the same seven errors in standard mode.
+
+Both builds used a 262,144-token context and a three-token DFlash draft on the pair. The later one added Vulkan command replay and local expert loading. This is a whole-build comparison. The table on the front page leaves the one-node column blank because both runs used two machines.
+
+![Two-station decode rates before and after the engine changes](../../assets/qwen35-397b-a17b.svg)
 
 The fastest prompt was **Rust · CSV parser** at 32.61 tok/s. The slowest was **RU · weather** at 17.60 tok/s.
 
@@ -48,7 +54,19 @@ python3 tools/prepare.py llama-qwen
 bash tools/build.sh llama-qwen
 ```
 
-Use [preset.json](preset.json) for the exact engine switches and role-specific environment. The HTTP alias and port are normalized. Once the service is listening on loopback, run the following command on the first host.
+On each station, set `ROOT` to an owner-only directory outside the clone. Review the pinned download commands, fetch those files, then check every input.
+
+```bash
+export MODEL=qwen35-397b-a17b
+export ROOT="$HOME/strix-data"
+python3 tools/weights.py plan "$MODEL" "$ROOT"
+# After fetching the files
+python3 tools/weights.py verify "$MODEL" "$ROOT"
+```
+
+Assemble the draft with [q397_draft.py](../../tools/q397_draft.py). See the [standalone draft instructions](../../docs/WEIGHTS.md#qwen35-397b-standalone-draft).
+
+Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). Once the server is ready on A, run this check there.
 
 ```sh
 python3 bench/stream.py --model qwen35-397b-a17b --family qwen --port 8080 --suite speed --out qwen35-397b-a17b.jsonl

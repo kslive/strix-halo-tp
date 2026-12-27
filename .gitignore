@@ -13,3 +13,12 @@ __pycache__/
 *.safetensors
 .env*
 .DS_Store
+
+# Local-only credentials and run output
+*.token
+*.sock
+*.jsonl
+*.partial
+/derived/
+/large/
+/conf/

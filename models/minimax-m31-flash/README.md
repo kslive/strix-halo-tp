@@ -1,6 +1,6 @@
 # MiniMax M3.1 Flash · UD-IQ3_S
 
-[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/llama-minimax/engine.patch) · [Build guide](../../docs/BUILD.md)
+[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/llama-minimax/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
 **Experimental · two systems · 1,000,000 configured positions · Q4_0 K/V**
 
@@ -48,7 +48,17 @@ python3 tools/prepare.py llama-minimax
 bash tools/build.sh llama-minimax
 ```
 
-Use [preset.json](preset.json) for the exact engine switches and role-specific environment. The HTTP alias and port are normalized. Once the service is listening on loopback, run the following command on the first host.
+On each station, set `ROOT` to an owner-only directory outside the clone. Review the pinned download commands, fetch those files, then check every input.
+
+```bash
+export MODEL=minimax-m31-flash
+export ROOT="$HOME/strix-data"
+python3 tools/weights.py plan "$MODEL" "$ROOT"
+# After fetching the files
+python3 tools/weights.py verify "$MODEL" "$ROOT"
+```
+
+Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). Once the server is ready on A, run this check there.
 
 ```sh
 python3 bench/stream.py --model minimax-m31-flash --family minimax --port 8080 --suite smoke --out minimax-m31-flash.jsonl

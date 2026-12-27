@@ -35,6 +35,23 @@ def report(check=False):
                 require(len(group) == 24 and all(type(i) is bool for i in group),
                         f"{slug} invalid quality set")
             scores[hardware] = summary(timed)
+        earlier_file = path.parent / "earlier-pair.json"
+        if check and earlier_file.exists():
+            earlier = json.loads(earlier_file.read_text())
+            prev = earlier["earlier"]
+            now = [r for r in data["passes"]["two"]["rows"] if r["limit"] == 320]
+            require(earlier["stations"] == 2 and earlier["context"] == data["context"],
+                    "earlier pair configuration")
+            require(len(prev) == len(now) == 20, "pair sample count")
+            for x, y in zip(prev, now):
+                require(x["task"] == y["task"] and x["prompt"] == y["prompt"]
+                        and x["tokens"] == y["tokens"] == 320, "paired prompt mismatch")
+                require(abs(319/(x["last"]-x["first"]) - x["rate"]) < .02,
+                        "earlier pair decode rate mismatch")
+                require(x["rate"] < y["rate"], "revisit improved-response claim")
+            a, b = summary(prev)["median"], scores["two"]["median"]
+            claim = f"{a:.2f} to {b:.2f} tok/s (+{100*(b/a-1):.2f}%)"
+            require(claim in page, "earlier pair speedup")
         one = scores.get("one")
         two = scores["two"]
         speed = one["median"] if one else None
