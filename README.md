@@ -33,11 +33,13 @@ How much faster is a second Strix Halo when both machines generate the **same re
 | [GLM-5.3 Flash](models/glm53-flash/) | AJ-IQ2_XXS | 1M | 20.34 | **34.13** | +67.83% | 664 ms |
 | [Qwen3.8-27B](models/qwen38-27b/) | UD-Q4_K_XL | 256K | 26.14 | **32.91** | +25.89% | 327 ms |
 | [Qwen3.5-397B-A17B](models/qwen35-397b-a17b/) | UD-IQ4_XS | 256K | — | **24.82** | — | 833 ms |
-| [MiniMax M3.1 Flash · pilot](models/minimax-m31-flash/) | UD-IQ3_S | 1,000,000 | — | **16.82** | — | 1,392 ms |
+| [MiniMax M3.1 Flash · pilot](models/minimax-m31-flash/) | UD-IQ3_S | 1,000,000 | — | **16.96** | — | 1,341 ms |
 
 </details>
 
 ### Which draft was faster for MiniMax?
+
+The main table uses the [latest DSpark repeat](models/minimax-m31-flash/) at **16.96 tok/s**. The first run below measured **16.82** with the same settings. The 20 timed responses matched across runs.[See which weights contribute to each step](models/minimax-m31-flash/#why-decode-is-still-expensive).
 
 **DSpark won 19 of 20** on the same pair. Median speed went from **14.93 to 16.82 tok/s**. Combined APU energy went from **14.39 to 12.65 J/token**. Both configurations passed 10 of 24 strict questions at zero reasoning budget. [Compare each response and try either draft](models/minimax-m31-flash/#which-draft-to-use).
 

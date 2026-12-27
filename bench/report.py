@@ -72,10 +72,10 @@ def report(check=False):
         results.append((two["median"], result))
     require(results, "no measured profiles found")
     pilot = ROOT / "models/minimax-m31-flash"
-    trial = json.loads((pilot / "drafts.json").read_text())["dspark"]
-    samples = trial["speed"]
+    trial = json.loads((pilot / "target.json").read_text())
+    samples = [dict(r["dspark"], task=r["task"]) for r in trial["pairs"]]
     require([r["task"] for r in samples] == FIXED + FIXED[::-1], "MiniMax speed order")
-    ds = summary([dict(r, limit=r["n"]) for r in samples])
+    ds = summary(samples)
     result = (f"| [MiniMax M3.1 Flash · pilot](models/{pilot.name}/) | UD-IQ3_S | 1,000,000 | "
               f"— | **{ds['median']:.2f}** | — | {round(ds['ttft']*1000):,} ms |")
     if check:

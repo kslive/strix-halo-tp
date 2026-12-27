@@ -4,7 +4,14 @@
 
 **Experimental · two systems · 1,000,000 configured positions · Q4_0 K/V**
 
-The main chart reports **16.82 tok/s** for DSpark without a reasoning budget. For short questions where accuracy matters, [allowing 128 tokens of reasoning](#reasoning-budget) improved the score from 10/24 to 24/24.
+The main chart uses the **latest complete DSpark repeat**. It produced 16.96 tok/s at the median and 17.39 tok/s pooled. The median time to the first token was 1.34 s. The two measured runs used identical draft settings.
+
+| DSpark run | Median tok/s | Pooled tok/s | First token | Direct checks | 128-token reasoning |
+|:--|--:|--:|--:|--:|--:|
+| [Draft comparison](drafts.json) | 16.82 | 17.16 | 1,392 ms | 10/24 | — |
+| [Repeat against target-only](target.json) | **16.96** | **17.39** | **1,341 ms** | 9/24 | 24/24 |
+
+The 20 timed responses matched by digest across DSpark runs. Their speed varied slightly. The direct exact-match results differed by one point. The [separate budget experiment](#reasoning-budget) also passed 24/24 at 128 reasoning tokens. Read [when DSpark helps](#does-drafting-actually-help) for the code and prose breakdown.
 
 ## What changed
 
@@ -20,6 +27,21 @@ This is an experimental MiniMax-specific llama.cpp build. It splits attention wo
 | [Large-context path](../../engines/llama-minimax/engine.patch#L2325) | `GGML_MS_MX_TILE=64` limits the query tile for eligible shapes at 65,536 or more KV positions. The short output tests did not exercise a 65K user prompt. |
 
 The experimental preset uses one million positions, a Q4_0 K/V cache and DSpark Q8_0 with two proposed tokens. Reasoning time must be reported separately.
+
+## Why decode is still expensive
+
+Although four of 128 routed experts are selected in each mixture layer, most of the per-token operations involve other weights. The attention projections and shared experts alone represent **7.95 GB** of stored tensors. Selecting four experts from each of the 57 routed layers adds about **5.12 GB**. This count uses the actual quantization formats, including their block metadata.
+
+![MiniMax weight payload by operation](../../assets/minimax-weights.svg)
+
+The example totals 15.80 decimal GB when all index projections and the output head run. It counts one embedding row. It excludes activation and KV traffic, replication and reuse between speculative tokens. Measuring memory traffic or predicting a hardware speed limit would require a separate device trace. The [draft comparison](#does-drafting-actually-help) measures end-to-end effects on these prompts.
+
+The [inventory](inventory.json) groups 1,191 tensors by name, shape and format. The [calculation](footprint.py) checks their storage against the model loader's 175,442,135,040 bytes. Use the first command for an offline summary. The optional second command reads only the headers from your five verified source shards.
+
+```bash
+python3 models/minimax-m31-flash/footprint.py
+python3 models/minimax-m31-flash/footprint.py "$ROOT/large/mx31/UD-IQ3_S"
+```
 
 ## Does drafting actually help?
 

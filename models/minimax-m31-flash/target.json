@@ -42,7 +42,10 @@
         "seconds": 20.70901,
         "rate": 16.33932,
         "chars": 1223,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.18542,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -53,8 +56,12 @@
         "chars": 1294,
         "reason_chars": 0,
         "accepted": 181,
-        "proposed": 276
-      }
+        "proposed": 276,
+        "visible": 1.35123,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "en_sky",
@@ -67,7 +74,10 @@
         "seconds": 20.76254,
         "rate": 16.27913,
         "chars": 1672,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.16672,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -78,8 +88,12 @@
         "chars": 1616,
         "reason_chars": 0,
         "accepted": 148,
-        "proposed": 339
-      }
+        "proposed": 339,
+        "visible": 1.29017,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "ts_queue",
@@ -92,7 +106,10 @@
         "seconds": 20.67536,
         "rate": 16.33072,
         "chars": 1365,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.14149,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -103,8 +120,12 @@
         "chars": 1359,
         "reason_chars": 0,
         "accepted": 187,
-        "proposed": 264
-      }
+        "proposed": 264,
+        "visible": 1.27222,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "en_shop",
@@ -117,7 +138,10 @@
         "seconds": 20.90152,
         "rate": 16.1914,
         "chars": 1418,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.19953,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -128,8 +152,12 @@
         "chars": 1423,
         "reason_chars": 0,
         "accepted": 117,
-        "proposed": 401
-      }
+        "proposed": 401,
+        "visible": 1.33863,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "ru_rail",
@@ -142,7 +170,10 @@
         "seconds": 21.20697,
         "rate": 16.09331,
         "chars": 1113,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.38489,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -153,8 +184,12 @@
         "chars": 1085,
         "reason_chars": 0,
         "accepted": 145,
-        "proposed": 346
-      }
+        "proposed": 346,
+        "visible": 1.49587,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "go_pool",
@@ -167,7 +202,10 @@
         "seconds": 21.10806,
         "rate": 16.05072,
         "chars": 1278,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.23341,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -178,8 +216,12 @@
         "chars": 1378,
         "reason_chars": 0,
         "accepted": 187,
-        "proposed": 263
-      }
+        "proposed": 263,
+        "visible": 1.36102,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "en_city",
@@ -192,7 +234,10 @@
         "seconds": 21.09616,
         "rate": 16.10918,
         "chars": 1640,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.29368,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -203,8 +248,12 @@
         "chars": 1560,
         "reason_chars": 0,
         "accepted": 126,
-        "proposed": 384
-      }
+        "proposed": 384,
+        "visible": 1.34397,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "rust_csv",
@@ -217,7 +266,10 @@
         "seconds": 20.96696,
         "rate": 16.21831,
         "chars": 1261,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.29769,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -228,8 +280,12 @@
         "chars": 1251,
         "reason_chars": 0,
         "accepted": 178,
-        "proposed": 281
-      }
+        "proposed": 281,
+        "visible": 1.45495,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "en_clock",
@@ -242,7 +298,10 @@
         "seconds": 20.96721,
         "rate": 16.13102,
         "chars": 1565,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.1915,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -253,8 +312,12 @@
         "chars": 1563,
         "reason_chars": 0,
         "accepted": 147,
-        "proposed": 342
-      }
+        "proposed": 342,
+        "visible": 1.32491,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "ru_weather",
@@ -267,7 +330,10 @@
         "seconds": 20.92581,
         "rate": 16.32298,
         "chars": 1011,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.38267,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -278,8 +344,12 @@
         "chars": 968,
         "reason_chars": 0,
         "accepted": 130,
-        "proposed": 377
-      }
+        "proposed": 377,
+        "visible": 1.51612,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "ru_weather",
@@ -292,7 +362,10 @@
         "seconds": 19.88044,
         "rate": 16.28988,
         "chars": 969,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 0.29766,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -303,8 +376,12 @@
         "chars": 1035,
         "reason_chars": 0,
         "accepted": 154,
-        "proposed": 328
-      }
+        "proposed": 328,
+        "visible": 0.43226,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "en_clock",
@@ -317,7 +394,10 @@
         "seconds": 20.7715,
         "rate": 16.28703,
         "chars": 1588,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.18514,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -328,8 +408,12 @@
         "chars": 1528,
         "reason_chars": 0,
         "accepted": 140,
-        "proposed": 357
-      }
+        "proposed": 357,
+        "visible": 1.30771,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "rust_csv",
@@ -342,7 +426,10 @@
         "seconds": 21.00471,
         "rate": 16.23845,
         "chars": 1254,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.35985,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -353,8 +440,12 @@
         "chars": 1288,
         "reason_chars": 0,
         "accepted": 180,
-        "proposed": 276
-      }
+        "proposed": 276,
+        "visible": 1.47129,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "en_city",
@@ -367,7 +458,10 @@
         "seconds": 20.87643,
         "rate": 16.20722,
         "chars": 1676,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.19374,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -378,8 +472,12 @@
         "chars": 1576,
         "reason_chars": 0,
         "accepted": 126,
-        "proposed": 383
-      }
+        "proposed": 383,
+        "visible": 1.34937,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "go_pool",
@@ -392,7 +490,10 @@
         "seconds": 20.70192,
         "rate": 16.33858,
         "chars": 1364,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.17735,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -403,8 +504,12 @@
         "chars": 1216,
         "reason_chars": 0,
         "accepted": 186,
-        "proposed": 264
-      }
+        "proposed": 264,
+        "visible": 1.31144,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "ru_rail",
@@ -417,7 +522,10 @@
         "seconds": 20.91456,
         "rate": 16.33218,
         "chars": 1048,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.38244,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -428,8 +536,12 @@
         "chars": 1120,
         "reason_chars": 0,
         "accepted": 143,
-        "proposed": 351
-      }
+        "proposed": 351,
+        "visible": 1.40478,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "en_shop",
@@ -442,7 +554,10 @@
         "seconds": 20.83409,
         "rate": 16.2967,
         "chars": 1455,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.25937,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -453,8 +568,12 @@
         "chars": 1502,
         "reason_chars": 0,
         "accepted": 114,
-        "proposed": 407
-      }
+        "proposed": 407,
+        "visible": 1.37776,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "ts_queue",
@@ -467,7 +586,10 @@
         "seconds": 20.57738,
         "rate": 16.40458,
         "chars": 1256,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.13146,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -478,8 +600,12 @@
         "chars": 1313,
         "reason_chars": 0,
         "accepted": 187,
-        "proposed": 264
-      }
+        "proposed": 264,
+        "visible": 1.2632,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "en_sky",
@@ -492,7 +618,10 @@
         "seconds": 20.63192,
         "rate": 16.38276,
         "chars": 1708,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.16006,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -503,8 +632,12 @@
         "chars": 1658,
         "reason_chars": 0,
         "accepted": 154,
-        "proposed": 328
-      }
+        "proposed": 328,
+        "visible": 1.30478,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     },
     {
       "task": "py_cache",
@@ -517,7 +650,10 @@
         "seconds": 20.70834,
         "rate": 16.31582,
         "chars": 1215,
-        "reason_chars": 0
+        "reason_chars": 0,
+        "visible": 1.1566,
+        "finish": "length",
+        "limit": 320
       },
       "dspark": {
         "tokens": 320,
@@ -528,8 +664,12 @@
         "chars": 1268,
         "reason_chars": 0,
         "accepted": 178,
-        "proposed": 280
-      }
+        "proposed": 280,
+        "visible": 1.30186,
+        "finish": "length",
+        "limit": 320
+      },
+      "same_dspark_text_as_first_run": true
     }
   ],
   "dspark_checks": [

@@ -20,6 +20,14 @@ def target_comparison():
     here = Path(__file__).resolve().parent
     data = json.loads((here / "target.json").read_text())
     rows = data["pairs"]
+    ds = stream.summary([r["dspark"] for r in rows])
+    stream.summary([r["target"] for r in rows])
+    earlier = json.loads((here / "drafts.json").read_text())["dspark"]["speed"]
+    check([r["task"] for r in rows] == [r["task"] for r in earlier], "two DSpark runs")
+    check(all(r["same_dspark_text_as_first_run"] is True for r in rows), "DSpark digest comparison")
+    check(all(r["dspark"]["chars"] == s["chars"] for r, s in zip(rows, earlier)), "DSpark lengths")
+    print(f"DSpark repeat for the main table    median {ds['median']:.2f}    "
+          f"pooled {ds['pooled']:.2f}    first token {1000*ds['ttft']:.1f} ms")
     check([r["task"] for r in rows] == stream.FIXED + stream.FIXED[::-1], "matched tasks")
     check(data["settings"] == dict(context=1000000, max_tokens=320, reasoning_budget=0,
                                   reasoning_effort="low", k="q4_0", v="q4_0", dspark_max=2), "settings")
