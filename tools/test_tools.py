@@ -2,6 +2,9 @@
 
 from argparse import Namespace
 import hashlib
+import struct
+from unittest import mock
+import m31
 from pathlib import Path
 import tempfile
 import unittest
@@ -57,6 +60,60 @@ class TestManifests(unittest.TestCase):
                 launch.prepare_sockets(p)
             p.chmod(0o700)
             self.assertEqual(len(launch.prepare_sockets(p)), 2)
+
+
+class TestM31(unittest.TestCase):
+    def test_metadata_entry(self):
+        data = struct.pack("<4sIQQ", b"GGUF", 3, 0, 58) + b"opaque metadata"
+        out = m31.add_flags(data)
+        self.assertEqual(len(out), len(data)+298)
+        self.assertEqual(struct.unpack_from("<4sIQQ", out), (b"GGUF", 3, 0, 59))
+        self.assertEqual(out[24:len(data)], data[24:])
+        entry = out[len(data):]
+        self.assertEqual(struct.unpack_from("<Q", entry)[0], len(m31.KEY))
+        self.assertEqual(entry[8:8+len(m31.KEY)], m31.KEY)
+        self.assertEqual(struct.unpack_from("<IIQ60I", entry, 8+len(m31.KEY)), (9, 4, 60) + (1,)*60)
+        for bad in [out, b"", data[:8]+struct.pack("<Q", 1)+data[16:], data[5:]]:
+            with self.assertRaises(ValueError):
+                m31.add_flags(bad)
+
+    def test_m31_shards(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            data = struct.pack("<4sIQQ", b"GGUF", 3, 0, 58) + bytes(8243332-24)
+            digest = hashlib.sha256(data).hexdigest()
+            converted = hashlib.sha256(m31.add_flags(data)).hexdigest()
+            records = list(weights.entries(m31.MODEL, root, "target-only"))
+            for k, (_, path, item) in enumerate(records):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                payload = bytes([k]) if k else data
+                path.write_bytes(payload)
+                item.update(size=len(payload), sha256=hashlib.sha256(payload).hexdigest())
+            with mock.patch.object(weights, "entries", return_value=records), \
+                    mock.patch.object(m31, "SOURCE", digest), mock.patch.object(m31, "OUTPUT", converted):
+                out = m31.prepare(root)
+                self.assertEqual(out, m31.prepare(root))
+                self.assertEqual(records[0][1].read_bytes(), data)
+                self.assertEqual(out.read_bytes(), m31.add_flags(data))
+                for _, f, item in records[1:]:
+                    self.assertTrue((out.parent / f.name).samefile(f))
+                second = out.parent / records[1][1].name
+                second.unlink()
+                second.symlink_to(records[1][1])
+                with self.assertRaises(ValueError):
+                    m31.prepare(root)
+                out.write_bytes(b"bad")
+                with self.assertRaises(ValueError):
+                    m31.prepare(root)
+                self.assertEqual(out.read_bytes(), b"bad")
+
+    def test_coordinator_paths(self):
+        for draft in (None, "dspark", "dflash2", "target-only"):
+            args = config(m31.MODEL, "http")
+            args.minimax_draft = draft
+            root, _, cmd, _ = launch.resolve(args)
+            self.assertEqual(Path(cmd[cmd.index("--model")+1]).parent, root / "derived/mx31")
+            self.assertEqual(len(list(weights.entries(m31.MODEL, root, "target-only"))), 5)
 
 
 class TestRoles(unittest.TestCase):

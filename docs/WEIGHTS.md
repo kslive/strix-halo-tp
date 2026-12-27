@@ -43,6 +43,35 @@ The verify command checks **source files**. The paths command shows what the eng
 
 On **B** append `--minimax-draft target-only` to the plan and verify commands. On **A** use the default DSpark draft or pass `--minimax-draft dflash2` for the alternative. The [comparison](../models/minimax-m31-flash/#which-draft-to-use) includes the data, launch flag and both file hashes.
 
+#### Prepare the M3.1 indexer metadata
+
+On **A**, the HTTP launcher calls [m31.py](../tools/m31.py) for all three draft choices. To prepare the files before starting any service, run the following command after the hash check.
+
+```bash
+python3 tools/m31.py "$ROOT"
+```
+
+The pinned first GGUF contains only metadata. It lacks `minimax-m3.attention.indexer.types`. The loader assumes the first three dense layers have no indexer and accounts for 1,179 of the 1,191 tensors. Each of these layers actually has four indexer tensors. The helper adds a single UINT32 array of sixty ones, increments the metadata count from 58 to 59 and checks the exact result. The first file grows by 298 bytes to 8,243,630 bytes. Its new SHA-256 is `a4eb95316250353b8632a1bd0bba774df96c7531719e425b2a33dafaac361d4d`.
+
+The directory `$ROOT/derived/mx31` holds the new first shard and hard links to the four original tensor shards. Keep these files read-only in use. The original weights and derived directory must be on the same filesystem. The helper refuses a different header, symbolic links or mismatched existing files. The two RPC roles continue to read the original tensor shards. Station B needs no derived directory.
+
+<details>
+<summary>Check both headers with the pinned loader, without GPU allocation</summary>
+
+This regression test uses the default source and build directories. It expects one load failure on the unmodified input, followed by a successful metadata load with 60 layers and 175,442,135,040 tensor bytes. Look for `BOTH_CHECKED` at the end.
+
+```bash
+src="$PWD/work/llama-minimax"
+lib="$PWD/build/llama-minimax/bin"
+file=MiniMax-M3.1-Flash-UD-IQ3_S-00001-of-00005.gguf
+c++ -O2 -std=c++17 -UNDEBUG -I"$src/ggml/include" -I"$src/include" \
+  tools/check_m31.cpp -L"$lib" -lllama -lggml-base -lggml -o "$ROOT/check-m31"
+LD_LIBRARY_PATH="$lib" "$ROOT/check-m31" \
+  "$ROOT/large/mx31/UD-IQ3_S/$file" "$ROOT/derived/mx31/$file" "$lib/libggml-cpu.so"
+```
+
+</details>
+
 ### Qwen4 tool draft
 
 Only the standard 35B uses the extra DBlaze model. The [metadata converter](../tools/dblaze.py) inserts the target feature field, recomputes alignment and checks the tensor data byte for byte. It leaves the original intact.

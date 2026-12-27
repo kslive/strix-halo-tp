@@ -144,6 +144,8 @@ python3 tools/weights.py plan "$MODEL" "$ROOT"
 python3 tools/weights.py verify "$MODEL" "$ROOT"
 ```
 
+**Station A needs a prepared header.** The pinned GGUF omits the indexer flags for this loader. Run `python3 tools/m31.py "$ROOT"` on A after checking the weights. The HTTP launcher also prepares and verifies this file automatically. The [header check](../../docs/WEIGHTS.md#prepare-the-m31-indexer-metadata) explains the 12 missing tensors and includes the loader regression test. The four tensor files stay unchanged.
+
 Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). Once the server is ready on A, run this check there.
 
 ```sh

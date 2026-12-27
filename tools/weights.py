@@ -70,6 +70,8 @@ def paths(name, root, minimax_draft=None):
         folder = root / "large" / relative(part["directory"])
         first = relative(part["files"][0]["path"])
         locations[role] = folder if name == "muse-glimmer-15-30b" else folder / first
+    if name == "minimax-m31-flash":
+        locations["model"] = root / "derived/mx31" / locations["model"].name
     if name == FAST:
         locations["model"] = root / "derived/fast" / locations["model"].name
     if name == "qwen4-35b-a3b":

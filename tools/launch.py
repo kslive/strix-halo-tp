@@ -14,6 +14,7 @@ import stat
 import sys
 
 import weights
+import m31
 
 SOCKETS = ("link.sock", "control.sock")
 BUILD = Path(__file__).resolve().parents[1] / "build"
@@ -212,7 +213,12 @@ def preflight(root, runtime, args, argv):
     for _, path, item in weights.entries(args.model, root, selection):
         if not path.is_file() or path.stat().st_size != item["size"]:
             raise ValueError(f"run weights.py verify on this node, missing or wrong size: {path.name}")
+    if args.model == m31.MODEL and args.role == "http":
+        if m31.prepare(root) != Path(argv[argv.index("--model") + 1]):
+            raise ValueError("unexpected MiniMax model argument")
     for path in weights.paths(args.model, root, selection).values():
+        if args.model == m31.MODEL and args.role in ("rpc0", "rpc1"):
+            continue
         if not path.exists():
             raise ValueError(f"prepare the derived input first: {path.name}")
     if not (Path("/sys/class/infiniband") / args.rail).is_dir():
