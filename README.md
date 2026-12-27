@@ -10,13 +10,13 @@
 
 How much faster is a second Strix Halo when both machines generate the **same response**? We measured two 128 GB MS-S1 MAX systems over direct USB4 links. Each card below links the model, quantization, engine changes, process arguments and timings.
 
-**Inside the engines**　[Qwen C++ / HIP](engines/gufo/engine.patch#L1225)　·　[GLM HIP](experiments/glm-q6/rows.patch#L19)　·　[Q8 HIP checks](experiments/q8-rows/check.cpp)　·　[RDMA C++](engines/gufo/rx4.patch)
+**Inside the engines**　[Qwen C++ / HIP](engines/gufo/engine.patch#L1225)　·　[GLM HIP](experiments/glm-q6/rows.patch#L19)　·　[Q8 HIP checks](experiments/q8-rows/check.cpp)　·　[RDMA C++](engines/gufo/rx4.patch)　·　[Stream test](experiments/stream-languages/)
 
 The GPU kernels and the fast communication path are compiled. Python prepares models, starts the two processes and collects the numbers. Our HIP changes live in patch files against pinned upstream revisions.
 
 | Fastest fixed-length run | Largest measured gain | Largest model in this table |
 | :-- | :-- | :-- |
-| **121.67 tok/s** on [Qwen4 35B](models/qwen4-35b-a3b/) | **+67.83%** on [GLM-5.3 Flash](models/glm53-flash/) | **24.82 tok/s** on [Qwen3.5 397B](models/qwen35-397b-a17b/) |
+| **121.67 tok/s** on [Qwen4 35B](models/qwen4-35b-a3b/) | **+72.20%** on [GLM-5.3 Flash](models/glm53-flash/) | **24.82 tok/s** on [Qwen3.5 397B](models/qwen35-397b-a17b/) |
 
 ## Decode speed
 
@@ -36,7 +36,7 @@ The GPU kernels and the fast communication path are compiled. Python prepares mo
 | [Qwen3.8 Flash Next](models/qwen38-flash-next-q2/) | GSQ-RCO Q2_0 | 256K | 65.87 | **90.06** | +36.72% | 186 ms |
 | [Qwen3.8 Flash Next](models/qwen38-flash-next-q4/) | UD-Q4_K_XL | 256K | — | **74.62** | — | 182 ms |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) | INT4 | 1M | 31.33 | **39.32** | +25.48% | 354 ms |
-| [GLM-5.3 Flash](models/glm53-flash/) | AJ-IQ2_XXS | 1M | 20.34 | **34.13** | +67.83% | 664 ms |
+| [GLM-5.3 Flash](models/glm53-flash/) | AJ-IQ2_XXS | 1M | 20.34 | **35.02** | +72.20% | 661 ms |
 | [Qwen3.8-27B](models/qwen38-27b/) | UD-Q4_K_XL | 256K | 26.14 | **32.91** | +25.89% | 327 ms |
 | [Qwen3.5-397B-A17B](models/qwen35-397b-a17b/) | UD-IQ4_XS | 256K | — | **24.82** | — | 833 ms |
 | [MiniMax M3.1 Flash · pilot](models/minimax-m31-flash/) | UD-IQ3_S | 1,000,000 | — | **16.96** | — | 1,341 ms |
@@ -106,6 +106,12 @@ The first link opens a model recipe. The middle column jumps to the implementati
 [Qwen4 prefetch](experiments/gufo-prefetch/) · Six side-stream variants matched the control on 234 requests. The best pooled result was only 0.10% above the original.
 
 [397B Vulkan experiments](experiments/iq3-s/) · Seven IQ3_S kernel variations passed the bitwise checks. The timing runs explain why the reference kernel stayed in use.
+
+### Client runtime test
+
+[![Runtime experiment across four models](assets/stream-languages.svg)](experiments/stream-languages/)
+
+[Python, Rust and C++ on four running models](experiments/stream-languages/) · 80 matching replies. C++ saved **0.63–0.66 ms per complete answer** scanning event boundaries. No consistent decode gain across models.
 
 ## How the two systems cooperate
 
@@ -183,6 +189,7 @@ python3 experiments/glm-q6/kernels.py
 python3 experiments/glm-q6/report.py
 python3 experiments/gufo-prefetch/report.py
 python3 experiments/gufo-cover/report.py
+python3 experiments/stream-languages/report.py
 python3 experiments/q8-rows/kernels.py
 python3 experiments/q8-rows/report.py
 python3 experiments/dflash-graphs/report.py

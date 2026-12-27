@@ -1,0 +1,1542 @@
+[
+  {
+    "model": "qwen4-35b-a3b",
+    "rows": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69801,
+        "first_ns": 6025290,
+        "last_ns": 1909523364,
+        "language": "direct",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 70145,
+        "first_ns": 8505204,
+        "last_ns": 2653893398,
+        "language": "python",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 70178,
+        "first_ns": 115620868,
+        "last_ns": 1848806189,
+        "language": "cpp",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71434,
+        "first_ns": 119187616,
+        "last_ns": 3818593036,
+        "language": "rust",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69806,
+        "first_ns": 7585454,
+        "last_ns": 1735732521,
+        "language": "python",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 70155,
+        "first_ns": 7055116,
+        "last_ns": 2648349743,
+        "language": "cpp",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69881,
+        "first_ns": 6845764,
+        "last_ns": 1713655628,
+        "language": "rust",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71130,
+        "first_ns": 6360591,
+        "last_ns": 3784597359,
+        "language": "direct",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69817,
+        "first_ns": 6547312,
+        "last_ns": 2140347566,
+        "language": "cpp",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 70156,
+        "first_ns": 6888814,
+        "last_ns": 2586684912,
+        "language": "rust",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69871,
+        "first_ns": 5800579,
+        "last_ns": 1552526016,
+        "language": "direct",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71125,
+        "first_ns": 6719186,
+        "last_ns": 3743845299,
+        "language": "python",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69816,
+        "first_ns": 6483924,
+        "last_ns": 1725373659,
+        "language": "rust",
+        "round": 4,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 70160,
+        "first_ns": 6207804,
+        "last_ns": 2559734849,
+        "language": "direct",
+        "round": 4,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69880,
+        "first_ns": 5969586,
+        "last_ns": 1642031363,
+        "language": "python",
+        "round": 4,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71127,
+        "first_ns": 6478113,
+        "last_ns": 3805065613,
+        "language": "cpp",
+        "round": 4,
+        "matched": true
+      }
+    ],
+    "replay": [
+      {
+        "bytes": 69801,
+        "packets": 324,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            20987189,
+            21264841,
+            20765903,
+            21499233,
+            21338560,
+            20721339,
+            20711200
+          ],
+          "cpp": [
+            666143,
+            632880,
+            658619,
+            499680,
+            665511,
+            649621,
+            651345
+          ],
+          "rust": [
+            2061216,
+            1336473,
+            1717330,
+            1901967,
+            2099719,
+            1398119,
+            1335512
+          ]
+        },
+        "us_per_stream": {
+          "python": 655.85,
+          "cpp": 20.355,
+          "rust": 53.667
+        },
+        "task": "py_cache"
+      },
+      {
+        "bytes": 70160,
+        "packets": 324,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            22567321,
+            22854060,
+            21713385,
+            21634516,
+            21679652,
+            22054446,
+            21986860
+          ],
+          "cpp": [
+            763646,
+            702712,
+            520488,
+            242085,
+            243498,
+            696700,
+            683605
+          ],
+          "rust": [
+            1970686,
+            1824431,
+            1454054,
+            1043042,
+            1040687,
+            2012374,
+            1016251
+          ]
+        },
+        "us_per_stream": {
+          "python": 687.089,
+          "cpp": 21.363,
+          "rust": 45.439
+        },
+        "task": "en_sky"
+      },
+      {
+        "bytes": 69871,
+        "packets": 324,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            21859580,
+            22515763,
+            21285290,
+            21646279,
+            21934170,
+            21213024,
+            21727712
+          ],
+          "cpp": [
+            737507,
+            723451,
+            742977,
+            440358,
+            740011,
+            739641,
+            740663
+          ],
+          "rust": [
+            2451540,
+            2236786,
+            2345621,
+            1834470,
+            1977008,
+            2409922,
+            2108215
+          ]
+        },
+        "us_per_stream": {
+          "python": 678.991,
+          "cpp": 23.114,
+          "rust": 69.9
+        },
+        "task": "ts_queue"
+      },
+      {
+        "bytes": 71130,
+        "packets": 324,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            22276424,
+            22079243,
+            21776443,
+            22330626,
+            22140999,
+            21823201,
+            21085224
+          ],
+          "cpp": [
+            266742,
+            250551,
+            265369,
+            246072,
+            700206,
+            236785,
+            238098
+          ],
+          "rust": [
+            1453724,
+            1030679,
+            1873574,
+            2108516,
+            1531390,
+            1007474,
+            1003016
+          ]
+        },
+        "us_per_stream": {
+          "python": 689.976,
+          "cpp": 7.83,
+          "rust": 45.429
+        },
+        "task": "ru_rail"
+      }
+    ],
+    "via": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 70024,
+        "first_ns": 118749542,
+        "last_ns": 2047578279,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 70398,
+        "first_ns": 117120808,
+        "last_ns": 2903595477,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69880,
+        "first_ns": 13148858,
+        "last_ns": 1764326806,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71126,
+        "first_ns": 9199140,
+        "last_ns": 3621319423,
+        "matched": true
+      }
+    ]
+  },
+  {
+    "model": "qwen4-35b-a3b-uncensored",
+    "rows": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71676,
+        "first_ns": 6296361,
+        "last_ns": 1781243641,
+        "language": "direct",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 72112,
+        "first_ns": 9331810,
+        "last_ns": 2517706148,
+        "language": "python",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 72022,
+        "first_ns": 115996918,
+        "last_ns": 1881392505,
+        "language": "cpp",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 73510,
+        "first_ns": 120389028,
+        "last_ns": 3670802102,
+        "language": "rust",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71658,
+        "first_ns": 5928489,
+        "last_ns": 1802844494,
+        "language": "python",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 72118,
+        "first_ns": 7426506,
+        "last_ns": 2487098837,
+        "language": "cpp",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71744,
+        "first_ns": 6778829,
+        "last_ns": 1760819711,
+        "language": "rust",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 73106,
+        "first_ns": 7410116,
+        "last_ns": 3446273586,
+        "language": "direct",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71684,
+        "first_ns": 6619489,
+        "last_ns": 1565189001,
+        "language": "cpp",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 72124,
+        "first_ns": 7276344,
+        "last_ns": 2497771028,
+        "language": "rust",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71726,
+        "first_ns": 6054296,
+        "last_ns": 2267677866,
+        "language": "direct",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 73147,
+        "first_ns": 7860302,
+        "last_ns": 3446330903,
+        "language": "python",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71685,
+        "first_ns": 6927338,
+        "last_ns": 1878876563,
+        "language": "rust",
+        "round": 4,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 72091,
+        "first_ns": 6959539,
+        "last_ns": 2612594479,
+        "language": "direct",
+        "round": 4,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71754,
+        "first_ns": 6455991,
+        "last_ns": 2009241011,
+        "language": "python",
+        "round": 4,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 73144,
+        "first_ns": 7271795,
+        "last_ns": 3443908027,
+        "language": "cpp",
+        "round": 4,
+        "matched": true
+      }
+    ],
+    "replay": [
+      {
+        "bytes": 71676,
+        "packets": 324,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            20471129,
+            20528326,
+            21691514,
+            20851754,
+            20870690,
+            20894756,
+            20789948
+          ],
+          "cpp": [
+            684107,
+            239961,
+            234421,
+            231495,
+            229612,
+            229532,
+            230113
+          ],
+          "rust": [
+            1375747,
+            1008136,
+            986666,
+            990453,
+            999299,
+            997265,
+            991955
+          ]
+        },
+        "us_per_stream": {
+          "python": 651.617,
+          "cpp": 7.234,
+          "rust": 31.165
+        },
+        "task": "py_cache"
+      },
+      {
+        "bytes": 72091,
+        "packets": 324,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            21629417,
+            22187487,
+            21187155,
+            20970107,
+            21031643,
+            21060447,
+            21283707
+          ],
+          "cpp": [
+            257754,
+            223320,
+            638491,
+            490863,
+            635035,
+            630867,
+            664780
+          ],
+          "rust": [
+            1825603,
+            1363014,
+            1105629,
+            959384,
+            984702,
+            1281030,
+            973310
+          ]
+        },
+        "us_per_stream": {
+          "python": 662.099,
+          "cpp": 19.715,
+          "rust": 34.551
+        },
+        "task": "en_sky"
+      },
+      {
+        "bytes": 71726,
+        "packets": 324,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            20396328,
+            21748071,
+            20580846,
+            20550298,
+            20604550,
+            20583410,
+            20559876
+          ],
+          "cpp": [
+            258366,
+            212770,
+            631809,
+            486865,
+            507244,
+            228900,
+            228660
+          ],
+          "rust": [
+            1577767,
+            1235424,
+            1140054,
+            1349237,
+            995753,
+            1004179,
+            1003347
+          ]
+        },
+        "us_per_stream": {
+          "python": 643.151,
+          "cpp": 8.074,
+          "rust": 35.627
+        },
+        "task": "ts_queue"
+      },
+      {
+        "bytes": 73106,
+        "packets": 324,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            23135399,
+            20580704,
+            20727792,
+            20661246,
+            20717633,
+            20749042,
+            20697174
+          ],
+          "cpp": [
+            231545,
+            263125,
+            230404,
+            226426,
+            230734,
+            232847,
+            240061
+          ],
+          "rust": [
+            1691591,
+            1049604,
+            1437734,
+            991354,
+            1021130,
+            1024377,
+            1016843
+          ]
+        },
+        "us_per_stream": {
+          "python": 647.426,
+          "cpp": 7.236,
+          "rust": 32.012
+        },
+        "task": "ru_rail"
+      }
+    ],
+    "via": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71924,
+        "first_ns": 120223807,
+        "last_ns": 1722743914,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 72393,
+        "first_ns": 120985239,
+        "last_ns": 2998149838,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 71752,
+        "first_ns": 13511620,
+        "last_ns": 1853997574,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 73141,
+        "first_ns": 9537417,
+        "last_ns": 3470835257,
+        "matched": true
+      }
+    ]
+  },
+  {
+    "model": "qwen38-flash-next-q2",
+    "rows": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69340,
+        "first_ns": 174521411,
+        "last_ns": 2472624977,
+        "language": "direct",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69806,
+        "first_ns": 180767027,
+        "last_ns": 3557625689,
+        "language": "python",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69115,
+        "first_ns": 175404492,
+        "last_ns": 2630695200,
+        "language": "cpp",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 70641,
+        "first_ns": 205615288,
+        "last_ns": 5263205233,
+        "language": "rust",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69352,
+        "first_ns": 174141968,
+        "last_ns": 2451249769,
+        "language": "python",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69818,
+        "first_ns": 181098250,
+        "last_ns": 3559987921,
+        "language": "cpp",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69144,
+        "first_ns": 170621147,
+        "last_ns": 2640323758,
+        "language": "rust",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 70621,
+        "first_ns": 202343184,
+        "last_ns": 5145117603,
+        "language": "direct",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69352,
+        "first_ns": 171567806,
+        "last_ns": 2501766462,
+        "language": "cpp",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69798,
+        "first_ns": 180745366,
+        "last_ns": 3608033407,
+        "language": "rust",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69143,
+        "first_ns": 171992325,
+        "last_ns": 2775821520,
+        "language": "direct",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 70617,
+        "first_ns": 199416540,
+        "last_ns": 5103214448,
+        "language": "python",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69379,
+        "first_ns": 172639542,
+        "last_ns": 2588182028,
+        "language": "rust",
+        "round": 4,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69812,
+        "first_ns": 179887042,
+        "last_ns": 3608417370,
+        "language": "direct",
+        "round": 4,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69142,
+        "first_ns": 175980545,
+        "last_ns": 2666371313,
+        "language": "python",
+        "round": 4,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 70622,
+        "first_ns": 202589577,
+        "last_ns": 5132935873,
+        "language": "cpp",
+        "round": 4,
+        "matched": true
+      }
+    ],
+    "replay": [
+      {
+        "bytes": 69340,
+        "packets": 324,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            23613889,
+            20974255,
+            20545268,
+            21131852,
+            20909623,
+            20604059,
+            20399745
+          ],
+          "cpp": [
+            657998,
+            656655,
+            694205,
+            235603,
+            237547,
+            237437,
+            233048
+          ],
+          "rust": [
+            950337,
+            2003388,
+            1589439,
+            1489711,
+            2360650,
+            1643330,
+            1010060
+          ]
+        },
+        "us_per_stream": {
+          "python": 653.426,
+          "cpp": 7.423,
+          "rust": 49.67
+        },
+        "task": "py_cache"
+      },
+      {
+        "bytes": 69812,
+        "packets": 324,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            24073824,
+            23234526,
+            20481528,
+            20498309,
+            20565486,
+            21566678,
+            20527184
+          ],
+          "cpp": [
+            784585,
+            262634,
+            751053,
+            570964,
+            713702,
+            701168,
+            659470
+          ],
+          "rust": [
+            1058591,
+            1046448,
+            1742437,
+            1220946,
+            1165993,
+            1167656,
+            1150364
+          ]
+        },
+        "us_per_stream": {
+          "python": 642.671,
+          "cpp": 21.912,
+          "rust": 36.437
+        },
+        "task": "en_sky"
+      },
+      {
+        "bytes": 69143,
+        "packets": 324,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            21543766,
+            20139556,
+            20233001,
+            20148391,
+            20168049,
+            20197043,
+            20130248
+          ],
+          "cpp": [
+            316335,
+            227948,
+            229101,
+            228389,
+            228329,
+            230393,
+            228570
+          ],
+          "rust": [
+            967109,
+            955247,
+            966548,
+            955287,
+            959404,
+            961588,
+            955837
+          ]
+        },
+        "us_per_stream": {
+          "python": 630.252,
+          "cpp": 7.143,
+          "rust": 29.981
+        },
+        "task": "ts_queue"
+      },
+      {
+        "bytes": 70621,
+        "packets": 324,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            21085605,
+            21096846,
+            20456001,
+            20371421,
+            20441934,
+            20444810,
+            20381962
+          ],
+          "cpp": [
+            713632,
+            689957,
+            696290,
+            626999,
+            697252,
+            695148,
+            706308
+          ],
+          "rust": [
+            2598356,
+            1903840,
+            1250121,
+            958252,
+            998337,
+            1067868,
+            987066
+          ]
+        },
+        "us_per_stream": {
+          "python": 638.9,
+          "cpp": 21.759,
+          "rust": 33.371
+        },
+        "task": "ru_rail"
+      }
+    ],
+    "via": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69378,
+        "first_ns": 182931357,
+        "last_ns": 2525824827,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69772,
+        "first_ns": 189331593,
+        "last_ns": 3673789750,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 69086,
+        "first_ns": 178592848,
+        "last_ns": 2573388437,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 324,
+        "bytes": 70604,
+        "first_ns": 204116730,
+        "last_ns": 5118709690,
+        "matched": true
+      }
+    ]
+  },
+  {
+    "model": "glm53-flash",
+    "rows": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63574,
+        "first_ns": 662242457,
+        "last_ns": 7340099264,
+        "language": "direct",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63802,
+        "first_ns": 604856765,
+        "last_ns": 9192707124,
+        "language": "python",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63745,
+        "first_ns": 647730215,
+        "last_ns": 8300994288,
+        "language": "cpp",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 64649,
+        "first_ns": 669155037,
+        "last_ns": 11469051731,
+        "language": "rust",
+        "round": 1,
+        "matched": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63549,
+        "first_ns": 676998287,
+        "last_ns": 7486414810,
+        "language": "python",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63802,
+        "first_ns": 589626403,
+        "last_ns": 9192388416,
+        "language": "cpp",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63747,
+        "first_ns": 646584710,
+        "last_ns": 8335947923,
+        "language": "rust",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 64667,
+        "first_ns": 668226591,
+        "last_ns": 11518060347,
+        "language": "direct",
+        "round": 2,
+        "matched": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63559,
+        "first_ns": 662595822,
+        "last_ns": 7410368204,
+        "language": "cpp",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63801,
+        "first_ns": 587633204,
+        "last_ns": 9137977228,
+        "language": "rust",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63745,
+        "first_ns": 640779673,
+        "last_ns": 8399210426,
+        "language": "direct",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 64661,
+        "first_ns": 668626764,
+        "last_ns": 11507384991,
+        "language": "python",
+        "round": 3,
+        "matched": true
+      },
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63529,
+        "first_ns": 676724743,
+        "last_ns": 7416759514,
+        "language": "rust",
+        "round": 4,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63799,
+        "first_ns": 598247385,
+        "last_ns": 9224152592,
+        "language": "direct",
+        "round": 4,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63745,
+        "first_ns": 637390810,
+        "last_ns": 8418711451,
+        "language": "python",
+        "round": 4,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 64686,
+        "first_ns": 668042344,
+        "last_ns": 11918596049,
+        "language": "cpp",
+        "round": 4,
+        "matched": true
+      }
+    ],
+    "replay": [
+      {
+        "bytes": 63574,
+        "packets": 323,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            27346479,
+            27074066,
+            21212684,
+            20849931,
+            20859419,
+            20135668,
+            20622974
+          ],
+          "cpp": [
+            954595,
+            949616,
+            1097764,
+            442582,
+            1070944,
+            1050896,
+            1105509
+          ],
+          "rust": [
+            1752706,
+            1282371,
+            1685089,
+            1854227,
+            1675702,
+            2189247,
+            2052710
+          ]
+        },
+        "us_per_stream": {
+          "python": 651.857,
+          "cpp": 32.84,
+          "rust": 54.772
+        },
+        "task": "py_cache"
+      },
+      {
+        "bytes": 63799,
+        "packets": 323,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            21137792,
+            19980556,
+            20070025,
+            20010552,
+            20020691,
+            19997307,
+            19990535
+          ],
+          "cpp": [
+            785667,
+            759949,
+            373663,
+            258056,
+            261823,
+            259378,
+            256853
+          ],
+          "rust": [
+            1438886,
+            1086003,
+            1123042,
+            1117582,
+            1272833,
+            1107001,
+            1102072
+          ]
+        },
+        "us_per_stream": {
+          "python": 625.33,
+          "cpp": 8.182,
+          "rust": 34.924
+        },
+        "task": "en_sky"
+      },
+      {
+        "bytes": 63745,
+        "packets": 323,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            27219731,
+            26793529,
+            26805842,
+            22813754,
+            20293905,
+            21080305,
+            20759962
+          ],
+          "cpp": [
+            372060,
+            677524,
+            450557,
+            337104,
+            803621,
+            744821,
+            261271
+          ],
+          "rust": [
+            1926052,
+            1296749,
+            1302269,
+            1369345,
+            969053,
+            1774066,
+            1336083
+          ]
+        },
+        "us_per_stream": {
+          "python": 712.93,
+          "cpp": 14.08,
+          "rust": 41.753
+        },
+        "task": "ts_queue"
+      },
+      {
+        "bytes": 64667,
+        "packets": 323,
+        "rounds": 7,
+        "repeats": 32,
+        "elapsed_ns": {
+          "python": [
+            20593128,
+            20635418,
+            20177286,
+            20112344,
+            20156697,
+            20123615,
+            20033786
+          ],
+          "cpp": [
+            809923,
+            810254,
+            809763,
+            281510,
+            278995,
+            265690,
+            276340
+          ],
+          "rust": [
+            1664290,
+            2010842,
+            973351,
+            960296,
+            1032863,
+            1025279,
+            1031349
+          ]
+        },
+        "us_per_stream": {
+          "python": 629.897,
+          "cpp": 8.797,
+          "rust": 32.23
+        },
+        "task": "ru_rail"
+      }
+    ],
+    "via": [
+      {
+        "task": "py_cache",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63556,
+        "first_ns": 655068395,
+        "last_ns": 7321021115,
+        "matched": true
+      },
+      {
+        "task": "en_sky",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63796,
+        "first_ns": 588142162,
+        "last_ns": 9132585198,
+        "matched": true
+      },
+      {
+        "task": "ts_queue",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 63750,
+        "first_ns": 641884562,
+        "last_ns": 8273761603,
+        "matched": true
+      },
+      {
+        "task": "ru_rail",
+        "tokens": 320,
+        "chunks": 323,
+        "bytes": 64643,
+        "first_ns": 676069009,
+        "last_ns": 11520433110,
+        "matched": true
+      }
+    ]
+  }
+]

@@ -2,7 +2,7 @@
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/laguna/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
-**34.13 tok/s on two systems**　/　20.34 on one　/　**+67.83%**　/　1,048,576 context
+**35.02 tok/s on two systems**　/　20.34 on one　/　**+72.20%**　/　1,048,576 context
 
 ![Decode rates by prompt for GLM-5.3 Flash](../../assets/glm53-flash.svg)
 
@@ -25,10 +25,14 @@ Use the Q4_K_M DFlash2 draft with the 1,048,576-token profile. The full window i
 
 ## Measurement details
 
+The current pair ran **mode 1 of the [dense Q6_K patch](../../experiments/glm-q6/#reproduce)**. The deployed API delivered 35.02 tok/s median and 34.74 pooled on 20 short answers. The [previous run](../../experiments/glm-q6/previous-pair.json) delivered 34.13 and 34.23. The single-system reference is unchanged. Prompt length, generated count, visible output and grades were unchanged between those two paired runs. All 76 visible answers and tool calls matched the previous pair, including the warm-up. Reasoning traces were not compared.
+
+The paired API and the previous direct test used different frontends. Use the [two interleaved controls](../../experiments/glm-q6/) to isolate the kernel effect of +1.14%. The two APU sensors averaged 235 W combined in the new speed run (7.235 J/token including time to first token). The longer context test below predates mode 1.
+
 | Hardware | Median tok/s | Pooled tok/s | Median TTFT | Standard / 24 | Thinking / 24 |
 | :-- | --: | --: | --: | --: | --: |
 | Single | 20.34 | 21.92 | 787 ms | 11 | 21 |
-| Pair | 34.13 | 34.23 | 664 ms | 11 | 21 |
+| Pair | 35.02 | 34.74 | 661 ms | 11 | 21 |
 
 [Raw measurements](measurements.json) cover 20 sequential 320-token generations per configuration. The two sets of 24 strict checks use separate prompts. The comparison measures the whole configuration. Individual patches have no isolated gain assigned here.
 
@@ -41,6 +45,10 @@ Use the Q4_K_M DFlash2 draft with the 1,048,576-token profile. The full window i
 The [prefix experiment](../../experiments/glm-prefix/) measures five alternatives to the stock selector. The strongest first-round setting improved pooled throughput by **0.54%** across the two rounds but lost one check with thinking enabled. The main result above uses the original policy. The [chart](../../assets/glm-prefix.svg) separates code, prose and single-request peaks.
 
 The [dense Q6_K experiment](../../experiments/glm-q6/) replaces the batched vector path for selected shapes. A [32-case benchmark](../../assets/glm-q6.svg) measured a 9.12% median reduction in kernel time. In two matched rounds the full model improved from **34.28 to 34.68 tok/s (+1.14%)**. All four full runs passed 11/24 direct and 21/24 thinking checks. The main table above retains the original one- and two-machine comparison.
+
+## Client-side streaming
+
+The [stream-language comparison](../../experiments/stream-languages/) used four real responses from this model. Checking markers and boundaries in a replay took **640.88 µs in Python, 11.44 µs in C++ and 38.34 µs in Rust** per 320-token response. All 20 visible answers matched across the tested paths.
 
 ## Reproduce
 
@@ -67,7 +75,7 @@ python3 tools/weights.py plan "$MODEL" "$ROOT"
 python3 tools/weights.py verify "$MODEL" "$ROOT"
 ```
 
-Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). Once the server is ready on A, run this check there.
+Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). To match the current pair, use the [patched build and launch recipe](../../experiments/glm-q6/#reproduce) with `MODE=1` on both machines. Once the server is ready on A, run this check there.
 
 ```sh
 python3 bench/stream.py --model glm53-flash --family glm --port 8080 --suite speed --out glm53-flash.jsonl

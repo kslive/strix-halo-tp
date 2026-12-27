@@ -42,6 +42,10 @@ Use the Uncensored source listed here even though its filenames look exactly lik
 
 The [optional verifier experiment](../../experiments/gufo-width/) compares two alternative cost models with the same control on both Qwen4 variants. It includes the source patch, six initial runs and a second Uncensored comparison. The median advantage of policy 100 fell from 1.58% to 0.13% on repeat.
 
+## Client-side streaming
+
+The [stream-language comparison](../../experiments/stream-languages/) used four real responses from this model. Checking markers and boundaries in a replay took **649.52 µs in Python, 7.65 µs in C++ and 33.28 µs in Rust** per 320-token response. All 20 visible answers matched across the tested paths.
+
 ## Reproduce
 
 | Input | Source revision | Files |

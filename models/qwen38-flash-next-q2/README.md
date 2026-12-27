@@ -35,6 +35,10 @@ The downloaded GGUF alone is insufficient for this preset. Run the auxiliary con
 
 **Near the context limit.** A separate input with 260,842 tokens produced 320 output tokens at 72.94 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
+## Client-side streaming
+
+The [stream-language comparison](../../experiments/stream-languages/) used four real responses from this model. Checking markers and boundaries in a replay took **640.79 µs in Python, 14.59 µs in C++ and 34.90 µs in Rust** per 320-token response. All 20 visible answers matched across the tested paths.
+
 ## Reproduce
 
 | Input | Source revision | Files |

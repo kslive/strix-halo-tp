@@ -69,6 +69,10 @@ We tested two independent changes to the compiled GPU kernels. [Changing the dis
 
 The [prefetch experiment](../../experiments/gufo-prefetch/) isolates six changes to the side stream. A 2 MiB cap moved pooled speed from **125.32 to 125.45 tok/s** and won only nine of twenty comparisons. This sweep used a separately compiled test binary. The standard preset retains the original policy.
 
+## Client-side streaming
+
+The [stream-language comparison](../../experiments/stream-languages/) used four real responses from this model. Checking markers and boundaries in a replay took **683.04 µs in Python, 20.86 µs in C++ and 49.55 µs in Rust** per 320-token response. All 20 visible answers matched across the tested paths.
+
 ## Reproduce
 
 | Input | Source revision | Files |

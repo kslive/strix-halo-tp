@@ -12,7 +12,7 @@
 
 ## Что изменили в движках
 
-**Код движков**　[Qwen на C++ и HIP](engines/gufo/engine.patch#L1225)　·　[GLM на HIP](experiments/glm-q6/rows.patch#L19)　·　[Проверка ядер Q8](experiments/q8-rows/check.cpp)　·　[RDMA на C++](engines/gufo/rx4.patch)
+**Код движков**　[Qwen на C++ и HIP](engines/gufo/engine.patch#L1225)　·　[GLM на HIP](experiments/glm-q6/rows.patch#L19)　·　[Проверка ядер Q8](experiments/q8-rows/check.cpp)　·　[RDMA на C++](engines/gufo/rx4.patch)　·　[Тест языков](experiments/stream-languages/)
 
 Ядра GPU и передача данных между станциями работают в скомпилированном коде. Python готовит модель, запускает процессы и собирает замеры. Изменения HIP лежат в патчах к конкретным версиям движков.
 
@@ -23,7 +23,7 @@
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) | 65,87 → **90,06** | +36,72% | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5893) | Написали обработку экспертов в Q2_0 и перепаковали только вспомогательные тензоры |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) | — → **74,62** | — | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5697) | Совместили часть вычислений на двух узлах и отбор кандидатов |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) | 31,33 → **39,32** | +25,48% | [Gufo + Muse · HIP](engines/muse/engine.patch#L231) | Изменили размещение ключей и значений для attention, разделили выходной слой |
-| [GLM-5.3 Flash](models/glm53-flash/) | 20,34 → **34,13** | +67,83% | [Laguna · HIP](engines/laguna/engine.patch#L842) | Разделили экспертов по узлам, совместили передачу результатов с работой общей ветви, добавили HIP-ядра для Q4_K |
+| [GLM-5.3 Flash](models/glm53-flash/) | 20,34 → **35,02** | +72,20% | [Laguna · HIP](engines/laguna/engine.patch#L842) | Разделили экспертов по узлам, совместили передачу результатов с работой общей ветви, добавили HIP-ядра для Q4_K |
 | [Qwen3.8 27B](models/qwen38-27b/) | 26,14 → **32,91** | +25,89% | [Gufo · HIP](engines/gufo/engine.patch#L635) | Добавили ядро WMMA и транспонированный буфер значений под контекст 262 144 |
 | [Qwen3.5 397B](models/qwen35-397b-a17b/) | — → **24,82** | — | [llama.cpp · Vulkan](engines/llama-qwen/engine.patch#L421) | Настроили чтение экспертов с локальных SSD, повторное исполнение графа Vulkan и обмен частичными суммами |
 | [MiniMax M3.1 Flash · тест](models/minimax-m31-flash/) | — → **16,96** | — | [llama.cpp · Vulkan](engines/llama-minimax/engine.patch#L32) | Разделили головы внимания, использовали кэш Q4_0 и DSpark с двумя кандидатами |
@@ -70,6 +70,12 @@
 - [Сравнение восьми запусков Qwen4 35B](experiments/gufo-width/) показывает, как у обычной версии выросла медиана, хотя вся серия заняла больше времени. На Uncensored при повторе преимущество по медиане сократилось с **1,58% до 0,13%**. В папке есть патч и данные по каждому запросу.
 - [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) пока имеет список файлов и ревизий. Цифр скорости до проверки полной модели нет.
 
+### Сколько времени занимает обработка потока
+
+[![Время разбора ответа на четырёх моделях](assets/stream-languages.svg)](experiments/stream-languages/)
+
+[Python, Rust и C++ на живых ответах четырёх моделей](experiments/stream-languages/) · Совпали все 80 ответов. C++ сэкономил **0,63–0,66 мс за весь ответ** при проверке границ потока. Устойчивой прибавки в токенах в секунду не было.
+
 ## Какую сборку выбрать
 
 Для обычной Qwen4 35B и обеих Flash Next нужна [Gufo RX4](engines/gufo/rx4.patch) с четырьмя буферами обмена. Для Uncensored, Qwen3.8 27B и Muse соберите обычную Gufo. При запуске обе станции должны использовать одну версию. [Таблица сборок и команды](docs/BUILD.md) и [запуск](docs/RUN.md) помогут выбрать нужный вариант.
@@ -92,6 +98,7 @@ python3 experiments/glm-q6/kernels.py
 python3 experiments/glm-q6/report.py
 python3 experiments/gufo-prefetch/report.py
 python3 experiments/gufo-cover/report.py
+python3 experiments/stream-languages/report.py
 python3 experiments/q8-rows/kernels.py
 python3 experiments/q8-rows/report.py
 python3 experiments/dflash-graphs/report.py
