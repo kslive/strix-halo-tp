@@ -1,20 +1,56 @@
 # Qwen3.8 Flash Next · GSQ-RCO Q2_0
 
-[All measurements](../../README.md) · [Raw timings](measurements.json) · [Source patch](../../engines/gufo/engine.patch)
+[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build guide](../../docs/BUILD.md)
 
-## One response at a time
+**90.06 tok/s on two systems**　/　65.87 on one　/　**+36.72%**　/　262,144 context
 
-| Hardware | Median tok/s | Pooled tok/s | Median TTFT | Exact / 24 | Thinking / 24 |
+![Decode rates by prompt for Qwen3.8 Flash Next](../../assets/qwen38-flash-next-q2.svg)
+
+The fastest prompt was **Rust · CSV parser** at 161.53 tok/s. The slowest was **RU · railways** at 65.04 tok/s. The largest relative improvement was on **EN · sky colour** (68.58 → 95.26 tok/s).
+
+## What changed
+
+### Native Q2_0 experts and a selective conversion step
+
+Routed experts account for most of this model’s weight traffic. The preparation tool leaves the expert bytes in GSQ-RCO Q2_0 and repacks the auxiliary tensors that this Gufo path cannot read directly. The resulting checkpoint is specific to this engine.
+
+| Part of the engine | Implementation |
+| :-- | :-- |
+| [Native expert path](../../engines/gufo/engine.patch#L5893) | Dispatch the routed down projection through the Q2_0 kernel. The paired gate and up projections have their own launch. |
+| [Format checks](../../engines/gufo/engine.patch#L6162) | The loader recognizes the Q2_0 expert triplet. Its packed layout stays intact. |
+| [Overlap](../../engines/gufo/engine.patch#L5697) | `GUFO_MS_TP_OVERLAP=1` selects the same decode schedule on both ranks. |
+| [Candidate screening](../../engines/gufo/engine.patch#L6375) | `GUFO_MS_TP_SCREEN34=1` enables the paired screening path. `GUFO_MS_TP_PRIME=1` also enables priming on the decode side. |
+
+The downloaded GGUF alone is insufficient for this preset. Run the auxiliary conversion on both hosts or copy the checked output. Keep the original and the converted first shard separate.
+
+## Measurement details
+
+| Hardware | Median tok/s | Pooled tok/s | Median TTFT | Standard / 24 | Thinking / 24 |
 | :-- | --: | --: | --: | --: | --: |
 | Single | 65.87 | 71.34 | 243 ms | 11 | 24 |
 | Pair | 90.06 | 92.45 | 186 ms | 11 | 24 |
 
-Median decode improved **+36.72%** over the measured single-station run. Each run used 20 sequential generations of exactly 320 output tokens. The two accuracy columns use a separate set of 24 strict checks in each mode.
+[Raw measurements](measurements.json) cover 20 sequential 320-token generations per configuration. The two sets of 24 strict checks use separate prompts. The comparison measures the whole configuration. Individual patches have no isolated gain assigned here.
 
-## Near the context limit
+**Near the context limit.** A separate input with 260,842 tokens produced 320 output tokens at 72.94 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
-The configured window was 262,144 tokens. A separate input with 260,842 tokens produced 320 output tokens at 72.94 tok/s. This checks capacity and decode speed. It does not establish accuracy across the whole context.
+## Reproduce
 
-## Engine
+| Input | Source revision | Files |
+| :-- | :-- | --: |
+| model | [ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF @ c3e6af47](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/tree/c3e6af47c7b11706ce9e81bf93044468c696c2aa) | 2 |
+| draft | [incoai/Qwen3.8-Flash-Next-DFlash2-GGUF @ d56d2e82](https://huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2-GGUF/tree/d56d2e82bb0073892a57fe3100177cb078630b94) | 1 |
 
-Use the [pinned source preparation steps](../../README.md#engine-patches) for `gufo`. The two machines must use matching weights and compatible binaries. See the [method](../../README.md#measurement-method) for the controls.
+From the repository root, prepare each engine once per host. Skip the first lines for trees you already prepared. The [weight guide](../../docs/WEIGHTS.md) describes the additional conversion steps.
+
+```sh
+python3 tools/prepare.py gufo muse llama-qwen
+bash tools/build.sh gufo
+bash tools/build.sh llama-qwen
+```
+
+Use [preset.json](preset.json) for the exact engine switches and role-specific environment. The HTTP alias and port are normalized. Once the service is listening on loopback, run the following command on the first host.
+
+```sh
+python3 bench/stream.py --model qwen38-flash-next-q2 --family qwen --port 8080 --suite speed --out qwen38-flash-next-q2.jsonl
+```

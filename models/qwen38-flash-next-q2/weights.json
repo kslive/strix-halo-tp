@@ -1,0 +1,33 @@
+{
+  "model": {
+    "directory": "fast",
+    "files": [
+      {
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "c3e6af47c7b11706ce9e81bf93044468c696c2aa",
+        "path": "Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+        "size": 37623740192,
+        "sha256": "69820c02ec7d0b45ef2ebb19d6620299db749fe2aded7f39f93c6b88b199b720"
+      },
+      {
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "c3e6af47c7b11706ce9e81bf93044468c696c2aa",
+        "path": "Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00002-of-00002.gguf",
+        "size": 28800138432,
+        "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113"
+      }
+    ]
+  },
+  "draft": {
+    "directory": "dflash38",
+    "files": [
+      {
+        "repo": "incoai/Qwen3.8-Flash-Next-DFlash2-GGUF",
+        "revision": "d56d2e82bb0073892a57fe3100177cb078630b94",
+        "path": "Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf",
+        "size": 362124704,
+        "sha256": "2f174e593998c77df0eb7ca13961915a26f25f7944d784a1838e1856e857ff0d"
+      }
+    ]
+  }
+}

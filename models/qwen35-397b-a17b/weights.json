@@ -1,0 +1,54 @@
+{
+  "model": {
+    "directory": "qw397",
+    "files": [
+      {
+        "repo": "unsloth/Qwen3.5-397B-A17B-GGUF",
+        "revision": "da33c16fa4440f831149fcf53b98a22bc07785e5",
+        "path": "UD-IQ4_XS/Qwen3.5-397B-A17B-UD-IQ4_XS-00001-of-00005.gguf",
+        "size": 10943552,
+        "sha256": "404e569f59789d74159ec152dc85cfbec1a5cb8ab608bd77f8f598d46f7653c0"
+      },
+      {
+        "repo": "unsloth/Qwen3.5-397B-A17B-GGUF",
+        "revision": "da33c16fa4440f831149fcf53b98a22bc07785e5",
+        "path": "UD-IQ4_XS/Qwen3.5-397B-A17B-UD-IQ4_XS-00002-of-00005.gguf",
+        "size": 48989443648,
+        "sha256": "6949311b811b994474c0322ddbdbc4c7b46ffe54dd4c4266d7fb1decb11313aa"
+      },
+      {
+        "repo": "unsloth/Qwen3.5-397B-A17B-GGUF",
+        "revision": "da33c16fa4440f831149fcf53b98a22bc07785e5",
+        "path": "UD-IQ4_XS/Qwen3.5-397B-A17B-UD-IQ4_XS-00003-of-00005.gguf",
+        "size": 49973335008,
+        "sha256": "85898ba25d612fe282b79a155a69527788842ee20d77f7b09cea65d57337fbf5"
+      },
+      {
+        "repo": "unsloth/Qwen3.5-397B-A17B-GGUF",
+        "revision": "da33c16fa4440f831149fcf53b98a22bc07785e5",
+        "path": "UD-IQ4_XS/Qwen3.5-397B-A17B-UD-IQ4_XS-00004-of-00005.gguf",
+        "size": 49116646848,
+        "sha256": "515508eb5135963d8150515ee90e69d855be28e70ee8903804f662f5cdab351e"
+      },
+      {
+        "repo": "unsloth/Qwen3.5-397B-A17B-GGUF",
+        "revision": "da33c16fa4440f831149fcf53b98a22bc07785e5",
+        "path": "UD-IQ4_XS/Qwen3.5-397B-A17B-UD-IQ4_XS-00005-of-00005.gguf",
+        "size": 41645081888,
+        "sha256": "b68ee186931ae5d6541757a45bfdcfbacfc89034553d2d39246251faa14fc3b0"
+      }
+    ]
+  },
+  "draft": {
+    "directory": "df397",
+    "files": [
+      {
+        "repo": "Anbeeld/Qwen3.5-397B-A17B-DFlash-GGUF",
+        "revision": "6ce950f6bcf8a73af590d2e65925c7e2c69844a8",
+        "path": "Qwen3.5-397B-A17B-DFlash-Q4_K_M.gguf",
+        "size": 765960512,
+        "sha256": "7594a92f273578b535f28933373b86f594cebd4ed801f5e8bddc1df08d5c2033"
+      }
+    ]
+  }
+}

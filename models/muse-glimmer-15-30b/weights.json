@@ -1,0 +1,173 @@
+{
+  "model": {
+    "directory": "muse/INT4",
+    "files": [
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "LICENSE",
+        "size": 11358,
+        "git_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "README.md",
+        "size": 17727,
+        "git_blob": "e8a317772f0ce26d3332b8d79ac840d61b34069a"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "USAGE_POLICY.md",
+        "size": 5238,
+        "git_blob": "10bbe6ff834157c48f0edfefa68ce29a50a95e88"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "chat_template.jinja",
+        "size": 17034,
+        "git_blob": "57cf3bfd886ecc129d2a8e529c76fb7c83942915"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "config.json",
+        "size": 5428,
+        "git_blob": "761caf017c1822703fb12cd5a18948b240772804"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "generation_config.json",
+        "size": 178,
+        "git_blob": "6ab3d6ecf5717aa6b54ba392fdbf2b3cba78ea3f"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "model-00001-of-00004.safetensors",
+        "size": 5365367904,
+        "sha256": "86f1da0b23f94cb766313474d805bf10638b0e6fe5506bc3a3562404023b84c5"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "model-00002-of-00004.safetensors",
+        "size": 5325425088,
+        "sha256": "2c2ada974242d0d6b67197770fcbe385422a58d6cd1aaa1277f98f2827b3d926"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "model-00003-of-00004.safetensors",
+        "size": 3674087016,
+        "sha256": "f2e095e0014e501e72918e99f9c3dbd87198326778285f4b4df0ee9c051a0b03"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "model-00004-of-00004.safetensors",
+        "size": 1655356584,
+        "sha256": "6508c18bc571cbda27c20d9108741641b9ac0cf4bc180efc1cf032512650acd5"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "model.safetensors.index.json",
+        "size": 270425,
+        "git_blob": "b9e12e1bcd4803d35a3094658d95508805c0e052"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "packed_quant_config.json",
+        "size": 4524,
+        "git_blob": "f8146729fd6a1c01e131a9cafd2c60a9b5dfdb21"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "processor_config.json",
+        "size": 1119,
+        "git_blob": "07d1d8f85c3e7c4539bf8b4ac2f410a68aeaf48c"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "qat_quantization_spec.json",
+        "size": 4856,
+        "git_blob": "6b8017b56f3143d736daa96006ee776e90dca121"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "tokenizer.json",
+        "size": 28129897,
+        "sha256": "c9dbee66967b58f31a7c27f723c3760da3526ccd0427578e8905b0abb0031c4d"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4",
+        "revision": "a40eef960bfbb0afd41ced4ba1fc168f46d968bf",
+        "path": "tokenizer_config.json",
+        "size": 79967,
+        "git_blob": "1423a32f774322ffa8d7158c45783a7f3c2bc66a"
+      }
+    ]
+  },
+  "draft": {
+    "directory": "muse/assistant",
+    "files": [
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant",
+        "revision": "1966a87abdb368b106ae19d1382667ecf6d0b928",
+        "path": "LICENSE",
+        "size": 11358,
+        "git_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant",
+        "revision": "1966a87abdb368b106ae19d1382667ecf6d0b928",
+        "path": "README.md",
+        "size": 17585,
+        "git_blob": "22fb4a5af934bb8d33b212e29cd364edaa089de9"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant",
+        "revision": "1966a87abdb368b106ae19d1382667ecf6d0b928",
+        "path": "USAGE_POLICY.md",
+        "size": 5238,
+        "git_blob": "10bbe6ff834157c48f0edfefa68ce29a50a95e88"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant",
+        "revision": "1966a87abdb368b106ae19d1382667ecf6d0b928",
+        "path": "config.json",
+        "size": 1356,
+        "git_blob": "2138641eac2082a5c7c18bb4a49d4df313ef273f"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant",
+        "revision": "1966a87abdb368b106ae19d1382667ecf6d0b928",
+        "path": "model.safetensors",
+        "size": 1750416504,
+        "sha256": "65247c973f2469b9766c89d3792a57f58977aef0231b0509dab86810ba5d962e"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant",
+        "revision": "1966a87abdb368b106ae19d1382667ecf6d0b928",
+        "path": "model.safetensors.index.json",
+        "size": 10047,
+        "git_blob": "1e71677bce458d3b0ada570f098f186ce81e774a"
+      },
+      {
+        "repo": "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant",
+        "revision": "1966a87abdb368b106ae19d1382667ecf6d0b928",
+        "path": "packed_quant_config.json",
+        "size": 1503,
+        "git_blob": "8fdd2621c52c1477578177edc10650b0e9c94a4b"
+      }
+    ]
+  }
+}

@@ -1,20 +1,55 @@
 # Qwen3.8-27B · UD-Q4_K_XL
 
-[All measurements](../../README.md) · [Raw timings](measurements.json) · [Source patch](../../engines/gufo/engine.patch)
+[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build guide](../../docs/BUILD.md)
 
-## One response at a time
+**32.91 tok/s on two systems**　/　26.14 on one　/　**+25.89%**　/　262,144 context
 
-| Hardware | Median tok/s | Pooled tok/s | Median TTFT | Exact / 24 | Thinking / 24 |
+![Decode rates by prompt for Qwen3.8-27B](../../assets/qwen38-27b.svg)
+
+The fastest prompt was **Python · LRU cache** at 60.86 tok/s. The slowest was **RU · railways** at 23.21 tok/s. The largest relative improvement was on **RU · weather** (18.33 → 23.59 tok/s).
+
+## What changed
+
+### WMMA attention and a transposed value cache
+
+The dense 27B checkpoint needs a different optimization from the expert models. The pair uses a transposed value buffer and a specialized attention kernel for the 262,144-token layout.
+
+| Part of the engine | Implementation |
+| :-- | :-- |
+| [Attention tile](../../engines/gufo/engine.patch#L635) | `GUFO_MS_TP_WM37=1` selects a WMMA path when the context, KV half and write policy satisfy its checks. |
+| [Value storage](../../engines/gufo/engine.patch#L12334) | `GUFO_MS_TP_VT33=1` reserves a 4 GiB transposed value buffer per participating process for this shape. Leave memory headroom. |
+| [Output selection](../../engines/gufo/engine.patch#L12375) | `GUFO_MS_TP_WIN27=1` enables tracking of the vocabulary winners. The paired projection also uses packed rows. |
+| [Draft head](../../engines/gufo/engine.patch#L13309) | `GUFO_MS_TP_DHEAD27=1` enables the model-specific draft-head path. |
+
+Start with the exact 256K profile. Changing the context can disable the attention path. Budget for the value buffer on each host.
+
+## Measurement details
+
+| Hardware | Median tok/s | Pooled tok/s | Median TTFT | Standard / 24 | Thinking / 24 |
 | :-- | --: | --: | --: | --: | --: |
 | Single | 26.14 | 26.99 | 332 ms | 11 | 24 |
 | Pair | 32.91 | 34.12 | 327 ms | 11 | 24 |
 
-Median decode improved **+25.89%** over the measured single-station run. Each run used 20 sequential generations of exactly 320 output tokens. The two accuracy columns use a separate set of 24 strict checks in each mode.
+[Raw measurements](measurements.json) cover 20 sequential 320-token generations per configuration. The two sets of 24 strict checks use separate prompts. The comparison measures the whole configuration. Individual patches have no isolated gain assigned here.
 
-## Near the context limit
+**Near the context limit.** A separate input with 260,842 tokens produced 320 output tokens at 16.72 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
-The configured window was 262,144 tokens. A separate input with 260,842 tokens produced 320 output tokens at 16.72 tok/s. This checks capacity and decode speed. It does not establish accuracy across the whole context.
+## Reproduce
 
-## Engine
+| Input | Source revision | Files |
+| :-- | :-- | --: |
+| model | [unsloth/Qwen3.8-27B-GGUF @ 4af51b35](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/tree/4af51b3542f775b0a8e4b310bfb3f17e01c306c9) | 1 |
+| draft | [z-lab/Qwen3.8-27B-DFlash2-GGUF @ 2d9571f8](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2-GGUF/tree/2d9571f8ce46e151f61c6499c99dee6079e1d610) | 1 |
 
-Use the [pinned source preparation steps](../../README.md#engine-patches) for `gufo`. The two machines must use matching weights and compatible binaries. See the [method](../../README.md#measurement-method) for the controls.
+From the repository root, prepare each engine once per host. Skip the first lines for trees you already prepared. The [weight guide](../../docs/WEIGHTS.md) describes the additional conversion steps.
+
+```sh
+python3 tools/prepare.py gufo muse
+bash tools/build.sh gufo
+```
+
+Use [preset.json](preset.json) for the exact engine switches and role-specific environment. The HTTP alias and port are normalized. Once the service is listening on loopback, run the following command on the first host.
+
+```sh
+python3 bench/stream.py --model qwen38-27b --family qwen --port 8080 --suite speed --out qwen38-27b.jsonl
+```

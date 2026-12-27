@@ -1,0 +1,26 @@
+{
+  "model": {
+    "directory": "q27",
+    "files": [
+      {
+        "repo": "unsloth/Qwen3.8-27B-GGUF",
+        "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+        "path": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
+        "size": 17659407264,
+        "sha256": "2a5f3565f39cf885103da591182c1266da64745737b42b452fd3e675369f1211"
+      }
+    ]
+  },
+  "draft": {
+    "directory": "dflash27",
+    "files": [
+      {
+        "repo": "z-lab/Qwen3.8-27B-DFlash2-GGUF",
+        "revision": "2d9571f8ce46e151f61c6499c99dee6079e1d610",
+        "path": "Qwen3.8-27B-DFlash2-Q4_K_M.gguf",
+        "size": 1143006816,
+        "sha256": "1a25c56858e1ebe93f2718ac1d49d1151f9323325c1bbfd6209370f4db131ebd"
+      }
+    ]
+  }
+}

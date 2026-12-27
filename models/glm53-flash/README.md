@@ -1,20 +1,58 @@
 # GLM-5.3 Flash · AJ-IQ2_XXS
 
-[All measurements](../../README.md) · [Raw timings](measurements.json) · [Source patch](../../engines/laguna/engine.patch)
+[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/laguna/engine.patch) · [Build guide](../../docs/BUILD.md)
 
-## One response at a time
+**34.13 tok/s on two systems**　/　20.34 on one　/　**+67.83%**　/　1,048,576 context
 
-| Hardware | Median tok/s | Pooled tok/s | Median TTFT | Exact / 24 | Thinking / 24 |
+![Decode rates by prompt for GLM-5.3 Flash](../../assets/glm53-flash.svg)
+
+The fastest prompt was **Python · LRU cache** at 46.85 tok/s. The slowest was **EN · short story** at 27.73 tok/s. The largest relative improvement was on **EN · sky colour** (20.26 → 36.17 tok/s).
+
+## What changed
+
+### Split routed experts and overlap the shared branch
+
+This profile uses a separate Laguna build with a two-rank transport library. The routed MoE work is split between the machines. The shared computation overlaps transfer of the per-token expert outputs. The merge retains the original slot order and final FP32 sum.
+
+| Part of the engine | Implementation |
+| :-- | :-- |
+| [Shared branch](../../engines/laguna/engine.patch#L842) | Compute the shared branch while the peer transfers four routed expert outputs. The selected slots are kept in model order. |
+| [Low-bit matvec](../../engines/laguna/engine.patch#L1624) | `GUFO_MS_GL_IQ109=mixed` selects the mixed kernel policy for this quantization. `GUFO_MS_GL_ROUTE21=1` enables the route-specific path. |
+| [Two-rank session](../../engines/laguna/engine.patch#L2404) | The paired session reads the independent bootstrap and control sockets, then opens the transport with the selected RDMA device. |
+| [Small Q4_K batches](../../engines/laguna/engine.patch#L3195) | `GUFO_MS_GL_QK23=geom` selects a geometry-specific HIP implementation through a linker wrapper. |
+
+Use the Q4_K_M DFlash2 draft with the 1,048,576-token profile. The full window is a capacity target. Decode at the boundary is slower than short-prompt decode.
+
+## Measurement details
+
+| Hardware | Median tok/s | Pooled tok/s | Median TTFT | Standard / 24 | Thinking / 24 |
 | :-- | --: | --: | --: | --: | --: |
 | Single | 20.34 | 21.92 | 787 ms | 11 | 21 |
 | Pair | 34.13 | 34.23 | 664 ms | 11 | 21 |
 
-Median decode improved **+67.83%** over the measured single-station run. Each run used 20 sequential generations of exactly 320 output tokens. The two accuracy columns use a separate set of 24 strict checks in each mode.
+[Raw measurements](measurements.json) cover 20 sequential 320-token generations per configuration. The two sets of 24 strict checks use separate prompts. The comparison measures the whole configuration. Individual patches have no isolated gain assigned here.
 
-## Near the context limit
+**Near the context limit.** A separate input with 1,045,294 tokens produced 320 output tokens at 15.84 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
-The configured window was 1,048,576 tokens. A separate input with 1,045,294 tokens produced 320 output tokens at 15.84 tok/s. This checks capacity and decode speed. It does not establish accuracy across the whole context.
+**Draft comparison.** On four overlapping prompts, the first Q4 draft pass had a 38.90 tok/s median and Q8 gave 36.35. Python improved to 48.61 with Q8 but both English prompts slowed down. The main table therefore keeps the Q4 draft.
 
-## Engine
+## Reproduce
 
-Use the [pinned source preparation steps](../../README.md#engine-patches) for `laguna` and its Gufo dependency. The two machines must use matching weights and compatible binaries. See the [method](../../README.md#measurement-method) for the controls.
+| Input | Source revision | Files |
+| :-- | :-- | --: |
+| model | [aj9o9/GLM-5.3-Flash-GGUF @ 07c62fcd](https://huggingface.co/aj9o9/GLM-5.3-Flash-GGUF/tree/07c62fcdeaf1c05d22bd123c3da8058a1b1e63e2) | 2 |
+| draft | [Anbeeld/GLM-5.3-Flash-DFlash2-GGUF @ f3569acb](https://huggingface.co/Anbeeld/GLM-5.3-Flash-DFlash2-GGUF/tree/f3569acb7f9cee95e66d24442d75536eb00ab842) | 1 |
+
+From the repository root, prepare each engine once per host. Skip the first lines for trees you already prepared. The [weight guide](../../docs/WEIGHTS.md) describes the additional conversion steps.
+
+```sh
+python3 tools/prepare.py gufo muse laguna
+bash tools/build.sh gufo
+bash tools/build.sh laguna
+```
+
+Use [preset.json](preset.json) for the exact engine switches and role-specific environment. The HTTP alias and port are normalized. Once the service is listening on loopback, run the following command on the first host.
+
+```sh
+python3 bench/stream.py --model glm53-flash --family glm --port 8080 --suite speed --out glm53-flash.jsonl
+```

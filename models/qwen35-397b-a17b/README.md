@@ -1,19 +1,55 @@
 # Qwen3.5-397B-A17B · UD-IQ4_XS
 
-[All measurements](../../README.md) · [Raw timings](measurements.json) · [Source patch](../../engines/llama-qwen/engine.patch)
+[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/llama-qwen/engine.patch) · [Build guide](../../docs/BUILD.md)
 
-## One response at a time
+**24.82 tok/s on two systems**　/　No matched single-station measurement　/　262,144 context
 
-| Hardware | Median tok/s | Pooled tok/s | Median TTFT | Exact / 24 | Thinking / 24 |
+![Decode rates by prompt for Qwen3.5-397B-A17B](../../assets/qwen35-397b-a17b.svg)
+
+The fastest prompt was **Rust · CSV parser** at 32.61 tok/s. The slowest was **RU · weather** at 17.60 tok/s.
+
+## What changed
+
+### Local expert reads and a cached Vulkan reduction path
+
+This 397B model uses a separate llama.cpp build. Both machines store the indexed GGUF shards. The coordinator splits tensor work equally over two RPC devices. A local Vulkan draft checks up to three proposed tokens per step.
+
+| Part of the engine | Implementation |
+| :-- | :-- |
+| [Expert loading](../../engines/llama-qwen/engine.patch#L421) | `GGML_MS_LOCAL71=qw397` identifies the pinned tensor layout. The remote process reads matching expert slices from its own disk. The identity checks guard against mixing shards. |
+| [Repeated graph execution](../../engines/llama-qwen/engine.patch#L735) | `GGML_MS_TAG67=1` associates submissions with graph IDs. The Vulkan side can reuse eligible work when `GGML_MS_REPLAY67=1`. |
+| [Host memory](../../engines/llama-qwen/engine.patch#L1600) | `GGML_MS_CACHED129=on` prefers a cached coherent mapping for eligible partial sums. The fallback stays available. |
+| [Synchronization](../../engines/llama-qwen/engine.patch#L1707) | `GGML_MS_TP65=short` changes the short wait before reductions while preserving the GPU fence and memory barriers. |
+| [Weight staging](../../engines/llama-qwen/engine.patch#L2527) | The direct I/O loader uses staged reads. This is a startup change and is separate from the steady-state decode measurement. |
+
+The target and the standalone DFlash draft are distinct files. The helper adds the exact target output and embedding tensors missing from the downloaded draft. Use the matching two RPC processes and one HTTP coordinator.
+
+## Measurement details
+
+| Hardware | Median tok/s | Pooled tok/s | Median TTFT | Standard / 24 | Thinking / 24 |
 | :-- | --: | --: | --: | --: | --: |
 | Pair | 24.82 | 24.33 | 833 ms | 17 | 24 |
 
-Only the pair has a measured run for this checkpoint. No single-station ratio is available. Each run used 20 sequential generations of exactly 320 output tokens. The two accuracy columns use a separate set of 24 strict checks in each mode.
+[Raw measurements](measurements.json) cover 20 sequential 320-token generations per configuration. The two sets of 24 strict checks use separate prompts. The comparison measures the whole configuration. Individual patches have no isolated gain assigned here.
 
-## Near the context limit
+**Near the context limit.** A separate input with 260,842 tokens produced 320 output tokens at 11.94 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
-The configured window was 262,144 tokens. A separate input with 260,842 tokens produced 320 output tokens at 11.94 tok/s. This checks capacity and decode speed. It does not establish accuracy across the whole context.
+## Reproduce
 
-## Engine
+| Input | Source revision | Files |
+| :-- | :-- | --: |
+| model | [unsloth/Qwen3.5-397B-A17B-GGUF @ da33c16f](https://huggingface.co/unsloth/Qwen3.5-397B-A17B-GGUF/tree/da33c16fa4440f831149fcf53b98a22bc07785e5) | 5 |
+| draft | [Anbeeld/Qwen3.5-397B-A17B-DFlash-GGUF @ 6ce950f6](https://huggingface.co/Anbeeld/Qwen3.5-397B-A17B-DFlash-GGUF/tree/6ce950f6bcf8a73af590d2e65925c7e2c69844a8) | 1 |
 
-Use the [pinned source preparation steps](../../README.md#engine-patches) for `llama-qwen`. The two machines must use matching weights and compatible binaries. See the [method](../../README.md#measurement-method) for the controls.
+From the repository root, prepare each engine once per host. Skip the first lines for trees you already prepared. The [weight guide](../../docs/WEIGHTS.md) describes the additional conversion steps.
+
+```sh
+python3 tools/prepare.py llama-qwen
+bash tools/build.sh llama-qwen
+```
+
+Use [preset.json](preset.json) for the exact engine switches and role-specific environment. The HTTP alias and port are normalized. Once the service is listening on loopback, run the following command on the first host.
+
+```sh
+python3 bench/stream.py --model qwen35-397b-a17b --family qwen --port 8080 --suite speed --out qwen35-397b-a17b.jsonl
+```

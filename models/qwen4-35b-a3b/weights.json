@@ -1,0 +1,45 @@
+{
+  "model": {
+    "directory": "qwen4",
+    "files": [
+      {
+        "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+        "path": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 24719106144,
+        "sha256": "c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8"
+      },
+      {
+        "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+        "path": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ]
+  },
+  "draft": {
+    "directory": "dflash4",
+    "files": [
+      {
+        "repo": "gufo-org/Qwen4-35B-A3B-DFlash2-GGUF",
+        "revision": "66d7eb473e4a26ce6331e7cf78a2551b439e341a",
+        "path": "Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf",
+        "size": 240356608,
+        "sha256": "a03cca1d7211e663fd032689fe8c128c7d7e8cb47f19632747875fa75cee0cac"
+      }
+    ]
+  },
+  "tool_draft": {
+    "directory": "db4",
+    "files": [
+      {
+        "repo": "nxtlvltech/DBlaze-FT-Qwen4-35B-A3B",
+        "revision": "4f54d2e66098c7875f8a507e6e45e29dc35318e8",
+        "path": "DBlaze-FT-Qwen4-35B-A3B-q4_k_m.gguf",
+        "size": 240358144,
+        "sha256": "0089733ebf50360f4fa25348019d5408300bfe17fa53ab07659d7f93c9575792"
+      }
+    ]
+  }
+}

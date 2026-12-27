@@ -1,12 +1,27 @@
+![Strix Halo TP. Two MS-S1 MAX systems connected for a single token stream.](assets/strix-halo.svg)
+
+<div align="center">
+
+**[Results](#decode-speed)　·　[Model recipes](#what-changed-per-model)　·　[Build](#build-and-test)　·　[Benchmarks](#measurement-method)　·　[Русский](README.ru.md)**
+
+</div>
+
 # Strix Halo TP
 
-**Two Ryzen AI Max+ 395 systems decoding one response.** Per-model timings, source patches and tests for local inference on Radeon 8060S.
+How much faster is a second Strix Halo when both machines generate the **same response**? We measured two 128 GB MS-S1 MAX systems over direct USB4 links. Each card below links the model, quantization, engine changes, process arguments and timings.
 
-[Decode speed](#decode-speed) · [Long context and quality](#long-context-and-quality) · [Engine patches](#engine-patches) · [Method](#measurement-method) · [Licenses](#licenses)
+| Fastest fixed-length run | Largest measured gain | Largest model in this table |
+| :-- | :-- | :-- |
+| **121.67 tok/s** on [Qwen4 35B](models/qwen4-35b-a3b/) | **+67.83%** on [GLM-5.3 Flash](models/glm53-flash/) | **24.82 tok/s** on [Qwen3.5 397B](models/qwen35-397b-a17b/) |
 
 ## Decode speed
 
-Median output tokens per second on 320-token responses, with one active sequence. The pair splits the model across two 128 GB MS-S1 MAX systems. All rates below come from individual streams.
+![Median single-stream speed on one and two machines, with each model’s measured gain.](assets/throughput.svg)
+
+**Four of six** profiles with matched single-station measurements gained at least 25%. The two Qwen4 variants each lost two standard exact-match checks on the pair. The 397B and Flash Next Q4 rows have no matched single-system result.
+
+<details>
+<summary><strong>Numbers and time to first token</strong></summary>
 
 | Model | Quant | Window | One | Two | Gain | Pair TTFT |
 | :-- | :-- | --: | --: | --: | --: | --: |
@@ -19,7 +34,35 @@ Median output tokens per second on 320-token responses, with one active sequence
 | [Qwen3.8-27B](models/qwen38-27b/) | UD-Q4_K_XL | 256K | 26.14 | **32.91** | +25.89% | 327 ms |
 | [Qwen3.5-397B-A17B](models/qwen35-397b-a17b/) | UD-IQ4_XS | 256K | — | **24.82** | — | 833 ms |
 
-**4 of 6** matched profiles gained at least 25%. GLM-5.3 Flash gained the most. A dash means no matched single-system result. The Qwen4 variants ran faster but each lost two checks in standard mode.
+</details>
+
+## What changed per model
+
+The first link opens a model recipe. The middle column jumps to the implementation. Gains are end-to-end comparisons of the listed profiles. Several changes run together, so a percentage in the chart cannot be credited to one kernel.
+
+| Model | Source | Changes in the measured path |
+| :-- | :-- | :-- |
+| [Qwen4-35B-A3B](models/qwen4-35b-a3b/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L3306) | DFlash2 head split, narrow matmuls, DBlaze tool draft |
+| [Qwen4-35B-A3B Uncensored](models/qwen4-35b-a3b-uncensored/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L3306) | Paired DFlash2 verification, no tool-specific draft |
+| [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L5893) | Native Q2_0 routed experts and repacked auxiliary tensors |
+| [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L5697) | Overlapped decode and two-rank vocabulary screening |
+| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/#what-changed) | [Gufo + Muse · HIP](engines/muse/engine.patch#L231) | Packed KV tiles, paired output head and prompt handling |
+| [GLM-5.3 Flash](models/glm53-flash/#what-changed) | [Laguna · HIP](engines/laguna/engine.patch#L842) | Split expert routing, shared-branch overlap, custom Q4_K kernels |
+| [Qwen3.8-27B](models/qwen38-27b/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L635) | WMMA attention, transposed values and packed output projection |
+| [Qwen3.5-397B-A17B](models/qwen35-397b-a17b/#what-changed) | [llama.cpp · Vulkan](engines/llama-qwen/engine.patch#L421) | Local expert reads, cached reductions, graph reuse and DFlash |
+
+**In the lab**　[MiniMax M3.1 Flash](models/minimax-m31-flash/) shows why a faster stream can still deliver no answer. [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) has a pinned weight manifest. Neither has a matched 320-token series in the chart.
+
+## How the two systems cooperate
+
+| | Gufo + ROCm | llama.cpp + Vulkan |
+| :-- | :-- | :-- |
+| **First machine** | Rank 0 owns the HTTP session and coordinates the draft | HTTP coordinator, local drafter and one Vulkan RPC device |
+| **Second machine** | Rank 1 computes the peer shard | Second Vulkan RPC device with a local copy of the indexed experts |
+| **Between them** | RDMA for tensor exchange, separate bootstrap and control | Authenticated setup and a dedicated transport for reductions |
+| **What changes** | Division of projections, attention work or routed experts depends on the model | Identical tensor split, model-specific weight loading and graph execution |
+
+The [USB4 driver patch](engines/donnerkeule/engine.patch#L38) uses the negotiated route to distinguish two direct cables sharing a controller UUID. The measured profiles select a device per operation. Two attached cables do not imply double bandwidth for every kernel.
 
 ## Long context and quality
 
@@ -50,13 +93,33 @@ python3 tools/prepare.py donnerkeule
 | Component | Purpose |
 | :-- | :-- |
 | [Gufo](engines/gufo/) | HIP kernels, tensor sharding, draft verification, distributed reductions |
-| [Muse](engines/muse/) | Glimmer extension, packed vision-free text path, paired vocabulary projection |
+| [Muse](engines/muse/) | Glimmer extension, packed text attention, paired vocabulary projection |
 | [Laguna](engines/laguna/) | GLM-5.3 Flash sharding, custom link and batched quantized matrix operations |
 | [llama.cpp for Qwen](engines/llama-qwen/) | Vulkan, RPC communication, local expert loading and DFlash |
 | [llama.cpp for MiniMax](engines/llama-minimax/) | Experimental tensor split, key cache, query tiling and DSpark support |
 | [Donnerkeule](engines/donnerkeule/) | Two direct USB4 links sharing a controller, with symmetric routes |
 
 The two llama.cpp patches target separate checkouts. The kernel patch is hardware-specific. Use isolated, trusted hosts and keep the HTTP and RPC endpoints private.
+
+## Build and test
+
+Start with the [build guide](docs/BUILD.md) and [weight manifests](docs/WEIGHTS.md). Use Linux on each node. To build the Qwen Vulkan branch after preparing it above, or to check the published numbers without GPUs, use the commands below.
+
+```sh
+# Build the selected engine
+bash tools/build.sh llama-qwen
+
+# Recompute the table locally with Python 3.11+
+python3 bench/report.py --check
+python3 bench/test_stream.py
+python3 bench/spotcheck.py
+```
+
+With a compatible server on loopback, send a sequential speed run. The client also supports `--suite smoke` and `--suite quality`. The output file must be new.
+
+```sh
+python3 bench/stream.py --model qwen4-35b-a3b --family qwen --port 8080 --out run.jsonl
+```
 
 ## Measurement method
 

@@ -1,24 +1,57 @@
 # Qwen4-35B-A3B Uncensored · UD-Q4_K_XL
 
-[All measurements](../../README.md) · [Raw timings](measurements.json) · [Source patch](../../engines/gufo/engine.patch)
+[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build guide](../../docs/BUILD.md)
 
-## One response at a time
+**120.29 tok/s on two systems**　/　104.66 on one　/　**+14.94%**　/　1,048,576 context
 
-| Hardware | Median tok/s | Pooled tok/s | Median TTFT | Exact / 24 | Thinking / 24 |
+![Decode rates by prompt for Qwen4-35B-A3B Uncensored](../../assets/qwen4-35b-a3b-uncensored.svg)
+
+The fastest prompt was **Rust · CSV parser** at 211.57 tok/s. The slowest was **RU · railways** at 88.86 tok/s. The largest relative improvement was on **EN · short story** (82.91 → 108.80 tok/s).
+
+## What changed
+
+### Parallel verification with the standard DFlash2 drafter
+
+The alternative checkpoint uses the same paired shortlist and verification cost policy as the standard 35B. It uses just the general DFlash2 draft. Its first shard and its score distribution differ from the standard checkpoint.
+
+| Part of the engine | Implementation |
+| :-- | :-- |
+| [Output head](../../engines/gufo/engine.patch#L3306) | `GUFO_MS_TP_DRAFT_HEAD=replicate` enables paired draft projection on eligible greedy requests. |
+| [Prefix selection](../../engines/gufo/engine.patch#L3366) | `GUFO_MS_TP_TABLE=0r` trades the cost of checking another position against the observed acceptance rate. |
+| [Candidate screening](../../engines/gufo/engine.patch#L6375) | `GUFO_MS_TP_SCREEN34=1` enables the two-rank screening path with explicit checks on rank count and slot callbacks. |
+| [Kernel selection](../../engines/gufo/engine.patch#L10566) | The narrow multiply lookup is shared with the standard 35B. The DBlaze attachment is absent from both ranks. |
+
+Use the Uncensored source listed here even though its filenames look exactly like the standard version. Use the same verified general draft on both ranks.
+
+## Measurement details
+
+| Hardware | Median tok/s | Pooled tok/s | Median TTFT | Standard / 24 | Thinking / 24 |
 | :-- | --: | --: | --: | --: | --: |
 | Single | 104.66 | 108.12 | 50 ms | 10 | 21 |
 | Pair | 120.29 | 127.38 | 65 ms | 8 | 22 |
 
-Median decode improved **+14.94%** over the measured single-station run. Each run used 20 sequential generations of exactly 320 output tokens. The two accuracy columns use a separate set of 24 strict checks in each mode.
+[Raw measurements](measurements.json) cover 20 sequential 320-token generations per configuration. The two sets of 24 strict checks use separate prompts. The comparison measures the whole configuration. Individual patches have no isolated gain assigned here.
 
-## Longer outputs
+**Variable-length tasks.** Ten additional prompts produced 384–1162 tokens across the two runs. Their median changed from 171.03 to 216.97 tok/s. These timings are excluded from the fixed-length table. The pair lost 2 standard exact-match checks.
 
-On ten separate tasks with variable output lengths, the median changed from 171.03 to 216.97 tok/s. Output lengths spanned 384–1162 tokens across both runs. These results are excluded from the fixed-length table. The pair lost 2 standard exact-match checks. Compare the quality columns when selecting a profile.
+**Near the context limit.** A separate input with 1,045,294 tokens produced 320 output tokens at 84.55 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
-## Near the context limit
+## Reproduce
 
-The configured window was 1,048,576 tokens. A separate input with 1,045,294 tokens produced 320 output tokens at 84.55 tok/s. This checks capacity and decode speed. It does not establish accuracy across the whole context.
+| Input | Source revision | Files |
+| :-- | :-- | --: |
+| model | [seanswlan-io/Qwen4-35B-A3B-Uncensored-UD-GGUF @ be205162](https://huggingface.co/seanswlan-io/Qwen4-35B-A3B-Uncensored-UD-GGUF/tree/be20516267b3f75be25ea34c3250a00ac06273eb) | 2 |
+| draft | [gufo-org/Qwen4-35B-A3B-DFlash2-GGUF @ 66d7eb47](https://huggingface.co/gufo-org/Qwen4-35B-A3B-DFlash2-GGUF/tree/66d7eb473e4a26ce6331e7cf78a2551b439e341a) | 1 |
 
-## Engine
+From the repository root, prepare each engine once per host. Skip the first lines for trees you already prepared. The [weight guide](../../docs/WEIGHTS.md) describes the additional conversion steps.
 
-Use the [pinned source preparation steps](../../README.md#engine-patches) for `gufo`. The two machines must use matching weights and compatible binaries. See the [method](../../README.md#measurement-method) for the controls.
+```sh
+python3 tools/prepare.py gufo muse
+bash tools/build.sh gufo
+```
+
+Use [preset.json](preset.json) for the exact engine switches and role-specific environment. The HTTP alias and port are normalized. Once the service is listening on loopback, run the following command on the first host.
+
+```sh
+python3 bench/stream.py --model qwen4-35b-a3b-uncensored --family qwen --port 8080 --suite speed --out qwen4-35b-a3b-uncensored.jsonl
+```
