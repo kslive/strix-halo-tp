@@ -70,7 +70,11 @@ void update_profiles(Files& files,const List& reference,const List& entries,cons
         auto t=std::find_if(trials_data.begin(),trials_data.end(),[&](const Trial& p){
             return p.name==item.name;
         });
-        if(t==trials_data.end())continue;
+        if(t==trials_data.end()){
+            require(item.profile.empty(),"missing tests for a serving profile");
+            continue;
+        }
+        require(item.profile.empty()||item.profile==t->profile,"deployment differs from the selected comparison");
         const auto id=Text(item.id);
         auto& doc=files.page("models/"+id+"/README.md");
         const auto key=item.profile.empty()?t->profile:item.profile;
@@ -108,6 +112,7 @@ void update_profiles(Files& files,const List& reference,const List& entries,cons
          <<model_trials(report,id,t->profile)<<"\n"
          <<(item.profile.empty()?"Test":"Serving")<<" profile · `--read-ahead "<<key<<"` · ";
         if(patch=="stock")s<<"Original executable";
+        else if(patch=="laguna-q6")s<<"[Dense Q6_K change](../../experiments/glm-q6/)";
         else s<<"[Engine change]("<<study<<patch<<"/)";
         s<<" · [Settings]("<<study<<"profiles.json) · [Build and launch]("<<study
          <<"METHOD.md) · [Results and controls]("<<study<<")\n";
@@ -132,6 +137,32 @@ Text highlights(bool ru,const Entry& ds,const Focus& f){
         " of 8 code replies and "+prose_hits+" of 12 prose replies.";
 }
 }
+Text model_index(const List& list,const Trials& measurements,bool ru){
+    std::ostringstream s;
+    s<<tr(ru,"| Model · window | API, tok/s | Serving settings | Controlled test |",
+              "| Модель · окно | API, ток/с | Рабочие настройки | Сравнение на стенде |")
+     <<"\n| :-- | --: | :-- | :-- |\n";
+    for(const auto& model:list){
+        const auto dir="models/"+Text(model.id)+"/";
+        s<<"| ["<<model.name<<"]("<<dir<<") · "<<model.window()<<" | **"<<fmt(model.pair.central(),ru)<<"** | ";
+        if(model.id==deep){
+            s<<"[DSpark]("<<dir<<"#run-it) | ["<<tr(ru,"Transfers","Обмен между GPU")
+             <<"](experiments/deepseek-overlap/"<<(ru?"README.ru.md":"")<<") |\n";
+            continue;
+        }
+        const auto link=dir+"#matched-engine-tests";
+        if(!model.profile.empty())s<<"[`"<<model.profile<<"`]("<<link<<")";
+        else if(model.id==glm)s<<"[Q6_K · 1](experiments/glm-q6/#reproduce)";
+        else s<<"["<<tr(ru,"Preset","Базовый профиль")<<"]("<<dir<<"preset.json)";
+        auto hit=std::find_if(measurements.begin(),measurements.end(),[&](const Trial& p){
+            return p.name==model.name;
+        });
+        if(hit==measurements.end())s<<" | —";
+        else s<<" | [`"<<hit->profile<<"` · "<<(hit->d>0?"+":"")<<fmt(hit->d,ru)<<"%]("<<link<<")";
+        s<<" |\n";
+    }
+    return s.str();
+}
 void publish(bool edit){
     auto lock=json(root()/"engines/lock.json");
     require(lock.is_object()&&!lock.empty(),"missing engine pins");
@@ -147,7 +178,7 @@ void publish(bool edit){
     require(report==json(root()/"experiments/read-ahead/summary.json"),"stale read-ahead summary");
     const Json short_profiles={{"qwen38-27b","wide8"},{"qwen4-35b-a3b","line8"},
                                {"qwen4-35b-a3b-uncensored","size3"},
-                               {"qwen38-flash-next-q2","cover6"},{"qwen38-flash-next-q4","width-fixed"}};
+                               {"qwen38-flash-next-q2","line6"},{"qwen38-flash-next-q4","width-fixed"}};
     const auto selected=trials(reference,report,short_profiles,"short","repeat");
     const Json long_profiles={{"qwen4-35b-a3b","line8"},{"qwen4-35b-a3b-uncensored","size3"}};
     const Json hold_profiles=long_profiles;
@@ -181,13 +212,60 @@ void publish(bool edit){
     sweep("gufo",{"qwen38-flash-next-q2"},"compiled6",
           {"step4","step2","groups20","ffn1-next6","ffn3-next8","step4-g20-ffn1"});
     sweep("gufo",{"qwen38-flash-next-q4"},"compiled6",{"step4","step4-half"},"sweep","q4-runs");
-    sweep("payload",{"qwen38-flash-next-q2"},"cover6",
+    sweep("payload",{"qwen38-flash-next-q2","qwen38-flash-next-q4"},"cover6",
           {"built6","line6","line8","size1","size2","size3","size4"});
-    sweep("payload",{"qwen38-flash-next-q2"},"line8",
+    sweep("payload",{"qwen38-flash-next-q2","qwen38-flash-next-q4"},"line8",
           {"size1","size2","size3","size4"},"sweep","adaptive");
+    sweep("payload",{"qwen38-flash-next-q2","qwen38-flash-next-q4"},"built6",{"line6"},"repeat","stride");
+    {
+        auto& payload=files.page("experiments/read-ahead/payload/README.md");
+        Trials shortlist,limits;
+        for(Text variant:{"q2","q4"}){
+            const auto model="qwen38-flash-next-"+variant;
+            const Text label=variant=="q2"?"Q2":"Q4";
+            auto row=[&](View control,View candidate){
+                auto data=trials(reference,report,Json{{model,candidate}},"short","repeat",control);
+                return data.at(0);
+            };
+            for(View candidate:{"built6","line6","line8","size2","size3"}){
+                if(variant=="q2"&&candidate=="size2")continue;
+                shortlist.push_back(row("cover6",candidate));
+            }
+            for(View control:{"line6","line8"}){
+                for(View candidate:{"size2","size3"}){
+                    if(variant=="q2"&&candidate=="size2")continue;
+                    auto cell=row(control,candidate);
+                    cell.name=label+" · `"+Text(control)+"`";
+                    limits.push_back(cell);
+                }
+            }
+        }
+        auto matrix=trial_table(limits,false);
+        replace(matrix,"| Model | Profile |","| Model · control | Candidate |");
+        payload=region(payload,"shortlist",trial_table(shortlist,false));
+        payload=region(payload,"limits",matrix);
+    }
     auto& price_page=files.page("experiments/read-ahead/price/README.md");
     price_page=region(price_page,"draft-counts",
         draft_counts(reference,json(root()/"experiments/read-ahead/price/drafts.json"),runs.at("runs")));
+    auto combined=[&](View before,View after,View stage="repeat"){
+        auto pair=trials(reference,report,Json{{"qwen38-flash-next-q4",after}},"short",stage,before).at(0);
+        pair.name="`"+Text(before)+"`";
+        return pair;
+    };
+    Trials cross={
+        combined("width-default","width-fixed","verify"),
+        combined("width-default","width-size3"),
+        combined("width-default","width-both"),
+        combined("width-fixed","width-both"),
+        combined("width-size3","width-both")
+    };
+    require(cross[0].a==cross[1].a && cross[0].a==cross[2].a &&
+            cross[0].b==cross[3].a && cross[1].b==cross[4].a &&
+            cross[2].b==cross[3].b && cross[2].b==cross[4].b,"inconsistent Q4 controls");
+    auto effects=trial_table(cross,false);
+    replace(effects,"| Model | Profile |","| Control | Candidate |");
+    price_page=region(price_page,"factorial",effects);
     auto [times,checks]=detailed(list);
     auto& results=files.page("RESULTS.md");
     results=region(region(results,"results",times),"quality",checks);
@@ -245,6 +323,8 @@ void publish(bool edit){
             replace(lead,"models/deepseek-v41-flash/deployed.json","deployed.json");
             profile=region(profile,"api-snapshot",lead);
         }
+        auto& index=files.page(ru?"MODELS.ru.md":"MODELS.md");
+        index=region(index,"model-index",model_index(list,selected,ru));
         auto& lab=files.page(ru?"LAB.ru.md":"LAB.md");
         const auto speed=fmt(ds.pair.central(),ru);
         const auto api=ru?"[Текущий API](models/deepseek-v41-flash/) · **"+speed+" ток/с** по медиане 20 ответов. [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) · [Выборка и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md).":

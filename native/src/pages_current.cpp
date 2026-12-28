@@ -31,7 +31,6 @@ List current(List list, const Json& evidence) {
         require(one_of(suite,{"speed","smoke","quality"}) && seen[id].insert(suite).second,
                 "duplicate or unexpected API run");
         it->profile=key;
-        it->link="experiments/read-ahead/";
         const auto& summary=summaries.at(i);
         const auto& answers=live.at("rows");
         if (suite=="speed") {

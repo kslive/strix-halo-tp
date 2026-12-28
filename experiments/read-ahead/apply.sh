@@ -4,13 +4,22 @@
 set -euo pipefail
 export LC_ALL=C
 unset CDPATH
-usage() { echo 'usage: bash apply.sh PREPARED_TREE dense|sliced|gufo|payload|price|laguna [--check]' >&2; exit 2; }
+usage() { echo 'usage: bash apply.sh PREPARED_TREE dense|sliced|gufo|payload|price|laguna-q6|laguna [--check]' >&2; exit 2; }
 [[ $# = 2 || ( $# = 3 && $3 = --check ) ]] || usage
 [[ -d $1 ]] || usage
 base=$(cd -- "$(dirname -- "$0")" && pwd -P)
 root=$(cd -- "$1" && pwd -P)
 [[ $(git -C "$root" rev-parse --show-toplevel) = "$root" ]] || usage
+# Both GLM builds use the deployed Q6_K implementation and a relocatable link.
+emit_q6() {
+    cat "$base/../glm-q6/rows.patch" "$base/../glm-q6/portable.patch"
+}
 case "$2" in
+    laguna-q6)
+        emit_q6 | git -C "$root" apply --whitespace=error --check -
+        if [[ $# = 2 ]]; then emit_q6 | git -C "$root" apply --whitespace=error -; fi
+        exit 0
+        ;;
     dense) patch=prime27.patch; header=strix27.hpp; dest=src/runtime/distributed ;;
     sliced) patch=sliced.patch; header=strix_sliced.hpp; dest=src/families/qwen/kernels ;;
     gufo) patch=hint.patch; header=strix_hint.hpp; dest=src/runtime/distributed ;;
@@ -34,7 +43,9 @@ test -f "$d/$header" && test -s "$d/$patch" && test -d "$root/$dest" || exit 3
 for h in "${headers[@]}"; do
     [[ -s "$d/$h" && ! -e "$root/$dest/$h" && ! -L "$root/$dest/$h" ]] || exit 3
 done
+variant=$2
 emit_patch() {
+    if [[ $variant = laguna ]]; then emit_q6; fi
     cat "$d/$patch"
     for h in "${headers[@]}"; do
         target="$dest/$h"

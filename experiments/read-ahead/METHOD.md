@@ -31,7 +31,8 @@ The [patch helper](apply.sh) checks a prepared Git worktree. It checks the diff 
 | `gufo` | [Read stride and group count](gufo/) · [Patch](gufo/hint.patch) · [Reader policy](gufo/strix_hint.hpp) | Fresh Gufo RX4 |
 | `payload` | [Vary the cap by exchange size](payload/) · [Patch](payload/payload.patch) · [Byte limits](payload/strix_payload.hpp) | Apply after `gufo` |
 | `price` | [DFlash width from measured cycle times](price/) · [Selector](price/strix_dflash.hpp) | Apply after `gufo` and `payload` |
-| `laguna` | [Projection and router read limits](laguna/kda.patch) · [Bounds](laguna/strix_kda.hpp) | Fresh Laguna |
+| `laguna-q6` | [Dense Q6_K layers](../glm-q6/rows.patch) · [Portable linking](../glm-q6/portable.patch) | Fresh Laguna for the `base` control |
+| `laguna` | The same Q6_K and linker changes plus [projection and router limits](laguna/kda.patch) · [Bounds](laguna/strix_kda.hpp) | Fresh Laguna for the read tests |
 
 The example builds the Gufo variant. Replace `gufo` in both calls to `apply.sh` with `dense` or `sliced` for the two independent 27B tests. Start each from a fresh tree. For a `payload` experiment, apply `gufo` and then `payload`. Add `price` as a third patch for the DFlash experiment. Compile after the last step. Keep a separate build directory per variant.
 
@@ -45,7 +46,7 @@ bash "$testdir/apply.sh" "$SRC_DIR/gufo-rx4" gufo
 bash tools/build.sh gufo-rx4
 ```
 
-For GLM, the transport library comes from the regular Gufo build.
+For GLM, the transport library comes from the regular Gufo build. Both sides of the comparison run the [dense Q6_K kernels](../glm-q6/) in mode 1. The `--read-ahead` profiles set `STRIX_GLM_Q6_ROWS=1` on both ranks. For the `base` control, use a separate directory and replace the final `laguna` argument of `apply.sh` with `laguna-q6`. Apply each variant to its own fresh tree.
 
 ```bash
 export SRC_DIR="$PWD/work/read-laguna" BUILD_DIR="$PWD/build/read-laguna"
@@ -102,3 +103,28 @@ native/build/ahead --json
 ```
 
 The reporter checks task order, limits, timestamps, profile references and paired prompt lengths before computing metrics. It compares retained digests and grades. It cannot reconstruct missing responses or independently regrade discarded text.
+
+### Updating the model table
+
+The [main chart](../../README.md#models) and the table below it use the same API measurements. The [tuning chart](README.md) uses pooled timings from paired experiments. A faster isolated run changes only the study.
+
+For each model moving to a new serving profile, record an `api` comparison for each of `speed`, `smoke` and `quality`. Pair a pilot and an API capture of the same suite, order and profile. Speed requires matching output digests, token counts and stop reasons. Checks must agree task by task. The [page generator](../../native/src/pages_current.cpp) keeps the measured single-host rate, computes the new paired median and gain, and ranks the rows again. DeepSeek uses its own [deployment series](../../models/deepseek-v41-flash/deployed.json).
+
+After adding measurements, rebuild the [native tools](../../native/README.md) and run these commands from the repository root.
+
+```bash
+(
+  set -eu
+  folder=experiments/read-ahead
+  tmp=$(mktemp "$folder/summary.XXXXXXXX")
+  trap 'rm -f -- "$tmp"' EXIT
+  native/build/ahead --json > "$tmp"
+  mv "$tmp" "$folder/summary.json"
+  native/build/ahead --check
+  native/build/pages --write
+  native/build/pages --check
+  ctest --test-dir native/build --output-on-failure
+)
+```
+
+Review both READMEs and the desktop and phone SVGs together. Image names include a content hash. Include the new files and remove an older image only after checking that no page links to it.

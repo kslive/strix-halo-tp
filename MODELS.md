@@ -4,12 +4,29 @@
 
 [Build](docs/BUILD.md) · [Weights](docs/WEIGHTS.md) · [Launch](docs/RUN.md) · [Native client](native/) · [Engine revisions](engines/lock.json)
 
-Open a model name for the exact quantization, weight manifest and settings. The source links go to the corresponding changes.
+## Builds and results
+
+The API column shows the serving median. The last column compares two profiles on the same pair by total decode time. Open a result to see its settings and build commands.
+
+<!-- model-index -->
+| Model · window | API, tok/s | Serving settings | Controlled test |
+| :-- | --: | :-- | :-- |
+| [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | **121.67** | [Preset](models/qwen4-35b-a3b/preset.json) | [`line8` · +3.26%](models/qwen4-35b-a3b/#matched-engine-tests) |
+| [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | **120.29** | [Preset](models/qwen4-35b-a3b-uncensored/preset.json) | [`size3` · +7.62%](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) |
+| [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | **90.06** | [Preset](models/qwen38-flash-next-q2/preset.json) | [`line6` · +1.73%](models/qwen38-flash-next-q2/#matched-engine-tests) |
+| [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | **74.62** | [Preset](models/qwen38-flash-next-q4/preset.json) | [`width-fixed` · +2.87%](models/qwen38-flash-next-q4/#matched-engine-tests) |
+| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | **42.95** | [DSpark](models/deepseek-v41-flash/#run-it) | [Transfers](experiments/deepseek-overlap/) |
+| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | **39.32** | [Preset](models/muse-glimmer-15-30b/preset.json) | — |
+| [GLM-5.3 Flash](models/glm53-flash/) · 1M | **35.02** | [Q6_K · 1](experiments/glm-q6/#reproduce) | — |
+| [Qwen3.8 27B](models/qwen38-27b/) · 256K | **32.91** | [Preset](models/qwen38-27b/preset.json) | [`wide8` · +1.12%](models/qwen38-27b/#matched-engine-tests) |
+<!-- /model-index -->
+
+## Base engine changes
 
 | Model | Source | Changes in the measured path |
 | :-- | :-- | :-- |
 | [Qwen4-35B-A3B](models/qwen4-35b-a3b/#what-changed) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L3306) | DFlash2 head split, narrow matmuls, DBlaze tool draft |
-| [Qwen4-35B-A3B Uncensored](models/qwen4-35b-a3b-uncensored/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L3306) | Paired DFlash2 verification, no tool-specific draft |
+| [Qwen4-35B-A3B Uncensored](models/qwen4-35b-a3b-uncensored/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L3306) | Paired DFlash2 verification in the base preset |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/#what-changed) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5893) | Native Q2_0 routed experts and repacked auxiliary tensors |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/#what-changed) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5697) | Overlapped decode and two-rank vocabulary screening |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/#what-changed) | [Gufo + Muse · HIP](engines/muse/engine.patch#L231) | Packed KV tiles, paired output head and prompt handling |

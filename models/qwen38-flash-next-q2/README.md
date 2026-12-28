@@ -13,15 +13,15 @@ The original preset remains active. The test below runs in isolation.
 
 ### Matched engine tests
 
-We compared `cover6` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
+We compared `line6` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
 
 | Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |
 | :-- | --: | --: | --: | --: | --: |
-| Tuning · 320 tokens | 93.443 → 94.376 | 183.0 → 183.7 | +1.00% | 9/10 | 20/20 |
+| Tuning · 320 tokens | 93.430 → 95.046 | 181.3 → 182.6 | +1.73% | 10/10 | 20/20 |
 
 We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason.
 
-Test profile · `--read-ahead cover6` · Original executable · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+Test profile · `--read-ahead line6` · [Engine change](../../experiments/read-ahead/payload/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
 <details>
 <summary>Build and preview this profile on both hosts</summary>
@@ -31,9 +31,11 @@ Start in the repository root with the [native tools](../../docs/BUILD.md) and [v
 ~~~bash
 (
   set -eu
-  export SRC_DIR="$PWD/work/read-qwen38-flash-next-q2-cover6"
-  export BUILD_DIR="$PWD/build/read-qwen38-flash-next-q2-cover6"
+  export SRC_DIR="$PWD/work/read-qwen38-flash-next-q2-line6"
+  export BUILD_DIR="$PWD/build/read-qwen38-flash-next-q2-line6"
   native/build/prepare --out "$SRC_DIR" gufo-rx4 muse
+  bash experiments/read-ahead/apply.sh "$SRC_DIR/gufo-rx4" gufo
+  bash experiments/read-ahead/apply.sh "$SRC_DIR/gufo-rx4" payload
   bash tools/build.sh gufo-rx4
 )
 ~~~
@@ -43,7 +45,7 @@ Set `ROOT` and `RAIL` and follow the [two-host setup](../../docs/RUN.md) for Guf
 ~~~bash
 ROLE=rank0  # rank1 on B
 native/build/launch qwen38-flash-next-q2 "$ROLE" --root "$ROOT" --rail "$RAIL" \
-  --build "$PWD/build/read-qwen38-flash-next-q2-cover6" --read-ahead cover6
+  --build "$PWD/build/read-qwen38-flash-next-q2-line6" --read-ahead line6
 ~~~
 
 The launcher adds these settings to the original preset on both hosts.
@@ -51,6 +53,7 @@ The launcher adds these settings to the original preset on both hosts.
 ~~~text
 GUFO_MS_TP_COVER=1
 GUFO_MS_TP_WARM_MB=6
+STRIX_HINT_STEP=4
 ~~~
 
 </details>

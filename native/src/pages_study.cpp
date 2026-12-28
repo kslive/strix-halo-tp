@@ -10,7 +10,9 @@ Text draft_counts(const List& list,const Json& data,const Json& captures){
                        "qwen38-flash-next-q2","qwen38-flash-next-q4"};
     const Words choices={"width-default","width-fixed","width-session","width-ratio"};
     const auto& records=data.at("records");
-    require(data.size()==2&&data.at("fields")==Json::array({"rounds","proposed","accepted"})&&
+    const auto& sources=data.at("sources");
+    require(data.size()==3&&sources.is_object()&&sources.size()==names.size()&&
+            data.at("fields")==Json::array({"rounds","proposed","accepted"})&&
             records.is_object()&&records.size()==names.size(),"draft count format");
     std::ostringstream s;
     s<<"| Model | Width | Rounds with drafts | Proposed | Accepted | Acceptance | Decode time, s |\n"
@@ -22,18 +24,19 @@ Text draft_counts(const List& list,const Json& data,const Json& captures){
         for(const auto& key:choices){
             const auto& rows=group.at(key);
             require(rows.is_array()&&rows.size()==10,"draft count samples");
-            size_t found=0;double seconds=0;
-            for(const auto& run:captures){
-                if(str(run.at("model"))!=model||str(run.at("profile"))!=key||
-                   str(run.at("suite"))!="short-forward")continue;
-                require(run.at("rows").size()==rows.size(),"draft timing length");
-                for(const auto& sample:run.at("rows")){
-                    require(count(sample.at(2))==320,"draft token budget");
-                    seconds+=real(sample.at(4))-real(sample.at(3));
-                }
-                ++found;
+            const auto& mapping=sources.at(model);
+            require(mapping.is_object()&&mapping.size()==choices.size(),"draft capture map");
+            const auto source=str(mapping.at(key));
+            const auto& run=captures.at(source);
+            require(str(run.at("model"))==model&&str(run.at("profile"))==key&&
+                    str(run.at("suite"))=="short-forward"&&run.at("rows").size()==rows.size(),
+                    "wrong draft timing capture");
+            double seconds=0;
+            for(const auto& sample:run.at("rows")){
+                require(count(sample.at(2))==320,"draft token budget");
+                seconds+=real(sample.at(4))-real(sample.at(3));
             }
-            require(found==1&&seconds>0,"draft timing evidence");
+            require(seconds>0,"draft timing evidence");
             u64 rounds=0,proposed=0,accepted=0;
             for(const auto& row:rows){
                 require(row.is_array()&&row.size()==3,"draft counters");
@@ -204,7 +207,7 @@ Text model_trials(const Json& report,View model,View profile){
 Text recipe(View model,View profile,const Json& spec){
     require(identifier(model)&&identifier(profile),"unexpected profile name in recipe");
     const auto patch=str(spec.at("patch"));
-    require(one_of(patch,{"stock","gufo","payload","price","dense","sliced","laguna"}),"unknown patch");
+    require(one_of(patch,{"stock","gufo","payload","price","dense","sliced","laguna-q6","laguna"}),"unknown patch");
     const auto preset=json(root()/"models"/model/"preset.json");
     Text engine=str(preset.at("engine"));
     if(engine=="muse")engine="gufo";
@@ -212,7 +215,7 @@ Text recipe(View model,View profile,const Json& spec){
     require(one_of(engine,{"gufo","gufo-rx4","laguna"}),"unsupported recipe engine");
     Words layers;
     if(patch!="stock"){
-        require(laguna==(patch=="laguna"),"patch and engine disagree");
+        require(laguna==one_of(patch,{"laguna-q6","laguna"}),"patch and engine disagree");
         if(!laguna)engine="gufo-rx4";
         if(patch=="price"||patch=="payload"){
             layers={"gufo","payload"};
@@ -274,7 +277,10 @@ Text tuning(const Json& report,bool ru) {
     const auto short_gain=delta(q4,"base","line8","short");
     const auto holdout=delta(q4,"base","line8","holdout","verify");
     const auto reused=delta(q4,"base","line8","holdout");
+    const auto q2_total=delta("qwen38-flash-next-q2","base","line6","short");
+    const auto q2_stride=delta("qwen38-flash-next-q2","built6","line6","short");
     const auto flash=delta("qwen38-flash-next-q4","base","width-fixed","short");
+    const auto second=delta("qwen38-flash-next-q4","base","width-fixed","short","verify");
     const auto policy=delta("qwen38-flash-next-q4","width-default","width-fixed","short");
     auto change=[&](double value){return Text(value>=0?"+":"−")+fmt(std::abs(value),ru)+"%";};
     auto form=[](u64 n,View one,View few,View many) {
@@ -290,7 +296,11 @@ Text tuning(const Json& report,bool ru) {
         "после загрузки и прогрева модели получили **"+change(transfer)+"** у Uncensored и **"+
         change(holdout)+"** у A3B. Когда прямой проход шёл после длинной серии, у A3B получилось **"+
         change(reused)+"**.\n\n"
-        "**Flash Next Q4** получила **"+change(flash)+"** к исходному профилю. При одинаковом чтении весов "
+        "**Flash Next Q2** прибавила **"+change(q2_total)+"** с лимитом 6 МиБ. На одной сборке "
+        "[смена шага чтения](experiments/read-ahead/payload/#change-the-stride) дала **"+change(q2_stride)+"**.\n\n"
+        "**Flash Next Q4** прибавила **"+change(flash)+"** к исходному профилю. "
+        "[Повторный тест](experiments/read-ahead/price/#combining-both-changes-on-flash-next-q4) дал **"+change(second)+
+        "**. При одинаковом чтении весов "
         "[выбор длины черновика](experiments/read-ahead/price/#both-orders-on-flash-next-q4) "
         "дал **"+change(policy)+"**. На Q2 и обеих Qwen4 он замедлял генерацию.\n\n"
         "[Все серии](experiments/read-ahead/README.ru.md) · "+runs+
@@ -306,7 +316,12 @@ Text tuning(const Json& report,bool ru) {
         "a fresh load and warm-up, Uncensored gained **"+change(transfer)+"** and A3B gained **"+
         change(holdout)+"**. When the forward pass followed a longer workload, A3B scored **"+
         change(reused)+"**.\n\n"
-        "**Flash Next Q4** gained **"+change(flash)+"** over its original profile. With the same weight reads, "
+        "**Flash Next Q2** gained **"+change(q2_total)+"** with a 6 MiB limit. "
+        "[Changing just the stride](experiments/read-ahead/payload/#change-the-stride) in the same build gave **"+
+        change(q2_stride)+"**.\n\n"
+        "**Flash Next Q4** gained **"+change(flash)+"** over its original profile and **"+change(second)+
+        "** in a [second test](experiments/read-ahead/price/#combining-both-changes-on-flash-next-q4). "
+        "With the same weight reads, "
         "[choosing the draft length](experiments/read-ahead/price/#both-orders-on-flash-next-q4) "
         "added **"+change(policy)+"**. It slowed down Q2 and both Qwen4 models.\n\n"
         "[Full study](experiments/read-ahead/) · "+runs+" runs, "+answers+

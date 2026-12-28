@@ -67,9 +67,32 @@ We ran the same prompts in reverse and reversed the order of the four policies. 
 
 The fixed and session rules finished within 0.01 tok/s of each other. We chose the simpler fixed rule for further checks. Removing each prompt in turn leaves the fixed rule ahead by 0.82–1.08%. The ratio rule's range crosses zero. The [full change](../#two-hosts-before-and-after-tuning) from the original profile also includes weight reads and a new build. The two percentages use different controls.
 
+## Combining both changes on Flash Next Q4
+
+We repeated four settings in one build. Each setting ran ten prompts in the forward order and the same ten in reverse. The second pass also reversed the order of the four settings. Every run used a 64-byte stride. We reloaded the model between settings.
+
+| Read limit | Original draft rule | Fixed cost |
+| :-- | :-- | :-- |
+| 6 MiB | `width-default` | `width-fixed` |
+| [Adaptive, up to 8 MiB](../payload/) | `width-size3` | `width-both` |
+
+The first three rows compare each change with the same control. The last two show what the second change adds. All five comparisons use the same four sets of responses. The earlier width experiment used separate runs.
+
+<!-- factorial -->
+| Control | Candidate | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| `width-default` | `width-fixed` | 79.965 | 80.662 | +0.87% | 16/20 | 20/20 |
+| `width-default` | `width-size3` | 79.965 | 80.051 | +0.11% | 13/20 | 20/20 |
+| `width-default` | `width-both` | 79.965 | 80.682 | +0.90% | 16/20 | 20/20 |
+| `width-fixed` | `width-both` | 80.662 | 80.682 | +0.02% | 10/20 | 20/20 |
+| `width-size3` | `width-both` | 80.051 | 80.682 | +0.79% | 16/20 | 20/20 |
+<!-- /factorial -->
+
+The adaptive limit added 0.020 tok/s to the fixed cost rule. It won 10 of 20 responses and 3 of 10 prompts when both orders were pooled per prompt. Omitting one prompt at a time moved the change between −0.016% and +0.049%. We kept `width-fixed` for the separate prompt test. With the original serving preset as the reference it rose from 78.792 to 80.662 tok/s (+2.37%). The first comparison gave +2.87%.
+
 ## Where the time went
 
-Each row covers 3,200 output tokens. [Server counters](drafts.json) follow the same ten prompts as the timing rows. A round here counts a verification with at least one draft. Anchor-only steps do not increment that counter. Proposed tokens count drafts sent for verification. The acceptance column divides accepted drafts by proposals. Total decode time uses first-to-last-token intervals from the client. A policy can accept more tokens yet spend longer checking its drafts.
+Each row covers 3,200 output tokens from the first pass. The `sources` map in [the counter data](drafts.json) links every profile to its exact timing run. The later Q4 comparison uses different captures. A round here counts a verification with at least one draft. Anchor-only steps do not increment that counter. Proposed tokens count drafts sent for verification. The acceptance column divides accepted drafts by proposals. Total decode time uses first-to-last-token intervals from the client. A policy can accept more tokens yet spend longer checking its drafts.
 
 <!-- draft-counts -->
 | Model | Width | Rounds with drafts | Proposed | Accepted | Acceptance | Decode time, s |

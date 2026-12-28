@@ -42,8 +42,8 @@
 
 <a href="experiments/read-ahead/README.ru.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-ru-v6e8ff59acf7b.svg">
-    <img alt="Сравнение двух профилей движка на двух станциях." src="assets/read-ahead-ru-v50d01b2348dc.svg">
+    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-ru-vb0e59000a523.svg">
+    <img alt="Сравнение двух профилей движка на двух станциях." src="assets/read-ahead-ru-v3a9fba393951.svg">
   </picture>
 </a>
 
@@ -52,9 +52,11 @@
 
 На [12 других задачах](experiments/read-ahead/README.ru.md#проверка-на-других-задачах) после загрузки и прогрева модели получили **+1,89%** у Uncensored и **+1,15%** у A3B. Когда прямой проход шёл после длинной серии, у A3B получилось **−0,42%**.
 
-**Flash Next Q4** получила **+2,87%** к исходному профилю. При одинаковом чтении весов [выбор длины черновика](experiments/read-ahead/price/#both-orders-on-flash-next-q4) дал **+0,94%**. На Q2 и обеих Qwen4 он замедлял генерацию.
+**Flash Next Q2** прибавила **+1,73%** с лимитом 6 МиБ. На одной сборке [смена шага чтения](experiments/read-ahead/payload/#change-the-stride) дала **+0,70%**.
 
-[Все серии](experiments/read-ahead/README.ru.md) · 161 запуск, 1882 ответа · [Патчи и запуск](experiments/read-ahead/METHOD.md) · [Данные](experiments/read-ahead/summary.json)
+**Flash Next Q4** прибавила **+2,87%** к исходному профилю. [Повторный тест](experiments/read-ahead/price/#combining-both-changes-on-flash-next-q4) дал **+2,37%**. При одинаковом чтении весов [выбор длины черновика](experiments/read-ahead/price/#both-orders-on-flash-next-q4) дал **+0,94%**. На Q2 и обеих Qwen4 он замедлял генерацию.
+
+[Все серии](experiments/read-ahead/README.ru.md) · 194 запуска, 2212 ответов · [Патчи и запуск](experiments/read-ahead/METHOD.md) · [Данные](experiments/read-ahead/summary.json)
 <!-- /read-ahead -->
 
 ## DeepSeek V4.1 Flash 1214

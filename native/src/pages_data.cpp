@@ -130,7 +130,10 @@ Text table(const List& list,bool ru){
     for(auto& m:list) {
         s<<"| "<<label(m.name,m.id)<<" · "<<m.window()<<" | "<<(m.single?fmt(*m.single,ru):"—")
          <<" | **"<<fmt(m.pair.central(),ru)<<"** | "<<gain(m,ru)<<" | ["
-         <<(m.profile.empty()?Text(m.engine):m.profile)<<"]("<<m.link<<") |\n";
+         <<m.engine<<"]("<<m.link<<")";
+        if(!m.profile.empty())
+            s<<" · ["<<m.profile<<"](models/"<<m.id<<"/#matched-engine-tests)";
+        s<<" |\n";
     }
     return s.str();
 }

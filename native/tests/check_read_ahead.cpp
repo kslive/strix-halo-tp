@@ -16,10 +16,14 @@ void profiles() {
     const auto all=json(root()/"experiments/read-ahead/profiles.json");
     require(all.size()==7,"one section per decoder");
     for (const auto& [model,profiles]:all.items()) {
-        require(profiles.contains("base") && profiles.at("base").at("settings").empty(),"missing baseline");
+        require(profiles.contains("base"),"missing baseline");
+        const auto& flags=profiles.at("base").at("settings");
+        if(model==glm) require(flags==Json{{"STRIX_GLM_Q6_ROWS","1"}} &&
+                                profiles.at("base").at("patch")=="laguna-q6","GLM baseline missing Q6_K");
+        else require(flags.empty(),"unexpected baseline flags");
         for (auto role:{"rank0","rank1"}) {
             const auto base=plan(model,role,"");
-            require(base.preview()==plan(model,role,"base").preview(),"baseline changed");
+            if(model!=glm) require(base.preview()==plan(model,role,"base").preview(),"baseline changed");
             for (const auto& [name,profile]:profiles.items()) {
                 const auto p=plan(model,role,name);
                 const auto patch=str(profile.at("patch"));
@@ -49,6 +53,12 @@ void profiles() {
                 } else require(p.binary==base.binary,"binary changed");
                 require(p.vars==vars && p.argv==base.argv,"unexpected change outside the profile");
                 auto has=[&](View marker){return std::find(p.markers.begin(),p.markers.end(),marker)!=p.markers.end();};
+                if(model==glm){
+                    require(p.vars.at("STRIX_GLM_Q6_ROWS")=="1" && has("STRIX_GLM_Q6_ROWS") &&
+                            !p.vars.contains("GUFO_MS_TP_TIMING"),"GLM mode or instrumentation changed");
+                    require(has("STRIX_KDA_BUDGET")==(patch=="laguna") &&
+                            has("STRIX_KDA_READ")==(patch=="laguna"),"GLM read markers");
+                }
                 if (patch=="sliced") require(has("STRIX_FFN27")&&has("STRIX_IQ27")&&!has("STRIX_REDUCE27"),"FFN build marker");
                 if (patch=="price") require(has("STRIX_DFLASH_COST")&&has("STRIX_PAYLOAD")&&has("STRIX_HINT_COVER"),"price build markers");
                 if (patch!="stock") require(!p.markers.empty(),"check custom build markers");

@@ -9,6 +9,7 @@ constexpr View dense27="qwen38-27b", quality="qwen38-flash-next-q4";
 bool allowed(View model, View patch, View key, View value) {
     auto cap=[&]{return value.size()==1 && value.front()>='1' && value.front()<='8';};
     if (model==glm) {
+        if (key=="STRIX_GLM_Q6_ROWS") return one_of(patch,{"laguna-q6","laguna"}) && value=="1";
         if (patch!="laguna") return false;
         if (key=="STRIX_KDA_STEP") return one_of(value,{"1","2","4","8"});
         if (key=="STRIX_KDA_GROUPS") return one_of(value,{"10","20","40","80","160"});
@@ -58,11 +59,16 @@ void Launch::read_ahead(){
     const auto variant=str(spec.at("patch"));
     const auto& flags=spec.at("settings");
     require(spec.size()==2 && flags.is_object(),"invalid read-ahead profile");
+    if (model==glm)
+        require(one_of(variant,{"laguna-q6","laguna"}) && flags.contains("STRIX_GLM_Q6_ROWS") &&
+                (variant!="laguna-q6" || flags.size()==1),"expected GLM Q6_K baseline");
     if (variant!="stock") {
         if (model==glm) {
-            require(variant=="laguna" && engine=="laguna","GLM needs the Laguna patch");
-            markers.push_back("STRIX_KDA_BUDGET");
-            markers.push_back("STRIX_KDA_READ");
+            require(engine=="laguna","GLM needs the Laguna engine");
+            if (variant=="laguna"){
+                markers.push_back("STRIX_KDA_BUDGET");
+                markers.push_back("STRIX_KDA_READ");
+            }
         } else {
             // These trials use the same four-window transport for both ranks.
             require(model==dense27 ? one_of(variant,{"dense","sliced"}) :

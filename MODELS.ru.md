@@ -4,7 +4,24 @@
 
 [Сборка](docs/BUILD.md) · [Веса](docs/WEIGHTS.md) · [Запуск](docs/RUN.md) · [Версии движков](engines/lock.json)
 
-Ссылка на модель ведёт к инструкции, точной версии весов и замерам. В среднем столбце можно открыть конкретный участок кода.
+## Сборки и результаты
+
+В столбце API указана медиана рабочего профиля. Последний столбец сравнивает два профиля на тех же двух станциях по суммарному времени генерации. Откройте результат, чтобы посмотреть настройки и команды сборки.
+
+<!-- model-index -->
+| Модель · окно | API, ток/с | Рабочие настройки | Сравнение на стенде |
+| :-- | --: | :-- | :-- |
+| [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | **121,67** | [Базовый профиль](models/qwen4-35b-a3b/preset.json) | [`line8` · +3,26%](models/qwen4-35b-a3b/#matched-engine-tests) |
+| [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | **120,29** | [Базовый профиль](models/qwen4-35b-a3b-uncensored/preset.json) | [`size3` · +7,62%](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) |
+| [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | **90,06** | [Базовый профиль](models/qwen38-flash-next-q2/preset.json) | [`line6` · +1,73%](models/qwen38-flash-next-q2/#matched-engine-tests) |
+| [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | **74,62** | [Базовый профиль](models/qwen38-flash-next-q4/preset.json) | [`width-fixed` · +2,87%](models/qwen38-flash-next-q4/#matched-engine-tests) |
+| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | **42,95** | [DSpark](models/deepseek-v41-flash/#run-it) | [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) |
+| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | **39,32** | [Базовый профиль](models/muse-glimmer-15-30b/preset.json) | — |
+| [GLM-5.3 Flash](models/glm53-flash/) · 1M | **35,02** | [Q6_K · 1](experiments/glm-q6/#reproduce) | — |
+| [Qwen3.8 27B](models/qwen38-27b/) · 256K | **32,91** | [Базовый профиль](models/qwen38-27b/preset.json) | [`wide8` · +1,12%](models/qwen38-27b/#matched-engine-tests) |
+<!-- /model-index -->
+
+## Изменения в исходных движках
 
 | Модель | Исходники | Что меняли |
 | :-- | :-- | :-- |

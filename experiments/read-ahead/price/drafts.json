@@ -4,6 +4,32 @@
     "proposed",
     "accepted"
   ],
+  "sources": {
+    "qwen4-35b-a3b": {
+      "width-default": "a3b-width-default-short-forward-1",
+      "width-fixed": "a3b-width-fixed-short-forward-1",
+      "width-session": "a3b-width-session-short-forward-1",
+      "width-ratio": "a3b-width-ratio-short-forward-1"
+    },
+    "qwen4-35b-a3b-uncensored": {
+      "width-default": "uncensored-width-default-short-forward-1",
+      "width-fixed": "uncensored-width-fixed-short-forward-1",
+      "width-session": "uncensored-width-session-short-forward-1",
+      "width-ratio": "uncensored-width-ratio-short-forward-1"
+    },
+    "qwen38-flash-next-q2": {
+      "width-default": "fast-width-default-short-forward-1",
+      "width-fixed": "fast-width-fixed-short-forward-1",
+      "width-session": "fast-width-session-short-forward-1",
+      "width-ratio": "fast-width-ratio-short-forward-1"
+    },
+    "qwen38-flash-next-q4": {
+      "width-default": "quality-width-default-short-forward-1",
+      "width-fixed": "quality-width-fixed-short-forward-1",
+      "width-session": "quality-width-session-short-forward-1",
+      "width-ratio": "quality-width-ratio-short-forward-1"
+    }
+  },
   "records": {
     "qwen4-35b-a3b": {
       "width-default": [

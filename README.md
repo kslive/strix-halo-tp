@@ -42,8 +42,8 @@ Both hosts generated one 320-token answer at a time. This chart compares pooled 
 
 <a href="experiments/read-ahead/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-v0e86fc45d730.svg">
-    <img alt="Two engine profiles on the same pair of systems." src="assets/read-ahead-v6c2d894f11cf.svg">
+    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-ve215e78808cb.svg">
+    <img alt="Two engine profiles on the same pair of systems." src="assets/read-ahead-vde74aecf4797.svg">
   </picture>
 </a>
 
@@ -52,9 +52,11 @@ Both hosts generated one 320-token answer at a time. This chart compares pooled 
 
 On [twelve other prompts](experiments/read-ahead/#transfer-to-other-prompts) after a fresh load and warm-up, Uncensored gained **+1.89%** and A3B gained **+1.15%**. When the forward pass followed a longer workload, A3B scored **−0.42%**.
 
-**Flash Next Q4** gained **+2.87%** over its original profile. With the same weight reads, [choosing the draft length](experiments/read-ahead/price/#both-orders-on-flash-next-q4) added **+0.94%**. It slowed down Q2 and both Qwen4 models.
+**Flash Next Q2** gained **+1.73%** with a 6 MiB limit. [Changing just the stride](experiments/read-ahead/payload/#change-the-stride) in the same build gave **+0.70%**.
 
-[Full study](experiments/read-ahead/) · 161 runs, 1882 responses · [Patches and commands](experiments/read-ahead/METHOD.md) · [Data](experiments/read-ahead/summary.json)
+**Flash Next Q4** gained **+2.87%** over its original profile and **+2.37%** in a [second test](experiments/read-ahead/price/#combining-both-changes-on-flash-next-q4). With the same weight reads, [choosing the draft length](experiments/read-ahead/price/#both-orders-on-flash-next-q4) added **+0.94%**. It slowed down Q2 and both Qwen4 models.
+
+[Full study](experiments/read-ahead/) · 194 runs, 2212 responses · [Patches and commands](experiments/read-ahead/METHOD.md) · [Data](experiments/read-ahead/summary.json)
 <!-- /read-ahead -->
 
 ## DeepSeek V4.1 Flash 1214

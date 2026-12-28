@@ -9,8 +9,8 @@ The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The 
 ## Two hosts before and after tuning
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-v0e86fc45d730.svg">
-  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-v6c2d894f11cf.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-ve215e78808cb.svg">
+  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-vde74aecf4797.svg">
 </picture>
 
 <!-- short-runs -->
@@ -19,11 +19,11 @@ The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The 
 | Qwen4 35B Uncensored | `size3` | 125.186 | 134.725 | +7.62% | 19/20 | 20/20 |
 | Qwen4 35B A3B | `line8` | 127.885 | 132.055 | +3.26% | 17/20 | 20/20 |
 | Qwen3.8 Flash Next Q4 | `width-fixed` | 78.437 | 80.691 | +2.87% | 20/20 | 20/20 |
+| Qwen3.8 Flash Next Q2 | `line6` | 93.430 | 95.046 | +1.73% | 19/20 | 20/20 |
 | Qwen3.8 27B | `wide8` | 34.819 | 35.208 | +1.12% | 19/20 | 20/20 |
-| Qwen3.8 Flash Next Q2 | `cover6` | 93.443 | 94.376 | +1.00% | 19/20 | 20/20 |
 <!-- /short-runs -->
 
-Both hosts generated one answer together. The same ten prompts ran in both orders. `cover6` and `wide8` use settings in the existing engine. `line8` changes the stride in HIP. `size3` also adjusts the read limit. We tuned on these ten prompts, then checked separate prompts below.
+Both hosts generated one answer together. The same ten prompts ran in both orders. The `line6` and `line8` profiles read one 32-bit word per 64 bytes with limits of 6 and 8 MiB respectively. The `size3` profile varies the limit with the transfer size. We tuned on these ten prompts, then checked separate prompts below.
 
 ## Time saved on Qwen4
 
@@ -52,6 +52,8 @@ The [DeepSeek experiment](../deepseek-overlap/) motivated this test. Each model 
 | [Laguna · GLM](laguna/kda.patch) | Separate limits for KDA projections and expert routing |
 
 On **Flash Next Q4**, `width-fixed` gained 2.87% over the original profile. To [isolate draft length](price/#both-orders-on-flash-next-q4), we fixed the read settings and changed only the width rule. Across both orders it gained 0.94%, won 16 of 20 comparisons and matched all 20 outputs. In the first pass, all three rules slowed down Q2 and both Qwen4 models.
+
+In a [second test](price/#combining-both-changes-on-flash-next-q4), the full Q4 profile gained 2.37% over the original preset. Adding an adaptive read limit to it saved less than 0.03% and won 10 of 20 responses.
 
 ## Sizing each read on Uncensored
 

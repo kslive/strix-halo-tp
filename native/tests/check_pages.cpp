@@ -1,6 +1,70 @@
 #include "pages.hpp"
 using namespace st;
 using namespace st::pages;
+namespace {
+// Exercise a change of rank and gain without modifying any measurement on disk.
+void check_promotion(const Json& data) {
+    Json trio={{"format",data.at("format")},{"columns",data.at("columns")},
+               {"runs",Json::object()},{"comparisons",Json::array()}};
+    for (Text suite:{"speed","smoke","quality"}) {
+        const Text before="pilot-"+suite,after="live-"+suite;
+        const auto& original=data.at("runs").at("a3b-line8-"+suite+"-1");
+        trio["runs"][before]=original;
+        trio["runs"][after]=original;
+        trio["comparisons"].push_back({{"stage","api"},{"before",Json::array({before})},
+                                       {"after",Json::array({after})}});
+    }
+    auto& rows=trio["runs"]["live-speed"]["rows"];
+    // Twenty requests with an even median. The pooled rate is different.
+    require(rows.size()==20,"expected two passes");
+    for(size_t n=0;n<rows.size();++n){
+        auto& row=rows.at(n);
+        row[4]=real(row.at(3))+319.0/(100.0+static_cast<double>(n));
+    }
+    const auto original=models();
+    const auto before=std::find_if(original.begin(),original.end(),[](auto& m){return m.id==q4;});
+    const auto next=current(original,trio);
+    const auto after=std::find_if(next.begin(),next.end(),[](auto& m){return m.id==q4;});
+    require(before!=original.end()&&after!=next.end()&&before->single&&before->single==after->single&&
+            after->profile=="line8"&&after->checks&&fmt(after->pair.central())=="109.50"&&
+            fmt(after->pair.pooled())!="109.50","promote only the pair with the right statistic");
+    require(std::is_sorted(next.begin(),next.end(),[](auto& a,auto& b){
+        return a.pair.central()>b.pair.central();
+    }),"rank models after promotion");
+    for(bool ru:{false,true}){
+        auto speed=fmt(109.5,ru),delta=gain(*after,ru);
+        const auto sources="["+Text(after->engine)+"]("+Text(before->link)+") · [line8](models/"+
+                           Text(after->id)+"/#matched-engine-tests)";
+        require(table(next,ru).find(" | **"+speed+"** | "+delta+" | "+sources)!=Text::npos,
+                "missing API update in model table");
+        for(bool narrow:{false,true}){
+            const auto pic=overview(next,ru,narrow);
+            require(pic!=overview(original,ru,narrow)&&pic.find(">"+speed+"</text>")!=Text::npos&&
+                    pic.find(">"+delta+"</text>")!=Text::npos,"missing API update in overview");
+        }
+    }
+    auto invalid=[&](auto edit){
+        auto broken=trio;
+        edit(broken);
+        rejects([&]{current(original,broken);});
+    };
+    invalid([](Json& t){
+        t["comparisons"].erase(2);
+        t["runs"].erase("pilot-quality");
+        t["runs"].erase("live-quality");
+    });
+    invalid([](Json& t){t["runs"]["live-speed"]["rows"][5][6]=Text(64,'b');});
+    invalid([](Json& t){t["runs"]["live-smoke"]["profile"]="base";});
+    invalid([](Json& t){
+        auto& pass=t["runs"]["live-quality"]["rows"][3][7];
+        pass=!pass.get<bool>();
+    });
+    invalid([](Json& t){
+        const auto extra=t.at("comparisons").at(0);
+        t["comparisons"].push_back(extra);
+    });
+}
+} // namespace
 int main(){return command([]{
     auto first=fingerprint("throughput","x"),second=fingerprint("throughput","y");
     Text doc="<source srcset=\"assets/throughput-small-v0123456789ab.svg\"><img src=\""+first+"\">";
@@ -76,9 +140,19 @@ int main(){return command([]{
     rejects([&]{profile_chart(*prior,candidate,false);});
     rejects([&]{profile_chart(*i,candidate,true);});
     const auto runs=json(root()/"experiments/read-ahead/runs.json");
+    check_promotion(runs);
     const auto drafts=json(root()/"experiments/read-ahead/price/drafts.json");
     require(run_totals(runs,pick,false).find("A3B")!=Text::npos,"missing response totals");
     require(!draft_counts(list,drafts,runs.at("runs")).empty(),"missing draft counts");
+    {
+        auto wrong=drafts;
+        wrong["sources"]["qwen38-flash-next-q4"]["width-default"]="fast-width-default-short-forward-1";
+        rejects([&]{draft_counts(list,wrong,runs.at("runs"));});
+        auto changed=runs.at("runs");
+        changed["quality-width-default-short-forward-2"]["rows"][0][4]=500.0;
+        require(draft_counts(list,drafts,runs.at("runs"))==draft_counts(list,drafts,changed),
+                "independent rerun changed the first draft timing");
+    }
     {
         auto wrong=drafts;
         wrong["records"]["qwen4-35b-a3b"]["width-default"][0][1]=0;

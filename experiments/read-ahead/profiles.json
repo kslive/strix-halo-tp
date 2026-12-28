@@ -363,6 +363,84 @@
         "STRIX_DFLASH_COST": "43",
         "STRIX_HINT_STEP": "4"
       }
+    },
+    "built6": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6"
+      }
+    },
+    "line6": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "line8": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "size1": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "1"
+      }
+    },
+    "size2": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "2"
+      }
+    },
+    "size3": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "3"
+      }
+    },
+    "size4": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "4"
+      }
+    },
+    "width-both": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_DFLASH_COST": "41",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "3"
+      }
+    },
+    "width-size3": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "3"
+      }
     }
   },
   "qwen4-35b-a3b": {
@@ -651,12 +729,15 @@
   },
   "glm53-flash": {
     "base": {
-      "patch": "stock",
-      "settings": {}
+      "patch": "laguna-q6",
+      "settings": {
+        "STRIX_GLM_Q6_ROWS": "1"
+      }
     },
     "read6": {
       "patch": "laguna",
       "settings": {
+        "STRIX_GLM_Q6_ROWS": "1",
         "STRIX_KDA_MIB": "6",
         "STRIX_ROUTER_MIB": "3"
       }
