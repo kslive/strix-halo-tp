@@ -5,11 +5,16 @@
 <!-- profile -->
 ## Current two-GPU API
 
-**39.32 tok/s median** · 41.82 pooled · 354 ms to first token · 1M context
+**43.25 tok/s median** · 42.63 pooled · 384 ms to first token · 1M context
 
-![Current API decode rates by prompt](../../assets/muse-glimmer-15-30b.svg)
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/api-muse-glimmer-15-30b-small-v5891370a6b7a.svg">
+  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-muse-glimmer-15-30b-v68d4e75d491e.svg">
+</picture>
 
-The original preset remains active. The test below runs in isolation.
+The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 10 requests, median decode went from **39.32** to **43.25 tok/s**. The current API generated tokens faster on 6 of 10 requests. Adding up the time from each request to its last token gives 79.82 s for the earlier run and 78.66 s for the current run.
+
+The current profile passed 11/24 graded tasks with reasoning off and 24/24 with reasoning on. Muse generated different text in the two API runs. To estimate the tuning effect, use the matched engine tests below. They check the output of each response.
 
 ### Matched engine tests
 
@@ -24,7 +29,7 @@ We count a prompt as faster if its two responses together improved. A match requ
 
 **Answer checks** · 3/4 basic checks, 11/24 with reasoning off and 24/24 with reasoning on. Across all 52 checks, 52 verdicts and 52 outputs matched the control.
 
-Test profile · `--read-ahead stride-draft` · [Engine change](../../experiments/read-ahead/gufo/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+Serving profile · `--read-ahead stride-draft` · [Engine change](../../experiments/read-ahead/gufo/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
 <details>
 <summary>Build and preview this profile on both hosts</summary>

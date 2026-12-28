@@ -99,9 +99,27 @@ void update_profiles(Files& files,const List& reference,const List& entries,cons
             s<<"<picture>\n  <source media=\"(max-width: 600px)\" srcset=\""<<url(true)
              <<"\">\n  <img alt=\"Earlier and current two-GPU API decode rates by prompt\" src=\""<<url(false)
              <<"\">\n</picture>\n\n"
-             <<"The earlier and current API tests were run at different times. The chart compares the same ten prompts. "
-             <<"Both runs use 320-token answers. The current profile passed "<<item.checks->first
-             <<"/24 graded tasks with reasoning off and "<<item.checks->second<<"/24 with reasoning on.\n\n";
+             <<"The same ten prompts were run at two different times. Each answer has 320 tokens. ";
+            const auto& a=prior->pair.samples;
+            const auto& b=item.pair.samples;
+            require(a.size()==b.size()&&!a.empty(),"API comparison needs paired measurements");
+            double earlier=0,now=0;
+            size_t faster=0;
+            for(size_t i=0;i<a.size();++i){
+                require(a[i].task==b[i].task&&a[i].tokens==320&&b[i].tokens==320,"API prompt mismatch");
+                earlier+=a[i].last;now+=b[i].last;
+                if(b[i].rate>a[i].rate)++faster;
+            }
+            s<<"Across all "<<b.size()<<" requests, median decode went from **"<<fmt(prior->pair.central())
+             <<"** to **"<<fmt(item.pair.central())<<" tok/s**. The current API generated tokens faster on "
+             <<faster<<" of "<<b.size()<<" requests. Adding up the time from each request to its last token gives "
+             <<fmt(earlier)<<" s for the earlier run and "<<fmt(now)<<" s for the current run.\n\n"
+             <<"The current profile passed "<<item.checks->first
+             <<"/24 graded tasks with reasoning off and "<<item.checks->second<<"/24 with reasoning on. ";
+            if(item.id==muse){
+                s<<"Muse generated different text in the two API runs. ";
+            }
+            s<<"To estimate the tuning effect, use the matched engine tests below. They check the output of each response.\n\n";
         }else{
             s<<"## Current two-GPU API\n\n"
              <<"**"<<fmt(item.pair.central())<<" tok/s median** · "<<fmt(item.pair.pooled())
@@ -193,7 +211,9 @@ void publish(bool edit){
     const Json hold_profiles={{"qwen4-35b-a3b","line8"},{"qwen4-35b-a3b-uncensored","size3"},
                                {"qwen38-flash-next-q2","line6"},
                                {"qwen38-flash-next-q4","width-fixed"},
-                               {"muse-glimmer-15-30b","stride-draft"}};
+                               {"muse-glimmer-15-30b","stride-draft"},
+                               {"glm53-flash","read8"},
+                               {"qwen38-27b","both-full"}};
     const auto longer_runs=trials(reference,report,long_profiles,"long","verify");
     const auto extra_runs=trials(reference,report,hold_profiles,"holdout","verify");
     const auto mixed_runs=trials(reference,report,long_profiles,"holdout","repeat");

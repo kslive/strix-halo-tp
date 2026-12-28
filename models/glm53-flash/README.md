@@ -5,11 +5,16 @@
 <!-- profile -->
 ## Current two-GPU API
 
-**35.02 tok/s median** · 34.74 pooled · 661 ms to first token · 1M context
+**35.23 tok/s median** · 35.08 pooled · 659 ms to first token · 1M context
 
-![Current API decode rates by prompt](../../assets/glm53-flash.svg)
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/api-glm53-flash-small-vb37d2d62a9f0.svg">
+  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-glm53-flash-vf0064c9170da.svg">
+</picture>
 
-The original preset remains active. The test below runs in isolation.
+The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 20 requests, median decode went from **35.02** to **35.23 tok/s**. The current API generated tokens faster on 19 of 20 requests. Adding up the time from each request to its last token gives 196.88 s for the earlier run and 195.06 s for the current run.
+
+The current profile passed 11/24 graded tasks with reasoning off and 21/24 with reasoning on. To estimate the tuning effect, use the matched engine tests below. They check the output of each response.
 
 ### Matched engine tests
 
@@ -18,10 +23,13 @@ We compared `read8` with `base` using both hosts for one response. We ran each s
 | Test | Pooled tok/s before → after | First token, ms | Change | Faster prompts | Matched responses |
 | :-- | --: | --: | --: | --: | --: |
 | Tuning · 320 tokens | 35.16 → 35.47 | 660.7 → 649.6 | +0.88% | 10/10 | 20/20 |
+| Other prompts · fresh | 34.51 → 34.68 | 694.8 → 694.3 | +0.47% | 11/12 | 24/24 |
 
-We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason.
+We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason. The other prompts were held out during tuning and used a 1,024-token limit.
 
-Test profile · `--read-ahead read8` · [Engine change](../../experiments/read-ahead/laguna/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+**Answer checks** · 2/4 basic checks, 11/24 with reasoning off and 21/24 with reasoning on. Across all 52 checks, 52 verdicts and 52 outputs matched the control.
+
+Serving profile · `--read-ahead read8` · [Engine change](../../experiments/read-ahead/laguna/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
 <details>
 <summary>Build and preview this profile on both hosts</summary>

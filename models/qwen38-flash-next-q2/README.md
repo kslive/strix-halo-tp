@@ -5,11 +5,16 @@
 <!-- profile -->
 ## Current two-GPU API
 
-**90.06 tok/s median** · 92.45 pooled · 186 ms to first token · 256K context
+**91.36 tok/s median** · 93.10 pooled · 186 ms to first token · 256K context
 
-![Current API decode rates by prompt](../../assets/qwen38-flash-next-q2.svg)
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/api-qwen38-flash-next-q2-small-v6f4394477107.svg">
+  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-qwen38-flash-next-q2-v34686f54e8fa.svg">
+</picture>
 
-The original preset remains active. The test below runs in isolation.
+The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 20 requests, median decode went from **90.06** to **91.36 tok/s**. The current API generated tokens faster on 17 of 20 requests. Adding up the time from each request to its last token gives 72.78 s for the earlier run and 72.30 s for the current run.
+
+The current profile passed 11/24 graded tasks with reasoning off and 24/24 with reasoning on. To estimate the tuning effect, use the matched engine tests below. They check the output of each response.
 
 ### Matched engine tests
 
@@ -24,7 +29,7 @@ We count a prompt as faster if its two responses together improved. A match requ
 
 **Answer checks** · 3/4 basic checks, 11/24 with reasoning off and 24/24 with reasoning on. Across all 52 checks, 52 verdicts and 52 outputs matched the control.
 
-Test profile · `--read-ahead line6` · [Engine change](../../experiments/read-ahead/payload/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+Serving profile · `--read-ahead line6` · [Engine change](../../experiments/read-ahead/payload/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
 <details>
 <summary>Build and preview this profile on both hosts</summary>

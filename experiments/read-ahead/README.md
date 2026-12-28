@@ -45,7 +45,7 @@ The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The 
 
 </details>
 
-[All runs](runs.json) · 327 runs, 3958 responses · [Patches and commands](METHOD.md) · [Data](summary.json)
+[All runs](runs.json) · 376 runs, 4996 responses · [Patches and commands](METHOD.md) · [Data](summary.json)
 <!-- /engine-notes -->
 
 Both hosts generated one answer together. The same ten prompts ran in both orders. The `line6` and `line8` profiles read one 32-bit word per 64 bytes with limits of 6 and 8 MiB respectively. The `size3` profile varies the limit with the transfer size. We tuned on these ten prompts, then checked separate prompts below.
@@ -137,6 +137,8 @@ We started four sessions in order. The first and last used the original profile.
 | Qwen3.8 Flash Next Q2 | `line6` | 89.22 → 92.83 (+4.05%) | 93.22 → 94.96 (+1.87%) | 36/40 | 40/40 |
 | Qwen3.8 Flash Next Q4 | `width-fixed` | 75.67 → 77.11 (+1.90%) | 78.63 → 80.57 (+2.47%) | 40/40 | 40/40 |
 | Muse Glimmer 1.5 30B | `stride-draft` | 42.85 → 43.64 (+1.85%) | 42.52 → 43.13 (+1.43%) | 18/20 | 20/20 |
+| GLM-5.3 Flash | `read8` | 35.23 → 35.35 (+0.36%) | 35.25 → 35.40 (+0.41%) | 37/40 | 40/40 |
+| Qwen3.8 27B | `both-full` | 33.39 → 33.63 (+0.70%) | 34.58 → 34.94 (+1.03%) | 37/40 | 40/40 |
 <!-- /reloaded -->
 
 ## Longer Qwen4 answers
@@ -155,8 +157,8 @@ The same ten prompts in both orders, with a 2,048-token limit. The model may fin
 Each profile ran [twelve separate prompts](../deepseek-projections/holdout.json) in both orders with a 1,024-token limit per answer. We selected the read stride and budget on the short suite.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/read-held-small-v2edc06249cda.svg">
-  <img alt="Decode rates on twelve additional prompts in both orders." src="../../assets/read-held-vb196369e75ca.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/read-held-small-vfc476931083f.svg">
+  <img alt="Decode rates on twelve additional prompts in both orders." src="../../assets/read-held-vcd01c40f05b9.svg">
 </picture>
 
 Each direction began with a fresh model load followed by warm-up. Decode rates exclude load and warm-up time.
@@ -168,7 +170,9 @@ Each direction began with a fresh model load followed by warm-up. Decode rates e
 | Qwen3.8 Flash Next Q4 | `width-fixed` | 82.80 | 85.15 | +2.84% | 24/24 | 24/24 |
 | Qwen4 35B Uncensored | `size3` | 133.58 | 136.10 | +1.89% | 21/24 | 24/24 |
 | Muse Glimmer 1.5 30B | `stride-draft` | 50.19 | 51.11 | +1.84% | 23/24 | 24/24 |
+| Qwen3.8 27B | `both-full` | 35.91 | 36.45 | +1.50% | 24/24 | 24/24 |
 | Qwen4 35B A3B | `line8` | 136.84 | 138.42 | +1.15% | 17/24 | 24/24 |
+| GLM-5.3 Flash | `read8` | 34.51 | 34.68 | +0.47% | 23/24 | 24/24 |
 <!-- /held-runs -->
 
 ### Effect of earlier requests
@@ -194,6 +198,8 @@ Each arrow goes from the original profile to the candidate. A matching verdict m
 | Qwen3.8 Flash Next Q2 | `line6` | 3 → 3 | 11 → 11 | 24 → 24 | 52/52 | 52/52 |
 | Qwen3.8 Flash Next Q4 | `width-fixed` | 3 → 3 | 15 → 15 | 23 → 23 | 52/52 | 52/52 |
 | Muse Glimmer 1.5 30B | `stride-draft` | 3 → 3 | 11 → 11 | 24 → 24 | 52/52 | 52/52 |
+| GLM-5.3 Flash | `read8` | 2 → 2 | 11 → 11 | 21 → 21 | 52/52 | 52/52 |
+| Qwen3.8 27B | `both-full` | 3 → 3 | 11 → 11 | 24 → 24 | 52/52 | 52/52 |
 <!-- /grade-runs -->
 
 ## Run it

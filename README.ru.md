@@ -14,8 +14,8 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v83b4fdf4ed14.svg">
-    <img alt="Медианная скорость восьми моделей, включая DeepSeek V4.1 Flash с окном 1М." src="assets/throughput-ru-vda6100b58ddb.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v9bd6875b9c53.svg">
+    <img alt="Медианная скорость восьми моделей, включая DeepSeek V4.1 Flash с окном 1М." src="assets/throughput-ru-vb251e7bc8275.svg">
   </picture>
 </a>
 
@@ -24,14 +24,14 @@
 <!-- models -->
 | Модель · окно | Одна | Пара | Прирост | Код |
 | :-- | --: | --: | --: | :-- |
-| [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101,32 | **121,67** | +20,09% | [RX4](engines/gufo/rx4.patch) |
-| [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104,66 | **120,29** | +14,94% | [Gufo](engines/gufo/engine.patch) |
-| [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65,87 | **90,06** | +36,72% | [RX4](engines/gufo/rx4.patch) |
-| [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56,83 | **74,62** | +31,30% | [RX4](engines/gufo/rx4.patch) |
+| [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104,66 | **122,85** | +17,38% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) |
+| [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101,32 | **120,18** | +18,61% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) |
+| [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65,87 | **91,36** | +38,70% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) |
+| [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56,83 | **76,17** | +34,01% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) |
+| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **43,25** | +38,04% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42,95** | — | [DSpark](experiments/deepseek-overlap/) |
-| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **39,32** | +25,48% | [Muse](engines/muse/engine.patch) |
-| [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,02** | +72,20% | [Laguna](engines/laguna/engine.patch) |
-| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **32,91** | +25,89% | [Gufo](engines/gufo/engine.patch) |
+| [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,23** | +73,24% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) |
+| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,67** | +28,82% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) |
 <!-- /models -->
 
 [Одна и две станции](RESULTS.md) · [Первый замер API на C++](experiments/serving/README.ru.md) · [Длинные ответы Qwen4](experiments/gufo-cover/long/README.ru.md) · [Архив 397B и MiniMax](ARCHIVE.md)
@@ -42,8 +42,8 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-v3cc442c3e42d.svg">
-    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех восьми моделей." src="assets/api-latency-ru-v62d494ffc08b.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-v40089a44afca.svg">
+    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех восьми моделей." src="assets/api-latency-ru-ve9ad44ddbc14.svg">
   </picture>
 </a>
 
@@ -52,7 +52,7 @@
 <!-- read-ahead -->
 **[До и после настройки на двух станциях](experiments/read-ahead/README.ru.md)** · Сравнили шаг чтения весов, длину черновика и распределение работы на GPU. В отчёте отдельно показаны короткие и длинные ответы, новые задачи и совпадения результатов.
 
-[Запуски · 327](experiments/read-ahead/runs.json) · [Ответы · 3958](experiments/read-ahead/summary.json) · [Патчи и команды](experiments/read-ahead/METHOD.md)
+[Запуски · 376](experiments/read-ahead/runs.json) · [Ответы · 4996](experiments/read-ahead/summary.json) · [Патчи и команды](experiments/read-ahead/METHOD.md)
 <!-- /read-ahead -->
 
 ## DeepSeek V4.1 Flash 1214

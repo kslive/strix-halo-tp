@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="662" viewBox="0 0 1120 662" role="img" aria-labelledby="title description">
+<title id="title">Qwen3.8 Flash Next Q2</title><desc id="description">Earlier and current two-GPU API results in tokens per second. Each measured answer has 320 tokens.</desc>
+<rect width="1120" height="662" rx="22" fill="#101426"/>
+<g font-family="Inter, Arial, Helvetica, sans-serif">
+<text x="30" y="48" text-anchor="start" font-size="33" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q2</text>
+<text x="1088" y="47" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">Two GPUs  ·  320 tokens per answer</text>
+<rect x="32" y="83" width="23" height="9" rx="3" fill="#7887af"/>
+<text x="64" y="94" text-anchor="start" font-size="20" font-weight="500" fill="#f4f7ff">Earlier</text>
+<rect x="168" y="83" width="23" height="9" rx="3" fill="#53e3d3"/>
+<text x="200" y="94" text-anchor="start" font-size="20" font-weight="500" fill="#f4f7ff">Current</text>
+<text x="1088" y="94" text-anchor="end" font-size="20" font-weight="500" fill="#b4c1d9">Median tok/s</text>
+<rect x="30" y="137" width="1060" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="165" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">LRU cache</text>
+<text x="976" y="165" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">138.92</text>
+<text x="1088" y="165" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">140.42</text>
+<rect x="239" y="147" width="519" height="6" rx="3" fill="#7887af"/>
+<rect x="239" y="158" width="524" height="10" rx="3" fill="#53e3d3"/>
+<rect x="30" y="183" width="1060" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="211" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Task queue</text>
+<text x="976" y="211" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">130.74</text>
+<text x="1088" y="211" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">130.29</text>
+<rect x="239" y="193" width="488" height="6" rx="3" fill="#7887af"/>
+<rect x="239" y="204" width="486" height="10" rx="3" fill="#53e3d3"/>
+<rect x="30" y="229" width="1060" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="257" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Worker pool</text>
+<text x="976" y="257" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">132.41</text>
+<text x="1088" y="257" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">132.13</text>
+<rect x="239" y="239" width="494" height="6" rx="3" fill="#7887af"/>
+<rect x="239" y="250" width="493" height="10" rx="3" fill="#53e3d3"/>
+<rect x="30" y="275" width="1060" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="303" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">CSV reader</text>
+<text x="976" y="303" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">161.53</text>
+<text x="1088" y="303" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">159.11</text>
+<rect x="239" y="285" width="603" height="6" rx="3" fill="#7887af"/>
+<rect x="239" y="296" width="594" height="10" rx="3" fill="#53e3d3"/>
+<rect x="30" y="321" width="1060" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="349" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Sky colour</text>
+<text x="976" y="349" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">95.26</text>
+<text x="1088" y="349" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">96.64</text>
+<rect x="239" y="331" width="356" height="6" rx="3" fill="#7887af"/>
+<rect x="239" y="342" width="361" height="10" rx="3" fill="#53e3d3"/>
+<rect x="30" y="367" width="1060" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="395" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Short story</text>
+<text x="976" y="395" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">74.75</text>
+<text x="1088" y="395" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">75.51</text>
+<rect x="239" y="377" width="279" height="6" rx="3" fill="#7887af"/>
+<rect x="239" y="388" width="282" height="10" rx="3" fill="#53e3d3"/>
+<rect x="30" y="413" width="1060" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="441" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">City essay</text>
+<text x="976" y="441" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">72.71</text>
+<text x="1088" y="441" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">73.58</text>
+<rect x="239" y="423" width="271" height="6" rx="3" fill="#7887af"/>
+<rect x="239" y="434" width="275" height="10" rx="3" fill="#53e3d3"/>
+<rect x="30" y="459" width="1060" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="487" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Clockwork</text>
+<text x="976" y="487" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">86.26</text>
+<text x="1088" y="487" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">87.03</text>
+<rect x="239" y="469" width="322" height="6" rx="3" fill="#7887af"/>
+<rect x="239" y="480" width="325" height="10" rx="3" fill="#53e3d3"/>
+<rect x="30" y="505" width="1060" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="533" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Railways</text>
+<text x="976" y="533" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">65.04</text>
+<text x="1088" y="533" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">65.79</text>
+<rect x="239" y="515" width="243" height="6" rx="3" fill="#7887af"/>
+<rect x="239" y="526" width="246" height="10" rx="3" fill="#53e3d3"/>
+<rect x="30" y="551" width="1060" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="579" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Weather</text>
+<text x="976" y="579" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">66.83</text>
+<text x="1088" y="579" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">67.28</text>
+<rect x="239" y="561" width="249" height="6" rx="3" fill="#7887af"/>
+<rect x="239" y="572" width="251" height="10" rx="3" fill="#53e3d3"/>
+<text x="32" y="626" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">Two measured responses per prompt</text>
+</g>
+</svg>

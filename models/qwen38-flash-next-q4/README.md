@@ -5,11 +5,16 @@
 <!-- profile -->
 ## Current two-GPU API
 
-**74.62 tok/s median** · 77.45 pooled · 182 ms to first token · 256K context
+**76.17 tok/s median** · 78.93 pooled · 179 ms to first token · 256K context
 
-![Current API decode rates by prompt](../../assets/qwen38-flash-next-q4.svg)
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/api-qwen38-flash-next-q4-small-v2459f3de2fca.svg">
+  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-qwen38-flash-next-q4-v172c59afc253.svg">
+</picture>
 
-The original preset remains active. The test below runs in isolation.
+The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 20 requests, median decode went from **74.62** to **76.17 tok/s**. The current API generated tokens faster on 19 of 20 requests. Adding up the time from each request to its last token gives 86.02 s for the earlier run and 84.44 s for the current run.
+
+The current profile passed 15/24 graded tasks with reasoning off and 23/24 with reasoning on. To estimate the tuning effect, use the matched engine tests below. They check the output of each response.
 
 ### Matched engine tests
 
@@ -24,7 +29,7 @@ We count a prompt as faster if its two responses together improved. A match requ
 
 **Answer checks** · 3/4 basic checks, 15/24 with reasoning off and 23/24 with reasoning on. Across all 52 checks, 52 verdicts and 52 outputs matched the control.
 
-Test profile · `--read-ahead width-fixed` · [Engine change](../../experiments/read-ahead/price/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+Serving profile · `--read-ahead width-fixed` · [Engine change](../../experiments/read-ahead/price/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
 <details>
 <summary>Build and preview this profile on both hosts</summary>

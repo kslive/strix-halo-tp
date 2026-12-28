@@ -5,11 +5,16 @@
 <!-- profile -->
 ## Current two-GPU API
 
-**32.91 tok/s median** · 34.12 pooled · 327 ms to first token · 256K context
+**33.67 tok/s median** · 35.01 pooled · 324 ms to first token · 256K context
 
-![Current API decode rates by prompt](../../assets/qwen38-27b.svg)
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/api-qwen38-27b-small-vcdca2af7c7d8.svg">
+  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-qwen38-27b-v82b867516b10.svg">
+</picture>
 
-The original preset remains active. The test below runs in isolation.
+The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 20 requests, median decode went from **32.91** to **33.67 tok/s**. The current API generated tokens faster on 19 of 20 requests. Adding up the time from each request to its last token gives 193.52 s for the earlier run and 188.69 s for the current run.
+
+The current profile passed 11/24 graded tasks with reasoning off and 24/24 with reasoning on. To estimate the tuning effect, use the matched engine tests below. They check the output of each response.
 
 ### Matched engine tests
 
@@ -18,10 +23,13 @@ We compared `both-full` with `base` using both hosts for one response. We ran ea
 | Test | Pooled tok/s before → after | First token, ms | Change | Faster prompts | Matched responses |
 | :-- | --: | --: | --: | --: | --: |
 | Tuning · 320 tokens | 34.68 → 35.21 | 322.2 → 321.9 | +1.53% | 10/10 | 20/20 |
+| Other prompts · fresh | 35.91 → 36.45 | 327.0 → 325.7 | +1.50% | 12/12 | 24/24 |
 
-We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason.
+We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason. The other prompts were held out during tuning and used a 1,024-token limit.
 
-Test profile · `--read-ahead both-full` · [Engine change](../../experiments/read-ahead/sliced/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+**Answer checks** · 3/4 basic checks, 11/24 with reasoning off and 24/24 with reasoning on. Across all 52 checks, 52 verdicts and 52 outputs matched the control.
+
+Serving profile · `--read-ahead both-full` · [Engine change](../../experiments/read-ahead/sliced/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
 <details>
 <summary>Build and preview this profile on both hosts</summary>

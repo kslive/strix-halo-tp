@@ -5,11 +5,16 @@
 <!-- profile -->
 ## Current two-GPU API
 
-**121.67 tok/s median** · 126.06 pooled · 67 ms to first token · 1M context
+**120.18 tok/s median** · 127.13 pooled · 68 ms to first token · 1M context
 
-![Current API decode rates by prompt](../../assets/qwen4-35b-a3b.svg)
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/api-qwen4-35b-a3b-small-v676b28488b66.svg">
+  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-qwen4-35b-a3b-v55528053ebdf.svg">
+</picture>
 
-The original preset remains active. The test below runs in isolation.
+The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 20 requests, median decode went from **121.67** to **120.18 tok/s**. The current API generated tokens faster on 13 of 20 requests. Adding up the time from each request to its last token gives 51.98 s for the earlier run and 51.62 s for the current run.
+
+The current profile passed 6/24 graded tasks with reasoning off and 21/24 with reasoning on. To estimate the tuning effect, use the matched engine tests below. They check the output of each response.
 
 ### Matched engine tests
 
@@ -26,7 +31,7 @@ We count a prompt as faster if its two responses together improved. A match requ
 
 **Answer checks** · 3/4 basic checks, 6/24 with reasoning off and 21/24 with reasoning on. Across all 52 checks, 52 verdicts and 52 outputs matched the control.
 
-Test profile · `--read-ahead line8` · [Engine change](../../experiments/read-ahead/payload/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+Serving profile · `--read-ahead line8` · [Engine change](../../experiments/read-ahead/payload/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
 <details>
 <summary>Build and preview this profile on both hosts</summary>
