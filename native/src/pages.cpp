@@ -176,9 +176,10 @@ void publish(bool edit){
     auto list=current(reference,runs);
     const auto report=ahead_report(runs);
     require(report==json(root()/"experiments/read-ahead/summary.json"),"stale read-ahead summary");
-    const Json short_profiles={{"qwen38-27b","wide8"},{"qwen4-35b-a3b","line8"},
+    const Json short_profiles={{"qwen38-27b","both-full"},{"qwen4-35b-a3b","line8"},
                                {"qwen4-35b-a3b-uncensored","size3"},
-                               {"qwen38-flash-next-q2","line6"},{"qwen38-flash-next-q4","width-fixed"}};
+                               {"qwen38-flash-next-q2","line6"},{"qwen38-flash-next-q4","width-fixed"},
+                               {"glm53-flash","read8"}};
     const auto selected=trials(reference,report,short_profiles,"short","repeat");
     const Json long_profiles={{"qwen4-35b-a3b","line8"},{"qwen4-35b-a3b-uncensored","size3"}};
     const Json hold_profiles=long_profiles;
@@ -245,6 +246,20 @@ void publish(bool edit){
         payload=region(payload,"shortlist",trial_table(shortlist,false));
         payload=region(payload,"limits",matrix);
     }
+
+    sweep("sliced",{"qwen38-27b"},"slice-control",
+          {"slice-five","slice-mixed","slice-tile","iq-two","iq-four","both-lite","both-full"});
+    sweep("sliced",{"qwen38-27b"},"base",{"wide8"},"verify","stock-again");
+    sweep("sliced",{"qwen38-27b"},"wide8",{"slice-control"},"repeat","patched-build");
+    sweep("sliced",{"qwen38-27b"},"slice-control",{"both-full","iq-two"},"repeat","short-kernels");
+
+    sweep("laguna",{"glm53-flash"},"base",{"compiled"},"sweep","build-run");
+    sweep("laguna",{"glm53-flash"},"compiled",
+          {"read6","read8","read1","skip","norouter","line3","line6","line8"});
+    sweep("laguna",{"glm53-flash"},"base",
+          {"line6","read8","read6","compiled"},"repeat","gl-all");
+    sweep("laguna",{"glm53-flash"},"compiled",
+          {"line6","read8","read6"},"repeat","gl-controls");
     auto& price_page=files.page("experiments/read-ahead/price/README.md");
     price_page=region(price_page,"draft-counts",
         draft_counts(reference,json(root()/"experiments/read-ahead/price/drafts.json"),runs.at("runs")));
@@ -337,7 +352,7 @@ void publish(bool edit){
         files.image(doc,"deepseek-1214"+suffix,detail(ds,f,ru,false),ru?Words{}:Words{"models/deepseek-v41-flash/README.md"});
         files.image(doc,"throughput-small"+suffix,overview(list,ru,true));
         auto& study=files.page(ru?"experiments/read-ahead/README.ru.md":"experiments/read-ahead/README.md");
-        doc=region(doc,"read-ahead",tuning(report,ru));
+        doc=region(doc,"read-ahead",tuning(report,short_profiles,ru));
         study=region(study,"short-runs",trial_table(selected,ru));
         study=region(study,"combined-runs",run_totals(runs,long_profiles,ru));
         study=region(study,"cached-runs",warm_prompts(runs,report,ru));

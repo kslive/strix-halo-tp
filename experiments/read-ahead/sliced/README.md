@@ -44,6 +44,51 @@ The second selector uses the paired Linux dispatch in `verify_gemm_27b.hip`. It 
 
 The harness disables SLP vectorization for both formats. The original engine build uses that option for the generic path and the compiler default for the tiled path. Full response tests include this difference. The microbenchmark is for choosing candidates.
 
+## Complete responses
+
+Each row compares a dispatch policy with `slice-control` in the same build. Both use the `wide8` settings. Each rate covers ten 320-token responses in the first order. We exclude the first token from both the token count and the elapsed decode time. A match requires the same output digest, token count and stop reason. Use the [two-order test](../) to compare the shortlisted profiles with the original build.
+
+<!-- full-runs -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 27B | `slice-five` | 35.240 | 35.198 | -0.12% | 3/10 | 10/10 |
+| Qwen3.8 27B | `slice-mixed` | 35.240 | 35.194 | -0.13% | 2/10 | 10/10 |
+| Qwen3.8 27B | `slice-tile` | 35.240 | 35.154 | -0.24% | 1/10 | 10/10 |
+| Qwen3.8 27B | `iq-two` | 35.240 | 35.241 | +0.01% | 5/10 | 10/10 |
+| Qwen3.8 27B | `iq-four` | 35.240 | 35.185 | -0.16% | 3/10 | 10/10 |
+| Qwen3.8 27B | `both-lite` | 35.240 | 35.196 | -0.12% | 3/10 | 10/10 |
+| Qwen3.8 27B | `both-full` | 35.240 | 35.236 | -0.01% | 4/10 | 10/10 |
+<!-- /full-runs -->
+
+### Both orders
+
+We repeated the same prompts in reverse and reversed the order of the shortlisted profiles. Each row represents 20 responses per profile. First, we repeated the [original comparison](../dense/) between `base` and `wide8` on the unmodified binary.
+
+<!-- stock-again -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 27B | `wide8` | 34.683 | 35.053 | +1.06% | 20/20 | 20/20 |
+<!-- /stock-again -->
+
+Next we changed binaries and left the new dispatch rules disabled. The reference here is `wide8`.
+
+<!-- patched-build -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 27B | `slice-control` | 35.053 | 35.098 | +0.13% | 15/20 | 20/20 |
+<!-- /patched-build -->
+
+Finally, we enabled the shortlisted dispatch rules against `slice-control` in the same binary. We checked the kernel selection logs on both hosts.
+
+<!-- short-kernels -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 27B | `both-full` | 35.098 | 35.213 | +0.33% | 12/20 | 20/20 |
+| Qwen3.8 27B | `iq-two` | 35.098 | 35.127 | +0.08% | 9/20 | 20/20 |
+<!-- /short-kernels -->
+
+`both-full` had the highest pooled rate. The change against `slice-control` was close to zero in the first order and larger on the return pass. The kernel-only gains above do not carry over to whole answers at the same scale.
+
 ## Reproduce
 
 For the engine, apply `sliced` to a fresh Gufo RX4 tree with [the patch helper](../METHOD.md). The standalone [HIP test](shape.hip) only needs the original kernels. Add `-DSTRIX_IQ4=1` to test IQ4_XS instead of Q5_K. Use the engine compiler and architecture.

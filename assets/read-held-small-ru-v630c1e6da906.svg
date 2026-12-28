@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="445" viewBox="0 0 560 445" role="img" aria-labelledby="title description">
-<title id="title">12 других задач</title><desc id="description">Два GPU. Отрезок показывает изменения без одной задачи по очереди.</desc>
+<title id="title">Две станции · до и после</title><desc id="description">В обоих тестах работают два GPU. Скорость считаем по общему времени генерации. Отрезок показывает разброс без одной задачи.</desc>
 <rect width="560" height="445" rx="22" fill="#101426"/>
 <g font-family="Inter, Arial, Helvetica, sans-serif">
-<text x="30" y="48" text-anchor="start" font-size="30" font-weight="700" fill="#f4f7ff">12 других задач</text>
-<text x="30" y="88" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">Было → стало, ток/с</text>
+<text x="30" y="48" text-anchor="start" font-size="30" font-weight="700" fill="#f4f7ff">Две станции · до и после</text>
+<text x="30" y="88" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">12 других задач  ·  ток/с</text>
 <text x="530" y="88" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">Быстрее</text>
 <rect x="29" y="115" width="502" height="1" rx="0" fill="#2b3653"/>
 <text x="32" y="146" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>

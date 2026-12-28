@@ -40,6 +40,20 @@ int main(){return command([]{
     minimal["runs"]={{a,runs.at("runs").at(a)},{b,runs.at("runs").at(b)}};
     minimal["comparisons"]=Json::array({first});
     const auto base=ahead_report(minimal);
+    auto wrong_suite=minimal;
+    wrong_suite["comparisons"][0]["stage"]="reload";
+    rejects([&]{ahead_report(wrong_suite);});
+    {
+        auto check=minimal;
+        const Text ref="a3b-base-speed-1",test="a3b-line8-speed-1";
+        check["runs"]={{ref,runs.at("runs").at(ref)},{test,runs.at("runs").at(test)}};
+        auto& comparison=check["comparisons"][0];
+        comparison={{"stage","reload"},{"before",Json::array({ref})},{"after",Json::array({test})}};
+        const auto report=ahead_report(check);
+        require(report.at("responses")==40&&report.at("comparisons").at(0).at("n")==20,"speed session pair");
+        std::swap(comparison["before"],comparison["after"]);
+        rejects([&]{ahead_report(check);});
+    }
     auto cached=minimal;
     auto& run=cached.at("runs").at(b);
     run["cached"]=Json::array();

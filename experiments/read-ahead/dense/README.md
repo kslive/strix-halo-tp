@@ -38,6 +38,53 @@ The fastest combined kernel and `wide8` reached almost the same throughput in th
 | Qwen3.8 27B | `wide8` | 34.819 | 35.208 | +1.12% | 19/20 | 20/20 |
 <!-- /wide -->
 
+## Cost of a DFlash verification
+
+The draft model proposes a block. The target checks it and can emit a correction when a proposal is wrong. Proposing more tokens helps when the target accepts enough of them to cover the extra work. In the 27B controller the C++ setting `GUFO_MS_TP_DRAFT_COST` scales the estimated **additional** cost of checking a longer block. Both ranks use the same value and the same acceptance history. The target still checks the proposals.
+
+We traced one `wide8` run on two GPUs. We paired all 1,135 calls by sequence number and checked that both ranks reported the same width and number of emitted tokens. The warm-up emitted one token. The next ten responses emitted 320 each. We excluded the warm-up, the first call of each response and calls with fewer than eight slots left. That left **1,100 cycles**.
+
+| Draft tokens | Cycles | Rank 0, ms | Rank 1, ms | Slower rank, ms |
+| --: | --: | --: | --: | --: |
+| 1 | 6 | 72.371 | 72.299 | 72.371 |
+| 2 | 53 | 75.060 | 74.997 | 75.060 |
+| 3 | 235 | 76.838 | 76.783 | 76.858 |
+| 4 | 435 | 79.186 | 79.127 | 79.205 |
+| 5 | 122 | 82.139 | 82.059 | 82.139 |
+| 6 | 186 | 85.462 | 85.317 | 85.479 |
+| 7 | 63 | 88.736 | 88.652 | 88.736 |
+
+The last column is the median of the slower rank in each cycle. For shallow contexts the controller starts with relative costs of 1.000, 1.020, 1.045, 1.080, 1.140, 1.200 and 1.290. We fitted a line to the last column against the excess over 1.000. We excluded widths with fewer than 12 cycles and capped each weight at 80 cycles. The slope divided by the intercept was 0.678, suggesting **68%** of the original penalty. The weighted root mean square residual was 0.498 ms. This percentage sets a cost in the policy. We measure the actual rate change separately with tracing disabled.
+
+<details>
+<summary>Recompute the cost estimate</summary>
+
+[Paired cycles](paired.txt) · [C++ estimator](cycle27.cpp) · [Expected output](cycle27.txt)
+
+Each line contains four integers. They give the anchor plus draft count, the number of emitted tokens, and each rank's duration in microseconds. The first call can emit one extra token from prefill.
+
+~~~bash
+cd experiments/read-ahead/dense
+c++ -std=c++20 -O2 cycle27.cpp -o cycle27
+./cycle27 --check
+./cycle27 --session < paired.txt | cmp - cycle27.txt
+~~~
+
+To collect a new trace, start both ranks with `wide8` and set `GUFO_MS_TP_TIMING=1` on both for this diagnostic only. Send the one-token warm-up, then the ten forward prompts with a 320-token limit. Stop before the reverse pass. Isolate the two server logs for this one session and run the following in a fresh directory with the [compiled estimator](cycle27.cpp).
+
+~~~bash
+(
+  set -eu
+  for rank in 0 1; do
+    awk '$1=="MS_TIMING" && NF==6 && $4==0 && $6==0 {print $2,$3,$5}' "rank$rank.log" > "timing$rank"
+  done
+  paste timing0 timing1 | awk 'NF != 6 || $1 != $4 || $2 != $5 { exit 1 } { print $1,$2,$3,$6 }' > paired.local
+  ./cycle27 --session < paired.local
+)
+~~~
+
+</details>
+
 ## Reproduce
 
 Use the [27B recipe](../../../models/qwen38-27b/) and [build guide](../METHOD.md). For the first table use the original Gufo build. For the second, apply `dense` to a fresh Gufo RX4 source tree before compiling. Check `STRIX_REDUCE27` on both hosts. The values after the marker give the group count, result bytes and weight bytes. The [matrix dispatch study](../sliced/) starts from a separate tree.

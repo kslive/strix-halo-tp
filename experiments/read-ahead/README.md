@@ -9,8 +9,8 @@ The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The 
 ## Two hosts before and after tuning
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-ve215e78808cb.svg">
-  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-vde74aecf4797.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-v15e3498de1c1.svg">
+  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-v85d6eb6c540b.svg">
 </picture>
 
 <!-- short-runs -->
@@ -20,7 +20,8 @@ The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The 
 | Qwen4 35B A3B | `line8` | 127.885 | 132.055 | +3.26% | 17/20 | 20/20 |
 | Qwen3.8 Flash Next Q4 | `width-fixed` | 78.437 | 80.691 | +2.87% | 20/20 | 20/20 |
 | Qwen3.8 Flash Next Q2 | `line6` | 93.430 | 95.046 | +1.73% | 19/20 | 20/20 |
-| Qwen3.8 27B | `wide8` | 34.819 | 35.208 | +1.12% | 19/20 | 20/20 |
+| Qwen3.8 27B | `both-full` | 34.683 | 35.213 | +1.53% | 19/20 | 20/20 |
+| GLM-5.3 Flash | `read8` | 35.164 | 35.475 | +0.88% | 20/20 | 20/20 |
 <!-- /short-runs -->
 
 Both hosts generated one answer together. The same ten prompts ran in both orders. The `line6` and `line8` profiles read one 32-bit word per 64 bytes with limits of 6 and 8 MiB respectively. The `size3` profile varies the limit with the transfer size. We tuned on these ten prompts, then checked separate prompts below.
@@ -49,7 +50,7 @@ The [DeepSeek experiment](../deepseek-overlap/) motivated this test. Each model 
 | [Qwen3.8 27B](dense/) | Peer addition and weight reads in the same HIP launch |
 | [27B · half-width matrices](sliced/) | Q5_K and IQ4_XS workgroup selection by local shape and token count |
 | [Qwen · DFlash width](price/) | Number of draft tokens to verify based on 5,460 two-GPU cycles |
-| [Laguna · GLM](laguna/kda.patch) | Separate limits for KDA projections and expert routing |
+| [Laguna · GLM](laguna/) | Separate limits for KDA projections and expert routing |
 
 On **Flash Next Q4**, `width-fixed` gained 2.87% over the original profile. To [isolate draft length](price/#both-orders-on-flash-next-q4), we fixed the read settings and changed only the width rule. Across both orders it gained 0.94%, won 16 of 20 comparisons and matched all 20 outputs. In the first pass, all three rules slowed down Q2 and both Qwen4 models.
 
@@ -84,14 +85,14 @@ The stride comparison holds the executable and read limit fixed. The original bu
 The same ten short prompts ran back to back in both orders. The first test reused prompts from the preceding long answers. The next two tests followed twelve other prompts. Both profiles had the same number of full prefix cache hits in each row.
 
 <!-- cached-runs -->
-| Model | After | Full hits | Before, tok/s | After, tok/s | Change | Matched |
-| :-- | :-- | --: | --: | --: | --: | --: |
-| A3B | Long | 20/20 | 129.08 | 128.73 | -0.27% | 20/20 |
-| A3B | 12 prompts, reverse | 10/20 | 129.93 | 129.83 | -0.08% | 20/20 |
-| A3B | 12 prompts, forward | 10/20 | 127.14 | 127.93 | +0.63% | 20/20 |
-| Uncensored | Long | 20/20 | 131.00 | 131.52 | +0.40% | 20/20 |
-| Uncensored | 12 prompts, reverse | 10/20 | 128.50 | 131.98 | +2.70% | 20/20 |
-| Uncensored | 12 prompts, forward | 10/20 | 128.85 | 133.54 | +3.65% | 20/20 |
+| Model | After | Full hits | Median, tok/s | Pooled, tok/s | Matched |
+| :-- | :-- | --: | --: | --: | --: |
+| A3B | Long | 20/20 | 124.58 → 121.72 (-2.30%) | 129.08 → 128.73 (-0.27%) | 20/20 |
+| A3B | 12 prompts, reverse | 10/20 | 123.58 → 120.28 (-2.67%) | 129.93 → 129.83 (-0.08%) | 20/20 |
+| A3B | 12 prompts, forward | 10/20 | 123.41 → 119.27 (-3.36%) | 127.14 → 127.93 (+0.63%) | 20/20 |
+| Uncensored | Long | 20/20 | 123.66 → 126.96 (+2.67%) | 131.00 → 131.52 (+0.40%) | 20/20 |
+| Uncensored | 12 prompts, reverse | 10/20 | 123.21 → 125.80 (+2.10%) | 128.50 → 131.98 (+2.70%) | 20/20 |
+| Uncensored | 12 prompts, forward | 10/20 | 122.74 → 126.41 (+2.99%) | 128.85 → 133.54 (+3.65%) | 20/20 |
 <!-- /cached-runs -->
 
 Both A3B versions made the same arithmetic error and returned the correct tool call. See [response checks](#response-checks) for scores.
@@ -112,8 +113,8 @@ The same ten prompts in both orders, with a 2,048-token limit. The model may fin
 Each profile ran [twelve separate prompts](../deepseek-projections/holdout.json) in both orders with a 1,024-token limit per answer. We selected the read stride and budget on the short suite.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/read-held-small-vfa32d1de6aec.svg">
-  <img alt="Decode rates on twelve additional prompts in both orders." src="../../assets/read-held-v47fc12319c36.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/read-held-small-v9d6b0a14abd6.svg">
+  <img alt="Decode rates on twelve additional prompts in both orders." src="../../assets/read-held-vda204e0189c7.svg">
 </picture>
 
 Each direction began with a fresh model load followed by warm-up. Decode rates exclude load and warm-up time.

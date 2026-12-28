@@ -152,19 +152,22 @@ Text experiment_chart(const Trials& samples,bool held,bool ru,bool narrow){
     const int width=narrow?560:1120;
     const int first=narrow?146:174,step=narrow?112:67;
     const int last=first+static_cast<int>(samples.size())*step;
-    auto heading=held?tr(ru,"12 separate prompts","12 других задач"):
-                      tr(ru,"320 tokens per answer","По 320 токенов на ответ");
+    const auto heading=narrow?tr(ru,"Two hosts · before and after","Две станции · до и после"):
+                              tr(ru,"Two hosts before and after tuning","Две станции до и после настройки");
+    const auto workload=held?tr(ru,"12 new prompts","12 других задач"):
+                             tr(ru,"320 tokens per answer","320 токенов на ответ");
+    const auto units=Text(workload)+Text(tr(ru,"  ·  pooled tok/s","  ·  ток/с"));
     Svg s(width,last+(narrow?75:61),heading,
-          tr(ru,"Two GPUs. The marker spans changes after removing one prompt at a time.",
-                "Два GPU. Отрезок показывает изменения без одной задачи по очереди."));
+          tr(ru,"Both profiles use two GPUs. Rates use total decode time. Markers show the range after omitting one prompt at a time.",
+                "В обоих тестах работают два GPU. Скорость считаем по общему времени генерации. Отрезок показывает разброс без одной задачи."));
     s.text(30,48,narrow?30:34,paper,false,heading);
     const int start=narrow?34:583,stop=narrow?389:811;
     auto x=[&](double v){return start+int(std::lround((v-left)*(stop-start)/(right-left)));};
     if(narrow){
-        s.text(30,88,21,grey,false,tr(ru,"Before → after, tok/s","Было → стало, ток/с"));
+        s.text(30,88,21,grey,false,units);
         s.text(530,88,21,grey,true,tr(ru,"Faster","Быстрее"));
     }else{
-        s.text(1084,47,21,grey,true,tr(ru,"Pooled tok/s  ·  two GPUs","Токенов в секунду  ·  два GPU"));
+        s.text(1084,47,21,grey,true,units);
         s.text(33,106,20,grey,false,tr(ru,"Model","Модель"));
         s.text(415,106,20,grey,true,tr(ru,"Before","Было"));
         s.text(535,106,20,grey,true,tr(ru,"After","Стало"));

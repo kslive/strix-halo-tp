@@ -20,6 +20,7 @@ bool allowed(View model, View patch, View key, View value) {
         if (key=="STRIX_FFN27") return patch=="sliced" && one_of(value,{"1","2","3"});
         if (key=="STRIX_REDUCE27") return patch=="dense" && one_of(value,{"20","40","80"});
         if (key=="GUFO_MS_TP_PRIME27") return cap();
+        if (key=="GUFO_MS_TP_DRAFT_COST") return one_of(value,{"30","50","68","85","130"});
         return one_of(key,{"GUFO_MS_TP_FAST_ADD","GUFO_MS_TP_WIDEADD"}) && value=="1";
     }
     if (patch=="price" && key=="STRIX_DFLASH_COST") {

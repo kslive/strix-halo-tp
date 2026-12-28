@@ -42,21 +42,30 @@ Both hosts generated one 320-token answer at a time. This chart compares pooled 
 
 <a href="experiments/read-ahead/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-ve215e78808cb.svg">
-    <img alt="Two engine profiles on the same pair of systems." src="assets/read-ahead-vde74aecf4797.svg">
+    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-v15e3498de1c1.svg">
+    <img alt="Two engine profiles on the same pair of systems." src="assets/read-ahead-v85d6eb6c540b.svg">
   </picture>
 </a>
 
 <!-- read-ahead -->
-**Qwen4 35B Uncensored** gained **+7.62%** on short answers. With the build and stride held fixed, the switch from a fixed to an adaptive read limit gave **+2.82%**. The overall gain on **Qwen4 A3B** was **+3.26%**.
+**Qwen4 35B Uncensored** gained **+7.62%** on short answers and **Qwen4 A3B** gained **+3.26%**. On [twelve other prompts](experiments/read-ahead/#transfer-to-other-prompts) after a fresh load and warm-up, the gains were **+1.89%** and **+1.15%** respectively. When the forward pass followed a longer workload, A3B scored **−0.42%**.
 
-On [twelve other prompts](experiments/read-ahead/#transfer-to-other-prompts) after a fresh load and warm-up, Uncensored gained **+1.89%** and A3B gained **+1.15%**. When the forward pass followed a longer workload, A3B scored **−0.42%**.
+<details>
+<summary>What each engine change contributed</summary>
+
+**Qwen4 Uncensored** · With the build and stride held fixed, the switch from a fixed to an [adaptive read limit](experiments/read-ahead/#sizing-each-read-on-uncensored) gave **+2.82%**.
 
 **Flash Next Q2** gained **+1.73%** with a 6 MiB limit. [Changing just the stride](experiments/read-ahead/payload/#change-the-stride) in the same build gave **+0.70%**.
 
 **Flash Next Q4** gained **+2.87%** over its original profile and **+2.37%** in a [second test](experiments/read-ahead/price/#combining-both-changes-on-flash-next-q4). With the same weight reads, [choosing the draft length](experiments/read-ahead/price/#both-orders-on-flash-next-q4) added **+0.94%**. It slowed down Q2 and both Qwen4 models.
 
-[Full study](experiments/read-ahead/) · 194 runs, 2212 responses · [Patches and commands](experiments/read-ahead/METHOD.md) · [Data](experiments/read-ahead/summary.json)
+**Qwen3.8 27B** · `both-full` · **+1.53%**. In the same build, [changing just the GPU workgroups](experiments/read-ahead/sliced/#both-orders) gave **+0.33%**.
+
+**GLM-5.3 Flash** · `read8` · **+0.88%**. [Changing the read limits](experiments/read-ahead/laguna/) in the same build gave **+0.41%**.
+
+</details>
+
+[Full study](experiments/read-ahead/) · 224 runs, 2512 responses · [Patches and commands](experiments/read-ahead/METHOD.md) · [Data](experiments/read-ahead/summary.json)
 <!-- /read-ahead -->
 
 ## DeepSeek V4.1 Flash 1214

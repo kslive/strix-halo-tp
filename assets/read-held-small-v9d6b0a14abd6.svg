@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="445" viewBox="0 0 560 445" role="img" aria-labelledby="title description">
-<title id="title">12 separate prompts</title><desc id="description">Two GPUs. The marker spans changes after removing one prompt at a time.</desc>
+<title id="title">Two hosts · before and after</title><desc id="description">Both profiles use two GPUs. Rates use total decode time. Markers show the range after omitting one prompt at a time.</desc>
 <rect width="560" height="445" rx="22" fill="#101426"/>
 <g font-family="Inter, Arial, Helvetica, sans-serif">
-<text x="30" y="48" text-anchor="start" font-size="30" font-weight="700" fill="#f4f7ff">12 separate prompts</text>
-<text x="30" y="88" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">Before → after, tok/s</text>
+<text x="30" y="48" text-anchor="start" font-size="30" font-weight="700" fill="#f4f7ff">Two hosts · before and after</text>
+<text x="30" y="88" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">12 new prompts  ·  pooled tok/s</text>
 <text x="530" y="88" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">Faster</text>
 <rect x="29" y="115" width="502" height="1" rx="0" fill="#2b3653"/>
 <text x="32" y="146" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>

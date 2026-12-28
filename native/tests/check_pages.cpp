@@ -105,6 +105,16 @@ int main(){return command([]{
     const Json pick={{"qwen4-35b-a3b","line8"}};
     const auto fresh=trials(list,evidence,pick,"holdout","verify");
     const auto mixed=trials(list,evidence,pick,"holdout","repeat");
+    const auto quick=trials(list,evidence,pick,"short","repeat");
+    for(bool held:{true,false})for(bool ru:{true,false})for(bool narrow:{true,false}){
+        const auto chart=experiment_chart(held?fresh:quick,held,ru,narrow);
+        require(chart.find(ru?"Две станции":"Two hosts")!=Text::npos &&
+                chart.find(ru?"до и после":"before and after")!=Text::npos &&
+                chart.find(held?(ru?"12 других задач":"12 new prompts"):
+                                (ru?"320 токенов на ответ":"320 tokens per answer"))!=Text::npos &&
+                chart.find(ru?"ток/с":"tok/s")!=Text::npos,
+                "controlled chart must identify baseline, workload and rate");
+    }
     require(fresh.size()==1&&mixed.size()==1&&fresh[0].total==24&&mixed[0].total==24,
             "select one full comparison per order experiment");
     rejects([&]{trials(list,evidence,pick,"holdout","sweep");});
@@ -175,6 +185,27 @@ int main(){return command([]{
         }
         require(changed,"missing cache control");
         rejects([&]{warm_prompts(runs,wrong,false);});
+    }
+    {
+        Json specs={{"comparisons",Json::array()}},stats=specs;
+        auto pair=[&](const Words& first,const Words& last){
+            specs["comparisons"].push_back({{"stage","reload"},{"before",first},{"after",last}});
+            auto n=first.size()*20;
+            stats["comparisons"].push_back({{"stage","reload"},{"model",q4},{"suite","short"},
+                {"from","base"},{"to","line8"},{"n",n},{"matched",n},{"wins",n/2},
+                {"control",{{"median",100.0},{"pooled",110.0}}},
+                {"candidate",{{"median",98.0},{"pooled",111.1}}},{"delta_pct",1.0}});
+        };
+        pair({"a"},{"b"});pair({"d"},{"c"});
+        rejects([&]{reloads(list,specs,stats,false);});
+        pair({"a","d"},{"b","c"});
+        auto view=reloads(list,specs,stats,false);
+        require(view.find("100.00 → 98.00 (-2.00%)")!=Text::npos &&
+                view.find("110.00 → 111.10 (+1.00%)")!=Text::npos &&
+                view.find("20/40 | 40/40")!=Text::npos,"separate pooled and median deltas");
+        require(reloads(list,specs,stats,true).find("98,00 (-2,00%)")!=Text::npos,"reload punctuation");
+        specs["comparisons"][2]["after"][1]="b";
+        rejects([&]{reloads(list,specs,stats,false);});
     }
     auto f=focus(*i);
     for(bool ru:{false,true}){

@@ -2,11 +2,73 @@
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/laguna/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
+<!-- profile -->
+## Current two-GPU API
+
+**35.02 tok/s median** · 34.74 pooled · 661 ms to first token · 1M context
+
+![Current API decode rates by prompt](../../assets/glm53-flash.svg)
+
+The original preset remains active. The test below runs in isolation.
+
+### Matched engine tests
+
+We compared `read8` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
+
+| Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |
+| :-- | --: | --: | --: | --: | --: |
+| Tuning · 320 tokens | 35.164 → 35.475 | 660.7 → 649.6 | +0.88% | 10/10 | 20/20 |
+
+We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason.
+
+Test profile · `--read-ahead read8` · [Engine change](../../experiments/read-ahead/laguna/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+
+<details>
+<summary>Build and preview this profile on both hosts</summary>
+
+Start in the repository root with the [native tools](../../docs/BUILD.md) and [verified weights](../../docs/WEIGHTS.md). Use fresh directories for this build. The source preparation step checks the original engine patches first.
+
+~~~bash
+(
+  set -eu
+  export SRC_DIR="$PWD/work/read-glm53-flash-read8"
+  export BUILD_DIR="$PWD/build/read-glm53-flash-read8"
+  native/build/prepare --out "$SRC_DIR" gufo muse laguna
+  bash experiments/read-ahead/apply.sh "$SRC_DIR/laguna" laguna
+  bash tools/build.sh gufo
+  bash tools/build.sh laguna
+)
+~~~
+
+Set `ROOT` and `RAIL` and follow the [two-host setup](../../docs/RUN.md) for Laguna. Preview the command on each host. Use `rank0` on A and `rank1` on B. To start, append `--run` on A first, then on B.
+
+~~~bash
+ROLE=rank0  # rank1 on B
+native/build/launch glm53-flash "$ROLE" --root "$ROOT" --rail "$RAIL" \
+  --build "$PWD/build/read-glm53-flash-read8" --read-ahead read8
+~~~
+
+The launcher adds these settings to the original preset on both hosts.
+
+~~~text
+STRIX_GLM_Q6_ROWS=1
+STRIX_KDA_MIB=8
+STRIX_ROUTER_MIB=3
+~~~
+
+</details>
+<!-- /profile -->
+
+<details>
+<summary>Original preset and per-prompt chart</summary>
+
 **35.02 tok/s on two systems**　/　20.34 on one　/　**+72.20%**　/　1,048,576 context
 
-![Decode rates by prompt for GLM-5.3 Flash](../../assets/glm53-flash.svg)
+[Decode rates by prompt for GLM-5.3 Flash](../../assets/glm53-flash.svg)
 
 The fastest prompt was **Python · LRU cache** at 46.85 tok/s. The slowest was **EN · short story** at 27.73 tok/s. The largest relative improvement was on **EN · sky colour** (20.26 → 36.17 tok/s).
+
+</details>
 
 ## What changed
 
@@ -25,7 +87,9 @@ Use the Q4_K_M DFlash2 draft with the 1,048,576-token profile. The full window i
 
 ## Measurement details
 
-The current pair ran **mode 1 of the [dense Q6_K patch](../../experiments/glm-q6/#reproduce)**. The deployed API delivered 35.02 tok/s median and 34.74 pooled on 20 short answers. The [previous run](../../experiments/glm-q6/previous-pair.json) delivered 34.13 and 34.23. The single-system reference is unchanged. Prompt length, generated count, visible output and grades were unchanged between those two paired runs. All 76 visible answers and tool calls matched the previous pair, including the warm-up. Reasoning traces were not compared.
+These measurements describe the original run. The current API result is [at the top](#current-two-gpu-api).
+
+The earlier pair ran **mode 1 of the [dense Q6_K patch](../../experiments/glm-q6/#reproduce)**. The deployed API delivered 35.02 tok/s median and 34.74 pooled on 20 short answers. The [previous run](../../experiments/glm-q6/previous-pair.json) delivered 34.13 and 34.23. The single-system reference is unchanged. Prompt length, generated count, visible output and grades were unchanged between those two paired runs. All 76 visible answers and tool calls matched the previous pair, including the warm-up. Reasoning traces were not compared.
 
 The paired API and the previous direct test used different frontends. Use the [two interleaved controls](../../experiments/glm-q6/) to isolate the kernel effect of +1.14%. The two APU sensors averaged 235 W combined in the new speed run (7.235 J/token including time to first token). The longer context test below predates mode 1.
 
@@ -51,6 +115,8 @@ The [dense Q6_K experiment](../../experiments/glm-q6/) replaces the batched vect
 The [stream-language comparison](../../experiments/stream-languages/) used four real responses from this model. Checking markers and boundaries in a replay took **640.88 µs in Python, 11.44 µs in C++ and 38.34 µs in Rust** per 320-token response. All 20 visible answers matched across the tested paths.
 
 ## Reproduce
+
+The commands below run the original preset. For the tuned variant, use the [profile and build instructions](#matched-engine-tests).
 
 | Input | Source revision | Files |
 | :-- | :-- | --: |

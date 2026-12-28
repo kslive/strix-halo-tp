@@ -6,12 +6,16 @@ unset CDPATH
 base=$(cd -- "$(dirname -- "$0")" && pwd -P)
 temp=$(mktemp -d)
 cleanup() {
-    for name in dense sliced gufo payload price laguna fit table compare results truncated iq4; do
+    for name in dense sliced gufo payload price laguna fit table compare results truncated iq4 cycle27 fit27; do
         if [[ -f $temp/$name ]]; then unlink "$temp/$name"; fi
     done
     rmdir "$temp"
 }
 trap cleanup EXIT
+"${CXX:-c++}" -std=c++20 -O2 -Wall -Wextra -Wpedantic -Werror "$base/dense/cycle27.cpp" -o "$temp/cycle27"
+"$temp/cycle27" --check
+"$temp/cycle27" --session < "$base/dense/paired.txt" > "$temp/fit27"
+cmp "$temp/fit27" "$base/dense/cycle27.txt"
 for name in dense sliced gufo payload price laguna; do
     "${CXX:-c++}" -std=c++20 -O2 -Wall -Wextra -Wpedantic -Werror "$base/$name/verify.cpp" -o "$temp/$name"
     "$temp/$name"

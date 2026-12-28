@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="369" viewBox="0 0 1120 369" role="img" aria-labelledby="title description">
-<title id="title">12 separate prompts</title><desc id="description">Two GPUs. The marker spans changes after removing one prompt at a time.</desc>
+<title id="title">Two hosts before and after tuning</title><desc id="description">Both profiles use two GPUs. Rates use total decode time. Markers show the range after omitting one prompt at a time.</desc>
 <rect width="1120" height="369" rx="22" fill="#101426"/>
 <g font-family="Inter, Arial, Helvetica, sans-serif">
-<text x="30" y="48" text-anchor="start" font-size="34" font-weight="700" fill="#f4f7ff">12 separate prompts</text>
-<text x="1084" y="47" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">Pooled tok/s  ·  two GPUs</text>
+<text x="30" y="48" text-anchor="start" font-size="34" font-weight="700" fill="#f4f7ff">Two hosts before and after tuning</text>
+<text x="1084" y="47" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">12 new prompts  ·  pooled tok/s</text>
 <text x="33" y="106" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">Model</text>
 <text x="415" y="106" text-anchor="end" font-size="20" font-weight="500" fill="#b4c1d9">Before</text>
 <text x="535" y="106" text-anchor="end" font-size="20" font-weight="500" fill="#b4c1d9">After</text>

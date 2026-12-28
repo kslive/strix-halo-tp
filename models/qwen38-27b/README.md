@@ -13,15 +13,15 @@ The original preset remains active. The test below runs in isolation.
 
 ### Matched engine tests
 
-We compared `wide8` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
+We compared `both-full` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
 
 | Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |
 | :-- | --: | --: | --: | --: | --: |
-| Tuning · 320 tokens | 34.819 → 35.208 | 322.9 → 324.1 | +1.12% | 10/10 | 20/20 |
+| Tuning · 320 tokens | 34.683 → 35.213 | 322.2 → 321.9 | +1.53% | 10/10 | 20/20 |
 
 We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason.
 
-Test profile · `--read-ahead wide8` · Original executable · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+Test profile · `--read-ahead both-full` · [Engine change](../../experiments/read-ahead/sliced/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
 <details>
 <summary>Build and preview this profile on both hosts</summary>
@@ -31,10 +31,11 @@ Start in the repository root with the [native tools](../../docs/BUILD.md) and [v
 ~~~bash
 (
   set -eu
-  export SRC_DIR="$PWD/work/read-qwen38-27b-wide8"
-  export BUILD_DIR="$PWD/build/read-qwen38-27b-wide8"
-  native/build/prepare --out "$SRC_DIR" gufo muse
-  bash tools/build.sh gufo
+  export SRC_DIR="$PWD/work/read-qwen38-27b-both-full"
+  export BUILD_DIR="$PWD/build/read-qwen38-27b-both-full"
+  native/build/prepare --out "$SRC_DIR" gufo-rx4 muse
+  bash experiments/read-ahead/apply.sh "$SRC_DIR/gufo-rx4" sliced
+  bash tools/build.sh gufo-rx4
 )
 ~~~
 
@@ -43,7 +44,7 @@ Set `ROOT` and `RAIL` and follow the [two-host setup](../../docs/RUN.md) for Guf
 ~~~bash
 ROLE=rank0  # rank1 on B
 native/build/launch qwen38-27b "$ROLE" --root "$ROOT" --rail "$RAIL" \
-  --build "$PWD/build/read-qwen38-27b-wide8" --read-ahead wide8
+  --build "$PWD/build/read-qwen38-27b-both-full" --read-ahead both-full
 ~~~
 
 The launcher adds these settings to the original preset on both hosts.
@@ -52,6 +53,8 @@ The launcher adds these settings to the original preset on both hosts.
 GUFO_MS_TP_FAST_ADD=1
 GUFO_MS_TP_PRIME27=8
 GUFO_MS_TP_WIDEADD=1
+STRIX_FFN27=2
+STRIX_IQ27=2
 ~~~
 
 </details>

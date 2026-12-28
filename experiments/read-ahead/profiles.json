@@ -48,6 +48,79 @@
         "GUFO_MS_TP_PRIME27": "8",
         "STRIX_REDUCE27": "80"
       }
+    },
+    "slice-control": {
+      "patch": "sliced",
+      "settings": {
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1"
+      }
+    },
+    "slice-five": {
+      "patch": "sliced",
+      "settings": {
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1",
+        "STRIX_FFN27": "1"
+      }
+    },
+    "slice-mixed": {
+      "patch": "sliced",
+      "settings": {
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1",
+        "STRIX_FFN27": "2"
+      }
+    },
+    "slice-tile": {
+      "patch": "sliced",
+      "settings": {
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1",
+        "STRIX_FFN27": "3"
+      }
+    },
+    "iq-two": {
+      "patch": "sliced",
+      "settings": {
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1",
+        "STRIX_IQ27": "1"
+      }
+    },
+    "iq-four": {
+      "patch": "sliced",
+      "settings": {
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1",
+        "STRIX_IQ27": "2"
+      }
+    },
+    "both-lite": {
+      "patch": "sliced",
+      "settings": {
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1",
+        "STRIX_FFN27": "1",
+        "STRIX_IQ27": "1"
+      }
+    },
+    "both-full": {
+      "patch": "sliced",
+      "settings": {
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1",
+        "STRIX_FFN27": "2",
+        "STRIX_IQ27": "2"
+      }
     }
   },
   "qwen38-flash-next-q2": {
@@ -739,6 +812,74 @@
       "settings": {
         "STRIX_GLM_Q6_ROWS": "1",
         "STRIX_KDA_MIB": "6",
+        "STRIX_ROUTER_MIB": "3"
+      }
+    },
+    "compiled": {
+      "patch": "laguna",
+      "settings": {
+        "STRIX_GLM_Q6_ROWS": "1"
+      }
+    },
+    "read8": {
+      "patch": "laguna",
+      "settings": {
+        "STRIX_GLM_Q6_ROWS": "1",
+        "STRIX_KDA_MIB": "8",
+        "STRIX_ROUTER_MIB": "3"
+      }
+    },
+    "read1": {
+      "patch": "laguna",
+      "settings": {
+        "STRIX_GLM_Q6_ROWS": "1",
+        "STRIX_KDA_MIB": "1",
+        "STRIX_ROUTER_MIB": "3"
+      }
+    },
+    "skip": {
+      "patch": "laguna",
+      "settings": {
+        "STRIX_GLM_Q6_ROWS": "1",
+        "STRIX_KDA_MIB": "0",
+        "STRIX_ROUTER_MIB": "0"
+      }
+    },
+    "norouter": {
+      "patch": "laguna",
+      "settings": {
+        "STRIX_GLM_Q6_ROWS": "1",
+        "STRIX_KDA_MIB": "3",
+        "STRIX_ROUTER_MIB": "0"
+      }
+    },
+    "line3": {
+      "patch": "laguna",
+      "settings": {
+        "STRIX_GLM_Q6_ROWS": "1",
+        "STRIX_KDA_GROUPS": "40",
+        "STRIX_KDA_MIB": "3",
+        "STRIX_KDA_STEP": "4",
+        "STRIX_ROUTER_MIB": "3"
+      }
+    },
+    "line6": {
+      "patch": "laguna",
+      "settings": {
+        "STRIX_GLM_Q6_ROWS": "1",
+        "STRIX_KDA_GROUPS": "40",
+        "STRIX_KDA_MIB": "6",
+        "STRIX_KDA_STEP": "4",
+        "STRIX_ROUTER_MIB": "3"
+      }
+    },
+    "line8": {
+      "patch": "laguna",
+      "settings": {
+        "STRIX_GLM_Q6_ROWS": "1",
+        "STRIX_KDA_GROUPS": "40",
+        "STRIX_KDA_MIB": "8",
+        "STRIX_KDA_STEP": "4",
         "STRIX_ROUTER_MIB": "3"
       }
     }

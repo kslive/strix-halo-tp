@@ -100,14 +100,64 @@ Text run_totals(const Json& data,const Json& choices,bool ru){
     }
     return s.str();
 }
+namespace {
+Text rate_change(const Json& row,View key,bool ru){
+    const auto a=real(row.at("control").at(Text(key)));
+    const auto b=real(row.at("candidate").at(Text(key)));
+    require(a>0 && b>0,"invalid decode rate");
+    // Use the time-based delta calculated before rounding the two rates.
+    const auto d=key=="pooled"?real(row.at("delta_pct")):100.0*(b/a-1.0);
+    const auto p=fmt(d,ru);
+    const Text sign=d>0 && p!=fmt(0,ru)?"+":"";
+    return fmt(a,ru)+" → "+fmt(b,ru)+" ("+sign+p+"%)";
+}
+} // namespace
+Text reloads(const List& list,const Json& data,const Json& report,bool ru){
+    const auto& ids=data.at("comparisons");
+    const auto& rows=report.at("comparisons");
+    require(ids.size()==rows.size(),"incomplete reload data");
+    std::ostringstream s;
+    s<<tr(ru,"| Model | Profile | Median, tok/s | Pooled, tok/s | Faster | Matched |",
+             "| Модель | Профиль | Медиана, ток/с | По общему времени, ток/с | Быстрее | Совпало |")
+     <<"\n| :-- | :-- | --: | --: | --: | --: |\n";
+    std::set<std::pair<Text,Text>> seen;
+    size_t pairs=0;
+    for(size_t i=0;i<ids.size();++i){
+        const auto& entry=ids.at(i);
+        if(str(entry.at("stage"))!="reload")continue;
+        const auto& row=rows.at(i);
+        const auto model=str(row.at("model")),profile=str(row.at("to"));
+        const auto found=std::find_if(list.begin(),list.end(),[&](const auto& m){return m.id==model;});
+        const auto& old=entry.at("before");const auto& next=entry.at("after");
+        const auto n=count(row.at("n"));
+        require(found!=list.end() && str(row.at("stage"))=="reload" && str(row.at("suite"))=="short" &&
+                str(row.at("from"))=="base" && profile!="base" && old.size()==next.size() &&
+                (old.size()==1 || old.size()==2) && n==old.size()*(model==muse?10U:20U),
+                "unexpected reload comparison");
+        if(old.size()==1){++pairs;continue;}
+        require(seen.emplace(model,profile).second,"duplicate reload comparison");
+        std::set<Text> sessions;
+        for(size_t j=0;j<2;++j){
+            require(sessions.insert(str(old.at(j))).second && sessions.insert(str(next.at(j))).second,
+                    "reused session in reload comparison");
+            Json part={{"stage","reload"},{"before",Json::array({old.at(j)})},{"after",Json::array({next.at(j)})}};
+            require(std::count(ids.begin(),ids.end(),part)==1,"missing paired session");
+        }
+        s<<"| "<<found->name<<" | `"<<profile<<"` | "<<rate_change(row,"median",ru)
+         <<" | "<<rate_change(row,"pooled",ru)<<" | "<<count(row.at("wins"))<<"/"<<n
+         <<" | "<<count(row.at("matched"))<<"/"<<n<<" |\n";
+    }
+    require(pairs==2*seen.size(),"missing aggregate reload comparison");
+    return s.str();
+}
 Text warm_prompts(const Json& runs,const Json& report,bool ru){
     const auto& ids=runs.at("comparisons");
     const auto& values=report.at("comparisons");
     require(ids.size()==values.size(),"comparison count");
     std::ostringstream s;
-    s<<tr(ru,"| Model | After | Full hits | Before, tok/s | After, tok/s | Change | Matched |",
-             "| Модель | После серии | Весь запрос в кеше | Было, ток/с | Стало, ток/с | Разница | Совпало |")
-     <<"\n| :-- | :-- | --: | --: | --: | --: | --: |\n";
+    s<<tr(ru,"| Model | After | Full hits | Median, tok/s | Pooled, tok/s | Matched |",
+             "| Модель | После серии | Весь запрос в кеше | Медиана, ток/с | По общему времени, ток/с | Совпало |")
+     <<"\n| :-- | :-- | --: | --: | --: | --: |\n";
     for(bool is_uncensored:{false,true}){
         const Text name=is_uncensored?"Uncensored":"A3B";
         const Text tag=is_uncensored?"uncensored":"a3b";
@@ -129,10 +179,9 @@ Text warm_prompts(const Json& runs,const Json& report,bool ru){
                         str(row.at("to"))==choice&&str(row.at("from"))=="base"&&
                         a.at("cache")==b.at("cache")&&count(a.at("cache").at("reported"))==n,
                         "cache comparison mismatch");
-                double d=real(row.at("delta_pct"));
                 s<<"| "<<name<<" | "<<conditions.at(order)<<" | "<<count(a.at("cache").at("full"))<<"/20 | "
-                 <<fmt(real(a.at("pooled")),ru)<<" | "<<fmt(real(b.at("pooled")),ru)<<" | "
-                 <<(d>=0?"+":"")<<fmt(d,ru)<<"% | "<<count(row.at("matched"))<<"/20 |\n";
+                 <<rate_change(row,"median",ru)<<" | "<<rate_change(row,"pooled",ru)<<" | "
+                 <<count(row.at("matched"))<<"/20 |\n";
                 ++found;
             }
             require(found==1,"missing repeated request series");
@@ -255,7 +304,7 @@ Text recipe(View model,View profile,const Json& spec){
     s<<"\n</details>\n";
     return s.str();
 }
-Text tuning(const Json& report,bool ru) {
+Text tuning(const Json& report,const Json& choices,bool ru) {
     const auto runs=std::to_string(count(report.at("runs")));
     const auto answers=std::to_string(count(report.at("responses")));
     auto delta=[&](View model,View start,View candidate,View suite,View stage="repeat") {
@@ -288,14 +337,48 @@ Text tuning(const Json& report,bool ru) {
         if(n%10==1) return Text(one);
         return Text(n%10>=2&&n%10<=4?few:many);
     };
-    if(ru) return "**Qwen4 35B Uncensored** прибавила **"+change(overall)+
-        "** на коротких ответах. При той же сборке и шаге чтения переход с фиксированного "
-        "лимита на переменный дал **"+change(adaptive)+"**. Для **Qwen4 A3B** общий прирост составил **"+
-        change(short_gain)+"**.\n\n"
-        "На [12 других задачах](experiments/read-ahead/README.ru.md#проверка-на-других-задачах) "
-        "после загрузки и прогрева модели получили **"+change(transfer)+"** у Uncensored и **"+
-        change(holdout)+"** у A3B. Когда прямой проход шёл после длинной серии, у A3B получилось **"+
-        change(reused)+"**.\n\n"
+    std::ostringstream other;
+    if(choices.contains("qwen38-27b")){
+        constexpr View model="qwen38-27b";
+        const auto key=str(choices.at(model));
+        const auto effect=delta(model,"base",key,"short");
+        other<<"**Qwen3.8 27B** · `"<<key<<"` · **"<<change(effect)<<"**. ";
+        if(key=="both-full"){
+            other<<tr(ru,"In the same build, [changing just the GPU workgroups](experiments/read-ahead/sliced/#both-orders) gave ",
+                      "В одной сборке [подбор сетки для двух типов матриц](experiments/read-ahead/sliced/#both-orders) дал ")
+                 <<"**"<<change(delta(model,"slice-control",key,"short"))<<"**.";
+        }else{
+            other<<tr(ru,"[See the weight reads and draft cost tests.](experiments/read-ahead/dense/)",
+                         "[Чтение весов и стоимость черновика](experiments/read-ahead/dense/)");
+        }
+        other<<"\n\n";
+    }
+    if(choices.contains(glm)){
+        const auto key=str(choices.at(glm));
+        other<<"**GLM-5.3 Flash** · `"<<key<<"` · **"<<change(delta(glm,"base",key,"short"))<<"**. ";
+        if(key!="compiled"){
+            other<<tr(ru,"[Changing the read limits](experiments/read-ahead/laguna/) in the same build gave ",
+                         "В одной сборке [настройка чтения весов](experiments/read-ahead/laguna/) дала ")
+                 <<"**"<<change(delta(glm,"compiled",key,"short"))<<"**.";
+        }else{
+            other<<tr(ru,"[Projection and router budget tests](experiments/read-ahead/laguna/)",
+                         "[Лимиты для проекций и выбора экспертов](experiments/read-ahead/laguna/)");
+        }
+        other<<"\n\n";
+    }
+    if(choices.contains(muse)){
+        const auto key=str(choices.at(muse));
+        other<<"**Muse Glimmer 1.5 30B** · `"<<key<<"` · **"<<change(delta(muse,"base",key,"short"))<<"**. "
+             <<tr(ru,"[INT4 reads and draft cost](experiments/read-ahead/gufo/#muse-glimmer-15-30b)",
+                     "[Чтение INT4 и стоимость черновика](experiments/read-ahead/gufo/#muse-glimmer-15-30b)")<<"\n\n";
+    }
+    if(ru) return "**Qwen4 35B Uncensored** · **"+change(overall)+"** на коротких ответах. Для **Qwen4 A3B** получили **"+
+        change(short_gain)+"**. После загрузки и прогрева модели на [12 других задачах](experiments/read-ahead/README.ru.md#проверка-на-других-задачах) "
+        "прирост составил **"+change(transfer)+"** и **"+change(holdout)+"** соответственно. "
+        "Когда первый проход шёл после длинной серии, у A3B вышло **"+change(reused)+"**.\n\n"
+        "<details>\n<summary>Что дали отдельные изменения в движках</summary>\n\n"
+        "**Qwen4 Uncensored** · при той же сборке и шаге чтения переход с фиксированного "
+        "[лимита на переменный](experiments/read-ahead/README.ru.md#как-меняется-лимит-у-uncensored) дал **"+change(adaptive)+"**.\n\n"
         "**Flash Next Q2** прибавила **"+change(q2_total)+"** с лимитом 6 МиБ. На одной сборке "
         "[смена шага чтения](experiments/read-ahead/payload/#change-the-stride) дала **"+change(q2_stride)+"**.\n\n"
         "**Flash Next Q4** прибавила **"+change(flash)+"** к исходному профилю. "
@@ -303,19 +386,19 @@ Text tuning(const Json& report,bool ru) {
         "**. При одинаковом чтении весов "
         "[выбор длины черновика](experiments/read-ahead/price/#both-orders-on-flash-next-q4) "
         "дал **"+change(policy)+"**. На Q2 и обеих Qwen4 он замедлял генерацию.\n\n"
+        +other.str()+"</details>\n\n"
         "[Все серии](experiments/read-ahead/README.ru.md) · "+runs+
         form(count(report.at("runs"))," запуск"," запуска"," запусков")+", "+answers+
         form(count(report.at("responses"))," ответ"," ответа"," ответов")+
         " · [Патчи и запуск](experiments/read-ahead/METHOD.md) · "
         "[Данные](experiments/read-ahead/summary.json)";
-    return "**Qwen4 35B Uncensored** gained **"+change(overall)+
-        "** on short answers. With the build and stride held fixed, the switch from a fixed to "
-        "an adaptive read limit gave **"+change(adaptive)+"**. The overall gain on **Qwen4 A3B** was **"+
-        change(short_gain)+"**.\n\n"
-        "On [twelve other prompts](experiments/read-ahead/#transfer-to-other-prompts) after "
-        "a fresh load and warm-up, Uncensored gained **"+change(transfer)+"** and A3B gained **"+
-        change(holdout)+"**. When the forward pass followed a longer workload, A3B scored **"+
-        change(reused)+"**.\n\n"
+    return "**Qwen4 35B Uncensored** gained **"+change(overall)+"** on short answers and **Qwen4 A3B** gained **"+
+        change(short_gain)+"**. On [twelve other prompts](experiments/read-ahead/#transfer-to-other-prompts) after "
+        "a fresh load and warm-up, the gains were **"+change(transfer)+"** and **"+change(holdout)+"** respectively. "
+        "When the forward pass followed a longer workload, A3B scored **"+change(reused)+"**.\n\n"
+        "<details>\n<summary>What each engine change contributed</summary>\n\n"
+        "**Qwen4 Uncensored** · With the build and stride held fixed, the switch from a fixed to "
+        "an [adaptive read limit](experiments/read-ahead/#sizing-each-read-on-uncensored) gave **"+change(adaptive)+"**.\n\n"
         "**Flash Next Q2** gained **"+change(q2_total)+"** with a 6 MiB limit. "
         "[Changing just the stride](experiments/read-ahead/payload/#change-the-stride) in the same build gave **"+
         change(q2_stride)+"**.\n\n"
@@ -324,6 +407,7 @@ Text tuning(const Json& report,bool ru) {
         "With the same weight reads, "
         "[choosing the draft length](experiments/read-ahead/price/#both-orders-on-flash-next-q4) "
         "added **"+change(policy)+"**. It slowed down Q2 and both Qwen4 models.\n\n"
+        +other.str()+"</details>\n\n"
         "[Full study](experiments/read-ahead/) · "+runs+" runs, "+answers+
         " responses · [Patches and commands](experiments/read-ahead/METHOD.md) · "
         "[Data](experiments/read-ahead/summary.json)";

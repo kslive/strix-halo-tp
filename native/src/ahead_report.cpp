@@ -132,7 +132,7 @@ Json ahead_report(const Json& data){
     for (const auto& c:comparisons) {
         const auto& before=c.at("before");const auto& after=c.at("after");
         auto stage=str(c.at("stage"));
-        require(c.size()==3 && one_of(stage,{"sweep","repeat","verify","api"}) &&
+        require(c.size()==3 && one_of(stage,{"sweep","repeat","verify","reload","api"}) &&
                 before.is_array() && !before.empty() && after.is_array() && before.size()==after.size(),"unpaired runs");
         const auto& reference=runs.at(str(before.front()));
         const auto& candidate=runs.at(str(after.front()));
@@ -152,6 +152,10 @@ Json ahead_report(const Json& data){
             require(x.model==reference.model && y.model==x.model && x.profile==reference.profile &&
                     y.profile==candidate.profile && x.suite==y.suite && series(x.suite)==kind &&
                     x.rows.size()==y.rows.size(),"incompatible runs");
+            if(stage=="reload"){
+                require(x.suite=="speed"&&x.profile=="base"&&y.profile!="base"&&
+                        x.rows.size()==(x.model==muse?10U:20U)&&before.size()<=2,"unexpected fresh session comparison");
+            }
             for (size_t j=0;j<x.rows.size();++j) {
                 const auto& u=x.rows.at(j);const auto& v=y.rows.at(j);
                 require(u.task==v.task && u.prompt==v.prompt,"different prompts");
