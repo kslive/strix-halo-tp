@@ -6,7 +6,7 @@
 
 **Experimental · two systems · 1,000,000 configured positions · Q4_0 K/V**
 
-The main chart uses the **latest complete DSpark repeat**. It produced 16.96 tok/s at the median and 17.39 tok/s pooled. The median time to the first token was 1.34 s. The two measured runs used identical draft settings.
+The [archive](../../ARCHIVE.md) uses the **latest complete DSpark repeat**. It produced 16.96 tok/s at the median and 17.39 tok/s pooled. The median time to the first token was 1.34 s. The two measured runs used identical draft settings.
 
 | DSpark run | Median tok/s | Pooled tok/s | First token | Direct checks | 128-token reasoning |
 |:--|--:|--:|--:|--:|--:|
@@ -57,7 +57,7 @@ On code, **yes for all eight responses**. On the six prose tasks, drafting helpe
 | Explanations, articles, stories | 16.24 | 15.69 | −3.40% | 1,644 / 4,343 | 6/12 |
 | **Full suite** | **16.26** | **17.39** | **+6.95%** | **3,108 / 6,511** | **14/20** |
 
-These are **pooled decode rates** in tok/s, aggregating 319 intervals per response. The medians were **16.29** without speculation and **16.96** with DSpark. The main chart records the first DSpark run (16.82). This comparison used a separate repeat on the same weights. The first token took 1.193 s vs 1.341 s. Total wall time for the twenty requests fell from 416.2 s to 393.2 s. Combined APU energy averaged 12.48 vs 12.61 J/token.
+These are **pooled decode rates** in tok/s, aggregating 319 intervals per response. The medians were **16.29** without speculation and **16.96** with DSpark. The [first DSpark run](drafts.json) reached 16.82 tok/s. The [archive](../../ARCHIVE.md) reports this separate repeat on the same weights. The first token took 1.193 s vs 1.341 s. Total wall time for the twenty requests fell from 416.2 s to 393.2 s. Combined APU energy averaged 12.48 vs 12.61 J/token.
 
 Each mode ran the same [ten prompts](../../bench/prompts.json) in both directions. All 40 responses reached 320 visible tokens with reasoning disabled. The output digests **differed on all 20 pairs**. This measures speed on matched prompts. It does not establish identical outputs or a quality win. The repeated DSpark quality run passed 9/24 at zero budget and 24/24 at 128. The earlier series below passed 10/24 and 24/24.
 

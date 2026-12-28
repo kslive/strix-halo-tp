@@ -34,7 +34,7 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **32.91** | +25.89% | [Gufo](engines/gufo/engine.patch) |
 <!-- /models -->
 
-[Single vs pair](RESULTS.md) · [Eight models on the C++ API](experiments/serving/) · [Qwen4 long answers](experiments/gufo-cover/long/) · [397B and MiniMax archive](ARCHIVE.md)
+[Single vs pair](RESULTS.md) · [First C++ API benchmark](experiments/serving/) · [Qwen4 long answers](experiments/gufo-cover/long/) · [397B and MiniMax archive](ARCHIVE.md)
 
 ## Response time
 
@@ -52,7 +52,7 @@ The rates and gains come from the same API calls as the [model table](#models). 
 <!-- read-ahead -->
 **[Before and after tuning on two hosts](experiments/read-ahead/)** · We tested weight read strides, draft length and GPU workgroups. The study separates short and long answers, new prompts and output matches.
 
-[245 runs](experiments/read-ahead/runs.json) · [2722 responses](experiments/read-ahead/summary.json) · [Patches and commands](experiments/read-ahead/METHOD.md)
+[285 runs](experiments/read-ahead/runs.json) · [3202 responses](experiments/read-ahead/summary.json) · [Patches and commands](experiments/read-ahead/METHOD.md)
 <!-- /read-ahead -->
 
 ## DeepSeek V4.1 Flash 1214

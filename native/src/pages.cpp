@@ -187,7 +187,7 @@ void publish(bool edit){
                                {"qwen4-35b-a3b-uncensored","size3"},
                                {"qwen38-flash-next-q2","line6"},{"qwen38-flash-next-q4","width-fixed"},
                                {"glm53-flash","read8"},
-                               {"muse-glimmer-15-30b","draft2"}};
+                               {"muse-glimmer-15-30b","stride-draft"}};
     const auto selected=trials(reference,report,short_profiles,"short","repeat");
     const Json long_profiles={{"qwen4-35b-a3b","line8"},{"qwen4-35b-a3b-uncensored","size3"}};
     const Json hold_profiles=long_profiles;
@@ -277,6 +277,20 @@ void publish(bool edit){
           {"draft2","draft1","step8","step2","compiled"},"repeat","mu-all");
     sweep("gufo",{"muse-glimmer-15-30b"},"compiled",
           {"step8","step2"},"repeat","mu-controls");
+
+    sweep("dense",{"qwen38-27b"},"wide8",{"draft-30","draft-50","draft-68","draft-85","draft-130"},"sweep","penalty");
+    sweep("dense",{"qwen38-27b"},"wide8",{"draft-130","draft-85","draft-68"},"repeat","penalty-again");
+    sweep("dense",{"qwen38-27b"},"base",{"draft-130","draft-85","draft-68"},"repeat","penalty-base");
+    sweep("gufo",{"muse-glimmer-15-30b"},"base",{"stride-draft"},"repeat","mix-base");
+    sweep("gufo",{"muse-glimmer-15-30b"},"step8",{"stride-draft"},"repeat","mix-build");
+    sweep("gufo",{"muse-glimmer-15-30b"},"draft2",{"stride-draft"},"repeat","mix-cost");
+    sweep("sliced",{"qwen38-27b"},"base",{"both-85","both-130"},"repeat","mix-base");
+    sweep("sliced",{"qwen38-27b"},"both-full",{"both-85","both-130"},"repeat","mix-build");
+    sweep("sliced",{"qwen38-27b"},"draft-85",{"both-85"},"repeat","mix-cost85");
+    sweep("sliced",{"qwen38-27b"},"draft-130",{"both-130"},"repeat","mix-cost130");
+    sweep("sliced",{"qwen38-27b"},"both-85",{"both-130"},"repeat","mix-separate");
+    sweep("gufo",{"muse-glimmer-15-30b"},"base",{"step8","draft2"},"combine","mix-recheck");
+    sweep("sliced",{"qwen38-27b"},"base",{"both-full","draft-85","draft-130"},"combine","mix-recheck");
     auto& price_page=files.page("experiments/read-ahead/price/README.md");
     price_page=region(price_page,"draft-counts",
         draft_counts(reference,json(root()/"experiments/read-ahead/price/drafts.json"),runs.at("runs")));
@@ -301,6 +315,7 @@ void publish(bool edit){
     auto [times,checks]=detailed(list);
     auto& results=files.page("RESULTS.md");
     results=region(region(results,"results",times),"quality",checks);
+    results=region(results,"api-snapshot",highlights(false,ds,f));
     auto& history=files.page("ARCHIVE.md");history=region(history,"archive",archive());
     auto devices=json(root()/"experiments/serving/devices.json");
     auto serving_data=json(root()/"experiments/serving/streams.json");
@@ -395,6 +410,7 @@ void publish(bool edit){
         study=region(study,"short-runs",trial_table(selected,ru,true));
         study=region(study,"combined-runs",run_totals(runs,long_profiles,ru));
         study=region(study,"cached-runs",warm_prompts(runs,report,ru));
+        study=region(study,"reloaded",reloads(reference,runs,report,ru));
         study=region(study,"long-runs",trial_table(longer_runs,ru));
         study=region(study,"held-runs",trial_table(extra_runs,ru,true));
         study=region(study,"mixed-runs",trial_table(mixed_runs,ru));

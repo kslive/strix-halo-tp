@@ -85,6 +85,42 @@ To collect a new trace, start both ranks with `wide8` and set `GUFO_MS_TP_TIMING
 
 </details>
 
+### Full answers without instrumentation
+
+The number after `draft-` gives the percentage of the extra time that the controller charges for a longer draft. The original controller uses 100%. Every profile here uses the same `wide8` flags, binary and model. The first table shows the initial ten prompts against `wide8`.
+
+<!-- penalty -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 27B | `draft-30` | 35.203 | 34.404 | -2.27% | 2/10 | 10/10 |
+| Qwen3.8 27B | `draft-50` | 35.203 | 34.712 | -1.39% | 3/10 | 10/10 |
+| Qwen3.8 27B | `draft-68` | 35.203 | 34.812 | -1.11% | 2/10 | 10/10 |
+| Qwen3.8 27B | `draft-85` | 35.203 | 34.821 | -1.08% | 2/10 | 10/10 |
+| Qwen3.8 27B | `draft-130` | 35.203 | 34.926 | -0.79% | 5/10 | 10/10 |
+<!-- /penalty -->
+
+We then ran the shortlist in reverse order with the prompts reversed. These 20-response comparisons isolate the penalty change against `wide8`.
+
+<!-- penalty-again -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 27B | `draft-130` | 35.109 | 34.971 | -0.40% | 11/20 | 20/20 |
+| Qwen3.8 27B | `draft-85` | 35.109 | 34.795 | -0.90% | 4/20 | 20/20 |
+| Qwen3.8 27B | `draft-68` | 35.109 | 34.734 | -1.07% | 4/20 | 20/20 |
+<!-- /penalty-again -->
+
+The next table compares the same profiles with the original `base` profile. It includes the cost policy, read-ahead and the peer sum.
+
+<!-- penalty-base -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 27B | `draft-130` | 34.704 | 34.971 | +0.77% | 13/20 | 20/20 |
+| Qwen3.8 27B | `draft-85` | 34.704 | 34.795 | +0.26% | 8/20 | 20/20 |
+| Qwen3.8 27B | `draft-68` | 34.704 | 34.734 | +0.09% | 9/20 | 20/20 |
+<!-- /penalty-base -->
+
+The original `wide8` controller kept the best pooled rate, 35.109 tok/s. The fitted 68% penalty fell 1.07% behind it on the full answers. The 130% policy came closest by total time, down 0.39%. The 85% policy had the highest median, 33.975 against 33.826 tok/s, but won only four of twenty requests against `wide8`. Output digests matched in every comparison. The [GPU workgroup tests](../sliced/) also check the effect of combining both changes.
+
 ## Reproduce
 
 Use the [27B recipe](../../../models/qwen38-27b/) and [build guide](../METHOD.md). For the first table use the original Gufo build. For the second, apply `dense` to a fresh Gufo RX4 source tree before compiling. Check `STRIX_REDUCE27` on both hosts. The values after the marker give the group count, result bytes and weight bytes. The [matrix dispatch study](../sliced/) starts from a separate tree.

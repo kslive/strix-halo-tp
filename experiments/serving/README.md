@@ -1,12 +1,12 @@
-# Eight models through the C++ API
+# Original C++ API benchmark
 
 [Русский](README.ru.md) · [Raw timings](streams.json) · [Router](../../native/router/) · [Verification](../../native/src/serving.cpp) · [Engine results](../../RESULTS.md)
 
-**Two Radeon 8060S GPUs, one response at a time.** This check follows the switch to C++ for serving and monitoring. It covers the live request path, model changes and all eight paired profiles. We kept the earlier runs in the main chart so the matched single-system comparisons stay intact.
+**[Current API medians for all eight models](../../README.md#models)** · This page records the first full API run after switching serving and monitoring to C++. We checked the request path and model changes with two Radeon 8060S GPUs serving one response at a time.
 
 ## Generation speed
 
-For DeepSeek, **Reference** tracks the [current deployment](../../models/deepseek-v41-flash/). **C++ API** preserves the earlier run across all eight models.
+**Reference** uses each model’s original paired measurement, except for DeepSeek, which uses its [deployment series](../../models/deepseek-v41-flash/deployed.json). **C++ API** preserves this historical run.
 
 Rates are tokens per second. **Reference** and **C++ API** are medians of individual answers in separate runs. **Pooled** uses the total decode time of the new run. **TTFT** is the median wait for the first token with a warm model.
 

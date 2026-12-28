@@ -90,7 +90,8 @@ Text grades(const List& list,const Json& report,const Json& picks,bool ru) {
 Trials trials(const List& list,const Json& report,const Json& picks,View suite,View stage,View baseline){
     require(one_of(suite,{"short","long","holdout"}),"unknown comparison set");
     const bool held=suite=="holdout";
-    require(one_of(stage,{"sweep","repeat","verify"}),"unknown comparison stage");
+    require(one_of(stage,{"sweep","repeat","verify","combine"}),"unknown comparison stage");
+    require(stage!="combine"||suite=="short","combined settings use paired short runs");
     const bool single=stage=="sweep";
     require(!single||suite=="short","only short sweeps supported");
     // Use the same selection for every language, table and screen width.

@@ -227,6 +227,31 @@ int main(){return command([]{
         rejects([&]{reloads(list,specs,stats,false);});
     }
     auto f=focus(*i);
+    const auto results_page=read_file(root()/"RESULTS.md");
+    for(const auto& model:list){
+        auto doc=read_file(model_dir(model.id)/"README.md");
+        const auto value=fmt(model.pair.central());
+        const auto marker=model.id==deep?"api-snapshot":"profile";
+        const auto left=doc.find("<!-- "+Text(marker)+" -->");
+        const auto right=doc.find("<!-- /"+Text(marker)+" -->");
+        require(left<right && right!=Text::npos,"missing serving summary");
+        const auto block=doc.substr(left,right-left);
+        const auto rate="**"+value+(model.id==deep?" tok/s** median":" tok/s median**");
+        require(block.find(rate)!=Text::npos,"model page has a different API median");
+        if(model.id==deep){
+            auto deep_summary=block;
+            const auto asset=deep_summary.find("(deployed.json)");
+            require(asset!=Text::npos,"missing current deployment link");
+            deep_summary.insert(asset+1,"models/"+Text(model.id)+"/");
+            require(results_page.find(deep_summary)!=Text::npos,"different DeepSeek deployment summaries");
+        }
+        for(bool ru:{false,true}){
+            const auto directory=read_file(root()/(ru?"MODELS.ru.md":"MODELS.md"));
+            const auto row="["+Text(model.name)+"](models/"+Text(model.id)+"/) · "+model.window()+
+                           " | **"+fmt(model.pair.central(),ru)+"** |";
+            require(directory.find(row)!=Text::npos,"model index uses a different median");
+        }
+    }
     for(bool ru:{false,true}){
         auto readme=read_file(root()/(ru?"README.ru.md":"README.md"));auto page=table(list,ru);
         for(bool narrow:{false,true}){

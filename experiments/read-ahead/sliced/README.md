@@ -89,6 +89,62 @@ Finally, we enabled the shortlisted dispatch rules against `slice-control` in th
 
 `both-full` had the highest pooled rate. The change against `slice-control` was close to zero in the first order and larger on the return pass. The kernel-only gains above do not carry over to whole answers at the same scale.
 
+### Combining GPU workgroups and draft length
+
+We ran six profiles on fresh loads, then repeated the test with both profile order and prompt order reversed. Each comparison covers 20 matched prompts per profile. All five candidates use [`wide8`](../dense/). The number in each name sets the [verification cost](../dense/#full-answers-without-instrumentation) as a percentage of the original penalty. Both new profiles use the Q5_K and IQ4_XS workgroups from `both-full`.
+
+**Separate settings against `base` in this round**
+
+<!-- mix-recheck -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 27B | `both-full` | 34.693 | 35.141 | +1.29% | 20/20 | 20/20 |
+| Qwen3.8 27B | `draft-85` | 34.693 | 34.735 | +0.12% | 8/20 | 20/20 |
+| Qwen3.8 27B | `draft-130` | 34.693 | 34.898 | +0.59% | 13/20 | 20/20 |
+<!-- /mix-recheck -->
+
+**Complete change compared with `base`**
+
+<!-- mix-base -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 27B | `both-85` | 34.693 | 34.784 | +0.26% | 8/20 | 20/20 |
+| Qwen3.8 27B | `both-130` | 34.693 | 34.930 | +0.68% | 13/20 | 20/20 |
+<!-- /mix-base -->
+
+**Only the penalty changes.** The control is `both-full` with its standard penalty.
+
+<!-- mix-build -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 27B | `both-85` | 35.141 | 34.784 | -1.02% | 4/20 | 20/20 |
+| Qwen3.8 27B | `both-130` | 35.141 | 34.930 | -0.60% | 11/20 | 20/20 |
+<!-- /mix-build -->
+
+**Only the engine build and workgroups change.** The first comparison uses `draft-85` as its control. The second uses `draft-130`.
+
+<!-- mix-cost85 -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 27B | `both-85` | 34.735 | 34.784 | +0.14% | 14/20 | 20/20 |
+<!-- /mix-cost85 -->
+
+<!-- mix-cost130 -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 27B | `both-130` | 34.898 | 34.930 | +0.09% | 13/20 | 20/20 |
+<!-- /mix-cost130 -->
+
+**Two penalties in the same patched build.** The control is `both-85`.
+
+<!-- mix-separate -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 27B | `both-130` | 34.784 | 34.930 | +0.42% | 12/20 | 20/20 |
+<!-- /mix-separate -->
+
+We kept the standard penalty for the next tests. With the new workgroups, the 85% penalty raised the median from 33.89 to 34.05 tok/s but won only four of twenty requests and took 1.03% more total decode time. The 130% penalty also reduced pooled throughput. At the standard penalty, `both-full` beat `base` on all 20 responses in this repeat. All output digests matched.
+
 ## Reproduce
 
 For the engine, apply `sliced` to a fresh Gufo RX4 tree with [the patch helper](../METHOD.md). The standalone [HIP test](shape.hip) only needs the original kernels. Add `-DSTRIX_IQ4=1` to test IQ4_XS instead of Q5_K. Use the engine compiler and architecture.

@@ -9,8 +9,8 @@ The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The 
 ## Two hosts before and after tuning
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-v3a699bfa1d24.svg">
-  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-v71b3531885b5.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-va51093cc85df.svg">
+  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-vea65440fc5cd.svg">
 </picture>
 
 <!-- short-runs -->
@@ -21,8 +21,8 @@ The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The 
 | Qwen3.8 Flash Next Q4 | `width-fixed` | 78.44 | 80.69 | +2.87% | 20/20 | 20/20 |
 | Qwen3.8 Flash Next Q2 | `line6` | 93.43 | 95.05 | +1.73% | 19/20 | 20/20 |
 | Qwen3.8 27B | `both-full` | 34.68 | 35.21 | +1.53% | 19/20 | 20/20 |
+| Muse Glimmer 1.5 30B | `stride-draft` | 42.44 | 42.93 | +1.15% | 16/20 | 20/20 |
 | GLM-5.3 Flash | `read8` | 35.16 | 35.47 | +0.88% | 20/20 | 20/20 |
-| Muse Glimmer 1.5 30B | `draft2` | 42.50 | 42.68 | +0.41% | 14/20 | 20/20 |
 <!-- /short-runs -->
 
 <!-- engine-notes -->
@@ -41,11 +41,11 @@ The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The 
 
 **GLM-5.3 Flash** · `read8` · **+0.88%**. [Changing the read limits](laguna/) in the same build gave **+0.41%**.
 
-**Muse Glimmer 1.5 30B** · `draft2` · **+0.41%**. [INT4 reads and draft cost](gufo/#muse-glimmer-15-30b)
+**Muse Glimmer 1.5 30B** · `stride-draft` · **+1.15%**. [INT4 reads and draft cost](gufo/#muse-glimmer-15-30b)
 
 </details>
 
-[All runs](runs.json) · 245 runs, 2722 responses · [Patches and commands](METHOD.md) · [Data](summary.json)
+[All runs](runs.json) · 285 runs, 3202 responses · [Patches and commands](METHOD.md) · [Data](summary.json)
 <!-- /engine-notes -->
 
 Both hosts generated one answer together. The same ten prompts ran in both orders. The `line6` and `line8` profiles read one 32-bit word per 64 bytes with limits of 6 and 8 MiB respectively. The `size3` profile varies the limit with the transfer size. We tuned on these ten prompts, then checked separate prompts below.
@@ -120,6 +120,17 @@ The same ten short prompts ran back to back in both orders. The first test reuse
 <!-- /cached-runs -->
 
 Both A3B versions made the same arithmetic error and returned the correct tool call. See [response checks](#response-checks) for scores.
+
+## First requests after a reload
+
+We started four sessions in order. The first and last used the original profile. Both middle sessions used the new profile. Each session started with a warm-up and then the API speed workload. This puts each profile first in one comparison and second in the other. We matched the prompts and pooled both sessions per profile. The median gives every request the same weight. The pooled rate divides all generated tokens after the first by total decode time. A slow answer counts for more in the pooled rate.
+
+<!-- reloaded -->
+| Model | Profile | Median, tok/s | Pooled, tok/s | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: |
+| Qwen4 35B A3B | `line8` | 119.80 → 125.57 (+4.81%) | 126.72 → 130.74 (+3.17%) | 29/40 | 40/40 |
+| Qwen4 35B Uncensored | `size3` | 122.85 → 126.54 (+3.00%) | 127.71 → 131.53 (+2.99%) | 34/40 | 40/40 |
+<!-- /reloaded -->
 
 ## Longer Qwen4 answers
 

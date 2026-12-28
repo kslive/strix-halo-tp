@@ -34,7 +34,7 @@
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **32,91** | +25,89% | [Gufo](engines/gufo/engine.patch) |
 <!-- /models -->
 
-[Одна и две станции](RESULTS.md) · [8 моделей через API на C++](experiments/serving/README.ru.md) · [Длинные ответы Qwen4](experiments/gufo-cover/long/README.ru.md) · [Архив 397B и MiniMax](ARCHIVE.md)
+[Одна и две станции](RESULTS.md) · [Первый замер API на C++](experiments/serving/README.ru.md) · [Длинные ответы Qwen4](experiments/gufo-cover/long/README.ru.md) · [Архив 397B и MiniMax](ARCHIVE.md)
 
 ## Время ответа
 
@@ -52,7 +52,7 @@
 <!-- read-ahead -->
 **[До и после настройки на двух станциях](experiments/read-ahead/README.ru.md)** · Сравнили шаг чтения весов, длину черновика и распределение работы на GPU. В отчёте отдельно показаны короткие и длинные ответы, новые задачи и совпадения результатов.
 
-[Запуски · 245](experiments/read-ahead/runs.json) · [Ответы · 2722](experiments/read-ahead/summary.json) · [Патчи и команды](experiments/read-ahead/METHOD.md)
+[Запуски · 285](experiments/read-ahead/runs.json) · [Ответы · 3202](experiments/read-ahead/summary.json) · [Патчи и команды](experiments/read-ahead/METHOD.md)
 <!-- /read-ahead -->
 
 ## DeepSeek V4.1 Flash 1214

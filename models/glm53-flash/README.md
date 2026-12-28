@@ -102,13 +102,13 @@ The paired API and the previous direct test used different frontends. Use the [t
 
 **Near the context limit.** A separate input with 1,045,294 tokens produced 320 output tokens at 15.84 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
-**Draft comparison.** On four overlapping prompts, the first Q4 draft pass had a 38.90 tok/s median and Q8 gave 36.35. Python improved to 48.61 with Q8 but both English prompts slowed down. The main table therefore keeps the Q4 draft.
+**Draft comparison.** On four overlapping prompts, the first Q4 draft pass had a 38.90 tok/s median and Q8 gave 36.35. The Python coding prompt reached 48.61 tok/s with Q8 but both English prompts slowed down. The main table therefore keeps the Q4 draft.
 
 ## How many candidates to verify
 
 The [prefix experiment](../../experiments/glm-prefix/) measures five alternatives to the stock selector. The strongest first-round setting improved pooled throughput by **0.54%** across the two rounds but lost one check with thinking enabled. The main result above uses the original policy. The [chart](../../assets/glm-prefix.svg) separates code, prose and single-request peaks.
 
-The [dense Q6_K experiment](../../experiments/glm-q6/) replaces the batched vector path for selected shapes. A [32-case benchmark](../../assets/glm-q6.svg) measured a 9.12% median reduction in kernel time. In two matched rounds the full model improved from **34.28 to 34.68 tok/s (+1.14%)**. All four full runs passed 11/24 direct and 21/24 thinking checks. The main table above retains the original one- and two-machine comparison.
+The [dense Q6_K experiment](../../experiments/glm-q6/) replaces the batched vector path for selected shapes. A [32-case benchmark](../../assets/glm-q6.svg) measured a 9.12% median reduction in kernel time. In two matched rounds the full model improved from **34.28 to 34.68 tok/s (+1.14%)**. All four full runs passed 11/24 direct and 21/24 thinking checks. The [original preset](measurements.json) records the first single-host and paired runs. The [API section](#current-two-gpu-api) tracks the serving profile.
 
 ## Client-side streaming
 

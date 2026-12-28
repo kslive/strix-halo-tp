@@ -115,6 +115,45 @@ These rows compare flags in the same patched binary against `compiled`.
 
 `draft2` had the highest pooled rate. It keeps the original build and uses 0.94 ms per additional row. The strongest read setting was `step8`. Each won 14 of 20 comparisons with the original profile. Both matched all 20 responses.
 
+### Combining the read stride with a different draft cost
+
+We started from a fresh load for each of four profiles, then reversed both the profiles and the prompts. The tables use the same 20 responses from `stride-draft` and change only the comparison group.
+
+**Separate settings against `base` in this round**
+
+<!-- mix-recheck -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Muse Glimmer 1.5 30B | `step8` | 42.445 | 42.646 | +0.47% | 17/20 | 20/20 |
+| Muse Glimmer 1.5 30B | `draft2` | 42.445 | 42.787 | +0.81% | 14/20 | 20/20 |
+<!-- /mix-recheck -->
+
+**Both changes against `base`.** The combined profile reads one 32-bit value every eighth 16-byte vector in the hint kernel. It also sets the extra verification cost to 0.94 ms per row.
+
+<!-- mix-base -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Muse Glimmer 1.5 30B | `stride-draft` | 42.445 | 42.932 | +1.15% | 16/20 | 20/20 |
+<!-- /mix-base -->
+
+**Draft cost against `step8`.** The binary and read stride stay the same.
+
+<!-- mix-build -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Muse Glimmer 1.5 30B | `stride-draft` | 42.646 | 42.932 | +0.67% | 14/20 | 20/20 |
+<!-- /mix-build -->
+
+**Patched binary against `draft2`.** Both use the same draft cost. This comparison includes rebuilding the engine.
+
+<!-- mix-cost -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Muse Glimmer 1.5 30B | `stride-draft` | 42.787 | 42.932 | +0.34% | 15/20 | 20/20 |
+<!-- /mix-cost -->
+
+The combined profile beat the original on 16 of 20 responses and both individual settings on at least 14 of 20. All 20 outputs matched each control. Its median rose from 42.66 to 43.46 tok/s. Removing any one prompt and its repeat left the pooled change between +0.87% and +1.66%.
+
 ## Reproduce
 
 Apply `gufo` to a fresh Gufo RX4 tree and build the binary on each host as shown in the [instructions](../METHOD.md). Choose a profile from [profiles.json](../profiles.json). For Qwen the startup marker is `STRIX_HINT_COVER` and for Muse it is `STRIX_HINT_LOCAL`. When the step or group count differs from the original, check that both logs report the expected step and group count.

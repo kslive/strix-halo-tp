@@ -13,15 +13,15 @@ The original preset remains active. The test below runs in isolation.
 
 ### Matched engine tests
 
-We compared `draft2` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
+We compared `stride-draft` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
 
 | Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |
 | :-- | --: | --: | --: | --: | --: |
-| Tuning · 320 tokens | 42.500 → 42.676 | 392.9 → 393.1 | +0.41% | 7/10 | 20/20 |
+| Tuning · 320 tokens | 42.445 → 42.932 | 393.8 → 391.5 | +1.15% | 8/10 | 20/20 |
 
 We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason.
 
-Test profile · `--read-ahead draft2` · Original executable · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+Test profile · `--read-ahead stride-draft` · [Engine change](../../experiments/read-ahead/gufo/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
 <details>
 <summary>Build and preview this profile on both hosts</summary>
@@ -31,10 +31,11 @@ Start in the repository root with the [native tools](../../docs/BUILD.md) and [v
 ~~~bash
 (
   set -eu
-  export SRC_DIR="$PWD/work/read-muse-glimmer-15-30b-draft2"
-  export BUILD_DIR="$PWD/build/read-muse-glimmer-15-30b-draft2"
-  native/build/prepare --out "$SRC_DIR" gufo muse
-  bash tools/build.sh gufo
+  export SRC_DIR="$PWD/work/read-muse-glimmer-15-30b-stride-draft"
+  export BUILD_DIR="$PWD/build/read-muse-glimmer-15-30b-stride-draft"
+  native/build/prepare --out "$SRC_DIR" gufo-rx4 muse
+  bash experiments/read-ahead/apply.sh "$SRC_DIR/gufo-rx4" gufo
+  bash tools/build.sh gufo-rx4
 )
 ~~~
 
@@ -43,13 +44,14 @@ Set `ROOT` and `RAIL` and follow the [two-host setup](../../docs/RUN.md) for Guf
 ~~~bash
 ROLE=rank0  # rank1 on B
 native/build/launch muse-glimmer-15-30b "$ROLE" --root "$ROOT" --rail "$RAIL" \
-  --build "$PWD/build/read-muse-glimmer-15-30b-draft2" --read-ahead draft2
+  --build "$PWD/build/read-muse-glimmer-15-30b-stride-draft" --read-ahead stride-draft
 ~~~
 
 The launcher adds these settings to the original preset on both hosts.
 
 ~~~text
 GUFO_MS_TP_MUCOST=2
+STRIX_HINT_STEP=8
 ~~~
 
 </details>

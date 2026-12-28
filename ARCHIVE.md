@@ -17,7 +17,7 @@ The 397B run at 260,842 input tokens delivered **11.94 tok/s**. Exact scores wer
 
 Two builds on the **same pair** went from **22.37 to 24.82 tok/s (+10.95%)**. All 20 timed responses improved. The output digests and lengths matched for all 76 requests. [See the per-prompt comparison, source changes and the seven remaining standard-mode misses](models/qwen35-397b-a17b/#same-hardware-two-builds).
 
-A separate [dense weight experiment](experiments/q397-dense/) changed 375 matrices. Pooled decode was **24.72 → 27.28 tok/s** with Q4_0. It was faster on 18/20 requests, with 0/20 identical outputs. Scores on the reasoning checks went from 24/24 to 22/24. The main table keeps the original weights.
+A separate [dense weight experiment](experiments/q397-dense/) changed 375 matrices. Pooled decode was **24.72 → 27.28 tok/s** with Q4_0. It was faster on 18/20 requests, with 0/20 identical outputs. Scores on the reasoning checks went from 24/24 to 22/24. The archive table reports the original weights.
 
 The [router and draft comparison](experiments/q397-router/) tests BF16 router weights and a larger DFlash draft independently. With the original draft, BF16 gave **25.33 tok/s** pooled versus 24.72 for F32, with 24/24 reasoning checks passed. The router file preserves every weight value. Outputs matched on 2/20 timed prompts.
 
@@ -29,7 +29,7 @@ The [router and draft comparison](experiments/q397-router/) tests BF16 router we
 
 ## MiniMax M3.1 Flash
 
-The main table uses the [latest DSpark repeat](models/minimax-m31-flash/) at **16.96 tok/s**. The first run below measured **16.82** with the same settings. The 20 timed responses matched across runs.[See which weights contribute to each step](models/minimax-m31-flash/#why-decode-is-still-expensive).
+The archive table uses the [latest DSpark repeat](models/minimax-m31-flash/) at **16.96 tok/s**. The first run below measured **16.82** with the same settings. The 20 timed responses matched across runs.[See which weights contribute to each step](models/minimax-m31-flash/#why-decode-is-still-expensive).
 
 **DSpark won 19 of 20** on the same pair. Median speed went from **14.93 to 16.82 tok/s**. Combined APU energy went from **14.39 to 12.65 J/token**. Both configurations passed 10 of 24 strict questions at zero reasoning budget. [Compare each response and try either draft](models/minimax-m31-flash/#which-draft-to-use).
 
@@ -51,7 +51,7 @@ The main table uses the [latest DSpark repeat](models/minimax-m31-flash/) at **1
 <details>
 <summary>Кратко на русском</summary>
 
-В общей таблице указан [последний полный прогон MiniMax](models/minimax-m31-flash/) с DSpark. Медиана составила **16,96 ток/с**. В первом сравнении с теми же настройками получили **16,82**. Тексты 20 длинных ответов совпали. [Расчёт по файлам весов](models/minimax-m31-flash/#why-decode-is-still-expensive) показывает, почему четырёх выбранных экспертов недостаточно для оценки скорости.
+В архивной таблице указан [последний полный прогон MiniMax](models/minimax-m31-flash/) с DSpark. Медиана составила **16,96 ток/с**. В первом сравнении с теми же настройками получили **16,82**. Тексты 20 длинных ответов совпали. [Расчёт по файлам весов](models/minimax-m31-flash/#why-decode-is-still-expensive) показывает, почему четырёх выбранных экспертов недостаточно для оценки скорости.
 
 [Для MiniMax сравнили два черновика](models/minimax-m31-flash/#which-draft-to-use) на тех же двух станциях. DSpark выиграл у DFlash2 в 19 из 20 запросов. Медиана выросла с **14,93 до 16,82 ток/с**. По датчикам обеих APU расход снизился с **14,39 до 12,65 Дж на токен**. В строке указан результат без рассуждения, при котором модель прошла 10 из 24 проверок.
 
@@ -61,7 +61,7 @@ The main table uses the [latest DSpark repeat](models/minimax-m31-flash/) at **1
 
 На одной и той же паре станций медиана выросла с **22,37 до 24,82 ток/с (+10,95%)**. Все 20 ответов стали быстрее. Время до первого токена почти не изменилось, с 826 до 833 мс. У всех 76 запросов совпали число токенов и контрольная сумма ответа. Семь ошибок в обычном режиме тоже сохранились. [График по каждому заданию и разбор кода](models/qwen35-397b-a17b/#same-hardware-two-builds).
 
-В [отдельном опыте с 375 матрицами](experiments/q397-dense/) скорость по общему времени генерации выросла с **24,72 до 27,28 ток/с** с Q4_0. Быстрее пришли 18 из 20 ответов. Текст изменился во всех 20 случаях. В режиме размышления получилось 22/24 при 24/24 у исходной версии. В общей таблице оставили сборку с исходными весами.
+В [отдельном опыте с 375 матрицами](experiments/q397-dense/) скорость по общему времени генерации выросла с **24,72 до 27,28 ток/с** с Q4_0. Быстрее пришли 18 из 20 ответов. Текст изменился во всех 20 случаях. В режиме размышления получилось 22/24 при 24/24 у исходной версии. В архивной таблице указана сборка с исходными весами.
 
 В [опыте с маршрутизацией и черновиком](experiments/q397-router/) отдельно проверили BF16 и более крупный DFlash. При исходном черновике скорость с BF16 составила **25,33 ток/с** по общему времени против 24,72 у F32. С размышлением пройдено 24 из 24 проверок. Веса перенесены точно, тексты совпали в 2 из 20 замеров.
 

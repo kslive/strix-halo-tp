@@ -71,6 +71,8 @@ for suite in speed cross-forward cross-reverse smoke quality; do
 done
 ```
 
+The `combine` stage repeats each individual setting against the original profile within a combined-settings test. Each side must include a fresh forward pass followed by a fresh reverse pass. The `repeat` rows for the combined candidates use the same control sessions.
+
 The short suite uses ten 320-token prompts. For most models `speed` includes the reverse pass after the first ten. The Muse preset runs one order. The initial parameter sweep used one pass and one fresh warm-up per setting. The two orders in a repeated comparison use the same prompts. The `cross-*` suites use [12 further prompts](../deepseek-projections/holdout.json) with a 1,024-token limit. The `long-*` suites use the ten Qwen speed prompts with a 2,048-token limit. Both longer suites allow natural stops. Check the actual length in the data.
 
 - **Median** takes the middle per-request decode rate. **Pooled** divides the sum of generated token intervals by the sum of the decode durations. A 320-token answer contributes 319 intervals from first to last token. The change column uses pooled rates.
@@ -106,9 +108,9 @@ The reporter checks task order, limits, timestamps, profile references and paire
 
 ### Updating the model table
 
-The [main chart](../../README.md#models) and the table below it use the same API measurements. The [tuning chart](README.md) uses pooled timings from paired experiments. A faster isolated run changes only the study.
+The [speed chart](../../README.md#models), [response-time chart](../../README.md#response-time) and [results table](../../RESULTS.md) use the same API captures. Both charts show the same per-request median, gain and model order. The timing chart also reports the median time from the request to token 320, computed from the recorded final timestamps. The [engine study](README.md) uses pooled timings from separate paired experiments. A faster isolated run changes only the study.
 
-For each model moving to a new serving profile, record an `api` comparison for each of `speed`, `smoke` and `quality`. Pair a pilot and an API capture of the same suite, order and profile. Speed requires matching output digests, token counts and stop reasons. Checks must agree task by task. The [page generator](../../native/src/pages_current.cpp) keeps the measured single-host rate, computes the new paired median and gain, and ranks the rows again. DeepSeek uses its own [deployment series](../../models/deepseek-v41-flash/deployed.json).
+For each model measured through the serving API, including a retest of the original `base` profile, record an `api` comparison for each of `speed`, `smoke` and `quality`. Pair a pilot and an API capture of the same suite, order and profile. Speed requires matching output digests, token counts and stop reasons. Checks must agree task by task. The [page generator](../../native/src/pages_current.cpp) keeps the measured single-host rate, computes the new paired median and gain, and ranks the rows again. DeepSeek uses its own [deployment series](../../models/deepseek-v41-flash/deployed.json).
 
 After adding measurements, rebuild the [native tools](../../native/README.md) and run these commands from the repository root.
 

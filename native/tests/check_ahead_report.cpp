@@ -43,6 +43,8 @@ int main(){return command([]{
     auto wrong_suite=minimal;
     wrong_suite["comparisons"][0]["stage"]="reload";
     rejects([&]{ahead_report(wrong_suite);});
+    wrong_suite["comparisons"][0]["stage"]="combine";
+    rejects([&]{ahead_report(wrong_suite);});
     {
         auto check=minimal;
         const Text ref="a3b-base-speed-1",test="a3b-line8-speed-1";

@@ -44,7 +44,17 @@ A separate run measures decode after a near-limit prompt. Standard and thinking 
 
 ## DeepSeek at two context sizes
 
-[DeepSeek 1214](models/deepseek-v41-flash/) reached **57.75 tok/s on code**, **35.12 on prose** and **41.65 overall** across twenty 320-token responses. Median speed was 38.98 tok/s. All runs used both stations. A [C++ loader change](experiments/deepseek-load/) cut mean startup from 158.80 to 67.70 s. [Raw timings](models/deepseek-v41-flash/speed.json) · [Rust reproduction tools](native/) · [Both ranks](models/deepseek-v41-flash/preset.json)
+<!-- api-snapshot -->
+[Deployed API](models/deepseek-v41-flash/deployed.json) · **42.95 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 249 ms.
+
+Pooled throughput reached **60.79** tok/s on code, **39.38** on prose and **45.84** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
+<!-- /api-snapshot -->
+
+### Original engine at 131K and 1M
+
+These earlier measurements isolate the context size. Both used the same two hosts. The current [API series](models/deepseek-v41-flash/deployed.json) uses the newer engine.
+
+**131K context.** [DeepSeek 1214](models/deepseek-v41-flash/) reached **57.75 tok/s on code**, **35.12 on prose** and **41.65 overall** across twenty 320-token responses. Median speed was 38.98 tok/s. A [C++ loader change](experiments/deepseek-load/) cut mean startup from 158.80 to 67.70 s. [Raw timings](models/deepseek-v41-flash/speed.json) · [C++ reproduction tools](native/) · [Both ranks](models/deepseek-v41-flash/preset.json)
 
 **[1M context](models/deepseek-v41-flash/speed-1m.json)** · **58.11 tok/s** on code, **34.90** on prose, **41.54** pooled. The same 20 short answers matched the 131K run. A separate [1,045,271-token retrieval test](models/deepseek-v41-flash/retrieval.json) recovered 3/3 records in order. It took **15 min 39 s** to start the answer.
 

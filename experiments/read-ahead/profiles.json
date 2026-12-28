@@ -121,6 +121,73 @@
         "STRIX_FFN27": "2",
         "STRIX_IQ27": "2"
       }
+    },
+    "draft-30": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_DRAFT_COST": "30",
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1"
+      }
+    },
+    "draft-50": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_DRAFT_COST": "50",
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1"
+      }
+    },
+    "draft-68": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_DRAFT_COST": "68",
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1"
+      }
+    },
+    "draft-85": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_DRAFT_COST": "85",
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1"
+      }
+    },
+    "draft-130": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_DRAFT_COST": "130",
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1"
+      }
+    },
+    "both-85": {
+      "patch": "sliced",
+      "settings": {
+        "GUFO_MS_TP_DRAFT_COST": "85",
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1",
+        "STRIX_FFN27": "2",
+        "STRIX_IQ27": "2"
+      }
+    },
+    "both-130": {
+      "patch": "sliced",
+      "settings": {
+        "GUFO_MS_TP_DRAFT_COST": "130",
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1",
+        "STRIX_FFN27": "2",
+        "STRIX_IQ27": "2"
+      }
     }
   },
   "qwen38-flash-next-q2": {
@@ -875,6 +942,13 @@
       "patch": "stock",
       "settings": {
         "GUFO_MS_TP_MUCOST": "3"
+      }
+    },
+    "stride-draft": {
+      "patch": "gufo",
+      "settings": {
+        "GUFO_MS_TP_MUCOST": "2",
+        "STRIX_HINT_STEP": "8"
       }
     }
   },

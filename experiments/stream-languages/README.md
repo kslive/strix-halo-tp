@@ -63,7 +63,7 @@ Both readers used the same local API on the first system with two GPUs serving a
 | Direct | 8 | 44.48 | 46.25 | 45.72 | 46.79 |
 | C++ subprocess | 8 | 44.59 | 47.10 | 47.15 | 47.05 |
 
-The median difference was **0.11 tok/s**. The first and second blocks disagree on the size of the gain. Replaying a complete response took **2.93 µs** on the CPU. These timings do not establish a model speedup. The main chart uses a broader mix of prompts and retains its separate 38.35 tok/s result.
+The median difference was **0.11 tok/s**. The first and second blocks disagree on the size of the gain. Replaying a complete response took **2.93 µs** on the CPU. These timings do not establish a model speedup. The [original 1M control](../../models/deepseek-v41-flash/speed-1m.json) reached 38.35 tok/s. The [main chart](../../README.md#models) uses the [later API run](../../models/deepseek-v41-flash/deployed.json).
 
 ## Same data, same chunk boundaries
 

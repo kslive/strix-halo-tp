@@ -4,7 +4,7 @@
 
 [Current API results](../../models/deepseek-v41-flash/) · [Follow-up tests](../deepseek-overlap/)
 
-The earlier C++ route reached **39.54 tok/s median** across 20 answers. It cleared 50 tok/s on seven of eight coding answers and none of twelve prose answers. The [paired leaderboard](../../README.md#models) keeps the original 38.35 control. This repeat used the same weight split, 1,048,576-token window and greedy prompts. The actual prompts were short.
+The earlier C++ route reached **39.54 tok/s median** across 20 answers. It cleared 50 tok/s on seven of eight coding answers and none of twelve prose answers. The [original 1M control](../../models/deepseek-v41-flash/speed-1m.json) reached 38.35 tok/s. The [model table](../../README.md#models) shows the later [deployment](../../models/deepseek-v41-flash/deployed.json). This repeat used the same weight split, 1,048,576-token window and greedy prompts. The actual prompts were short.
 
 ## Deployment check
 

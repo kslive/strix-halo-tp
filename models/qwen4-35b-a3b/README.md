@@ -131,7 +131,7 @@ These measurements describe the original run. The current API result is [at the 
 
 The [optional verifier experiment](../../experiments/gufo-width/) compares two alternative cost models with the same control on both Qwen4 variants. It includes the source patch, six initial runs and a second Uncensored comparison. The median advantage of policy 100 fell from 1.58% to 0.13% on repeat.
 
-We tested two independent changes to the compiled GPU kernels. [Changing the distribution of work](../../experiments/gufo-cover/) gained 1.48% with 20 reader blocks. [Grouping matrix rows](../../experiments/q8-rows/) gained 0.69% across 20 short answers. The main table remains the previously measured release.
+We tested two independent changes to the compiled GPU kernels. [Changing the distribution of work](../../experiments/gufo-cover/) gained 1.48% with 20 reader blocks. [Grouping matrix rows](../../experiments/q8-rows/) gained 0.69% across 20 short answers. These two experiments use separate controls. For the serving profile, see [Current two-GPU API](#current-two-gpu-api).
 
 ![GPU kernel changes and pooled speed by variant](../../assets/qwen4-kernels.svg)
 
