@@ -35,7 +35,15 @@ List current(List list,const Json& evidence);
 Focus focus(const Entry& ds);
 Text table(const List& list,bool ru);
 Text overview(const List& list,bool ru,bool narrow);
-Text experiment_chart(const List& list,const Json& report,const Json& picks,bool held,bool ru,bool narrow);
+struct Trial {
+    Text name,profile;
+    double a,b,d,lo,hi;
+    u64 total,wins,matched;
+};
+using Trials=std::vector<Trial>;
+Trials trials(const List& list,const Json& report,const Json& picks,bool held);
+Text trial_table(const Trials& samples,bool ru);
+Text experiment_chart(const Trials& samples,bool held,bool ru,bool narrow);
 Text detail(const Entry& ds,const Focus& f,bool ru,bool narrow);
 std::pair<Text,Text> detailed(const List& list);
 Text archive();

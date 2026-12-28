@@ -9,18 +9,21 @@ These are pooled rates from isolated engine runs on two Radeon 8060S GPUs. The [
 ## Two hosts before and after tuning
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-ved873b78225b.svg">
-  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-v5893d1190222.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-vdf4ff2cf29c4.svg">
+  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-vca67abdc0c80.svg">
 </picture>
 
-| Model | Profile | Before, tok/s | After, tok/s | Faster | Matched |
-| :-- | :-- | --: | --: | --: | --: |
-| Qwen4 35B A3B | `line8` | 127.885 | 132.055 | 17/20 | 20/20 |
-| Flash Next Q4 | `cover6` | 77.972 | 79.516 | 20/20 | 20/20 |
-| Qwen3.8 27B | `wide8` | 34.819 | 35.208 | 19/20 | 20/20 |
-| Flash Next Q2 | `cover6` | 93.443 | 94.376 | 19/20 | 20/20 |
+<!-- short-runs -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen4 35B Uncensored | `size3` | 125.186 | 134.725 | +7.62% | 19/20 | 20/20 |
+| Qwen4 35B A3B | `line8` | 127.885 | 132.055 | +3.26% | 17/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `cover6` | 77.972 | 79.516 | +1.98% | 20/20 | 20/20 |
+| Qwen3.8 27B | `wide8` | 34.819 | 35.208 | +1.12% | 19/20 | 20/20 |
+| Qwen3.8 Flash Next Q2 | `cover6` | 93.443 | 94.376 | +1.00% | 19/20 | 20/20 |
+<!-- /short-runs -->
 
-Both hosts generated one answer together. The same ten prompts ran in both orders. `cover6` and `wide8` use settings in the existing engine. `line8` changes the HIP kernel. We tuned on these ten prompts, then checked separate prompts below.
+Both hosts generated one answer together. The same ten prompts ran in both orders. `cover6` and `wide8` use settings in the existing engine. `line8` changes the stride in HIP. `size3` also adjusts the read limit. We tuned on these ten prompts, then checked separate prompts below.
 
 ## What changed
 
@@ -34,6 +37,18 @@ The [DeepSeek experiment](../deepseek-overlap/) motivated this test. Each model 
 | [Gufo · variable size](payload/payload.patch) | Read limit derived from the size of the activation exchange |
 | [Qwen3.8 27B](dense/prime27.patch) | Peer addition and weight reads in the same HIP launch |
 | [Laguna · GLM](laguna/kda.patch) | Separate limits for KDA projections and expert routing |
+
+## Sizing each read on Uncensored
+
+The `size3` profile budgets 3 MiB plus 64 bytes per byte of partial results in flight. It stops at 8 MiB or the end of the tensor, whichever comes first. [C++ calculation](payload/strix_payload.hpp)
+
+| Control | Before, tok/s | With `size3`, tok/s | Gain | Wins |
+| :-- | --: | --: | --: | --: |
+| `base` · original build | 125.186 | 134.725 | +7.62% | 19/20 |
+| `built` · new build, original settings | 128.512 | 134.725 | +4.83% | 19/20 |
+| `line8` · same build, fixed 8 MiB | 131.033 | 134.725 | +2.82% | 17/20 |
+
+The last row isolates the adaptive limit. All 20 outputs matched in each comparison. Each row has its own baseline.
 
 ## Separating the effects on A3B
 

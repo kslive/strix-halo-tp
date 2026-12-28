@@ -62,6 +62,58 @@ struct Files{
         }
     }
 };
+Text tuning(const Json& report,bool ru) {
+    const auto runs=std::to_string(count(report.at("runs")));
+    const auto answers=std::to_string(count(report.at("responses")));
+    std::optional<double> short_gain,holdout;
+    auto delta=[&](View start) {
+        std::optional<double> value;
+        for(const auto& row:report.at("comparisons")){
+            if(str(row.at("model"))!=uncensored || str(row.at("from"))!=start ||
+               str(row.at("to"))!="size3" || str(row.at("stage"))!="repeat" ||
+               str(row.at("suite"))!="short" || count(row.at("n"))!=20) continue;
+            require(!value && count(row.at("matched"))==20,"Uncensored trial mismatch");
+            value=real(row.at("delta_pct"));
+        }
+        require(value.has_value(),"missing Uncensored comparison");
+        return *value;
+    };
+    const auto overall=delta("base");
+    const auto adaptive=delta("line8");
+    for(const auto& row:report.at("comparisons")){
+        if(str(row.at("model"))!=q4||str(row.at("from"))!="base"||
+           str(row.at("to"))!="line8"||str(row.at("stage"))!="repeat") continue;
+        if(str(row.at("suite"))=="short"&&count(row.at("n"))==20) short_gain=real(row.at("delta_pct"));
+        if(str(row.at("suite"))=="holdout"&&count(row.at("n"))==24) holdout=real(row.at("delta_pct"));
+    }
+    require(short_gain&&holdout,"missing A3B comparison");
+    auto change=[&](double value){return Text(value>=0?"+":"−")+fmt(std::abs(value),ru)+"%";};
+    auto form=[](u64 n,View one,View few,View many) {
+        if(n%100>=11&&n%100<=14) return Text(many);
+        if(n%10==1) return Text(one);
+        return Text(n%10>=2&&n%10<=4?few:many);
+    };
+    if(ru) return "**Qwen4 35B Uncensored** на коротких ответах прибавила **"+change(overall)+
+        "** к исходному профилю. Отдельно проверили лимит чтения, зависящий от размера обмена. При той же сборке "
+        "и шаге чтения он дал **"+change(adaptive)+"**.\n\n"
+        "**Qwen4 A3B** с шагом чтения 64 байта показала **"+change(*short_gain)+
+        "** на десяти задачах подбора и **"+change(*holdout)+
+        "** на двенадцати новых. Оба набора прошли в прямом и обратном порядке.\n\n"
+        "[Все серии](experiments/read-ahead/README.ru.md) · "+runs+
+        form(count(report.at("runs"))," запуск"," запуска"," запусков")+", "+answers+
+        form(count(report.at("responses"))," ответ"," ответа"," ответов")+
+        " · [Патчи и запуск](experiments/read-ahead/METHOD.md) · "
+        "[Данные](experiments/read-ahead/summary.json)";
+    return "**Qwen4 35B Uncensored** gained **"+change(overall)+
+        "** on short answers over the original profile. With the build and stride held fixed, "
+        "sizing the read limit to each exchange gave **"+change(adaptive)+"**.\n\n"
+        "**Qwen4 A3B** with a 64-byte read stride scored **"+change(*short_gain)+
+        "** on ten tuning prompts and **"+change(*holdout)+
+        "** on twelve unseen prompts. Both sets ran in both orders.\n\n"
+        "[Full study](experiments/read-ahead/) · "+runs+" runs, "+answers+
+        " responses · [Patches and commands](experiments/read-ahead/METHOD.md) · "
+        "[Data](experiments/read-ahead/summary.json)";
+}
 Text highlights(bool ru,const Entry& ds,const Focus& f){
     const auto med=fmt(ds.pair.central(),ru),code=fmt(f.code,ru),prose=fmt(f.prose,ru),all=fmt(ds.pair.pooled(),ru);
     const auto ms=std::to_string(std::lround(ds.pair.first_ms()));
@@ -93,7 +145,9 @@ void publish(bool edit){
     const auto report=ahead_report(runs);
     require(report==json(root()/"experiments/read-ahead/summary.json"),"stale read-ahead summary");
     const Json short_profiles={{"qwen38-27b","wide8"},{"qwen4-35b-a3b","line8"},
+                               {"qwen4-35b-a3b-uncensored","size3"},
                                {"qwen38-flash-next-q2","cover6"},{"qwen38-flash-next-q4","cover6"}};
+    const auto selected=trials(reference,report,short_profiles,false);
     auto it=std::find_if(list.begin(),list.end(),[](auto& m){return m.id==deep;});
     require(it!=list.end(),"missing DeepSeek");
     auto& ds=*it;auto f=focus(ds);
@@ -167,9 +221,12 @@ void publish(bool edit){
         files.image(doc,"deepseek-1214"+suffix,detail(ds,f,ru,false),ru?Words{}:Words{"models/deepseek-v41-flash/README.md"});
         files.image(doc,"throughput-small"+suffix,overview(list,ru,true));
         auto& study=files.page(ru?"experiments/read-ahead/README.ru.md":"experiments/read-ahead/README.md");
+        doc=region(doc,"read-ahead",tuning(report,ru));
+        study=region(study,"short-runs",trial_table(selected,ru));
         for (bool small:{false,true}) {
             const Text stem=small?"read-ahead-small":"read-ahead";
-            files.image(study,stem+suffix,experiment_chart(reference,report,short_profiles,false,ru,small));
+            files.image(study,stem+suffix,experiment_chart(selected,false,ru,small),
+                        {ru?"README.ru.md":"README.md"});
         }
         files.image(doc,"deepseek-1214-small"+suffix,detail(ds,f,ru,true));
     }

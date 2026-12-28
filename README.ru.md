@@ -36,6 +36,25 @@
 
 [Одна и две станции](RESULTS.md) · [8 моделей через API на C++](experiments/serving/README.ru.md) · [Длинные ответы Qwen4](experiments/gufo-cover/long/README.ru.md) · [Архив 397B и MiniMax](ARCHIVE.md)
 
+## Что даёт настройка C++/HIP
+
+На графике обе станции генерируют один ответ из 320 токенов. Здесь сравниваем скорость на стенде по суммарному времени генерации. В таблице моделей выше — медианы рабочего API.
+
+<a href="experiments/read-ahead/README.ru.md">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-ru-v98c8aad79b80.svg">
+    <img alt="Сравнение двух профилей движка на двух станциях." src="assets/read-ahead-ru-ve0c5a2581741.svg">
+  </picture>
+</a>
+
+<!-- read-ahead -->
+**Qwen4 35B Uncensored** на коротких ответах прибавила **+7,62%** к исходному профилю. Отдельно проверили лимит чтения, зависящий от размера обмена. При той же сборке и шаге чтения он дал **+2,82%**.
+
+**Qwen4 A3B** с шагом чтения 64 байта показала **+3,26%** на десяти задачах подбора и **−0,42%** на двенадцати новых. Оба набора прошли в прямом и обратном порядке.
+
+[Все серии](experiments/read-ahead/README.ru.md) · 107 запусков, 1182 ответа · [Патчи и запуск](experiments/read-ahead/METHOD.md) · [Данные](experiments/read-ahead/summary.json)
+<!-- /read-ahead -->
+
 ## DeepSeek V4.1 Flash 1214
 
 <a href="models/deepseek-v41-flash/">

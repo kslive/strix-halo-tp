@@ -40,35 +40,56 @@ Text compact(const List& list,bool ru){
     return svg.finish();
 }
 }
-Text experiment_chart(const List& list,const Json& report,const Json& picks,bool held,bool ru,bool narrow){
-    // Use the prespecified profile for each model, even if it lost.
-    // The full range reflects leave-one-prompt-out sensitivity.
-    struct Point{Text name;double a,b,d,lo,hi;};
-    std::vector<Point> samples;
+Trials trials(const List& list,const Json& report,const Json& picks,bool held){
+    // Use the same selection for every language, table and screen width.
+    Trials samples;
     require(picks.is_object()&&!picks.empty(),"select a profile for each trial");
-    double range=1;
     for(const auto& model:list){
         if(!picks.contains(model.id))continue;
         const auto choice=str(picks.at(model.id));
         const auto questions=held?12U:10U;
         size_t found=0;
         for(const auto& row:report.at("comparisons")){
-            if(str(row.at("model"))!=model.id||str(row.at("stage"))!=(held?"verify":"repeat")||
+            if(str(row.at("model"))!=model.id||str(row.at("stage"))!="repeat"||
                str(row.at("suite"))!=(held?"holdout":"short")||str(row.at("from"))!="base"||
                str(row.at("to"))!=choice)continue;
-            require(count(row.at("n"))==(held?12U:20U)&&count(row.at("prompts"))==questions,"trial size");
+            const auto n=count(row.at("n"));
+            const auto wins=count(row.at("wins")),matched=count(row.at("matched"));
+            require(n==2*questions&&count(row.at("prompts"))==questions&&wins<=n&&matched<=n,"trial size");
             const auto& bounds=row.at("omit_one_prompt_pct");
-            Point p{Text(model.name),real(row.at("control").at("pooled")),
+            Trial p{Text(model.name),choice,real(row.at("control").at("pooled")),
                 real(row.at("candidate").at("pooled")),real(row.at("delta_pct")),
-                real(bounds.at(0)),real(bounds.at(1))};
+                real(bounds.at(0)),real(bounds.at(1)),n,wins,matched};
             require(p.a>0&&p.b>0&&p.lo<=p.hi&&std::abs(p.d-100*(p.b/p.a-1))<.001,"trial numbers");
-            range=std::max({range,std::abs(p.d),std::abs(p.lo),std::abs(p.hi)});
             samples.push_back(std::move(p));++found;
         }
         require(found==1,"missing or ambiguous trial comparison");
     }
     require(samples.size()==picks.size()&&samples.size()<=7,"unknown model in trial chart");
     std::stable_sort(samples.begin(),samples.end(),[](const auto& a,const auto& b){return a.d>b.d;});
+    return samples;
+}
+Text trial_table(const Trials& samples,bool ru){
+    std::ostringstream s;
+    s<<tr(ru,"| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |",
+             "| Модель | Профиль | Было, ток/с | Стало, ток/с | Разница | Быстрее | Совпало |")
+     <<"\n| :-- | :-- | --: | --: | --: | --: | --: |\n";
+    auto rate=[ru](double x){
+        auto t=fixed(x,3);
+        if(ru)std::replace(t.begin(),t.end(),'.',',');
+        return t;
+    };
+    for(const auto& p:samples){
+        s<<"| "<<p.name<<" | `"<<p.profile<<"` | "<<rate(p.a)<<" | "<<rate(p.b)
+         <<" | "<<(p.d>=0?"+":"")<<fmt(p.d,ru)<<"% | "<<p.wins<<"/"<<p.total
+         <<" | "<<p.matched<<"/"<<p.total<<" |\n";
+    }
+    return s.str();
+}
+Text experiment_chart(const Trials& samples,bool held,bool ru,bool narrow){
+    double range=1;
+    for(const auto& p:samples)
+        range=std::max({range,std::abs(p.d),std::abs(p.lo),std::abs(p.hi)});
     const int width=narrow?560:1120;
     const int first=narrow?144:180,step=narrow?105:65;
     const int last=first+static_cast<int>(samples.size())*step;

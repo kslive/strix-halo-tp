@@ -36,6 +36,25 @@ Each model links to its settings and raw timings. The source links open the engi
 
 [Single vs pair](RESULTS.md) · [Eight models on the C++ API](experiments/serving/) · [Qwen4 long answers](experiments/gufo-cover/long/) · [397B and MiniMax archive](ARCHIVE.md)
 
+## C++/HIP tuning results
+
+Both hosts generated one 320-token answer at a time. This chart compares pooled decode rates in isolated tests. The model table above shows serving API medians.
+
+<a href="experiments/read-ahead/">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-vdf4ff2cf29c4.svg">
+    <img alt="Two engine profiles on the same pair of systems." src="assets/read-ahead-vca67abdc0c80.svg">
+  </picture>
+</a>
+
+<!-- read-ahead -->
+**Qwen4 35B Uncensored** gained **+7.62%** on short answers over the original profile. With the build and stride held fixed, sizing the read limit to each exchange gave **+2.82%**.
+
+**Qwen4 A3B** with a 64-byte read stride scored **+3.26%** on ten tuning prompts and **−0.42%** on twelve unseen prompts. Both sets ran in both orders.
+
+[Full study](experiments/read-ahead/) · 107 runs, 1182 responses · [Patches and commands](experiments/read-ahead/METHOD.md) · [Data](experiments/read-ahead/summary.json)
+<!-- /read-ahead -->
+
 ## DeepSeek V4.1 Flash 1214
 
 <a href="models/deepseek-v41-flash/">

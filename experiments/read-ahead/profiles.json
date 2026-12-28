@@ -351,6 +351,99 @@
       "settings": {
         "GUFO_MS_TP_WARM_MB": "6"
       }
+    },
+    "read8": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8"
+      }
+    },
+    "read1": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "1"
+      }
+    },
+    "cost": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_TABLE": "0c"
+      }
+    },
+    "built": {
+      "patch": "payload",
+      "settings": {}
+    },
+    "line": {
+      "patch": "payload",
+      "settings": {
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "half": {
+      "patch": "payload",
+      "settings": {
+        "STRIX_HINT_GROUPS": "20"
+      }
+    },
+    "line20": {
+      "patch": "payload",
+      "settings": {
+        "STRIX_HINT_GROUPS": "20",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "line6": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "line8": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "size1": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "1"
+      }
+    },
+    "size2": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "2"
+      }
+    },
+    "size3": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "3"
+      }
+    },
+    "size4": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "4"
+      }
+    },
+    "built6": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "6"
+      }
     }
   },
   "muse-glimmer-15-30b": {
