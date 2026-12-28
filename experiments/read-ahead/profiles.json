@@ -155,6 +155,41 @@
         "STRIX_HINT_STEP": "4",
         "STRIX_NEXT_MIB": "6"
       }
+    },
+    "width-default": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "width-fixed": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_DFLASH_COST": "31",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "width-session": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_DFLASH_COST": "32",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "width-ratio": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_DFLASH_COST": "33",
+        "STRIX_HINT_STEP": "4"
+      }
     }
   },
   "qwen38-flash-next-q4": {
@@ -232,6 +267,41 @@
         "GUFO_MS_TP_COVER": "1",
         "GUFO_MS_TP_WARM_MB": "6",
         "STRIX_HINT_GROUPS": "20",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "width-default": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "width-fixed": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_DFLASH_COST": "41",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "width-session": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_DFLASH_COST": "42",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "width-ratio": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_DFLASH_COST": "43",
         "STRIX_HINT_STEP": "4"
       }
     }
@@ -339,6 +409,37 @@
       "settings": {
         "GUFO_MS_TP_WARM_MB": "8"
       }
+    },
+    "width-default": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "width-fixed": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_DFLASH_COST": "11",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "width-session": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_DFLASH_COST": "12",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "width-ratio": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_DFLASH_COST": "13",
+        "STRIX_HINT_STEP": "4"
+      }
     }
   },
   "qwen4-35b-a3b-uncensored": {
@@ -443,6 +544,37 @@
       "patch": "payload",
       "settings": {
         "GUFO_MS_TP_WARM_MB": "6"
+      }
+    },
+    "width-default": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "width-fixed": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_DFLASH_COST": "21",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "width-session": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_DFLASH_COST": "22",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "width-ratio": {
+      "patch": "price",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_DFLASH_COST": "23",
+        "STRIX_HINT_STEP": "4"
       }
     }
   },

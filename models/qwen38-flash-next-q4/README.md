@@ -2,11 +2,32 @@
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
+<!-- profile -->
+## Current two-GPU API
+
+**74.62 tok/s median** · 77.45 pooled · 182 ms to first token · 256K context
+
+![Current API decode rates by prompt](../../assets/qwen38-flash-next-q4.svg)
+
+The original preset remains active. The test below runs in isolation.
+
+### Matched engine tests
+
+The `cover6` profile changed pooled throughput from **77.972** to **79.516 tok/s** in two prompt orders. It was faster on 20/20 responses. 20/20 output pairs matched.
+
+Test profile · `--read-ahead cover6` · Original executable · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+<!-- /profile -->
+
+<details>
+<summary>Original preset and per-prompt chart</summary>
+
 **74.62 tok/s on two systems**　/　No matched single-station measurement　/　262,144 context
 
-![Decode rates by prompt for Qwen3.8 Flash Next](../../assets/qwen38-flash-next-q4.svg)
+[Decode rates by prompt for Qwen3.8 Flash Next](../../assets/qwen38-flash-next-q4.svg)
 
 The fastest prompt was **Rust · CSV parser** at 121.67 tok/s. The slowest was **RU · weather** at 57.82 tok/s.
+
+</details>
 
 ## What changed
 
@@ -26,6 +47,8 @@ This checkpoint loads its own Q4 shards. The Q2 auxiliary conversion does not ap
 
 ## Measurement details
 
+These measurements describe the original run. The current API result is [at the top](#current-two-gpu-api).
+
 | Hardware | Median tok/s | Pooled tok/s | Median TTFT | Standard / 24 | Thinking / 24 |
 | :-- | --: | --: | --: | --: | --: |
 | Pair | 74.62 | 77.45 | 182 ms | 15 | 23 |
@@ -35,6 +58,8 @@ This checkpoint loads its own Q4 shards. The Q2 auxiliary conversion does not ap
 **Near the context limit.** A separate input with 260,842 tokens produced 320 output tokens at 70.02 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
 ## Reproduce
+
+The commands below run the original preset. For the tuned variant, use the [profile and build instructions](#matched-engine-tests).
 
 | Input | Source revision | Files |
 | :-- | :-- | --: |

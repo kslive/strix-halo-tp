@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="781" viewBox="0 0 560 781" role="img" aria-labelledby="title description">
+<title id="title">320 tokens per answer</title><desc id="description">Two GPUs. The marker spans changes after removing one prompt at a time.</desc>
+<rect width="560" height="781" rx="22" fill="#101426"/>
+<g font-family="Inter, Arial, Helvetica, sans-serif">
+<text x="30" y="48" text-anchor="start" font-size="30" font-weight="700" fill="#f4f7ff">320 tokens per answer</text>
+<text x="30" y="88" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">Before → after, tok/s</text>
+<text x="530" y="88" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">Faster</text>
+<rect x="29" y="115" width="502" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="146" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>
+<text x="529" y="146" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">+7.62%</text>
+<text x="529" y="188" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">19/20</text>
+<text x="32" y="181" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">125.19 → 134.72</text>
+<rect x="34" y="199" width="355" height="10" rx="5" fill="#29334e"/>
+<rect x="34" y="199" width="301" height="10" rx="4" fill="#53e3d3"/>
+<rect x="303" y="202" width="54" height="4" rx="2" fill="#f4f7ff"/>
+<rect x="302" y="196" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="356" y="196" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="29" y="227" width="502" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="258" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B A3B</text>
+<text x="529" y="258" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">+3.26%</text>
+<text x="529" y="300" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">17/20</text>
+<text x="32" y="293" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">127.88 → 132.05</text>
+<rect x="34" y="311" width="355" height="10" rx="5" fill="#29334e"/>
+<rect x="34" y="311" width="129" height="10" rx="4" fill="#53e3d3"/>
+<rect x="153" y="314" width="24" height="4" rx="2" fill="#f4f7ff"/>
+<rect x="152" y="308" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="176" y="308" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="29" y="339" width="502" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="370" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q4</text>
+<text x="529" y="370" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">+1.98%</text>
+<text x="529" y="412" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">20/20</text>
+<text x="32" y="405" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">77.97 → 79.52</text>
+<rect x="34" y="423" width="355" height="10" rx="5" fill="#29334e"/>
+<rect x="34" y="423" width="78" height="10" rx="4" fill="#53e3d3"/>
+<rect x="107" y="426" width="9" height="4" rx="2" fill="#f4f7ff"/>
+<rect x="106" y="420" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="115" y="420" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="29" y="451" width="502" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="482" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 27B</text>
+<text x="529" y="482" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">+1.12%</text>
+<text x="529" y="524" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">19/20</text>
+<text x="32" y="517" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">34.82 → 35.21</text>
+<rect x="34" y="535" width="355" height="10" rx="5" fill="#29334e"/>
+<rect x="34" y="535" width="44" height="10" rx="4" fill="#53e3d3"/>
+<rect x="75" y="538" width="5" height="4" rx="2" fill="#f4f7ff"/>
+<rect x="74" y="532" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="79" y="532" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="29" y="563" width="502" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="594" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q2</text>
+<text x="529" y="594" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">+1.00%</text>
+<text x="529" y="636" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">19/20</text>
+<text x="32" y="629" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">93.44 → 94.38</text>
+<rect x="34" y="647" width="355" height="10" rx="5" fill="#29334e"/>
+<rect x="34" y="647" width="39" height="10" rx="4" fill="#53e3d3"/>
+<rect x="68" y="650" width="11" height="4" rx="2" fill="#f4f7ff"/>
+<rect x="67" y="644" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="78" y="644" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<text x="30" y="701" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">Bar = change across all prompts</text>
+<text x="30" y="735" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">White = range after omitting one prompt</text>
+</g>
+</svg>

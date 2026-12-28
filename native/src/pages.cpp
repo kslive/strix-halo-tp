@@ -62,57 +62,58 @@ struct Files{
         }
     }
 };
-Text tuning(const Json& report,bool ru) {
-    const auto runs=std::to_string(count(report.at("runs")));
-    const auto answers=std::to_string(count(report.at("responses")));
-    std::optional<double> short_gain,holdout;
-    auto delta=[&](View start) {
-        std::optional<double> value;
-        for(const auto& row:report.at("comparisons")){
-            if(str(row.at("model"))!=uncensored || str(row.at("from"))!=start ||
-               str(row.at("to"))!="size3" || str(row.at("stage"))!="repeat" ||
-               str(row.at("suite"))!="short" || count(row.at("n"))!=20) continue;
-            require(!value && count(row.at("matched"))==20,"Uncensored trial mismatch");
-            value=real(row.at("delta_pct"));
+void update_profiles(Files& files,const List& reference,const List& entries,const Trials& trials_data){
+    const auto profiles=json(root()/"experiments/read-ahead/profiles.json");
+    for(const auto& item:entries){
+        if(item.id==deep)continue;
+        auto t=std::find_if(trials_data.begin(),trials_data.end(),[&](const Trial& p){
+            return p.name==item.name;
+        });
+        if(t==trials_data.end())continue;
+        const auto id=Text(item.id);
+        auto& doc=files.page("models/"+id+"/README.md");
+        const auto key=item.profile.empty()?t->profile:item.profile;
+        auto patch=str(profiles.at(id).at(key).at("patch"));
+        std::ostringstream s;
+        const auto study="../../experiments/read-ahead/";
+        if(!item.profile.empty()){
+            const auto prior=std::find_if(reference.begin(),reference.end(),[&](const Entry& p){
+                return p.id==item.id;
+            });
+            require(prior!=reference.end()&&item.checks.has_value(),"missing API reference");
+            s<<"## Current two-GPU API\n\n"
+             <<"**"<<fmt(item.pair.central())<<" tok/s median** · "<<fmt(item.pair.pooled())
+             <<" pooled · "<<fixed(item.pair.first_ms(),0)<<" ms to first token · "<<item.window()<<" context\n\n";
+            auto url=[&](bool narrow){
+                auto svg=profile_chart(*prior,item,narrow);
+                auto path=fingerprint("api-"+id+(narrow?"-small":""),svg);
+                files.bodies[path]=std::move(svg);
+                return "../../"+path;
+            };
+            s<<"<picture>\n  <source media=\"(max-width: 600px)\" srcset=\""<<url(true)
+             <<"\">\n  <img alt=\"Earlier and current two-GPU API decode rates by prompt\" src=\""<<url(false)
+             <<"\">\n</picture>\n\n"
+             <<"The earlier and current API tests were run at different times. The chart compares the same ten prompts. "
+             <<"Both runs use 320-token answers. The current profile passed "<<item.checks->first
+             <<"/24 graded tasks with reasoning off and "<<item.checks->second<<"/24 with reasoning on.\n\n";
+        }else{
+            s<<"## Current two-GPU API\n\n"
+             <<"**"<<fmt(item.pair.central())<<" tok/s median** · "<<fmt(item.pair.pooled())
+             <<" pooled · "<<fixed(item.pair.first_ms(),0)<<" ms to first token · "<<item.window()<<" context\n\n"
+             <<"![Current API decode rates by prompt](../../assets/"<<id<<".svg)\n\n"
+             <<"The original preset remains active. The test below runs in isolation.\n\n";
         }
-        require(value.has_value(),"missing Uncensored comparison");
-        return *value;
-    };
-    const auto overall=delta("base");
-    const auto adaptive=delta("line8");
-    for(const auto& row:report.at("comparisons")){
-        if(str(row.at("model"))!=q4||str(row.at("from"))!="base"||
-           str(row.at("to"))!="line8"||str(row.at("stage"))!="repeat") continue;
-        if(str(row.at("suite"))=="short"&&count(row.at("n"))==20) short_gain=real(row.at("delta_pct"));
-        if(str(row.at("suite"))=="holdout"&&count(row.at("n"))==24) holdout=real(row.at("delta_pct"));
+        s<<"### Matched engine tests\n\n"
+         <<"The `"<<t->profile<<"` profile changed pooled throughput from **"<<fixed(t->a,3)
+         <<"** to **"<<fixed(t->b,3)<<" tok/s** in two prompt orders. It was faster on "<<t->wins<<"/"<<t->total
+         <<" responses. "<<t->matched<<"/"<<t->total<<" output pairs matched.\n\n"
+         <<(item.profile.empty()?"Test":"Serving")<<" profile · `--read-ahead "<<key<<"` · ";
+        if(patch=="stock")s<<"Original executable";
+        else s<<"[Engine change]("<<study<<patch<<"/)";
+        s<<" · [Settings]("<<study<<"profiles.json) · [Build and launch]("<<study
+         <<"METHOD.md) · [Results and controls]("<<study<<")\n";
+        doc=region(doc,"profile",s.str());
     }
-    require(short_gain&&holdout,"missing A3B comparison");
-    auto change=[&](double value){return Text(value>=0?"+":"−")+fmt(std::abs(value),ru)+"%";};
-    auto form=[](u64 n,View one,View few,View many) {
-        if(n%100>=11&&n%100<=14) return Text(many);
-        if(n%10==1) return Text(one);
-        return Text(n%10>=2&&n%10<=4?few:many);
-    };
-    if(ru) return "**Qwen4 35B Uncensored** на коротких ответах прибавила **"+change(overall)+
-        "** к исходному профилю. Отдельно проверили лимит чтения, зависящий от размера обмена. При той же сборке "
-        "и шаге чтения он дал **"+change(adaptive)+"**.\n\n"
-        "**Qwen4 A3B** с шагом чтения 64 байта показала **"+change(*short_gain)+
-        "** на десяти задачах подбора и **"+change(*holdout)+
-        "** на двенадцати новых. Оба набора прошли в прямом и обратном порядке.\n\n"
-        "[Все серии](experiments/read-ahead/README.ru.md) · "+runs+
-        form(count(report.at("runs"))," запуск"," запуска"," запусков")+", "+answers+
-        form(count(report.at("responses"))," ответ"," ответа"," ответов")+
-        " · [Патчи и запуск](experiments/read-ahead/METHOD.md) · "
-        "[Данные](experiments/read-ahead/summary.json)";
-    return "**Qwen4 35B Uncensored** gained **"+change(overall)+
-        "** on short answers over the original profile. With the build and stride held fixed, "
-        "sizing the read limit to each exchange gave **"+change(adaptive)+"**.\n\n"
-        "**Qwen4 A3B** with a 64-byte read stride scored **"+change(*short_gain)+
-        "** on ten tuning prompts and **"+change(*holdout)+
-        "** on twelve unseen prompts. Both sets ran in both orders.\n\n"
-        "[Full study](experiments/read-ahead/) · "+runs+" runs, "+answers+
-        " responses · [Patches and commands](experiments/read-ahead/METHOD.md) · "
-        "[Data](experiments/read-ahead/summary.json)";
 }
 Text highlights(bool ru,const Entry& ds,const Focus& f){
     const auto med=fmt(ds.pair.central(),ru),code=fmt(f.code,ru),prose=fmt(f.prose,ru),all=fmt(ds.pair.pooled(),ru);
@@ -147,11 +148,33 @@ void publish(bool edit){
     const Json short_profiles={{"qwen38-27b","wide8"},{"qwen4-35b-a3b","line8"},
                                {"qwen4-35b-a3b-uncensored","size3"},
                                {"qwen38-flash-next-q2","cover6"},{"qwen38-flash-next-q4","cover6"}};
-    const auto selected=trials(reference,report,short_profiles,false);
+    const auto selected=trials(reference,report,short_profiles,"short","repeat");
+    const Json long_profiles={{"qwen4-35b-a3b","line8"},{"qwen4-35b-a3b-uncensored","size3"}};
+    const Json hold_profiles=long_profiles;
+    const auto longer_runs=trials(reference,report,long_profiles,"long","verify");
+    const auto extra_runs=trials(reference,report,hold_profiles,"holdout","verify");
+    const auto mixed_runs=trials(reference,report,long_profiles,"holdout","repeat");
     auto it=std::find_if(list.begin(),list.end(),[](auto& m){return m.id==deep;});
     require(it!=list.end(),"missing DeepSeek");
     auto& ds=*it;auto f=focus(ds);
     Files files;
+    update_profiles(files,reference,list,selected);
+    auto sweep=[&](View folder,const Words& names,View baseline,const Words& targets){
+        Trials rows;
+        for(const auto& name:names){
+            for(const auto& profile:targets){
+                auto one=trials(reference,report,Json{{name,profile}},"short","sweep",baseline);
+                rows.push_back(one.at(0));
+            }
+        }
+        auto& doc=files.page("experiments/read-ahead/"+Text(folder)+"/README.md");
+        doc=region(doc,"full-runs",trial_table(rows,false));
+    };
+    sweep("price",{"qwen4-35b-a3b","qwen4-35b-a3b-uncensored","qwen38-flash-next-q2","qwen38-flash-next-q4"},
+          "width-default",{"width-fixed","width-session","width-ratio"});
+    auto& price_page=files.page("experiments/read-ahead/price/README.md");
+    price_page=region(price_page,"draft-counts",
+        draft_counts(reference,json(root()/"experiments/read-ahead/price/drafts.json"),runs.at("runs")));
     auto [times,checks]=detailed(list);
     auto& results=files.page("RESULTS.md");
     results=region(region(results,"results",times),"quality",checks);
@@ -223,8 +246,16 @@ void publish(bool edit){
         auto& study=files.page(ru?"experiments/read-ahead/README.ru.md":"experiments/read-ahead/README.md");
         doc=region(doc,"read-ahead",tuning(report,ru));
         study=region(study,"short-runs",trial_table(selected,ru));
+        study=region(study,"combined-runs",run_totals(runs,long_profiles,ru));
+        study=region(study,"cached-runs",warm_prompts(runs,report,ru));
+        study=region(study,"long-runs",trial_table(longer_runs,ru));
+        study=region(study,"held-runs",trial_table(extra_runs,ru));
+        study=region(study,"mixed-runs",trial_table(mixed_runs,ru));
+        study=region(study,"grade-runs",grades(reference,report,hold_profiles,ru));
         for (bool small:{false,true}) {
             const Text stem=small?"read-ahead-small":"read-ahead";
+            const Text more_stem=small?"read-held-small":"read-held";
+            files.image(study,more_stem+suffix,experiment_chart(extra_runs,true,ru,small));
             files.image(study,stem+suffix,experiment_chart(selected,false,ru,small),
                         {ru?"README.ru.md":"README.md"});
         }

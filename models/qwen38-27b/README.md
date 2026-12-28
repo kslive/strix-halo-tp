@@ -2,11 +2,32 @@
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
+<!-- profile -->
+## Current two-GPU API
+
+**32.91 tok/s median** · 34.12 pooled · 327 ms to first token · 256K context
+
+![Current API decode rates by prompt](../../assets/qwen38-27b.svg)
+
+The original preset remains active. The test below runs in isolation.
+
+### Matched engine tests
+
+The `wide8` profile changed pooled throughput from **34.819** to **35.208 tok/s** in two prompt orders. It was faster on 19/20 responses. 20/20 output pairs matched.
+
+Test profile · `--read-ahead wide8` · Original executable · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+<!-- /profile -->
+
+<details>
+<summary>Original preset and per-prompt chart</summary>
+
 **32.91 tok/s on two systems**　/　26.14 on one　/　**+25.89%**　/　262,144 context
 
-![Decode rates by prompt for Qwen3.8-27B](../../assets/qwen38-27b.svg)
+[Decode rates by prompt for Qwen3.8-27B](../../assets/qwen38-27b.svg)
 
 The fastest prompt was **Python · LRU cache** at 60.86 tok/s. The slowest was **RU · railways** at 23.21 tok/s. The largest relative improvement was on **RU · weather** (18.33 → 23.59 tok/s).
+
+</details>
 
 ## What changed
 
@@ -25,6 +46,8 @@ Start with the exact 256K profile. Changing the context can disable the attentio
 
 ## Measurement details
 
+These measurements describe the original run. The current API result is [at the top](#current-two-gpu-api).
+
 | Hardware | Median tok/s | Pooled tok/s | Median TTFT | Standard / 24 | Thinking / 24 |
 | :-- | --: | --: | --: | --: | --: |
 | Single | 26.14 | 26.99 | 332 ms | 11 | 24 |
@@ -35,6 +58,8 @@ Start with the exact 256K profile. Changing the context can disable the attentio
 **Near the context limit.** A separate input with 260,842 tokens produced 320 output tokens at 16.72 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
 ## Reproduce
+
+The commands below run the original preset. For the tuned variant, use the [profile and build instructions](#matched-engine-tests).
 
 | Input | Source revision | Files |
 | :-- | :-- | --: |

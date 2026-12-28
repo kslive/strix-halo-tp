@@ -42,17 +42,17 @@
 
 <a href="experiments/read-ahead/README.ru.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-ru-v98c8aad79b80.svg">
-    <img alt="Сравнение двух профилей движка на двух станциях." src="assets/read-ahead-ru-ve0c5a2581741.svg">
+    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-ru-v5d0284c11db4.svg">
+    <img alt="Сравнение двух профилей движка на двух станциях." src="assets/read-ahead-ru-ve608d8244ad5.svg">
   </picture>
 </a>
 
 <!-- read-ahead -->
-**Qwen4 35B Uncensored** на коротких ответах прибавила **+7,62%** к исходному профилю. Отдельно проверили лимит чтения, зависящий от размера обмена. При той же сборке и шаге чтения он дал **+2,82%**.
+**Qwen4 35B Uncensored** прибавила **+7,62%** на коротких ответах. При той же сборке и шаге чтения переход с фиксированного лимита на переменный дал **+2,82%**. Для **Qwen4 A3B** общий прирост составил **+3,26%**.
 
-**Qwen4 A3B** с шагом чтения 64 байта показала **+3,26%** на десяти задачах подбора и **−0,42%** на двенадцати новых. Оба набора прошли в прямом и обратном порядке.
+На [12 других задачах](experiments/read-ahead/README.ru.md#проверка-на-других-задачах) после загрузки и прогрева модели получили **+1,89%** у Uncensored и **+1,15%** у A3B. Когда прямой проход шёл после длинной серии, у A3B получилось **−0,42%**.
 
-[Все серии](experiments/read-ahead/README.ru.md) · 107 запусков, 1182 ответа · [Патчи и запуск](experiments/read-ahead/METHOD.md) · [Данные](experiments/read-ahead/summary.json)
+[Все серии](experiments/read-ahead/README.ru.md) · 147 запусков, 1742 ответа · [Патчи и запуск](experiments/read-ahead/METHOD.md) · [Данные](experiments/read-ahead/summary.json)
 <!-- /read-ahead -->
 
 ## DeepSeek V4.1 Flash 1214

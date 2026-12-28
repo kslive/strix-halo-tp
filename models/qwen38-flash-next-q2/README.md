@@ -2,11 +2,32 @@
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
+<!-- profile -->
+## Current two-GPU API
+
+**90.06 tok/s median** · 92.45 pooled · 186 ms to first token · 256K context
+
+![Current API decode rates by prompt](../../assets/qwen38-flash-next-q2.svg)
+
+The original preset remains active. The test below runs in isolation.
+
+### Matched engine tests
+
+The `cover6` profile changed pooled throughput from **93.443** to **94.376 tok/s** in two prompt orders. It was faster on 19/20 responses. 20/20 output pairs matched.
+
+Test profile · `--read-ahead cover6` · Original executable · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+<!-- /profile -->
+
+<details>
+<summary>Original preset and per-prompt chart</summary>
+
 **90.06 tok/s on two systems**　/　65.87 on one　/　**+36.72%**　/　262,144 context
 
-![Decode rates by prompt for Qwen3.8 Flash Next](../../assets/qwen38-flash-next-q2.svg)
+[Decode rates by prompt for Qwen3.8 Flash Next](../../assets/qwen38-flash-next-q2.svg)
 
 The fastest prompt was **Rust · CSV parser** at 161.53 tok/s. The slowest was **RU · railways** at 65.04 tok/s. The largest relative improvement was on **EN · sky colour** (68.58 → 95.26 tok/s).
+
+</details>
 
 ## What changed
 
@@ -26,6 +47,8 @@ The downloaded GGUF alone is insufficient for this preset. Run the auxiliary con
 
 ## Measurement details
 
+These measurements describe the original run. The current API result is [at the top](#current-two-gpu-api).
+
 | Hardware | Median tok/s | Pooled tok/s | Median TTFT | Standard / 24 | Thinking / 24 |
 | :-- | --: | --: | --: | --: | --: |
 | Single | 65.87 | 71.34 | 243 ms | 11 | 24 |
@@ -40,6 +63,8 @@ The downloaded GGUF alone is insufficient for this preset. Run the auxiliary con
 The [stream-language comparison](../../experiments/stream-languages/) used four real responses from this model. Checking markers and boundaries in a replay took **640.79 µs in Python, 14.59 µs in C++ and 34.90 µs in Rust** per 320-token response. All 20 visible answers matched across the tested paths.
 
 ## Reproduce
+
+The commands below run the original preset. For the tuned variant, use the [profile and build instructions](#matched-engine-tests).
 
 | Input | Source revision | Files |
 | :-- | :-- | --: |

@@ -21,17 +21,19 @@ The first command previews the launch. Repeat with `PROFILE=base`. Only compare 
 
 ## Build the optional kernels
 
-The [patch helper](apply.sh) checks a prepared Git worktree. It adds one header, applies one diff and never commits. The [CPU tests](check.sh) require a C++20 compiler and no GPU.
+The [patch helper](apply.sh) checks a prepared Git worktree. It checks the diff and adds the required headers without committing. The [CPU tests](check.sh) require a C++20 compiler and no GPU.
 
 | Patch in profiles.json | Source change | Apply to |
 | :-- | :-- | :-- |
 | `stock` | Configuration only | [Normal build](../../docs/BUILD.md) |
 | `dense` | [FP32 add and weight reads](dense/prime27.patch) · [Shape checks](dense/strix27.hpp) | Fresh Gufo RX4 |
+| `sliced` | [27B Q5_K grid selection](sliced/) · [Dispatch](sliced/strix_sliced.hpp) | Fresh Gufo RX4 |
 | `gufo` | [Read stride and group count](gufo/hint.patch) · [Reader policy](gufo/strix_hint.hpp) | Fresh Gufo RX4 |
 | `payload` | [Vary the cap by exchange size](payload/payload.patch) · [Byte limits](payload/strix_payload.hpp) | Apply after `gufo` |
+| `price` | [DFlash width from measured cycle times](price/) · [Selector](price/strix_dflash.hpp) | Apply after `gufo` and `payload` |
 | `laguna` | [Projection and router read limits](laguna/kda.patch) · [Bounds](laguna/strix_kda.hpp) | Fresh Laguna |
 
-The example below builds the Gufo variant. Replace `gufo` on the two patch commands with `dense` for the separate 27B kernel on a fresh tree. For a payload experiment, apply `payload` after `gufo` before compiling. Keep a separate build directory per variant.
+The example builds the Gufo variant. Replace `gufo` in both calls to `apply.sh` with `dense` or `sliced` for the two independent 27B tests. Start each from a fresh tree. For a `payload` experiment, apply `gufo` and then `payload`. Add `price` as a third patch for the DFlash experiment. Compile after the last step. Keep a separate build directory per variant.
 
 ```bash
 testdir=experiments/read-ahead
@@ -74,6 +76,19 @@ The short suite uses ten 320-token prompts. For most models `speed` includes the
 - **First token** is the median time from the start of the request to its first output token. Warm-up, model loading and first-token latency are excluded from decode throughput.
 - **Matched** requires equal visible-output and tool-call digests, finish reason and output token count. Reasoning text is excluded from the digest. A match is a reproducibility check. Quality is measured with [separate graded tasks](../../bench/fixed24.json).
 - **Sensitivity** recomputes the pooled change after excluding each distinct prompt in turn. All occurrences of that prompt are removed together. The minimum and maximum show dependence on a single prompt. They do not estimate a statistical confidence interval.
+
+### Reproduce the Qwen4 comparison
+
+Use the loop above to inspect all suites. To reproduce the separate-prompt test, restart both ranks with the same profile before **each** order and run the corresponding suite first. The client sends a warm-up before the measured rows. The benchmark excludes it. Repeat with the other profile, alternating the order of the profiles as well. Loading and warming the model are outside the timed interval.
+
+| Session after a fresh load | Suite sequence | Use |
+| :-- | :-- | :-- |
+| 1 | `long-forward` | First half of long comparison |
+| 2 | `long-reverse`, `speed`, `cross-forward`, `smoke`, `quality` | Second half, prefix reuse, earlier forward pass and graded checks |
+| 3 | `cross-reverse`, `speed` | Reverse pass on other prompts, then repeated short requests |
+| 4 | `cross-forward`, `speed` | Fresh forward pass on other prompts, then repeated short requests |
+
+The 24-row `verify` comparison of `holdout` combines sessions 4 and 3. The earlier 24-row `repeat` comparison combines sessions 2 and 3. They share session 3. The three `speed` captures are numbered in session order. A full hit means the server reported the entire input prefix as cached. The tuning chart uses independent `short-forward` and `short-reverse` captures. It does not pool these cached repeats with the original measurements.
 
 ### Recompute the checked-in results
 

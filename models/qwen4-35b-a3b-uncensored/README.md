@@ -2,11 +2,32 @@
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md) · [Long answers](../../experiments/gufo-cover/long/)
 
+<!-- profile -->
+## Current two-GPU API
+
+**120.29 tok/s median** · 127.38 pooled · 65 ms to first token · 1M context
+
+![Current API decode rates by prompt](../../assets/qwen4-35b-a3b-uncensored.svg)
+
+The original preset remains active. The test below runs in isolation.
+
+### Matched engine tests
+
+The `size3` profile changed pooled throughput from **125.186** to **134.725 tok/s** in two prompt orders. It was faster on 19/20 responses. 20/20 output pairs matched.
+
+Test profile · `--read-ahead size3` · [Engine change](../../experiments/read-ahead/payload/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+<!-- /profile -->
+
+<details>
+<summary>Original preset and per-prompt chart</summary>
+
 **120.29 tok/s on two systems**　/　104.66 on one　/　**+14.94%**　/　1,048,576 context
 
-![Decode rates by prompt for Qwen4-35B-A3B Uncensored](../../assets/qwen4-35b-a3b-uncensored.svg)
+[Decode rates by prompt for Qwen4-35B-A3B Uncensored](../../assets/qwen4-35b-a3b-uncensored.svg)
 
 The fastest prompt was **Rust · CSV parser** at 211.57 tok/s. The slowest was **RU · railways** at 88.86 tok/s. The largest relative improvement was on **EN · short story** (82.91 → 108.80 tok/s).
+
+</details>
 
 ## What changed
 
@@ -29,6 +50,8 @@ Use the Uncensored source listed here even though its filenames look exactly lik
 
 ## Measurement details
 
+These measurements describe the original run. The current API result is [at the top](#current-two-gpu-api).
+
 | Hardware | Median tok/s | Pooled tok/s | Median TTFT | Standard / 24 | Thinking / 24 |
 | :-- | --: | --: | --: | --: | --: |
 | Single | 104.66 | 108.12 | 50 ms | 10 | 21 |
@@ -47,6 +70,8 @@ The [optional verifier experiment](../../experiments/gufo-width/) compares two a
 The [stream-language comparison](../../experiments/stream-languages/) used four real responses from this model. Checking markers and boundaries in a replay took **649.52 µs in Python, 7.65 µs in C++ and 33.28 µs in Rust** per 320-token response. All 20 visible answers matched across the tested paths.
 
 ## Reproduce
+
+The commands below run the original preset. For the tuned variant, use the [profile and build instructions](#matched-engine-tests).
 
 | Input | Source revision | Files |
 | :-- | :-- | --: |

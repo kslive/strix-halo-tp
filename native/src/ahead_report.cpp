@@ -139,7 +139,7 @@ Json ahead_report(const Json& data){
         const auto kind=series(reference.suite);
         Json result={{"model",reference.model},{"stage",stage},{"suite",kind},
                      {"from",reference.profile},{"to",candidate.profile}};
-        Stats a,b;size_t n=0,same=0,wins=0;
+        Stats a,b;size_t n=0,same=0,wins=0,same_verdict=0;
         // A reversed pass contains the same prompts. Drop both occurrences
         // together to show how much a single prompt can affect the result.
         std::map<Text,std::array<Stats,2>> prompts;
@@ -157,7 +157,9 @@ Json ahead_report(const Json& data){
                 require(u.task==v.task && u.prompt==v.prompt,"different prompts");
                 a.add(u,j);b.add(v,j);
                 same+=u.digest==v.digest && u.finish==v.finish && u.tokens==v.tokens;
-                if (!graded(kind)) {
+                if (graded(kind)) {
+                    same_verdict+=u.passed==v.passed;
+                } else {
                     wins+=b.rates.back()>a.rates.back();
                     auto& bucket=prompts[u.task];
                     bucket[0].add(u,j);bucket[1].add(v,j);
@@ -166,6 +168,7 @@ Json ahead_report(const Json& data){
             }
         }
         result["n"]=n;result["matched"]=same;
+        if (graded(kind)) result["same_verdict"]=same_verdict;
         result["control"]=a.report();result["candidate"]=b.report();
         if (!graded(kind)) {
             result["wins"]=wins;result["delta_pct"]=rounded(100*(b.pool()/a.pool()-1));

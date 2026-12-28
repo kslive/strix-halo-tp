@@ -24,11 +24,14 @@ void profiles() {
                 const auto patch=str(profile.at("patch"));
                 auto vars=base.vars;
                 for (const auto& [k,v]:profile.at("settings").items()) vars[k]=str(v);
-                if (patch=="gufo" || patch=="dense" || patch=="payload") {
+                if (one_of(patch,{"gufo","dense","sliced","payload","price"})) {
                     require(p.engine=="gufo-rx4" && p.binary.parent_path().filename()=="gufo-rx4","trial transport");
                     vars["LD_LIBRARY_PATH"]=p.vars.at("LD_LIBRARY_PATH");
                 } else require(p.binary==base.binary,"binary changed");
                 require(p.vars==vars && p.argv==base.argv,"unexpected change outside the profile");
+                auto has=[&](View marker){return std::find(p.markers.begin(),p.markers.end(),marker)!=p.markers.end();};
+                if (patch=="sliced") require(has("STRIX_FFN27")&&has("STRIX_IQ27")&&!has("STRIX_REDUCE27"),"FFN build marker");
+                if (patch=="price") require(has("STRIX_DFLASH_COST")&&has("STRIX_PAYLOAD")&&has("STRIX_HINT_COVER"),"price build markers");
                 if (patch!="stock") require(!p.markers.empty(),"check custom build markers");
             }
         }

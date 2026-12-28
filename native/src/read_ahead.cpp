@@ -15,16 +15,23 @@ bool allowed(View model, View patch, View key, View value) {
         return one_of(key,{"STRIX_KDA_MIB","STRIX_ROUTER_MIB"}) && (value=="0" || cap());
     }
     if (model==dense27) {
+        if (key=="STRIX_IQ27") return patch=="sliced" && one_of(value,{"1","2"});
+        if (key=="STRIX_FFN27") return patch=="sliced" && one_of(value,{"1","2","3"});
         if (key=="STRIX_REDUCE27") return patch=="dense" && one_of(value,{"20","40","80"});
         if (key=="GUFO_MS_TP_PRIME27") return cap();
         return one_of(key,{"GUFO_MS_TP_FAST_ADD","GUFO_MS_TP_WIDEADD"}) && value=="1";
     }
-    if (patch=="payload" && key=="STRIX_PAYLOAD") return model!=muse && one_of(value,{"1","2","3","4"});
-    if (patch=="gufo" || patch=="payload") {
+    if (patch=="price" && key=="STRIX_DFLASH_COST") {
+        const char family=model==q4?'1':model==uncensored?'2':model==fast?'3':'4';
+        return value.size()==2 && value[0]==family && value[1]>='1' && value[1]<='3';
+    }
+    if ((patch=="payload" || patch=="price") && key=="STRIX_PAYLOAD") return model!=muse && one_of(value,{"1","2","3","4"});
+    if (one_of(patch,{"gufo","payload","price"})) {
         if (key=="STRIX_HINT_STEP") return one_of(value,{"1","2","4","8"});
         if (key=="STRIX_HINT_GROUPS") return one_of(value,{"10","20","40","80"});
         if (model!=muse && one_of(key,{"STRIX_FFN_MIB","STRIX_NEXT_MIB"})) return cap();
     }
+    if (model==muse && key=="GUFO_MS_TP_MUCOST") return one_of(value,{"1","2","3"});
     if (model==muse) return key=="GUFO_MS_TP_WARMU" && one_of(value,{"1","2","3","4"});
     if (key=="GUFO_MS_TP_WARM_MB") return cap();
     if (key=="GUFO_MS_TP_COVER") return value=="1";
@@ -58,11 +65,13 @@ void Launch::read_ahead(){
             markers.push_back("STRIX_KDA_READ");
         } else {
             // These trials use the same four-window transport for both ranks.
-            require(model==dense27 ? variant=="dense" :
-                    variant=="gufo" || (variant=="payload" && model!=muse),"wrong Gufo patch");
-            if (variant=="payload") markers.push_back("STRIX_PAYLOAD");
+            require(model==dense27 ? one_of(variant,{"dense","sliced"}) :
+                    variant=="gufo" || (one_of(variant,{"payload","price"}) && model!=muse),"wrong Gufo patch");
+            if (variant=="sliced") markers.push_back("STRIX_IQ27");
+            if (variant=="price") markers.push_back("STRIX_DFLASH_COST");
+            if (variant=="price" || variant=="payload") markers.push_back("STRIX_PAYLOAD");
             engine="gufo-rx4";
-            markers.push_back(model==dense27?"STRIX_REDUCE27":"STRIX_HINT_COVER");
+            markers.push_back(variant=="sliced"?"STRIX_FFN27":model==dense27?"STRIX_REDUCE27":"STRIX_HINT_COVER");
         }
     }
     for (const auto& [key,v]:flags.items()) {

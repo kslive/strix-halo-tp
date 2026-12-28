@@ -37,6 +37,59 @@ int main(){return command([]{
     auto list=current(models(),json(root()/"experiments/read-ahead/runs.json"));
     auto i=std::find_if(list.begin(),list.end(),[](auto& m){return m.id==deep;});
     require(i!=list.end(),"missing DeepSeek");
+    auto evidence=json(root()/"experiments/read-ahead/summary.json");
+    const Json pick={{"qwen4-35b-a3b","line8"}};
+    const auto fresh=trials(list,evidence,pick,"holdout","verify");
+    const auto mixed=trials(list,evidence,pick,"holdout","repeat");
+    require(fresh.size()==1&&mixed.size()==1&&fresh[0].total==24&&mixed[0].total==24,
+            "select one full comparison per order experiment");
+    rejects([&]{trials(list,evidence,pick,"holdout","sweep");});
+    rejects([&]{trials(list,evidence,pick,"short","missing");});
+    rejects([&]{trials(list,evidence,pick,"short","repeat","missing");});
+    auto bad=evidence;
+    for(const auto& row:evidence.at("comparisons")){
+        if(str(row.at("model"))=="qwen4-35b-a3b" && str(row.at("to"))=="line8" &&
+           str(row.at("suite"))=="holdout" && str(row.at("stage"))=="verify" &&
+           count(row.at("n"))==24){bad["comparisons"].push_back(row);break;}
+    }
+    rejects([&]{trials(list,bad,pick,"holdout","verify");});
+    auto prior=std::find_if(list.begin(),list.end(),[](auto& m){return m.id==q4;});
+    require(prior!=list.end(),"missing Qwen4 profile");
+    auto candidate=*prior;candidate.profile="test";
+    for(bool small:{false,true}){
+        auto plot=profile_chart(*prior,candidate,small);
+        require(plot.find("LRU cache")!=Text::npos&&plot.find("Weather")!=Text::npos,"profile chart");
+    }
+    candidate.pair.samples.pop_back();
+    rejects([&]{profile_chart(*prior,candidate,false);});
+    rejects([&]{profile_chart(*i,candidate,true);});
+    const auto runs=json(root()/"experiments/read-ahead/runs.json");
+    const auto drafts=json(root()/"experiments/read-ahead/price/drafts.json");
+    require(run_totals(runs,pick,false).find("A3B")!=Text::npos,"missing response totals");
+    require(!draft_counts(list,drafts,runs.at("runs")).empty(),"missing draft counts");
+    {
+        auto wrong=drafts;
+        wrong["records"]["qwen4-35b-a3b"]["width-default"][0][1]=0;
+        rejects([&]{draft_counts(list,wrong,runs.at("runs"));});
+    }
+    {
+        auto wrong=runs;
+        wrong["runs"]["a3b-line8-speed-1"]["rows"][0][6]=Text(64,'x');
+        rejects([&]{run_totals(wrong,pick,true);});
+    }
+    {
+        auto wrong=evidence;
+        auto& table=wrong["comparisons"];
+        bool changed=false;
+        for(auto& row:table){
+            if(str(row.at("model"))=="qwen4-35b-a3b"&&str(row.at("to"))=="line8"&&
+               str(row.at("stage"))=="verify"&&str(row.at("suite"))=="short"&&row.at("control").contains("cache")){
+                row["control"]["cache"]["full"]=30;changed=true;break;
+            }
+        }
+        require(changed,"missing cache control");
+        rejects([&]{warm_prompts(runs,wrong,false);});
+    }
     auto f=focus(*i);
     for(bool ru:{false,true}){
         auto readme=read_file(root()/(ru?"README.ru.md":"README.md"));auto page=table(list,ru);

@@ -42,17 +42,17 @@ Both hosts generated one 320-token answer at a time. This chart compares pooled 
 
 <a href="experiments/read-ahead/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-vdf4ff2cf29c4.svg">
-    <img alt="Two engine profiles on the same pair of systems." src="assets/read-ahead-vca67abdc0c80.svg">
+    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-v8c43f31639f2.svg">
+    <img alt="Two engine profiles on the same pair of systems." src="assets/read-ahead-v0ecf52b41f6a.svg">
   </picture>
 </a>
 
 <!-- read-ahead -->
-**Qwen4 35B Uncensored** gained **+7.62%** on short answers over the original profile. With the build and stride held fixed, sizing the read limit to each exchange gave **+2.82%**.
+**Qwen4 35B Uncensored** gained **+7.62%** on short answers. With the build and stride held fixed, the switch from a fixed to an adaptive read limit gave **+2.82%**. The overall gain on **Qwen4 A3B** was **+3.26%**.
 
-**Qwen4 A3B** with a 64-byte read stride scored **+3.26%** on ten tuning prompts and **−0.42%** on twelve unseen prompts. Both sets ran in both orders.
+On [twelve other prompts](experiments/read-ahead/#transfer-to-other-prompts) after a fresh load and warm-up, Uncensored gained **+1.89%** and A3B gained **+1.15%**. When the forward pass followed a longer workload, A3B scored **−0.42%**.
 
-[Full study](experiments/read-ahead/) · 107 runs, 1182 responses · [Patches and commands](experiments/read-ahead/METHOD.md) · [Data](experiments/read-ahead/summary.json)
+[Full study](experiments/read-ahead/) · 147 runs, 1742 responses · [Patches and commands](experiments/read-ahead/METHOD.md) · [Data](experiments/read-ahead/summary.json)
 <!-- /read-ahead -->
 
 ## DeepSeek V4.1 Flash 1214

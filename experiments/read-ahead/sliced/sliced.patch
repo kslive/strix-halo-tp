@@ -1,0 +1,83 @@
+--- a/src/families/qwen/kernels/prefill_quant_gemm.hip
++++ b/src/families/qwen/kernels/prefill_quant_gemm.hip
+@@ -1,5 +1,6 @@
+ #if defined(ENGINE_ENABLE_HIP)
+ #include "src/families/qwen/kernels/prefill_quant_gemm.hpp"
++#include "strix_sliced.hpp"
+ 
+ namespace gufo::hip {
+ 
+@@ -1116,6 +1117,36 @@
+                                  std::size_t k, dim3 grid, dim3 block,
+                                  hipStream_t stream) {
+   const auto launch = [&]<std::size_t Batch>() {
++    // The rank gets 8704 columns of a 17408-wide FFN. Use the existing
++    // exact Q5_K kernels with the same 32-lane reductions and token order.
++    if constexpr (WType == core::GgmlType::kQ5_K && (Batch == 3 || Batch == 5)) {
++      using strix_sliced::Grid;
++      const auto mode = strix_sliced::option();
++      const Grid plan = strix_sliced::schedule(mode, Batch, m, k);
++      if (plan != Grid::original &&
++          FitsSmallBatch32BitIndices(Batch, m, k, core::QuantizedRowBytes(WType, k))) {
++        if constexpr (Batch == 5) {
++          if (plan == Grid::two_rows) {
++            strix_sliced::mark<Batch, Grid::two_rows>(mode);
++            SmallBatchKQuantExactFp32GEMMKernel<8, Batch, 2, WType, 1, 12, 1, true>
++                <<<(m + 15) / 16, 256, 0, stream>>>(w, fp32_x, y, m, k);
++            return;
++          }
++          if (plan == Grid::four_rows) {
++            strix_sliced::mark<Batch, Grid::four_rows>(mode);
++            SmallBatchKQuantExactFp32GEMMKernel<16, Batch, 4, WType, 1, 4, 1, true>
++                <<<(m + 63) / 64, 512, 0, stream>>>(w, fp32_x, y, m, k);
++            return;
++          }
++        }
++        if (plan == Grid::two_tiles) {
++          strix_sliced::mark<Batch, Grid::two_tiles>(mode);
++          SmallBatchKQuantExactFp32GEMMKernel<16, Batch, 4, WType, 2, 4, 1, true>
++              <<<(m + 63) / 64, 512, 0, stream>>>(w, fp32_x, y, m, k);
++          return;
++        }
++      }
++    }
+     // Adjacent gate/up tensors use the same kernel with twice as many rows.
+     const bool ffn_up = (m == 17408 || (Batch >= 2 && m == 34816)) && k == 5120;
+     if constexpr (Batch >= 3 && (WType == core::GgmlType::kIQ4_NL ||
+--- a/src/families/qwen/kernels/verify_gemm_27b.hip
++++ b/src/families/qwen/kernels/verify_gemm_27b.hip
+@@ -2,6 +2,7 @@
+ #include "src/families/qwen/kernels/verify_gemm_27b.hpp"
+ 
+ #include "src/families/qwen/kernels/ops/gemm.hpp"
++#include "strix_sliced.hpp"
+ #include <cstdio>
+ #include <cstdlib>
+ #include <vector>
+@@ -1038,6 +1039,26 @@
+   if (batch < 2 || batch > 8)
+     return false;
+   static const char* const flags=std::getenv("GUFO_MS_TP_TILED27");
++  if (flags && flags[0]=='1' && type==GgmlType::kIQ4_XS) {
++    using strix_sliced::IqGrid;
++    const auto mode=strix_sliced::iq_option();
++    // The four exact dimensions fit 32-bit weight and output indices.
++    switch (strix_sliced::iq_schedule(mode,batch,m,k)) {
++      case IqGrid::up3:
++        strix_sliced::iq_mark<IqGrid::up3>(mode);
++        return Launch<GgmlType::kIQ4_XS,3,8,2,1,3,8,32>(w,x,y,m,k,stream);
++      case IqGrid::up6:
++        strix_sliced::iq_mark<IqGrid::up6>(mode);
++        return Launch<GgmlType::kIQ4_XS,6,8,4,1,6,4,32>(w,x,y,m,k,stream);
++      case IqGrid::up7:
++        strix_sliced::iq_mark<IqGrid::up7>(mode);
++        return Launch<GgmlType::kIQ4_XS,7,8,4,1,1,4,32>(w,x,y,m,k,stream);
++      case IqGrid::down5:
++        strix_sliced::iq_mark<IqGrid::down5>(mode);
++        return Launch<GgmlType::kIQ4_XS,5,16,4,1,1,4,32>(w,x,y,m,k,stream);
++      case IqGrid::original: break;
++    }
++  }
+   if (flags && MsLaunch27(type,w,x,y,batch,m,k,stream,flags[0]=='c'))
+     return true;
+   switch (type) {

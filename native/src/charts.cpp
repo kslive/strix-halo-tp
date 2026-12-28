@@ -40,7 +40,49 @@ Text compact(const List& list,bool ru){
     return svg.finish();
 }
 }
-Trials trials(const List& list,const Json& report,const Json& picks,bool held){
+Text grades(const List& list,const Json& report,const Json& picks,bool ru) {
+    std::ostringstream s;
+    s<<tr(ru,"| Model | Profile | Smoke / 4 | Direct / 24 | Thinking / 24 | Same verdict | Matched output |",
+             "| Модель | Профиль | Базовые / 4 | Без рассуждения / 24 | С рассуждением / 24 | Те же оценки | Те же ответы |")
+     <<"\n| :-- | :-- | --: | --: | --: | --: | --: |\n";
+    size_t found=0;
+    for(const auto& model:list){
+        if(!picks.contains(model.id))continue;
+        const auto choice=str(picks.at(model.id));
+        s<<"| "<<model.name<<" | `"<<choice<<"`";
+        u64 same=0,matched=0;
+        for(auto kind:{"smoke","quality"}){
+            size_t seen=0;
+            const bool quick=View(kind)=="smoke";
+            for(const auto& row:report.at("comparisons")){
+                if(str(row.at("model"))!=model.id||str(row.at("stage"))!="verify"||
+                   str(row.at("suite"))!=kind||str(row.at("from"))!="base"||
+                   str(row.at("to"))!=choice)continue;
+                const auto n=count(row.at("n"));
+                require(n==(quick?4U:48U)&&count(row.at("same_verdict"))<=n&&count(row.at("matched"))<=n,
+                        "unexpected number of checks");
+                same+=count(row.at("same_verdict"));
+                matched+=count(row.at("matched"));
+                for(size_t j=0;j<(quick?1U:2U);++j){
+                    s<<" | "<<count(row.at("control").at("passed").at(j))<<" → "
+                            <<count(row.at("candidate").at("passed").at(j));
+                }
+                ++seen;
+            }
+            require(seen==1,"missing or duplicate check comparison");
+        }
+        s<<" | "<<same<<"/52 | "<<matched<<"/52 |\n";
+        ++found;
+    }
+    require(found>0&&found==picks.size(),"missing model checks");
+    return s.str();
+}
+Trials trials(const List& list,const Json& report,const Json& picks,View suite,View stage,View baseline){
+    require(one_of(suite,{"short","long","holdout"}),"unknown comparison set");
+    const bool held=suite=="holdout";
+    require(one_of(stage,{"sweep","repeat","verify"}),"unknown comparison stage");
+    const bool single=stage=="sweep";
+    require(!single||suite=="short","only short sweeps supported");
     // Use the same selection for every language, table and screen width.
     Trials samples;
     require(picks.is_object()&&!picks.empty(),"select a profile for each trial");
@@ -50,12 +92,14 @@ Trials trials(const List& list,const Json& report,const Json& picks,bool held){
         const auto questions=held?12U:10U;
         size_t found=0;
         for(const auto& row:report.at("comparisons")){
-            if(str(row.at("model"))!=model.id||str(row.at("stage"))!="repeat"||
-               str(row.at("suite"))!=(held?"holdout":"short")||str(row.at("from"))!="base"||
+            if(str(row.at("model"))!=model.id||str(row.at("stage"))!=stage||
+               str(row.at("suite"))!=suite||str(row.at("from"))!=baseline||
                str(row.at("to"))!=choice)continue;
             const auto n=count(row.at("n"));
+            if(held&&n==questions)continue; // Single-order diagnostic, not the combined run.
             const auto wins=count(row.at("wins")),matched=count(row.at("matched"));
-            require(n==2*questions&&count(row.at("prompts"))==questions&&wins<=n&&matched<=n,"trial size");
+            require(n==(single?questions:2*questions)&&count(row.at("prompts"))==questions&&
+                    wins<=n&&matched<=n,"trial size");
             const auto& bounds=row.at("omit_one_prompt_pct");
             Trial p{Text(model.name),choice,real(row.at("control").at("pooled")),
                 real(row.at("candidate").at("pooled")),real(row.at("delta_pct")),
@@ -87,61 +131,120 @@ Text trial_table(const Trials& samples,bool ru){
     return s.str();
 }
 Text experiment_chart(const Trials& samples,bool held,bool ru,bool narrow){
-    double range=1;
-    for(const auto& p:samples)
-        range=std::max({range,std::abs(p.d),std::abs(p.lo),std::abs(p.hi)});
-    const int width=narrow?560:1120;
-    const int first=narrow?144:180,step=narrow?105:65;
-    const int last=first+static_cast<int>(samples.size())*step;
-    auto heading=held?tr(ru,"12 unseen prompts","12 новых задач"):
-                      tr(ru,"320 tokens per answer","По 320 токенов на ответ");
-    Svg s(width,last+(narrow?73:63),heading,
-          tr(ru,"Pooled generation rates on two GPUs. Bars show sensitivity to one prompt.",
-                "Скорость на двух GPU. Отрезок показывает влияние одной задачи."));
-    s.text(30,48,narrow?30:34,paper,false,heading);
-    if(narrow){
-        s.text(30,85,21,grey,false,tr(ru,"Pooled tok/s before and after","Ток/с по общему времени генерации"));
-    }else{
-        s.text(1084,47,21,grey,true,tr(ru,"Pair vs pair  /  pooled tok/s","Две станции  /  токенов в секунду"));
-        s.text(33,106,20,grey,false,tr(ru,"Model","Модель"));
-        s.text(421,106,20,grey,true,tr(ru,"Before","Было"));
-        s.text(551,106,20,grey,true,tr(ru,"After","Стало"));
-        s.text(630,106,20,grey,false,tr(ru,"Sensitivity","Разброс"));
-        s.text(1084,106,20,grey,true,tr(ru,"Change","Разница"));
+    require(!samples.empty(),"empty experiment");
+    double left=0,right=0;
+    for(const auto& p:samples) {
+        left=std::min({left,p.d,p.lo});
+        right=std::max({right,p.d,p.hi});
     }
-    const int center=narrow?373:754,half=narrow?137:143;
-    auto x=[&](double value){return center+int(std::lround(half*value/std::ceil(range)));};
-    if(!narrow) s.rect(center-1,133,2,last-151,1,"#485372");
+    left=std::floor(left);
+    right=std::max(left+1,std::ceil(right));
+    const int width=narrow?560:1120;
+    const int first=narrow?146:174,step=narrow?112:67;
+    const int last=first+static_cast<int>(samples.size())*step;
+    auto heading=held?tr(ru,"12 separate prompts","12 других задач"):
+                      tr(ru,"320 tokens per answer","По 320 токенов на ответ");
+    Svg s(width,last+(narrow?75:61),heading,
+          tr(ru,"Two GPUs. The marker spans changes after removing one prompt at a time.",
+                "Два GPU. Отрезок показывает изменения без одной задачи по очереди."));
+    s.text(30,48,narrow?30:34,paper,false,heading);
+    const int start=narrow?34:583,stop=narrow?389:811;
+    auto x=[&](double v){return start+int(std::lround((v-left)*(stop-start)/(right-left)));};
+    if(narrow){
+        s.text(30,88,21,grey,false,tr(ru,"Before → after, tok/s","Было → стало, ток/с"));
+        s.text(530,88,21,grey,true,tr(ru,"Faster","Быстрее"));
+    }else{
+        s.text(1084,47,21,grey,true,tr(ru,"Pooled tok/s  ·  two GPUs","Токенов в секунду  ·  два GPU"));
+        s.text(33,106,20,grey,false,tr(ru,"Model","Модель"));
+        s.text(415,106,20,grey,true,tr(ru,"Before","Было"));
+        s.text(535,106,20,grey,true,tr(ru,"After","Стало"));
+        s.text(start,106,19,grey,false,fixed(left,0)+"%");
+        s.text(stop,106,19,grey,true,(right>0?"+":Text{})+fixed(right,0)+"%");
+        s.text(955,106,20,grey,true,tr(ru,"Change","Разница"));
+        s.text(1084,106,20,grey,true,tr(ru,"Faster","Быстрее"));
+    }
     int y=first;
     for(const auto& p:samples){
         const auto color=p.d>=0?mint:orange;
         const auto gain=(p.d>=0?"+":Text{})+fmt(p.d,ru)+"%";
-        const int yy=narrow?y+31:y-8;
-        s.rect(29,y-(narrow?36:40),width-58,1,0,"#2b3653");
+        const int yy=narrow?y+58:y-8;
+        s.rect(29,y-(narrow?31:40),width-58,1,0,"#2b3653");
         s.text(32,y,narrow?23:22,paper,false,p.name);
-        s.text(width-34,y,narrow?24:26,color,true,gain);
+        s.text(narrow?529:955,y,narrow?24:25,color,true,gain);
+        s.text(narrow?529:1084,narrow?y+42:y,22,grey,true,
+               std::to_string(p.wins)+"/"+std::to_string(p.total));
         if(narrow) {
-            s.text(32,y+40,21,grey,false,fmt(p.a,ru)+" → "+fmt(p.b,ru));
-            s.rect(center-1,yy-15,2,30,1,"#7181a7");
+            s.text(32,y+35,21,grey,false,fmt(p.a,ru)+" → "+fmt(p.b,ru));
         }else{
-            s.text(421,y,23,grey,true,fmt(p.a,ru));
-            s.text(551,y,23,paper,true,fmt(p.b,ru));
+            s.text(415,y,23,grey,true,fmt(p.a,ru));
+            s.text(535,y,23,paper,true,fmt(p.b,ru));
         }
-        s.rect(center-half,yy-1,2*half,2,1,"#394566");
-        s.rect(x(p.lo),yy-3,std::max(2,x(p.hi)-x(p.lo)),6,3,color);
-        for(double v:{p.lo,p.hi})s.rect(x(v)-1,yy-6,2,12,1,color);
-        s.rect(x(p.d)-9,yy-9,18,18,9,"#101426");
-        s.rect(x(p.d)-6,yy-6,12,12,6,color);
+        s.rect(start,yy-5,stop-start,10,5,"#29334e");
+        const int origin=x(0),to=x(p.d);
+        s.rect(std::min(origin,to),yy-5,std::max(1,std::abs(to-origin)),10,4,color);
+        if(left<0&&right>0)s.rect(origin-1,yy-12,2,24,1,"#8997b8");
+        s.rect(x(p.lo),yy-2,std::max(1,x(p.hi)-x(p.lo)),4,2,paper);
+        for(double v:{p.lo,p.hi})s.rect(x(v)-1,yy-8,2,16,1,paper);
         y+=step;
     }
     if(narrow){
-        s.text(30,last-2,20,grey,false,tr(ru,"Dot = change across all prompts","Точка — изменение по всем задачам"));
-        s.text(30,last+32,20,grey,false,tr(ru,"Bar = range after leaving out one prompt","Отрезок — разброс без одной задачи"));
+        s.text(30,last-5,20,grey,false,tr(ru,"Bar = change across all prompts","Полоса — изменение по всем задачам"));
+        s.text(30,last+29,20,grey,false,tr(ru,"White = range after omitting one prompt","Белый отрезок — разброс без одной задачи"));
     }else{
-        s.text(32,last+14,20,grey,false,tr(ru,
-            "The dot uses all prompts. The bar shows the range after omitting each prompt in turn.",
-            "Точка — все задачи. Отрезок — разброс, если по очереди убрать одну задачу."));
+        s.text(32,last+9,20,grey,false,tr(ru,
+            "White markers show the range of changes after omitting each prompt in turn.",
+            "Белые отрезки показывают разброс результата, если по очереди убрать одну задачу."));
     }
+    return s.finish();
+}
+Text profile_chart(const Entry& previous,const Entry& live,bool small){
+    require(previous.id==live.id&&previous.context==live.context&&!live.profile.empty(),"profile identity");
+    const std::array<std::pair<View,View>,10> names={{
+        {"py_cache","LRU cache"},{"ts_queue","Task queue"},{"go_pool","Worker pool"},
+        {"rust_csv","CSV reader"},{"en_sky","Sky colour"},{"en_shop","Short story"},
+        {"en_city","City essay"},{"en_clock","Clockwork"},{"ru_rail","Railways"},
+        {"ru_weather","Weather"}
+    }};
+    const int width=small?560:1120;
+    const int step=small?65:46;
+    const int first=small?175:165;
+    const int end=first+10*step;
+    Svg s(width,end+(small?45:37),live.name,
+          "Earlier and current two-GPU API results in tokens per second. Each measured answer has 320 tokens.");
+    s.text(30,48,small?27:33,paper,false,live.name);
+    if(!small)s.text(width-32,47,21,grey,true,"Two GPUs  ·  320 tokens per answer");
+    auto legend=[&](int x,int y,View color,View caption){
+        s.rect(x,y-11,23,9,3,color);s.text(x+32,y,20,paper,false,caption);
+    };
+    legend(32,94,"#7887af","Earlier");
+    legend(168,94,mint,"Current");
+    s.text(width-32,94,20,grey,true,"Median tok/s");
+    auto rate=[&](const Entry& entry,View task){
+        std::vector<double> values;
+        for(const auto& v:entry.pair.samples)if(v.task==task)values.push_back(v.rate);
+        require(values.size()==(entry.id==muse?1U:2U),"per-prompt observations");
+        return median(values);
+    };
+    double peak=0;
+    for(const auto& [key,caption]:names)
+        peak=std::max({peak,rate(previous,key),rate(live,key)});
+    require(peak>0&&peak<10000,"per-prompt rate");
+    const int from=small?32:239,to=small?526:842;
+    auto length=[&](double v){return std::max(2,int(std::lround((to-from)*v/peak)));};
+    int y=first;
+    for(const auto& [key,caption]:names){
+        const double a=rate(previous,key),b=rate(live,key);
+        s.rect(30,y-(small?39:28),width-60,1,0,"#2b3653");
+        s.text(32,y,small?21:22,paper,false,caption);
+        s.text(small?393:976,y,small?21:22,grey,true,fmt(a));
+        s.text(width-32,y,small?23:24,mint,true,fmt(b));
+        const int row=small?y+7:y-18;
+        s.rect(from,row,length(a),small?5:6,3,"#7887af");
+        s.rect(from,row+(small?8:11),length(b),small?7:10,3,mint);
+        y+=step;
+    }
+    s.text(32,end+(small?6:1),20,grey,false,
+           live.id==muse?"One measured response per prompt":"Two measured responses per prompt");
     return s.finish();
 }
 Text overview(const List& list,bool ru,bool narrow){

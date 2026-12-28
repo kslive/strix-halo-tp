@@ -10,6 +10,30 @@ int main(){return command([]{
     require(summary==json(dir/"summary.json"),"stale read-ahead summary");
     require(ahead_table(summary).find("Matched")!=Text::npos &&
             ahead_table(summary,true).find("Совпало")!=Text::npos,"missing headings");
+    // Equal totals do not guarantee that the same tasks passed.
+    bool tested=false;
+    for(const auto& pair:runs.at("comparisons")){
+        auto x=str(pair.at("before").front()), y=str(pair.at("after").front());
+        const auto& source=runs.at("runs").at(x);
+        if(str(source.at("suite"))!="quality"||pair.at("before").size()!=1)continue;
+        Json grades=runs;
+        grades["comparisons"]=Json::array({pair});
+        grades["runs"]={{x,source},{y,runs.at("runs").at(y)}};
+        auto& copy=grades.at("runs").at(y).at("rows");
+        copy=source.at("rows");
+        auto different=std::find_if(copy.begin(),copy.end(),[&](const Json& t){
+            return t.at(7)!=copy.front().at(7);
+        });
+        if(different==copy.end())continue;
+        std::swap(copy.front().at(7),different->at(7));
+        const auto row=ahead_report(grades).at("comparisons").front();
+        require(row.at("control").at("passed")==row.at("candidate").at("passed") &&
+                count(row.at("matched"))==48 && count(row.at("same_verdict"))==46,
+                "mistook equal totals for equal task decisions");
+        tested=true;
+        break;
+    }
+    require(tested,"missing graded controls");
     auto first=runs.at("comparisons").front();
     auto a=str(first.at("before").front()),b=str(first.at("after").front());
     Json minimal=runs;

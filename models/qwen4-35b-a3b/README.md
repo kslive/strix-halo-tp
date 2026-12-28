@@ -2,11 +2,32 @@
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md) · [Long answers](../../experiments/gufo-cover/long/)
 
+<!-- profile -->
+## Current two-GPU API
+
+**121.67 tok/s median** · 126.06 pooled · 67 ms to first token · 1M context
+
+![Current API decode rates by prompt](../../assets/qwen4-35b-a3b.svg)
+
+The original preset remains active. The test below runs in isolation.
+
+### Matched engine tests
+
+The `line8` profile changed pooled throughput from **127.885** to **132.055 tok/s** in two prompt orders. It was faster on 17/20 responses. 20/20 output pairs matched.
+
+Test profile · `--read-ahead line8` · [Engine change](../../experiments/read-ahead/payload/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+<!-- /profile -->
+
+<details>
+<summary>Original preset and per-prompt chart</summary>
+
 **121.67 tok/s on two systems**　/　101.32 on one　/　**+20.09%**　/　1,048,576 context
 
-![Decode rates by prompt for Qwen4-35B-A3B](../../assets/qwen4-35b-a3b.svg)
+[Decode rates by prompt for Qwen4-35B-A3B](../../assets/qwen4-35b-a3b.svg)
 
 The fastest prompt was **Rust · CSV parser** at 201.77 tok/s. The slowest was **RU · railways** at 85.10 tok/s. The largest relative improvement was on **EN · short story** (79.59 → 106.78 tok/s).
+
+</details>
 
 ## Public rebuild
 
@@ -50,6 +71,8 @@ Keep the standard and Uncensored checkpoints in different directories. Their sha
 
 ## Measurement details
 
+These measurements describe the original run. The current API result is [at the top](#current-two-gpu-api).
+
 | Hardware | Median tok/s | Pooled tok/s | Median TTFT | Standard / 24 | Thinking / 24 |
 | :-- | --: | --: | --: | --: | --: |
 | Single | 101.32 | 106.11 | 50 ms | 8 | 23 |
@@ -74,6 +97,8 @@ The [prefetch experiment](../../experiments/gufo-prefetch/) isolates six changes
 The [stream-language comparison](../../experiments/stream-languages/) used four real responses from this model. Checking markers and boundaries in a replay took **683.04 µs in Python, 20.86 µs in C++ and 49.55 µs in Rust** per 320-token response. All 20 visible answers matched across the tested paths.
 
 ## Reproduce
+
+The commands below run the original preset. For the tuned variant, use the [profile and build instructions](#matched-engine-tests).
 
 | Input | Source revision | Files |
 | :-- | :-- | --: |

@@ -1,0 +1,91 @@
+# DFlash verification width on two GPUs
+
+[Study](../) · [Engine change](price.patch) · [Cost model](strix_dflash.hpp) · [Samples](cycles.txt) · [Fitter](fit.cpp)
+
+Each decoding cycle verifies an anchor token and up to seven draft tokens. A longer draft can save another pass through the model. It also makes the current pass slower. This experiment measures that trade-off separately for four two-GPU configurations.
+
+**Only Flash Next Q4 beat its default in the first pass.** Its fastest policy, `width-fixed`, took 39.596 seconds of decode time instead of 40.116. It accepted 27 more draft tokens. On A3B the same policy accepted 16 more tokens and still lost 2.49% in throughput. Extra accepted tokens alone do not predict the result. This screen uses one order, so it cannot establish a stable speedup.
+
+## Timing data
+
+We recorded 5,460 cycles on ten 320-token prompts per model. The six integer columns in [cycles.txt](cycles.txt) give the model index, verified rows including the anchor, emitted tokens, and microseconds for preparation, verification and completion. The initial token can be produced outside the measured cycles. The records contain no prompts or answers.
+
+| Index | Model | Cycles | Read profile | Fitted 1 row, ms | Fitted 8 rows, ms |
+| --: | :-- | --: | :-- | --: | --: |
+| 1 | Qwen4 35B A3B | 1,458 | `line8` | 13.76 | 21.65 |
+| 2 | Qwen4 35B Uncensored | 1,450 | `line6` | 13.59 | 21.84 |
+| 3 | Flash Next Q2 | 1,236 | `step4` | 21.61 | 37.25 |
+| 4 | Flash Next Q4 | 1,316 | `step4` | 23.33 | 43.84 |
+
+The [fitter](fit.cpp) uses the median cycle time at each width. It pulls noisy estimates toward a line fitted across widths, caps the weight of each width at 80 measurements and enforces nondecreasing costs. It also divides total tokens emitted by total measured cycle time. This internal estimate excludes work around the cycles. Report user-visible speed from the [client](../METHOD.md) separately.
+
+## Select a width
+
+We multiply successive draft acceptance probabilities to estimate the chance that the target accepts each full prefix. Their sum estimates extra tokens. Rank zero compares widths, including the option to verify just the anchor. The target still verifies each draft.
+
+| Profile | How it chooses |
+| :-- | :-- |
+| `width-default` | Use the original width logic in the patched build |
+| `width-fixed` | Charge each extra millisecond at the measured average token rate |
+| `width-session` | Blend that rate with the current session estimate, correcting for the two-GPU cost of three rows |
+| `width-ratio` | Maximize expected tokens per millisecond for this cycle, including the anchor |
+
+The policy applies only to unconstrained greedy requests on the single-sequence path, without log probabilities, up to 8,192 context tokens. Unsupported inputs retain the original width. A width change can affect floating-point evaluation. Check the [response digests and quality decisions](../summary.json) before interpreting a speed gain.
+
+## Complete responses
+
+Each model used the read profile from calibration. The control and all three policies use the same executable. Each row compares ten 320-token responses in the first order with `width-default`. The two systems serve one request at a time. Rates pool generated tokens after the first token and sum the corresponding decode times. The last column counts identical output digests, token counts and stop reasons.
+
+<!-- full-runs -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen4 35B A3B | `width-fixed` | 132.045 | 128.751 | -2.49% | 3/10 | 10/10 |
+| Qwen4 35B A3B | `width-session` | 132.045 | 129.114 | -2.22% | 2/10 | 10/10 |
+| Qwen4 35B A3B | `width-ratio` | 132.045 | 129.572 | -1.87% | 4/10 | 10/10 |
+| Qwen4 35B Uncensored | `width-fixed` | 133.384 | 128.732 | -3.49% | 2/10 | 10/10 |
+| Qwen4 35B Uncensored | `width-session` | 133.384 | 130.052 | -2.50% | 3/10 | 10/10 |
+| Qwen4 35B Uncensored | `width-ratio` | 133.384 | 128.498 | -3.66% | 1/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `width-fixed` | 94.824 | 92.703 | -2.24% | 2/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `width-session` | 94.824 | 94.358 | -0.49% | 3/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `width-ratio` | 94.824 | 93.984 | -0.89% | 2/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `width-fixed` | 79.519 | 80.564 | +1.31% | 9/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `width-session` | 79.519 | 80.527 | +1.27% | 8/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `width-ratio` | 79.519 | 80.428 | +1.14% | 8/10 | 10/10 |
+<!-- /full-runs -->
+
+## Where the time went
+
+Each row covers 3,200 output tokens. [Server counters](drafts.json) follow the same ten prompts as the timing rows. A round here counts a verification with at least one draft. Anchor-only steps do not increment that counter. Proposed tokens count drafts sent for verification. The acceptance column divides accepted drafts by proposals. Total decode time uses first-to-last-token intervals from the client. A policy can accept more tokens yet spend longer checking its drafts.
+
+<!-- draft-counts -->
+| Model | Width | Rounds with drafts | Proposed | Accepted | Acceptance | Decode time, s |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen4 35B A3B | `default` | 1296 | 3324 | 1739 | 52.32% | 24.158 |
+| Qwen4 35B A3B | `fixed` | 1298 | 3463 | 1755 | 50.68% | 24.776 |
+| Qwen4 35B A3B | `session` | 1368 | 3532 | 1759 | 49.80% | 24.707 |
+| Qwen4 35B A3B | `ratio` | 1418 | 3554 | 1755 | 49.38% | 24.619 |
+| Qwen4 35B Uncensored | `default` | 1252 | 3220 | 1746 | 54.22% | 23.916 |
+| Qwen4 35B Uncensored | `fixed` | 1349 | 3372 | 1764 | 52.31% | 24.780 |
+| Qwen4 35B Uncensored | `session` | 1289 | 3288 | 1753 | 53.32% | 24.529 |
+| Qwen4 35B Uncensored | `ratio` | 1411 | 3483 | 1763 | 50.62% | 24.825 |
+| Qwen3.8 Flash Next Q2 | `default` | 1098 | 3119 | 1963 | 62.94% | 33.641 |
+| Qwen3.8 Flash Next Q2 | `fixed` | 1090 | 3222 | 1978 | 61.39% | 34.411 |
+| Qwen3.8 Flash Next Q2 | `session` | 1105 | 3245 | 1975 | 60.86% | 33.807 |
+| Qwen3.8 Flash Next Q2 | `ratio` | 1155 | 3442 | 1987 | 57.73% | 33.942 |
+| Qwen3.8 Flash Next Q4 | `default` | 1095 | 3130 | 1881 | 60.10% | 40.116 |
+| Qwen3.8 Flash Next Q4 | `fixed` | 1166 | 3186 | 1908 | 59.89% | 39.596 |
+| Qwen3.8 Flash Next Q4 | `session` | 1206 | 3240 | 1917 | 59.17% | 39.614 |
+| Qwen3.8 Flash Next Q4 | `ratio` | 1243 | 3355 | 1927 | 57.44% | 39.663 |
+<!-- /draft-counts -->
+
+## Recompute and build
+
+```bash
+testdir=experiments/read-ahead
+c++ -std=c++20 -O2 "$testdir/price/fit.cpp" -o fit
+./fit < "$testdir/price/cycles.txt" > table.hpp
+cmp table.hpp "$testdir/price/strix_cycle_table.hpp"
+bash "$testdir/check.sh"
+```
+
+Follow [the build guide](../METHOD.md) with a fresh Gufo RX4 tree. Apply `gufo`, `payload` and `price` in order. Select the profile on both ranks. With a custom policy, rank zero prints `STRIX_DFLASH_COST` followed by the index and mode. Mode 1 is fixed, 2 uses the session and 3 uses the ratio. Calibration and tuning share prompts. Use separate prompts when checking whether gains transfer.

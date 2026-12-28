@@ -1,0 +1,193 @@
+// SPDX-License-Identifier: MIT
+// Tables in the study and its overview share the checked comparison data.
+#include "pages.hpp"
+#include <map>
+#include <set>
+
+namespace st::pages {
+Text draft_counts(const List& list,const Json& data,const Json& captures){
+    const Words names={"qwen4-35b-a3b","qwen4-35b-a3b-uncensored",
+                       "qwen38-flash-next-q2","qwen38-flash-next-q4"};
+    const Words choices={"width-default","width-fixed","width-session","width-ratio"};
+    const auto& records=data.at("records");
+    require(data.size()==2&&data.at("fields")==Json::array({"rounds","proposed","accepted"})&&
+            records.is_object()&&records.size()==names.size(),"draft count format");
+    std::ostringstream s;
+    s<<"| Model | Width | Rounds with drafts | Proposed | Accepted | Acceptance | Decode time, s |\n"
+      "| :-- | :-- | --: | --: | --: | --: | --: |\n";
+    for(const auto& model:names){
+        const auto& group=records.at(model);
+        auto m=std::find_if(list.begin(),list.end(),[&](const Entry& e){return e.id==model;});
+        require(m!=list.end()&&group.is_object()&&group.size()==choices.size(),"draft count family");
+        for(const auto& key:choices){
+            const auto& rows=group.at(key);
+            require(rows.is_array()&&rows.size()==10,"draft count samples");
+            size_t found=0;double seconds=0;
+            for(const auto& run:captures){
+                if(str(run.at("model"))!=model||str(run.at("profile"))!=key||
+                   str(run.at("suite"))!="short-forward")continue;
+                require(run.at("rows").size()==rows.size(),"draft timing length");
+                for(const auto& sample:run.at("rows")){
+                    require(count(sample.at(2))==320,"draft token budget");
+                    seconds+=real(sample.at(4))-real(sample.at(3));
+                }
+                ++found;
+            }
+            require(found==1&&seconds>0,"draft timing evidence");
+            u64 rounds=0,proposed=0,accepted=0;
+            for(const auto& row:rows){
+                require(row.is_array()&&row.size()==3,"draft counters");
+                const auto r=count(row.at(0)),p=count(row.at(1)),a=count(row.at(2));
+                require(r>0&&r<=320&&r<=p&&p<=7*r&&a<=p&&r+a<=320,"inconsistent draft counters");
+                rounds+=r;proposed+=p;accepted+=a;
+            }
+            s<<"| "<<m->name<<" | `"<<key.substr(6)<<"` | "<<rounds<<" | "<<proposed
+             <<" | "<<accepted<<" | "<<fmt(100.0*double(accepted)/double(proposed))<<"% | "
+             <<fixed(seconds,3)<<" |\n";
+        }
+    }
+    return s.str();
+}
+Text run_totals(const Json& data,const Json& choices,bool ru){
+    const auto& runs=data.at("runs");
+    std::ostringstream s;
+    s<<tr(ru,"| Profile | Before, tok/s | After, tok/s | Change | Time, s | Saved, s |",
+             "| Профиль | Было, ток/с | Стало, ток/с | Прирост | Время, с | Экономия, с |")
+     <<"\n| :-- | --: | --: | --: | --: | --: |\n";
+    for(auto it=choices.begin();it!=choices.end();++it){
+        const auto model=it.key();const auto profile=str(it.value());
+        std::map<Text,Text> matched;
+        for(const auto& comparison:data.at("comparisons")){
+            if(!one_of(str(comparison.at("stage")),{"repeat","verify"}))continue;
+            const auto& before=comparison.at("before");const auto& after=comparison.at("after");
+            require(before.size()==after.size(),"unbalanced comparison");
+            for(size_t j=0;j<before.size();++j){
+                const auto a=str(before.at(j)),b=str(after.at(j));
+                const auto& c=runs.at(a);const auto& d=runs.at(b);
+                if(str(c.at("model"))!=model||str(c.at("profile"))!="base"||
+                   str(d.at("profile"))!=profile||
+                   !one_of(str(c.at("suite")),{"speed","long-forward","long-reverse","cross-forward","cross-reverse"}))
+                    continue;
+                require(str(d.at("model"))==model&&d.at("suite")==c.at("suite"),"unequal suites");
+                require(matched.emplace(a,b).first->second==b,"inconsistent run pairing");
+            }
+        }
+        // The two holdout comparisons share one reverse pass. Count it once.
+        std::set<Text> seen;
+        size_t rows=0;u64 tokens=0;double old_time=0,new_time=0,old_decode=0,new_decode=0;
+        for(const auto& [a,b]:matched){
+            require(seen.insert(b).second,"duplicate candidate");
+            const auto& x=runs.at(a).at("rows");const auto& y=runs.at(b).at("rows");
+            require(x.size()==y.size(),"unequal run sizes");
+            for(size_t j=0;j<x.size();++j){
+                const auto& c=x.at(j);const auto& d=y.at(j);
+                for(auto k:{0,1,2,5,6})require(c.at(k)==d.at(k),"unmatched totals");
+                require(count(c.at(2))>1,"short answer in totals");
+                ++rows;tokens+=count(c.at(2))-1;
+                old_time+=real(c.at(4));new_time+=real(d.at(4));
+                old_decode+=real(c.at(4))-real(c.at(3));new_decode+=real(d.at(4))-real(d.at(3));
+            }
+        }
+        require(matched.size()==8&&rows==116&&new_decode>0&&old_decode>0,"incomplete Qwen4 comparison");
+        const auto change=100*(old_decode/new_decode-1);
+        s<<"| "<<(model==q4?"A3B":"Uncensored")<<" · `"<<profile<<"` | "
+         <<fmt(double(tokens)/old_decode,ru)<<" | "<<fmt(double(tokens)/new_decode,ru)
+         <<" | "<<(change>=0?"+":"")<<fmt(change,ru)<<"% | "<<fmt(old_time,ru)<<" → "
+         <<fmt(new_time,ru)<<" | "<<fmt(old_time-new_time,ru)<<" |\n";
+    }
+    return s.str();
+}
+Text warm_prompts(const Json& runs,const Json& report,bool ru){
+    const auto& ids=runs.at("comparisons");
+    const auto& values=report.at("comparisons");
+    require(ids.size()==values.size(),"comparison count");
+    std::ostringstream s;
+    s<<tr(ru,"| Model | After | Full hits | Before, tok/s | After, tok/s | Change | Matched |",
+             "| Модель | После серии | Весь запрос в кеше | Было, ток/с | Стало, ток/с | Разница | Совпало |")
+     <<"\n| :-- | :-- | --: | --: | --: | --: | --: |\n";
+    for(bool is_uncensored:{false,true}){
+        const Text name=is_uncensored?"Uncensored":"A3B";
+        const Text tag=is_uncensored?"uncensored":"a3b";
+        const Text choice=is_uncensored?"size3":"line8";
+        const Words conditions={Text(tr(ru,"Long","Длинные ответы")),
+                                Text(tr(ru,"12 prompts, reverse","12 задач, обратный порядок")),
+                                Text(tr(ru,"12 prompts, forward","12 задач, прямой порядок"))};
+        for(size_t order=0;order<conditions.size();++order){
+            const auto part="-speed-"+std::to_string(order+1);
+            size_t found=0;
+            for(size_t i=0;i<ids.size();++i){
+                const auto& key=ids.at(i);
+                if(key.at("before")!=Json::array({tag+"-base"+part}) ||
+                   key.at("after")!=Json::array({tag+"-"+choice+part}))continue;
+                const auto& row=values.at(i);
+                const auto& a=row.at("control");const auto& b=row.at("candidate");
+                const auto n=count(row.at("n"));
+                require(str(row.at("stage"))=="verify"&&str(row.at("suite"))=="short"&&n==20&&
+                        str(row.at("to"))==choice&&str(row.at("from"))=="base"&&
+                        a.at("cache")==b.at("cache")&&count(a.at("cache").at("reported"))==n,
+                        "cache comparison mismatch");
+                double d=real(row.at("delta_pct"));
+                s<<"| "<<name<<" | "<<conditions.at(order)<<" | "<<count(a.at("cache").at("full"))<<"/20 | "
+                 <<fmt(real(a.at("pooled")),ru)<<" | "<<fmt(real(b.at("pooled")),ru)<<" | "
+                 <<(d>=0?"+":"")<<fmt(d,ru)<<"% | "<<count(row.at("matched"))<<"/20 |\n";
+                ++found;
+            }
+            require(found==1,"missing repeated request series");
+        }
+    }
+    return s.str();
+}
+Text tuning(const Json& report,bool ru) {
+    const auto runs=std::to_string(count(report.at("runs")));
+    const auto answers=std::to_string(count(report.at("responses")));
+    auto delta=[&](View model,View start,View candidate,View suite,View stage="repeat") {
+        const auto n=suite=="holdout"?24U:20U;
+        std::optional<double> value;
+        for(const auto& row:report.at("comparisons")){
+            if(str(row.at("model"))!=model || str(row.at("from"))!=start ||
+               str(row.at("to"))!=candidate || str(row.at("stage"))!=stage ||
+               str(row.at("suite"))!=suite || count(row.at("n"))!=n) continue;
+            require(!value && count(row.at("matched"))==n,"comparison mismatch");
+            value=real(row.at("delta_pct"));
+        }
+        require(value.has_value(),"missing Qwen4 comparison");
+        return *value;
+    };
+    const auto overall=delta(uncensored,"base","size3","short");
+    const auto adaptive=delta(uncensored,"line8","size3","short");
+    const auto transfer=delta(uncensored,"base","size3","holdout","verify");
+    const auto short_gain=delta(q4,"base","line8","short");
+    const auto holdout=delta(q4,"base","line8","holdout","verify");
+    const auto reused=delta(q4,"base","line8","holdout");
+    auto change=[&](double value){return Text(value>=0?"+":"−")+fmt(std::abs(value),ru)+"%";};
+    auto form=[](u64 n,View one,View few,View many) {
+        if(n%100>=11&&n%100<=14) return Text(many);
+        if(n%10==1) return Text(one);
+        return Text(n%10>=2&&n%10<=4?few:many);
+    };
+    if(ru) return "**Qwen4 35B Uncensored** прибавила **"+change(overall)+
+        "** на коротких ответах. При той же сборке и шаге чтения переход с фиксированного "
+        "лимита на переменный дал **"+change(adaptive)+"**. Для **Qwen4 A3B** общий прирост составил **"+
+        change(short_gain)+"**.\n\n"
+        "На [12 других задачах](experiments/read-ahead/README.ru.md#проверка-на-других-задачах) "
+        "после загрузки и прогрева модели получили **"+change(transfer)+"** у Uncensored и **"+
+        change(holdout)+"** у A3B. Когда прямой проход шёл после длинной серии, у A3B получилось **"+
+        change(reused)+"**.\n\n"
+        "[Все серии](experiments/read-ahead/README.ru.md) · "+runs+
+        form(count(report.at("runs"))," запуск"," запуска"," запусков")+", "+answers+
+        form(count(report.at("responses"))," ответ"," ответа"," ответов")+
+        " · [Патчи и запуск](experiments/read-ahead/METHOD.md) · "
+        "[Данные](experiments/read-ahead/summary.json)";
+    return "**Qwen4 35B Uncensored** gained **"+change(overall)+
+        "** on short answers. With the build and stride held fixed, the switch from a fixed to "
+        "an adaptive read limit gave **"+change(adaptive)+"**. The overall gain on **Qwen4 A3B** was **"+
+        change(short_gain)+"**.\n\n"
+        "On [twelve other prompts](experiments/read-ahead/#transfer-to-other-prompts) after "
+        "a fresh load and warm-up, Uncensored gained **"+change(transfer)+"** and A3B gained **"+
+        change(holdout)+"**. When the forward pass followed a longer workload, A3B scored **"+
+        change(reused)+"**.\n\n"
+        "[Full study](experiments/read-ahead/) · "+runs+" runs, "+answers+
+        " responses · [Patches and commands](experiments/read-ahead/METHOD.md) · "
+        "[Data](experiments/read-ahead/summary.json)";
+}
+}  // namespace st::pages

@@ -1,0 +1,40 @@
+--- a/src/families/qwen/qwen4exp_engine/engine.cpp
++++ b/src/families/qwen/qwen4exp_engine/engine.cpp
+@@ -1,6 +1,8 @@
+ #include <stdexcept>
+ #include <vector>
+ #include "src/families/qwen/qwen4exp_engine/engine.hpp"
++#include "strix_dflash.hpp"
++#include "strix_cycle_table.hpp"
+ 
+ #include <algorithm>
+ #include <array>
+@@ -2222,6 +2224,28 @@
+                          code, static_cast<int>(rq.n), w, wr, wc);
+           if (mode[1]=='r') w=wr;
+           if (mode[1]=='c') w=wc;
++        }
++        // Only rank zero chooses the width. The sampled, constrained,
++        // batched and long-context paths retain the existing selection.
++        if (sampler.config().temperature == 0.0F &&
++            !sampler.config().constraint && !sampler.config().logprobs) {
++          static const auto profile = [] {
++            const auto v = strix_dflash::parse(std::getenv("STRIX_DFLASH_COST"));
++            if (v)
++              std::fprintf(stderr, "STRIX_DFLASH_COST %u %u\n",
++                           v.family, v.mode);
++            return v;
++          }();
++          if (profile) {
++            const auto& c = strix_dflash::tables[profile.family - 1];
++            // Convert the one-GPU session estimate to the measured TP2
++            // units at three verified rows, without changing its state.
++            const double pri = d2_costs_.Draft(1) + d2_costs_.Verify(3, base);
++            const double measured = c.cycle_ms[2] + 0.14 * double(base) / 4096.0;
++            w = strix_dflash::choose(
++                profile, c, static_cast<int>(rq.n), w, rate.rate() * pri / measured,
++                base, [&](int j) { return cal.Estimate(rq.top[j]); });
++          }
+         }
+       }
+     }

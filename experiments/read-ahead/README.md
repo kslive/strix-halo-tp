@@ -2,15 +2,15 @@
 
 [Русский](README.ru.md) · [Models](../../README.md#models) · [Reproduce](METHOD.md) · [Profiles](profiles.json) · [Timings](runs.json) · [Summary](summary.json)
 
-**Qwen4 35B A3B** generated 320-token responses at **132.055 tok/s** with an 8 MiB read limit and a 64-byte stride. The original two-host profile reached **127.885 tok/s**. Across two prompt orders, the new profile won 17 of 20 comparisons. All 20 response pairs matched.
+The largest gain in the short Qwen4 test came from adjusting the read limit to the size of the exchange. [Uncensored](#sizing-each-read-on-uncensored) finished faster on 19 of 20 short answers. On [twelve different prompts](#transfer-to-other-prompts) in both orders after fresh loads, it finished faster in 21 of 24 comparisons. All 44 output pairs matched.
 
-These are pooled rates from isolated engine runs on two Radeon 8060S GPUs. The [main table](../../README.md#models) shows medians. A faster kernel must also work on long responses, separate prompts and the serving API before it appears there.
+The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The [main table](../../README.md#models) uses serving API medians. We check separate prompts, output matches and graded tasks before promoting a new profile.
 
 ## Two hosts before and after tuning
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-vdf4ff2cf29c4.svg">
-  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-vca67abdc0c80.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-v8c43f31639f2.svg">
+  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-v0ecf52b41f6a.svg">
 </picture>
 
 <!-- short-runs -->
@@ -25,6 +25,17 @@ These are pooled rates from isolated engine runs on two Radeon 8060S GPUs. The [
 
 Both hosts generated one answer together. The same ten prompts ran in both orders. `cover6` and `wide8` use settings in the existing engine. `line8` changes the stride in HIP. `size3` also adjusts the read limit. We tuned on these ten prompts, then checked separate prompts below.
 
+## Time saved on Qwen4
+
+Each profile produced 116 answers after tuning. We counted 20 long answers, 36 responses to other prompts and 60 repeated short requests, counting each capture once. Time runs from each request to its last token, including the wait for the first token. Decode rates use the intervals between tokens. Savings depend on this mix of requests.
+
+<!-- combined-runs -->
+| Profile | Before, tok/s | After, tok/s | Change | Time, s | Saved, s |
+| :-- | --: | --: | --: | --: | --: |
+| A3B · `line8` | 138.21 | 139.41 | +0.87% | 624.41 → 619.17 | 5.23 |
+| Uncensored · `size3` | 136.52 | 138.67 | +1.58% | 630.31 → 620.89 | 9.42 |
+<!-- /combined-runs -->
+
 ## What changed
 
 During a transfer each GPU already knows some of the weights it will need next. A small set of workgroups touches those weights while the peer finishes its part of the current layer. The next matrix operation still reads every required weight. A short stride can waste bandwidth on the same cache lines. A large read region can evict data that the current layer still needs.
@@ -36,7 +47,11 @@ The [DeepSeek experiment](../deepseek-overlap/) motivated this test. Each model 
 | [Gufo · Qwen and Muse](gufo/hint.patch) | Distance between reads, number of workgroups, limits for feed-forward weights and the following layer |
 | [Gufo · variable size](payload/payload.patch) | Read limit derived from the size of the activation exchange |
 | [Qwen3.8 27B](dense/prime27.patch) | Peer addition and weight reads in the same HIP launch |
+| [27B · half-width matrices](sliced/) | Q5_K and IQ4_XS workgroup selection by local shape and token count |
+| [Qwen · DFlash width](price/) | Number of draft tokens to verify based on 5,460 two-GPU cycles |
 | [Laguna · GLM](laguna/kda.patch) | Separate limits for KDA projections and expert routing |
+
+In the first [DFlash width test](price/#complete-responses), only Flash Next Q4 sped up. Its fixed policy won nine of ten comparisons. All three alternatives were slower on Q2 and both Qwen4 models. We kept each loss in the report.
 
 ## Sizing each read on Uncensored
 
@@ -62,16 +77,73 @@ Each row ends at `line8`. The control changes, so the percentages cannot be adde
 
 The stride comparison holds the executable and read limit fixed. The original build with 8 MiB alone gained 0.62% over `base`. Removing one distinct prompt at a time leaves the full change between +3.01% and +3.62%. The ten prompts occur twice each.
 
-## A3B beyond the tuning run
+## Repeated Qwen4 requests
 
-| Workload | Before, tok/s | After, tok/s | Change | Faster | Matched |
-| :-- | --: | --: | --: | --: | --: |
-| Same tasks, up to 2,048 tokens | 147.36 | 150.34 | +2.02% | 14/20 | 20/20 |
-| 12 unseen tasks in both orders | 137.66 | 137.09 | −0.42% | 12/24 | 24/24 |
-| 320 tokens after long replies, full prefix hits | 129.08 | 128.73 | −0.27% | 12/20 | 20/20 |
-| 320 tokens after unseen tasks | 129.93 | 129.83 | −0.08% | 12/20 | 20/20 |
+The same ten short prompts ran back to back in both orders. The first test reused prompts from the preceding long answers. The next two tests followed twelve other prompts. Both profiles had the same number of full prefix cache hits in each row.
 
-The unseen tasks used natural stops with a 1,024-token limit. The effect depends on the prompt. Serving decisions also need a repeat on the live API. Both versions passed 6 of 24 quality checks with reasoning off and 21 of 24 with reasoning on. Both passed three of four smoke checks. They emitted the correct tool call and made the same arithmetic error.
+<!-- cached-runs -->
+| Model | After | Full hits | Before, tok/s | After, tok/s | Change | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| A3B | Long | 20/20 | 129.08 | 128.73 | -0.27% | 20/20 |
+| A3B | 12 prompts, reverse | 10/20 | 129.93 | 129.83 | -0.08% | 20/20 |
+| A3B | 12 prompts, forward | 10/20 | 127.14 | 127.93 | +0.63% | 20/20 |
+| Uncensored | Long | 20/20 | 131.00 | 131.52 | +0.40% | 20/20 |
+| Uncensored | 12 prompts, reverse | 10/20 | 128.50 | 131.98 | +2.70% | 20/20 |
+| Uncensored | 12 prompts, forward | 10/20 | 128.85 | 133.54 | +3.65% | 20/20 |
+<!-- /cached-runs -->
+
+Both A3B versions made the same arithmetic error and returned the correct tool call. See [response checks](#response-checks) for scores.
+
+## Longer Qwen4 answers
+
+The same ten prompts in both orders, with a 2,048-token limit. The model may finish early.
+
+<!-- long-runs -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen4 35B A3B | `line8` | 147.361 | 150.341 | +2.02% | 14/20 | 20/20 |
+| Qwen4 35B Uncensored | `size3` | 146.957 | 149.413 | +1.67% | 14/20 | 20/20 |
+<!-- /long-runs -->
+
+## Transfer to other prompts
+
+Each profile ran [twelve separate prompts](../deepseek-projections/holdout.json) in both orders with a 1,024-token limit per answer. We selected the read stride and budget on the short suite.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/read-held-small-vfa32d1de6aec.svg">
+  <img alt="Decode rates on twelve additional prompts in both orders." src="../../assets/read-held-v47fc12319c36.svg">
+</picture>
+
+Each direction began with a fresh model load followed by warm-up. Decode rates exclude load and warm-up time.
+
+<!-- held-runs -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen4 35B Uncensored | `size3` | 133.576 | 136.104 | +1.89% | 21/24 | 24/24 |
+| Qwen4 35B A3B | `line8` | 136.843 | 138.418 | +1.15% | 17/24 | 24/24 |
+<!-- /held-runs -->
+
+### Effect of earlier requests
+
+The first Qwen4 test ran the forward pass after long and short responses. The comparison above reruns that pass immediately after loading and warming up the model. The tables share the reverse pass, so together they do not represent 48 independent observations.
+
+<!-- mixed-runs -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen4 35B Uncensored | `size3` | 132.827 | 134.277 | +1.09% | 16/24 | 24/24 |
+| Qwen4 35B A3B | `line8` | 137.658 | 137.086 | -0.42% | 12/24 | 24/24 |
+<!-- /mixed-runs -->
+
+### Response checks
+
+Each arrow goes from the original profile to the candidate. A matching verdict means the same pass or fail decision on that task. An output match requires the same visible-text and tool-call digest, token count and stop reason. There are four smoke checks and 24 tasks in each reasoning mode.
+
+<!-- grade-runs -->
+| Model | Profile | Smoke / 4 | Direct / 24 | Thinking / 24 | Same verdict | Matched output |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen4 35B A3B | `line8` | 3 → 3 | 6 → 6 | 21 → 21 | 52/52 | 52/52 |
+| Qwen4 35B Uncensored | `size3` | 3 → 3 | 8 → 8 | 22 → 22 | 52/52 | 52/52 |
+<!-- /grade-runs -->
 
 ## Run it
 
