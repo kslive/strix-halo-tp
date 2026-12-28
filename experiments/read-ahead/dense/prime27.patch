@@ -1,0 +1,89 @@
+diff --git a/src/runtime/distributed/pair_communicator.cpp b/src/runtime/distributed/pair_communicator.cpp
+--- a/src/runtime/distributed/pair_communicator.cpp
++++ b/src/runtime/distributed/pair_communicator.cpp
+@@ -2,6 +2,9 @@
+ 
+ #include <hip/hip_runtime.h>
+ 
++#include <cstdlib>
++#include <cstdio>
++#include "strix27.hpp"
+ #include <span>
+ #include <utility>
+ #include <vector>
+@@ -75,6 +78,10 @@
+ 
+ #include "src/runtime/distributed/tp_all_reduce.hpp"
+ #include "src/runtime/distributed/tp_exchange_kernels.hpp"
++namespace gufo::distributed {
++bool StrixCover27(const TpCommunicator::QueuedPartial&, float*, std::size_t,
++                  const MsCoverHints&, hipStream_t, unsigned);
++}
+ namespace gufo::ext::experimental {
+ std::shared_ptr<PairSum> MakePairSum(const TpPair& pair,std::string* error) {
+   auto comm=gufo::distributed::CreatePairCommunicator(pair,error);
+@@ -89,10 +96,37 @@
+     return status(err) && comm->EndOperation(id,err);
+   };
+   sum->abort=[comm](std::string reason){comm->Abort(std::move(reason));};
+-  sum->reduce_and_prime=[start=op.start,finish=op.finish](
++  const auto read_groups = strix27::setting(std::getenv("STRIX_REDUCE27"));
++  sum->reduce_and_prime=[comm,read_groups,start=op.start,finish=op.finish](
+       float* data,std::size_t bytes,const void* weight,std::size_t count,
+       void* queue,std::string* err){
+     auto stream=static_cast<hipStream_t>(queue);
++    if (strix27::row_shape(bytes,count,read_groups) && data && weight &&
++        bytes <= comm->MaxPartialBytes() &&
++        !(reinterpret_cast<std::uintptr_t>(data) & 15u) &&
++        !(reinterpret_cast<std::uintptr_t>(weight) & 15u)) {
++      namespace d = gufo::distributed;
++      d::MsCoverHints hints{};
++      hints.count = 1;
++      hints.ptr[0] = weight;
++      hints.lanes[0] = static_cast<unsigned>(count / 16);
++      d::TpCommunicator::QueuedPartial q;
++      if (!comm->QueuePartial(bytes,&q,err)) return false;
++      d::StagePartial(data,q.send,bytes / sizeof(float),q.arrivals,
++                      q.ready,q.arrived,q.value,stream);
++      if (d::StrixCover27(q,data,bytes / sizeof(float),hints,stream,read_groups)) {
++        static thread_local bool logged = false;
++        if (!logged) {
++          std::fprintf(stderr,"STRIX_REDUCE27 %u %zu %zu\n",read_groups,bytes,count);
++          logged = true;
++        }
++      } else {
++        // This exchange has been staged. Never enqueue it twice on fallback.
++        d::WaitValue(q.arrived,q.value,q.wait_ticks,q.timed_out,stream,q.ms_wait);
++        d::AddPeerPartial(q.peer,data,bytes / sizeof(float),stream);
++      }
++      return true;
++    }
+     if (!start(data,bytes,stream,err)) return false;
+     gufo::distributed::MsPrimeLocal(weight,count,stream);
+     return finish(data,bytes,stream,err);
+diff --git a/src/runtime/distributed/tp_exchange_kernels.hip.cpp b/src/runtime/distributed/tp_exchange_kernels.hip.cpp
+--- a/src/runtime/distributed/tp_exchange_kernels.hip.cpp
++++ b/src/runtime/distributed/tp_exchange_kernels.hip.cpp
+@@ -587,6 +587,22 @@
+   const auto n=static_cast<unsigned>(count/4);
+   const auto read_blocks=std::min(16u,(n+kThreads-1)/kThreads);
+   hipLaunchKernelGGL(MsCoverKernel,dim3(read_blocks+40),dim3(kThreads),
++                     0, stream,q,reinterpret_cast<float4*>(data),
++                     n,read_blocks,hints);
++  return true;
++}
++
++bool StrixCover27(const TpCommunicator::QueuedPartial& q, float* data,
++                std::size_t count, const MsCoverHints& hints,
++                hipStream_t stream, unsigned readers) {
++  if (!count || count > 40960 || count % 5120 ||
++      (readers != 20 && readers != 40 && readers != 80) ||
++      !MsWindowReady(q,data,data) || !MsCoverEligible(hints) ||
++      !MsSeparate(q.peer, count*sizeof(float), data, count*sizeof(float)))
++    return false;
++  const auto n=static_cast<unsigned>(count/4);
++  const auto read_blocks=std::min(16u,(n+kThreads-1)/kThreads);
++  hipLaunchKernelGGL(MsCoverKernel,dim3(read_blocks+readers),dim3(kThreads),
+                      0, stream,q,reinterpret_cast<float4*>(data),
+                      n,read_blocks,hints);
+   return true;

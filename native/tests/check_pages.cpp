@@ -34,7 +34,8 @@ int main(){return command([]{
     auto data=json(model_dir(deep)/"speed-1m.json");auto& rows=data.at("speed");
     decode(rows);std::swap(rows[1],rows[2]);rejects([&]{decode(rows);});
     std::swap(rows[1],rows[2]);rows[0]["last"]=rows[0]["first"];rejects([&]{decode(rows);});
-    auto list=models();auto i=std::find_if(list.begin(),list.end(),[](auto& m){return m.id==deep;});
+    auto list=current(models(),json(root()/"experiments/read-ahead/runs.json"));
+    auto i=std::find_if(list.begin(),list.end(),[](auto& m){return m.id==deep;});
     require(i!=list.end(),"missing DeepSeek");
     auto f=focus(*i);
     for(bool ru:{false,true}){

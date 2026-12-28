@@ -33,7 +33,7 @@ Text endpoints(View nic,View a,View b){
 Launch::Launch(Words words,bool pair_format):
     args(std::move(words),{"--root","--build","--rocm","--rail","--nic","--local","--peer","--sockets",
         "--minimax-draft","--minimax-dspark-width","--minimax-graphs","--experimental-glm-q6","--experimental-glm-prefix",
-        "--experimental-prefetch","--experimental-q8-rows","--experimental-cover","--experimental-width","--experimental-graphs",
+        "--experimental-prefetch","--experimental-q8-rows","--experimental-cover","--experimental-width","--experimental-graphs","--read-ahead",
         "--q397-dense","--q397-draft","--q397-router","--q397-scope","--policy","--read-slice","--context","--ds-width","--ds-dense","--ds-experts","--ds-ahead","--ds-overlap","--ds-split","--ds-draw","--ds-batch","--ds-mass","--ds-books","--ds-vocab","--ds-mid","--ds-split-ahead","--ds-join"},
          {"--no-draft","--ds-profile","--run"}),pair(pair_format){
     require(args.positional.size()==2,"expected model and role");
@@ -58,6 +58,7 @@ Launch::Launch(Words words,bool pair_format):
         engine="gufo-rx4";
     }
     argv=process.at("args").get<Words>();vars=process.at("env").get<Env>();
+    if(args.has("--read-ahead"))read_ahead();
     Env map={{"root",data.string()},{"token",(data/"conf/tp.token").string()},{"rail",rail}};
     for(auto& [key,value]:inputs.paths)map[key]=value.string();
     if(one_of(engine,{"llama-qwen","llama-minimax"})){

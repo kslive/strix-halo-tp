@@ -1,0 +1,103 @@
+diff --git a/src/models/glm53_flash/kernels/rocm/executor.cpp b/src/models/glm53_flash/kernels/rocm/executor.cpp
+--- a/src/models/glm53_flash/kernels/rocm/executor.cpp
++++ b/src/models/glm53_flash/kernels/rocm/executor.cpp
+@@ -4,6 +4,7 @@
+ #include "src/models/glm53_flash/kernels/rocm/ms_gl_tile.hpp"
+ #include "src/models/qwen/hip/ms_gl_draft.hpp"
+ #include "ms_lag_link.hpp"
++#include "strix_kda.hpp"
+ #include "ms_upload17.hpp"
+ #include "ms_lag_slice.hpp"
+ #include <cerrno>
+@@ -1144,7 +1145,7 @@
+       ms_->PendingWithPrime(ms_->tmp,b.o,T,kKdaInner/2,&shard,stream_);
+       Proj(shard,Prep(b.o,T,kKdaInner),ms_->tmp,T);
+     }
+-    ms_->PendingWithPrime(ms_->tmp,b.block,T,kHidden/2,w.dense?nullptr:w.router,stream_);
++    ms_->PendingWithPrime(ms_->tmp,b.block,T,kHidden/2,w.dense?nullptr:w.router,stream_,true);
+   } else {
+     Proj(*w.attn_output, Prep(b.o, T, kKdaInner), b.block, T);
+   }
+diff --git a/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc b/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc
+--- a/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc
++++ b/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc
+@@ -523,14 +523,24 @@
+   }
+ 
+   void PendingWithPrime(const float* local,float* out,int t,int width,
+-                        const DeviceTensor* next,hipStream_t stream) {
++                        const DeviceTensor* next,hipStream_t stream,bool router=false) {
+     if(mode<7||!next||!next->data||next->f16) {
+       Gather(local,out,t,width,stream);
+       return;
+     }
+-    const std::size_t cap=std::size_t(mode-6)*3*1024*1024;
++    // Cap reads by this allocation. The route and all projection loads are unchanged.
++    static const int proj_mib=strix_kda::mib(std::getenv("STRIX_KDA_MIB"));
++    static const int route_mib=strix_kda::mib(std::getenv("STRIX_ROUTER_MIB"));
++    static const bool logged=[] {
++      if(proj_mib>=0||route_mib>=0)
++        std::fprintf(stderr,"STRIX_KDA_BUDGET %d %d\n",proj_mib,route_mib);
++      return true;
++    }();
++    (void)logged;
++    const auto cap=strix_kda::limit(router?route_mib:proj_mib,
++                                    std::size_t(mode-6)*3*strix_kda::MiB,next->slab_bytes);
+     Gather(local,out,t,width,stream,true);
+-    Require(!MsKdaPrime(next->data,std::min<std::size_t>(cap,next->slab_bytes),stream),"KDA prime");
++    Require(!MsKdaPrime(next->data,cap,stream),"KDA prime");
+     Wait(stream);
+   }
+   void GatherInterval(const float* local,float* out,float* stage,int n,
+diff --git a/src/models/glm53_flash/kernels/rocm/kda.hip.cpp b/src/models/glm53_flash/kernels/rocm/kda.hip.cpp
+--- a/src/models/glm53_flash/kernels/rocm/kda.hip.cpp
++++ b/src/models/glm53_flash/kernels/rocm/kda.hip.cpp
+@@ -1,4 +1,7 @@
+ #include "src/models/glm53_flash/kernels/rocm/kda.hpp"
++#include "strix_kda.hpp"
++#include <cstdio>
++#include <cstdlib>
+ 
+ #include "src/models/glm53_flash/kernels/rocm/xor_lane.hpp"
+ 
+@@ -328,6 +331,16 @@
+   packed[blockIdx.x*kKdaHeadDim+i] = v * inv * norm_w[i] * Sigmoid(g[gate+i]);
+ }
+ 
++// Touch one word per selected vector. This kernel has no output pointer.
++template<unsigned Step>
++__global__ void StrixKdaRead(const uint4* src,unsigned int n) {
++  const auto count=strix_kda::samples(n,Step);
++  for(unsigned int i=blockDim.x*blockIdx.x+threadIdx.x;i<count;i+=gridDim.x*blockDim.x) {
++    const unsigned int word=src[i*Step].x;
++    asm volatile("" : : "v"(word) : "memory");
++  }
++}
++
+ // Read-only weights. No stores, arithmetic or changes to the projection.
+ __global__ void MsNextKda(const uint4* src,unsigned int n) {
+   for(unsigned int i=blockDim.x*blockIdx.x+threadIdx.x;i<n;i+=gridDim.x*blockDim.x) {
+@@ -417,7 +430,22 @@
+ 
+ int MsKdaPrime(const void* ptr,std::size_t bytes,hipStream_t stream) {
+   if(bytes<16||reinterpret_cast<std::size_t>(ptr)%16)return 0;
+-  MsNextKda<<<160,256,0,stream>>>(static_cast<const uint4*>(ptr),unsigned(bytes/16));
++  static const auto step=strix_kda::choose_step(std::getenv("STRIX_KDA_STEP"));
++  static const auto groups=strix_kda::choose_groups(std::getenv("STRIX_KDA_GROUPS"));
++  static const bool logged=[] {
++    if(step||groups!=160)std::fprintf(stderr,"STRIX_KDA_READ %u %u\n",step,groups);
++    return true;
++  }();
++  (void)logged;
++  const auto* src=static_cast<const uint4*>(ptr);
++  const auto n=unsigned(bytes/16);
++  switch(step) {
++    case 1: StrixKdaRead<1><<<groups,256,0,stream>>>(src,n); break;
++    case 2: StrixKdaRead<2><<<groups,256,0,stream>>>(src,n); break;
++    case 4: StrixKdaRead<4><<<groups,256,0,stream>>>(src,n); break;
++    case 8: StrixKdaRead<8><<<groups,256,0,stream>>>(src,n); break;
++    default: MsNextKda<<<groups,256,0,stream>>>(src,n); break;
++  }
+   return hipGetLastError()==hipSuccess?0:-1;
+ }
+ 

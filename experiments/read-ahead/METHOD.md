@@ -1,0 +1,89 @@
+# Reproducing the read-ahead measurements
+
+[Results](README.md) · [Named profiles](profiles.json) · [Launch code](../../native/src/read_ahead.cpp) · [Report code](../../native/src/ahead_report.cpp)
+
+## Start with a control
+
+Use the [native tools and build instructions](../../docs/BUILD.md) and [two-host setup](../../docs/RUN.md) for the model. The same pinned weights, draft, quantization and context are required on both machines. Build on a separate path. A named profile changes only the listed flags and, where necessary, the experimental binary. Running without the new option gives the original launch plan.
+
+For Flash Next Q4, build `gufo-rx4` on both hosts. The control and the fixed 6 MiB setting use the same build. Start both ranks once per setting, then stop both before starting the next. Set `ROOT` to the data directory and `RAIL` to the local RDMA device as in the two-host setup.
+
+```bash
+MODEL=qwen38-flash-next-q4
+PROFILE=cover6
+# A uses rank0. Use rank1 on B with the same model and profile.
+ROLE=rank0
+native/build/launch "$MODEL" "$ROLE" --root "$ROOT" --rail "$RAIL" --read-ahead "$PROFILE"
+native/build/launch "$MODEL" "$ROLE" --root "$ROOT" --rail "$RAIL" --read-ahead "$PROFILE" --run
+```
+
+The first command previews the launch. Repeat with `PROFILE=base`. Only compare settings from the same model section in [profiles.json](profiles.json). A control named `compiled` or `compiled6` uses that experiment's custom executable with the optional feature disabled. The transport can differ between a stock control and a custom executable. Use the same-build control to isolate kernel effects.
+
+## Build the optional kernels
+
+The [patch helper](apply.sh) checks a prepared Git worktree. It adds one header, applies one diff and never commits. The [CPU tests](check.sh) require a C++20 compiler and no GPU.
+
+| Patch in profiles.json | Source change | Apply to |
+| :-- | :-- | :-- |
+| `stock` | Configuration only | [Normal build](../../docs/BUILD.md) |
+| `dense` | [FP32 add and weight reads](dense/prime27.patch) · [Shape checks](dense/strix27.hpp) | Fresh Gufo RX4 |
+| `gufo` | [Read stride and group count](gufo/hint.patch) · [Reader policy](gufo/strix_hint.hpp) | Fresh Gufo RX4 |
+| `payload` | [Vary the cap by exchange size](payload/payload.patch) · [Byte limits](payload/strix_payload.hpp) | Apply after `gufo` |
+| `laguna` | [Projection and router read limits](laguna/kda.patch) · [Bounds](laguna/strix_kda.hpp) | Fresh Laguna |
+
+The example below builds the Gufo variant. Replace `gufo` on the two patch commands with `dense` for the separate 27B kernel on a fresh tree. For a payload experiment, apply `payload` after `gufo` before compiling. Keep a separate build directory per variant.
+
+```bash
+testdir=experiments/read-ahead
+bash "$testdir/check.sh"
+export SRC_DIR="$PWD/work/read-gufo" BUILD_DIR="$PWD/build/read-gufo"
+native/build/prepare --out "$SRC_DIR" gufo-rx4 muse
+bash "$testdir/apply.sh" "$SRC_DIR/gufo-rx4" gufo --check
+bash "$testdir/apply.sh" "$SRC_DIR/gufo-rx4" gufo
+bash tools/build.sh gufo-rx4
+```
+
+For GLM, the transport library comes from the regular Gufo build.
+
+```bash
+export SRC_DIR="$PWD/work/read-laguna" BUILD_DIR="$PWD/build/read-laguna"
+native/build/prepare --out "$SRC_DIR" gufo muse laguna
+bash experiments/read-ahead/apply.sh "$SRC_DIR/laguna" laguna
+bash tools/build.sh gufo
+bash tools/build.sh laguna
+```
+
+Pass `--build "$BUILD_DIR"` on **both** launch commands for an alternate build. The launcher checks required marker strings before execution. Verify the executable digest for each host and check the startup log for the active options. A marker only establishes that support is compiled in. It cannot prove a particular execution path ran.
+
+## Capture and compare
+
+Use `qwen`, `glm` or `muse` as the benchmark family. Run the client on A. The prompt plan is available with `--plan` in place of `--out`. Each output path must be new.
+
+```bash
+FAMILY=qwen
+OUT=$(mktemp -d)
+for suite in speed cross-forward cross-reverse smoke quality; do
+    native/build/bench --model "$MODEL" --family "$FAMILY" --port 8080 \
+        --suite "$suite" --digests --out "$OUT/$suite.jsonl"
+done
+```
+
+The short suite uses ten 320-token prompts. For most models `speed` includes the reverse pass after the first ten. The Muse preset runs one order. The initial parameter sweep used one pass and one fresh warm-up per setting. The two orders in a repeated comparison use the same prompts. The `cross-*` suites use [12 further prompts](../deepseek-projections/holdout.json) with a 1,024-token limit. The `long-*` suites use the ten Qwen speed prompts with a 2,048-token limit. Both longer suites allow natural stops. Check the actual length in the data.
+
+- **Median** takes the middle per-request decode rate. **Pooled** divides the sum of generated token intervals by the sum of the decode durations. A 320-token answer contributes 319 intervals from first to last token. The change column uses pooled rates.
+- **First token** is the median time from the start of the request to its first output token. Warm-up, model loading and first-token latency are excluded from decode throughput.
+- **Matched** requires equal visible-output and tool-call digests, finish reason and output token count. Reasoning text is excluded from the digest. A match is a reproducibility check. Quality is measured with [separate graded tasks](../../bench/fixed24.json).
+- **Sensitivity** recomputes the pooled change after excluding each distinct prompt in turn. All occurrences of that prompt are removed together. The minimum and maximum show dependence on a single prompt. They do not estimate a statistical confidence interval.
+
+### Recompute the checked-in results
+
+[Raw rows](runs.json) contain public task identifiers, prompt lengths, generated token counts, relative timings, stop reasons, response digests, grades and reasoning lengths. Rows omit warm-ups. [Comparisons](summary.json) reference each profile by name. A run can serve as the control for multiple comparisons. The number of responses counts each capture once.
+
+```bash
+native/build/ahead --check
+native/build/ahead
+native/build/ahead --ru
+native/build/ahead --json
+```
+
+The reporter checks task order, limits, timestamps, profile references and paired prompt lengths before computing metrics. It compares retained digests and grades. It cannot reconstruct missing responses or independently regrade discarded text.

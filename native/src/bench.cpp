@@ -45,10 +45,13 @@ std::vector<Json> Suite::plan(View model,View family,View suite,u32 budget)const
     }
     const bool extended=one_of(suite,{"long-forward","long-reverse"});
     require(!extended||(family=="qwen"&&!budget),"long responses use Qwen without a reasoning budget");
+    const bool cross=one_of(suite,{"cross-forward","cross-reverse"});
+    require(!cross || (!budget && one_of(family,{"qwen","glm","muse"})),
+            "cross trials require Qwen, GLM or Muse and a zero budget");
     const bool held=one_of(suite,{"holdout-forward","holdout-reverse"});
     const bool short_run=one_of(suite,{"short-forward","short-reverse"});
     require(!(held||short_run)||(family=="deepseek"&&!budget),"DeepSeek trials require a zero budget");
-    if(held) {
+    if(held||cross) {
         const auto inputs=json(root()/"experiments/deepseek-projections/holdout.json").at("tasks");
         require(inputs.is_array() && inputs.size()==held_names.size(),"incomplete holdout prompts");
         std::vector<Json> requests{spec(model,family,"warm",0)};
@@ -64,7 +67,7 @@ std::vector<Json> Suite::plan(View model,View family,View suite,u32 budget)const
             body.at("max_tokens")=1024;
             requests.push_back(std::move(query));
         }
-        if(suite=="holdout-reverse")std::reverse(requests.begin()+1,requests.end());
+        if(suite.ends_with("-reverse"))std::reverse(requests.begin()+1,requests.end());
         return requests;
     }
     auto names=tasks(family,extended||short_run?View("speed"):suite,budget);

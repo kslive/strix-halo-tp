@@ -8,6 +8,8 @@
 
 Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split the work between two Radeon 8060S GPUs over direct USB4 links. Each result below measures one stream.
 
+**[New C++/HIP measurements](experiments/read-ahead/)** · Two-host speeds before and after tuning weight reads, with separate checks on long replies and unseen prompts.
+
 ## Models
 
 <a href="RESULTS.md">

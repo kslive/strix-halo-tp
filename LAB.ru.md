@@ -2,6 +2,10 @@
 
 [Обзор](README.ru.md) · [Модели](MODELS.ru.md) · [Замеры](RESULTS.md) · [Эксперименты](LAB.ru.md) · [Архив](ARCHIVE.md) · [English](LAB.md)
 
+## Чтение весов во время обмена между GPU
+
+[Сравнение профилей](experiments/read-ahead/README.ru.md) · [Патчи и запуск](experiments/read-ahead/METHOD.md) · [Все замеры](experiments/read-ahead/runs.json)
+
 ## DeepSeek
 
 <!-- current-api -->

@@ -126,7 +126,10 @@ Focus focus(const Entry& ds){
 Text table(const List& list,bool ru){
     std::ostringstream s;
     s<<tr(ru,"| Model · context | tok/s | Source |","| Модель · окно | ток/с | Код |")<<"\n| :-- | --: | :-- |\n";
-    for(auto& m:list)s<<"| "<<label(m.name,m.id)<<" · "<<m.window()<<" | **"<<fmt(m.pair.central(),ru)<<"** | ["<<m.engine<<"]("<<m.link<<") |\n";
+    for(auto& m:list) {
+        s<<"| "<<label(m.name,m.id)<<" · "<<m.window()<<" | **"<<fmt(m.pair.central(),ru)<<"** | ["
+         <<(m.profile.empty()?Text(m.engine):m.profile)<<"]("<<m.link<<") |\n";
+    }
     return s.str();
 }
 std::pair<Text,Text> detailed(const List& list){
@@ -155,8 +158,9 @@ std::pair<Text,Text> detailed(const List& list){
             if(passes.contains("one")){
                 passed(passes.at("one").at("standard"));passed(passes.at("one").at("thinking"));
             }
+            const auto scores=m.checks.value_or(std::make_pair(passed(p.at("standard")),passed(p.at("thinking"))));
             quality<<group(near_limit(end,m.context))<<" | "<<fmt(real(end.at("decode_tps")))<<" | "
-                   <<passed(p.at("standard"))<<"/24 | "<<passed(p.at("thinking"))<<"/24 |\n";
+                   <<scores.first<<"/24 | "<<scores.second<<"/24 |\n";
         }
     }
     return {times.str(),quality.str()};

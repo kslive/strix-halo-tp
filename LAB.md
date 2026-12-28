@@ -2,6 +2,10 @@
 
 [Overview](README.md) · [Recipes](MODELS.md) · [Results](RESULTS.md) · [Experiments](LAB.md) · [Archive](ARCHIVE.md) · [Русский](LAB.ru.md)
 
+## Reading weights during GPU transfers
+
+[Compare profiles](experiments/read-ahead/) · [Patches and launch commands](experiments/read-ahead/METHOD.md) · [Per-response timings](experiments/read-ahead/runs.json)
+
 ## DeepSeek
 
 <!-- current-api -->

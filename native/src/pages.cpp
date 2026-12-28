@@ -8,6 +8,7 @@
 #include "ds_pair.hpp"
 #include "projections.hpp"
 #include "sampling.hpp"
+#include "ahead_report.hpp"
 namespace st::pages {
 Text region(Text doc,View tag,View body){
     auto open="<!-- "+Text(tag)+" -->",close="<!-- /"+Text(tag)+" -->";
@@ -86,7 +87,13 @@ void publish(bool edit){
         require(relative_name(path)&&path.starts_with("engines/")&&fs::canonical(root()/path)==root()/path&&
             file_hash(root()/path)==str(entry.at("sha256")),"patch digest mismatch for "+name);
     }
-    auto list=models();
+    const auto reference=models();
+    const auto runs=json(root()/"experiments/read-ahead/runs.json");
+    auto list=current(reference,runs);
+    const auto report=ahead_report(runs);
+    require(report==json(root()/"experiments/read-ahead/summary.json"),"stale read-ahead summary");
+    const Json short_profiles={{"qwen38-27b","wide8"},{"qwen4-35b-a3b","line8"},
+                               {"qwen38-flash-next-q2","cover6"},{"qwen38-flash-next-q4","cover6"}};
     auto it=std::find_if(list.begin(),list.end(),[](auto& m){return m.id==deep;});
     require(it!=list.end(),"missing DeepSeek");
     auto& ds=*it;auto f=focus(ds);
@@ -98,7 +105,7 @@ void publish(bool edit){
     auto devices=json(root()/"experiments/serving/devices.json");
     auto serving_data=json(root()/"experiments/serving/streams.json");
     for(bool ru:{false,true}){
-        auto check=serving::render(list,serving_data,ru);
+        auto check=serving::render(reference,serving_data,ru);
         require(check.answers==150&&check.comparisons==70,"incomplete service run");
         auto& holdout=files.page(ru?"experiments/deepseek-projections/README.ru.md":"experiments/deepseek-projections/README.md");
         auto projection=projections(json(root()/"experiments/deepseek-projections/holdout.json"),ru);
@@ -139,7 +146,7 @@ void publish(bool edit){
         longer=region(longer,"readers",reader_table(json(root()/"experiments/gufo-cover/long/runs.json"),ru));
         auto& current=files.page(ru?"experiments/serving/README.ru.md":"experiments/serving/README.md");
         current=region(region(current,"speeds",check.speeds),"split",check.split);
-        current=region(current,"devices",serving::hardware(list,devices,ru));
+        current=region(current,"devices",serving::hardware(reference,devices,ru));
         Text suffix=ru?"-ru":"";
         auto& doc=files.page(ru?"README.ru.md":"README.md");
         if(!ru) {
@@ -159,6 +166,11 @@ void publish(bool edit){
         files.image(doc,"throughput"+suffix,overview(list,ru,false),ru?Words{}:Words{"RESULTS.md"});
         files.image(doc,"deepseek-1214"+suffix,detail(ds,f,ru,false),ru?Words{}:Words{"models/deepseek-v41-flash/README.md"});
         files.image(doc,"throughput-small"+suffix,overview(list,ru,true));
+        auto& study=files.page(ru?"experiments/read-ahead/README.ru.md":"experiments/read-ahead/README.md");
+        for (bool small:{false,true}) {
+            const Text stem=small?"read-ahead-small":"read-ahead";
+            files.image(study,stem+suffix,experiment_chart(reference,report,short_profiles,false,ru,small));
+        }
         files.image(doc,"deepseek-1214-small"+suffix,detail(ds,f,ru,true));
     }
     files.check(edit);

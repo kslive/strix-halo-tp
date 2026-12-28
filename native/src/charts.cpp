@@ -40,6 +40,89 @@ Text compact(const List& list,bool ru){
     return svg.finish();
 }
 }
+Text experiment_chart(const List& list,const Json& report,const Json& picks,bool held,bool ru,bool narrow){
+    // Use the prespecified profile for each model, even if it lost.
+    // The full range reflects leave-one-prompt-out sensitivity.
+    struct Point{Text name;double a,b,d,lo,hi;};
+    std::vector<Point> samples;
+    require(picks.is_object()&&!picks.empty(),"select a profile for each trial");
+    double range=1;
+    for(const auto& model:list){
+        if(!picks.contains(model.id))continue;
+        const auto choice=str(picks.at(model.id));
+        const auto questions=held?12U:10U;
+        size_t found=0;
+        for(const auto& row:report.at("comparisons")){
+            if(str(row.at("model"))!=model.id||str(row.at("stage"))!=(held?"verify":"repeat")||
+               str(row.at("suite"))!=(held?"holdout":"short")||str(row.at("from"))!="base"||
+               str(row.at("to"))!=choice)continue;
+            require(count(row.at("n"))==(held?12U:20U)&&count(row.at("prompts"))==questions,"trial size");
+            const auto& bounds=row.at("omit_one_prompt_pct");
+            Point p{Text(model.name),real(row.at("control").at("pooled")),
+                real(row.at("candidate").at("pooled")),real(row.at("delta_pct")),
+                real(bounds.at(0)),real(bounds.at(1))};
+            require(p.a>0&&p.b>0&&p.lo<=p.hi&&std::abs(p.d-100*(p.b/p.a-1))<.001,"trial numbers");
+            range=std::max({range,std::abs(p.d),std::abs(p.lo),std::abs(p.hi)});
+            samples.push_back(std::move(p));++found;
+        }
+        require(found==1,"missing or ambiguous trial comparison");
+    }
+    require(samples.size()==picks.size()&&samples.size()<=7,"unknown model in trial chart");
+    std::stable_sort(samples.begin(),samples.end(),[](const auto& a,const auto& b){return a.d>b.d;});
+    const int width=narrow?560:1120;
+    const int first=narrow?144:180,step=narrow?105:65;
+    const int last=first+static_cast<int>(samples.size())*step;
+    auto heading=held?tr(ru,"12 unseen prompts","12 новых задач"):
+                      tr(ru,"320 tokens per answer","По 320 токенов на ответ");
+    Svg s(width,last+(narrow?73:63),heading,
+          tr(ru,"Pooled generation rates on two GPUs. Bars show sensitivity to one prompt.",
+                "Скорость на двух GPU. Отрезок показывает влияние одной задачи."));
+    s.text(30,48,narrow?30:34,paper,false,heading);
+    if(narrow){
+        s.text(30,85,21,grey,false,tr(ru,"Pooled tok/s before and after","Ток/с по общему времени генерации"));
+    }else{
+        s.text(1084,47,21,grey,true,tr(ru,"Pair vs pair  /  pooled tok/s","Две станции  /  токенов в секунду"));
+        s.text(33,106,20,grey,false,tr(ru,"Model","Модель"));
+        s.text(421,106,20,grey,true,tr(ru,"Before","Было"));
+        s.text(551,106,20,grey,true,tr(ru,"After","Стало"));
+        s.text(630,106,20,grey,false,tr(ru,"Sensitivity","Разброс"));
+        s.text(1084,106,20,grey,true,tr(ru,"Change","Разница"));
+    }
+    const int center=narrow?373:754,half=narrow?137:143;
+    auto x=[&](double value){return center+int(std::lround(half*value/std::ceil(range)));};
+    if(!narrow) s.rect(center-1,133,2,last-151,1,"#485372");
+    int y=first;
+    for(const auto& p:samples){
+        const auto color=p.d>=0?mint:orange;
+        const auto gain=(p.d>=0?"+":Text{})+fmt(p.d,ru)+"%";
+        const int yy=narrow?y+31:y-8;
+        s.rect(29,y-(narrow?36:40),width-58,1,0,"#2b3653");
+        s.text(32,y,narrow?23:22,paper,false,p.name);
+        s.text(width-34,y,narrow?24:26,color,true,gain);
+        if(narrow) {
+            s.text(32,y+40,21,grey,false,fmt(p.a,ru)+" → "+fmt(p.b,ru));
+            s.rect(center-1,yy-15,2,30,1,"#7181a7");
+        }else{
+            s.text(421,y,23,grey,true,fmt(p.a,ru));
+            s.text(551,y,23,paper,true,fmt(p.b,ru));
+        }
+        s.rect(center-half,yy-1,2*half,2,1,"#394566");
+        s.rect(x(p.lo),yy-3,std::max(2,x(p.hi)-x(p.lo)),6,3,color);
+        for(double v:{p.lo,p.hi})s.rect(x(v)-1,yy-6,2,12,1,color);
+        s.rect(x(p.d)-9,yy-9,18,18,9,"#101426");
+        s.rect(x(p.d)-6,yy-6,12,12,6,color);
+        y+=step;
+    }
+    if(narrow){
+        s.text(30,last-2,20,grey,false,tr(ru,"Dot = change across all prompts","Точка — изменение по всем задачам"));
+        s.text(30,last+32,20,grey,false,tr(ru,"Bar = range after leaving out one prompt","Отрезок — разброс без одной задачи"));
+    }else{
+        s.text(32,last+14,20,grey,false,tr(ru,
+            "The dot uses all prompts. The bar shows the range after omitting each prompt in turn.",
+            "Точка — все задачи. Отрезок — разброс, если по очереди убрать одну задачу."));
+    }
+    return s.finish();
+}
 Text overview(const List& list,bool ru,bool narrow){
     require(list.size()==8,"adjust chart height for new model count");
     if(narrow)return compact(list,ru);

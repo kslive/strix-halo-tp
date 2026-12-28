@@ -2,6 +2,23 @@
 using namespace st;
 int main(){return command([]{
     Suite suite;
+    for(const View family:{"qwen","glm","muse"}){
+        auto forward=suite.plan("trial",family,"cross-forward",0);
+        auto reverse=suite.plan("trial",family,"cross-reverse",0);
+        require(forward.size()==13 && reverse.size()==forward.size() &&
+                forward[0]==suite.spec("trial",family,"warm",0),"bad cross warm-up");
+        std::reverse(reverse.begin()+1,reverse.end());
+        require(forward==reverse,"bad cross order");
+        auto other=suite.plan("trial","deepseek","holdout-forward",0);
+        for(size_t i=1;i<forward.size();++i){
+            const auto& body=forward[i].at("body");
+            require(body.at("max_tokens")==1024 && body.at("temperature")==0 &&
+                    body.at("messages")==other[i].at("body").at("messages") &&
+                    forward[i].at("task")==other[i].at("task"),"changed cross prompts");
+        }
+    }
+    rejects([&]{suite.plan("trial","qwen","cross-forward",1);});
+    rejects([&]{suite.plan("trial","deepseek","cross-reverse",0);});
     {
         const auto probes=suite.plan("deepseek-v41-flash","deepseek","edges",0);
         require(probes.size()==72,"edge probes");

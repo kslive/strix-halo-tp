@@ -8,6 +8,8 @@ struct Entry:Label{
     u64 context;
     std::optional<double> single;
     Measurements pair;
+    Text profile{};
+    std::optional<std::pair<u64,u64>> checks{};
     std::optional<double> gain()const{
         if(!single)return {};
         return 100*(pair.central()/ *single-1);
@@ -29,9 +31,11 @@ inline Text gain(const Entry& m,bool ru){
 Measurements decode(const Json& rows,bool reverse=false);
 Measurements deployment(const Json& data);
 List models();
+List current(List list,const Json& evidence);
 Focus focus(const Entry& ds);
 Text table(const List& list,bool ru);
 Text overview(const List& list,bool ru,bool narrow);
+Text experiment_chart(const List& list,const Json& report,const Json& picks,bool held,bool ru,bool narrow);
 Text detail(const Entry& ds,const Focus& f,bool ru,bool narrow);
 std::pair<Text,Text> detailed(const List& list);
 Text archive();

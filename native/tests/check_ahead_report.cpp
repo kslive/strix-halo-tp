@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: MIT
+#include "ahead_report.hpp"
+using namespace st;
+
+int main(){return command([]{
+    const auto dir=root()/"experiments/read-ahead";
+    const auto runs=json(dir/"runs.json");
+    const auto summary=ahead_report(runs);
+    require(count(summary.at("runs"))==runs.at("runs").size(),"run count");
+    require(summary==json(dir/"summary.json"),"stale read-ahead summary");
+    require(ahead_table(summary).find("Matched")!=Text::npos &&
+            ahead_table(summary,true).find("Совпало")!=Text::npos,"missing headings");
+    auto first=runs.at("comparisons").front();
+    auto a=str(first.at("before").front()),b=str(first.at("after").front());
+    Json minimal=runs;
+    minimal["runs"]={{a,runs.at("runs").at(a)},{b,runs.at("runs").at(b)}};
+    minimal["comparisons"]=Json::array({first});
+    const auto base=ahead_report(minimal);
+    auto cached=minimal;
+    auto& run=cached.at("runs").at(b);
+    run["cached"]=Json::array();
+    rejects([&]{ahead_report(cached);});
+    for (const auto& x:run.at("rows")) run.at("cached").push_back(x.at(1));
+    const auto counts=ahead_report(cached).at("comparisons").at(0).at("candidate").at("cache");
+    require(count(counts.at("full"))==run.at("rows").size(),"prefix cache accounting");
+    run.at("cached").at(0)=999999;
+    rejects([&]{ahead_report(cached);});
+    auto corrupt=[&](auto change){
+        auto bad=minimal;
+        change(bad.at("runs").at(b).at("rows"));
+        rejects([&]{ahead_report(bad);});
+    };
+    corrupt([](Json& rows){rows.erase(rows.begin());});
+    corrupt([](Json& rows){rows.front().at(0)="warm";});
+    corrupt([](Json& rows){rows.front().at(1)=999999;});
+    corrupt([](Json& rows){rows.front().at(2)=319;});
+    corrupt([](Json& rows){rows.front().at(3)=-1.0;});
+    corrupt([](Json& rows){rows.front().at(4)=rows.front().at(3);});
+    corrupt([](Json& rows){rows.front().at(5)="stop";});
+    corrupt([](Json& rows){rows.front().at(6)="broken";});
+    corrupt([](Json& rows){rows.front().at(7)=true;});
+    corrupt([](Json& rows){rows.front().at(8)=1;});
+    auto bad=minimal;
+    bad["comparisons"].front()["after"]=first.at("before");
+    rejects([&]{ahead_report(bad);});
+    // A changed visible answer must be counted even at the same speed.
+    auto& edited=minimal["runs"].at(b)["rows"].front();
+    edited[6]=Text(64,'0');
+    auto altered=ahead_report(minimal);
+    auto& original=base.at("comparisons").front();
+    require(count(original.at("prompts"))==10 && original.at("omit_one_prompt_pct").size()==2,"prompt coverage");
+    require(real(original.at("omit_one_prompt_pct").front())<=real(original.at("omit_one_prompt_pct").back()),
+            "invalid sensitivity range");
+    auto& measured=altered.at("comparisons").front();
+    require(real(original.at("delta_pct"))==real(measured.at("delta_pct")) &&
+            count(original.at("matched"))==1+count(measured.at("matched")),"independent digest check");
+});}

@@ -1,0 +1,175 @@
+diff --git a/src/runtime/distributed/tp_exchange_kernels.hip.cpp b/src/runtime/distributed/tp_exchange_kernels.hip.cpp
+--- a/src/runtime/distributed/tp_exchange_kernels.hip.cpp
++++ b/src/runtime/distributed/tp_exchange_kernels.hip.cpp
+@@ -1,7 +1,10 @@
+ #include "src/runtime/distributed/tp_exchange_kernels.hpp"
+ #include "src/runtime/distributed/ms_replay41.hpp"
+ 
++#include "strix_hint.hpp"
+ #include <algorithm>
++#include <cstdio>
++#include <cstdlib>
+ 
+ namespace gufo::distributed {
+ namespace {
+@@ -101,6 +104,37 @@
+ 
+ using MsEntry = TpCommunicator::QueuedPartial;
+ 
++struct StrixHintConfig {
++  unsigned step;
++  unsigned groups;
++};
++
++StrixHintConfig StrixHintProfile(const char* label) {
++  StrixHintConfig cfg{strix_hint::step(std::getenv("STRIX_HINT_STEP")),
++                      strix_hint::groups(std::getenv("STRIX_HINT_GROUPS"))};
++  if (cfg.step || cfg.groups != 40)
++    std::fprintf(stderr, "%s %u %u\n", label, cfg.step, cfg.groups);
++  return cfg;
++}
++
++// No writes or peer access. Skip unsampled vectors only in the read-ahead
++// pass. The actual projection always reads every weight as before.
++template<unsigned Step>
++__device__ __forceinline__ void StrixHintRead(
++    const uint4* src, unsigned vectors, unsigned i, unsigned stride) {
++  constexpr unsigned width = 8;
++  const unsigned n = strix_hint::samples(vectors, Step);
++  unsigned fold = 0;
++  for (; i + (width-1)*stride < n; i += width*stride) {
++#pragma unroll
++    for (unsigned j = 0; j < width; ++j)
++      fold ^= src[(i+j*stride)*Step].x;
++  }
++  for (; i < n; i += stride)
++    fold ^= src[i*Step].x;
++  asm volatile("" : : "v"(fold));
++}
++
+ // Acquire the host's release separately in each block. No grid-wide
+ // rendezvous: each block leaves as soon as the peer window is valid.
+ __global__ void MsWaitAddKernel(MsEntry q, float* data, std::size_t count) {
+@@ -131,6 +165,7 @@
+ // of blocks independently waits for the *peer* to arrive and adds each
+ // 16-byte stripe once. Other blocks pull future weights into the cache.
+ // No workgroup here ever waits on another workgroup in this launch.
++template<unsigned Step>
+ __global__ __launch_bounds__(256) void MsCoverKernel(
+     MsEntry q, float4* data, unsigned total, unsigned read_blocks,
+     MsCoverHints hints) {
+@@ -139,6 +174,12 @@
+   if (b >= read_blocks) {
+     const unsigned i0 = (b-read_blocks)*blockDim.x + threadIdx.x;
+     const unsigned stride = (gridDim.x-read_blocks)*blockDim.x;
++    if constexpr (Step != 0) {
++      for (unsigned r=0; r<hints.count; ++r)
++        StrixHintRead<Step>(static_cast<const uint4*>(hints.ptr[r]),
++                            hints.lanes[r], i0, stride);
++      return;
++    }
+     unsigned checksum = 0;
+     for (unsigned r=0; r<hints.count; ++r) {
+       const auto* p = static_cast<const uint4*>(hints.ptr[r]);
+@@ -517,8 +558,14 @@
+ namespace {
+ // Consecutive 128-bit reads. No stores, numerical data dependencies or signalling.
+ // Keep the address range private to this process and its own GPU.
++template<unsigned Step>
+ __global__ __launch_bounds__(256) void MsPrimeLocalKernel(
+     const uint4* src, std::size_t count) {
++  if constexpr (Step != 0) {
++    StrixHintRead<Step>(src, static_cast<unsigned>(count),
++                        threadIdx.x+blockIdx.x*blockDim.x, blockDim.x*gridDim.x);
++    return;
++  }
+   constexpr unsigned loads=8;
+   const std::size_t stride=blockDim.x*gridDim.x;
+   std::size_t i=threadIdx.x+blockIdx.x*blockDim.x;
+@@ -542,8 +589,18 @@
+ void MsPrimeLocal(const void* ptr,std::size_t bytes,hipStream_t stream) {
+   if (!ptr || bytes<sizeof(uint4) || bytes>8U*1024*1024 ||
+       (reinterpret_cast<std::uintptr_t>(ptr)&15U)) return;
+-  hipLaunchKernelGGL(MsPrimeLocalKernel,dim3(40),dim3(256),0,stream,
+-                     static_cast<const uint4*>(ptr),bytes/sizeof(uint4));
++  static const auto cfg = StrixHintProfile("STRIX_HINT_LOCAL");
++  auto run = [&]<unsigned Step>() {
++    hipLaunchKernelGGL((MsPrimeLocalKernel<Step>),dim3(cfg.groups),dim3(256),0,stream,
++                       static_cast<const uint4*>(ptr),bytes/sizeof(uint4));
++  };
++  switch (cfg.step) {
++    case 1: run.template operator()<1>(); break;
++    case 2: run.template operator()<2>(); break;
++    case 4: run.template operator()<4>(); break;
++    case 8: run.template operator()<8>(); break;
++    default: run.template operator()<0>(); break;
++  }
+ }
+ 
+ bool MsFastJoin(const TpCommunicator::QueuedPartial& q, const void* own,
+@@ -586,9 +643,19 @@
+     return false;
+   const auto n=static_cast<unsigned>(count/4);
+   const auto read_blocks=std::min(16u,(n+kThreads-1)/kThreads);
+-  hipLaunchKernelGGL(MsCoverKernel,dim3(read_blocks+40),dim3(kThreads),
+-                     0, stream,q,reinterpret_cast<float4*>(data),
+-                     n,read_blocks,hints);
++  static const auto cfg = StrixHintProfile("STRIX_HINT_COVER");
++  auto run = [&]<unsigned Step>() {
++    hipLaunchKernelGGL((MsCoverKernel<Step>),dim3(read_blocks+cfg.groups),dim3(kThreads),
++                       0,stream,q,reinterpret_cast<float4*>(data),
++                       n,read_blocks,hints);
++  };
++  switch (cfg.step) {
++    case 1: run.template operator()<1>(); break;
++    case 2: run.template operator()<2>(); break;
++    case 4: run.template operator()<4>(); break;
++    case 8: run.template operator()<8>(); break;
++    default: run.template operator()<0>(); break;
++  }
+   return true;
+ }
+ 
+diff --git a/src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp b/src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp
+--- a/src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp
++++ b/src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp
+@@ -1,5 +1,6 @@
+ #include "src/families/qwen/qwen4exp_engine/rocm/executor.hpp"
+ #include "src/runtime/distributed/ms_replay41.hpp"
++#include "src/runtime/distributed/strix_hint.hpp"
+ #include "src/families/qwen/qwen4exp_engine/rocm/executor_internal.hpp"
+ 
+ #include <cstring>
+@@ -2392,7 +2393,14 @@
+       }
+       return static_cast<std::size_t>(limit) << 20;
+     }();
+-    std::size_t remaining = warm_bytes;
++    // The following projection differs on the two sides of the experts.
++    // Tune the two *local* hint lengths independently. Neither operand of
++    // the actual reduction nor the list of weights in the model changes.
++    static const auto ffn_budget = strix_hint::budget(
++        std::getenv("STRIX_FFN_MIB"),warm_bytes);
++    static const auto next_budget = strix_hint::budget(
++        std::getenv("STRIX_NEXT_MIB"),warm_bytes);
++    std::size_t remaining = after_experts ? next_budget : ffn_budget;
+     auto push = [&](const DeviceTensor& w) {
+       if (!remaining || w.empty() || w.format_state ||
+           ranges.count==PrefetchRanges::kMax) return;
+@@ -2421,6 +2429,16 @@
+       push(layer.hc_ffn.up);
+       push(layer.router);
+       push(layer.shexp_gate);
++    }
++    if (ranges.count && (ffn_budget != warm_bytes || next_budget != warm_bytes)) {
++      static thread_local unsigned seen = 0;
++      const unsigned mask = after_experts ? 2 : 1;
++      if (!(seen & mask)) {
++        const auto limit = after_experts ? next_budget : ffn_budget;
++        std::fprintf(stderr, "STRIX_HINT_BUDGET %u %zu %zu\n",
++                     mask, limit, limit - remaining);
++        seen |= mask;
++      }
+     }
+     if(capturing_) {
+       if(ranges.count) {

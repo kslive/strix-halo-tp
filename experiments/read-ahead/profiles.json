@@ -1,0 +1,381 @@
+{
+  "qwen38-27b": {
+    "base": {
+      "patch": "stock",
+      "settings": {}
+    },
+    "wide8": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_FAST_ADD": "1",
+        "GUFO_MS_TP_PRIME27": "8",
+        "GUFO_MS_TP_WIDEADD": "1"
+      }
+    },
+    "fused40": {
+      "patch": "dense",
+      "settings": {
+        "GUFO_MS_TP_PRIME27": "8",
+        "STRIX_REDUCE27": "40"
+      }
+    },
+    "read3": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_PRIME27": "3"
+      }
+    },
+    "read8": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_PRIME27": "8"
+      }
+    },
+    "compiled": {
+      "patch": "dense",
+      "settings": {}
+    },
+    "fused20": {
+      "patch": "dense",
+      "settings": {
+        "GUFO_MS_TP_PRIME27": "8",
+        "STRIX_REDUCE27": "20"
+      }
+    },
+    "fused80": {
+      "patch": "dense",
+      "settings": {
+        "GUFO_MS_TP_PRIME27": "8",
+        "STRIX_REDUCE27": "80"
+      }
+    }
+  },
+  "qwen38-flash-next-q2": {
+    "base": {
+      "patch": "stock",
+      "settings": {}
+    },
+    "cover6": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6"
+      }
+    },
+    "step4": {
+      "patch": "gufo",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "read8": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8"
+      }
+    },
+    "cover3": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "3"
+      }
+    },
+    "cover8": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "8"
+      }
+    },
+    "read1": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "1"
+      }
+    },
+    "push128": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_PUSH": "128",
+        "GUFO_MS_TP_WARM_MB": "6"
+      }
+    },
+    "compiled6": {
+      "patch": "gufo",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6"
+      }
+    },
+    "step2": {
+      "patch": "gufo",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_HINT_STEP": "2"
+      }
+    },
+    "groups20": {
+      "patch": "gufo",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_HINT_GROUPS": "20"
+      }
+    },
+    "ffn1-next6": {
+      "patch": "gufo",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_FFN_MIB": "1",
+        "STRIX_NEXT_MIB": "6"
+      }
+    },
+    "ffn3-next8": {
+      "patch": "gufo",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_FFN_MIB": "3",
+        "STRIX_NEXT_MIB": "8"
+      }
+    },
+    "step4-g20-ffn1": {
+      "patch": "gufo",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_FFN_MIB": "1",
+        "STRIX_HINT_GROUPS": "20",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_NEXT_MIB": "6"
+      }
+    }
+  },
+  "qwen38-flash-next-q4": {
+    "base": {
+      "patch": "stock",
+      "settings": {}
+    },
+    "cover6": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6"
+      }
+    },
+    "step4": {
+      "patch": "gufo",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "read8": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8"
+      }
+    },
+    "cover3": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "3"
+      }
+    },
+    "cover8": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "8"
+      }
+    },
+    "read1": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "1"
+      }
+    },
+    "cost-rate": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_TABLE": "2r",
+        "GUFO_MS_TP_WARM_MB": "6"
+      }
+    },
+    "cost": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_TABLE": "2c",
+        "GUFO_MS_TP_WARM_MB": "6"
+      }
+    },
+    "compiled6": {
+      "patch": "gufo",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6"
+      }
+    },
+    "step4-half": {
+      "patch": "gufo",
+      "settings": {
+        "GUFO_MS_TP_COVER": "1",
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_HINT_GROUPS": "20",
+        "STRIX_HINT_STEP": "4"
+      }
+    }
+  },
+  "qwen4-35b-a3b": {
+    "base": {
+      "patch": "stock",
+      "settings": {}
+    },
+    "read6": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "6"
+      }
+    },
+    "read8": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8"
+      }
+    },
+    "read1": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "1"
+      }
+    },
+    "cost": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_TABLE": "0c"
+      }
+    },
+    "built": {
+      "patch": "payload",
+      "settings": {}
+    },
+    "line": {
+      "patch": "payload",
+      "settings": {
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "half": {
+      "patch": "payload",
+      "settings": {
+        "STRIX_HINT_GROUPS": "20"
+      }
+    },
+    "line20": {
+      "patch": "payload",
+      "settings": {
+        "STRIX_HINT_GROUPS": "20",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "line6": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "6",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "line8": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "size1": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "1"
+      }
+    },
+    "size2": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "2"
+      }
+    },
+    "size3": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "3"
+      }
+    },
+    "size4": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8",
+        "STRIX_HINT_STEP": "4",
+        "STRIX_PAYLOAD": "4"
+      }
+    },
+    "built8": {
+      "patch": "payload",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "8"
+      }
+    }
+  },
+  "qwen4-35b-a3b-uncensored": {
+    "base": {
+      "patch": "stock",
+      "settings": {}
+    },
+    "read6": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_WARM_MB": "6"
+      }
+    }
+  },
+  "muse-glimmer-15-30b": {
+    "base": {
+      "patch": "stock",
+      "settings": {}
+    },
+    "read3": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_WARMU": "3"
+      }
+    }
+  },
+  "glm53-flash": {
+    "base": {
+      "patch": "stock",
+      "settings": {}
+    },
+    "read6": {
+      "patch": "laguna",
+      "settings": {
+        "STRIX_KDA_MIB": "6",
+        "STRIX_ROUTER_MIB": "3"
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+diff --git a/src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp b/src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp
+--- a/src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp
++++ b/src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp
+@@ -1,6 +1,7 @@
+ #include "src/families/qwen/qwen4exp_engine/rocm/executor.hpp"
+ #include "src/runtime/distributed/ms_replay41.hpp"
+ #include "src/runtime/distributed/strix_hint.hpp"
++#include "src/runtime/distributed/strix_payload.hpp"
+ #include "src/families/qwen/qwen4exp_engine/rocm/executor_internal.hpp"
+ 
+ #include <cstring>
+@@ -2400,7 +2401,10 @@
+         std::getenv("STRIX_FFN_MIB"),warm_bytes);
+     static const auto next_budget = strix_hint::budget(
+         std::getenv("STRIX_NEXT_MIB"),warm_bytes);
+-    std::size_t remaining = after_experts ? next_budget : ffn_budget;
++    static const auto profile = strix_payload::profile(std::getenv("STRIX_PAYLOAD"));
++    const auto limit = strix_payload::limit(profile,bytes,after_experts,
++                                           after_experts ? next_budget : ffn_budget);
++    std::size_t remaining = limit;
+     auto push = [&](const DeviceTensor& w) {
+       if (!remaining || w.empty() || w.format_state ||
+           ranges.count==PrefetchRanges::kMax) return;
+@@ -2429,12 +2433,20 @@
+       push(layer.hc_ffn.up);
+       push(layer.router);
+       push(layer.shexp_gate);
++    }
++    if (profile && ranges.count && !capturing_ && rows && rows<=8) {
++      static thread_local unsigned logged=0;
++      const unsigned mask=1u<<((after_experts?8:0)+rows-1);
++      if (!(logged&mask)) {
++        std::fprintf(stderr,"STRIX_PAYLOAD %u %u %zu %zu %zu\n",
++                     profile,unsigned(after_experts),bytes,limit,limit-remaining);
++        logged|=mask;
++      }
+     }
+     if (ranges.count && (ffn_budget != warm_bytes || next_budget != warm_bytes)) {
+       static thread_local unsigned seen = 0;
+       const unsigned mask = after_experts ? 2 : 1;
+       if (!(seen & mask)) {
+-        const auto limit = after_experts ? next_budget : ffn_budget;
+         std::fprintf(stderr, "STRIX_HINT_BUDGET %u %zu %zu\n",
+                      mask, limit, limit - remaining);
+         seen |= mask;

@@ -6,17 +6,18 @@ void group(View name,Rows rows){
     std::cout<<name<<" "<<n<<" / "<<rows.size()<<'\n';
 }
 int main(int argc,char** argv){return command([&]{
-    Args a({argv+1,argv+argc},{"--model","--family","--port","--suite","--out","--budget","--temperature","--seed"},{"--help","--plan"});
+    Args a({argv+1,argv+argc},{"--model","--family","--port","--suite","--out","--budget","--temperature","--seed"},{"--help","--plan","--digests"});
     if(a.has("--help")){
         std::cout<<"bench --model ID --family qwen|glm|muse|minimax|deepseek [--port PORT] "
-                   "[--suite speed|holdout-forward|holdout-reverse|short-forward|short-reverse|edges|long-forward|long-reverse|smoke|quality|budget|q397|q397-screen] [--budget N] (--out NEW.jsonl | --plan)\n"
+                   "[--suite speed|holdout-forward|holdout-reverse|short-forward|short-reverse|edges|long-forward|long-reverse|cross-forward|cross-reverse|smoke|quality|budget|q397|q397-screen] [--digests] [--budget N] (--out NEW.jsonl | --plan)\n"
                    "For DeepSeek short, holdout, smoke and quality trials, add --temperature server|0|1 [--seed N].\n";
         return;
     }
     require(a.positional.empty()&&a.has("--out")!=a.has("--plan"),"choose --out or --plan");
     auto family=a.need("--family"),model=a.need("--model"),suite=a.get("--suite","speed");
     auto port=parse_port(a.get("--port",family=="deepseek"?"19561":"8080"));
-    auto budget=integer(a.get("--budget",one_of(suite,{"edges","speed","long-forward","long-reverse","holdout-forward","holdout-reverse","short-forward","short-reverse"})?"0":"128"),UINT32_MAX);
+    const bool cross=one_of(suite,{"cross-forward","cross-reverse"});
+    auto budget=integer(a.get("--budget",cross||one_of(suite,{"edges","speed","long-forward","long-reverse","holdout-forward","holdout-reverse","short-forward","short-reverse"})?"0":"128"),UINT32_MAX);
     Suite config;auto requests=config.plan(model,family,suite,budget);
     const bool edges=suite=="edges";
     const bool sampled=a.has("--temperature");
@@ -39,9 +40,9 @@ int main(int argc,char** argv){return command([&]{
     Fd out(::open(a.need("--out").c_str(),O_WRONLY|O_CREAT|O_EXCL|O_CLOEXEC,0600));
     for(auto& spec:requests){
         auto name=str(spec.at("task"));auto r=request(spec,port,model);
-        // The two fixed DeepSeek suites also retain the digest and unrounded
-        // endpoints so a reader can compare repeated answers offline.
-        auto row=config.row(r.stream,spec,r.seconds,compare||sampled||edges);
+        // Hash visible output and tool calls locally. Keep unrounded timestamps
+        // for paired runs without retaining completion text.
+        auto row=config.row(r.stream,spec,r.seconds,compare||sampled||edges||cross||a.has("--digests"));
         if(edges){
             const auto& body=spec.at("body");
             for(auto field:{"seed","temperature"})row[field]=body.contains(field)?body.at(field):Json(nullptr);
@@ -74,7 +75,9 @@ int main(int argc,char** argv){return command([&]{
         if(name!="warm")rows.push_back(std::move(row));
     }
     Rows view(rows);
-    if(sampled&&compare){
+    if(cross){
+        std::cout<<variable_summary(view,1024).dump(2)<<'\n';
+    }else if(sampled&&compare){
         std::cout<<variable_summary(view,suite.starts_with("holdout-")?1024:320).dump(2)<<'\n';
     }else if(suite=="q397"){
         require(view.size()==75,"397B length");
