@@ -39,8 +39,27 @@ void check_promotion(const Json& data) {
                 "missing API update in model table");
         for(bool narrow:{false,true}){
             const auto pic=overview(next,ru,narrow);
+            const auto timing=response_chart(next,ru,narrow);
+            require(timing!=response_chart(original,ru,narrow) &&
+                    timing.find(">"+speed+"</text>")!=Text::npos &&
+                    timing.find(">"+delta+"</text>")!=Text::npos &&
+                    timing.find(">"+fmt(after->pair.pooled(),ru)+"</text>")==Text::npos,
+                    "timings must use the same new API median and gain");
             require(pic!=overview(original,ru,narrow)&&pic.find(">"+speed+"</text>")!=Text::npos&&
                     pic.find(">"+delta+"</text>")!=Text::npos,"missing API update in overview");
+        }
+    }
+    {
+        auto recheck=trio;
+        for(auto& run:recheck["runs"])run["profile"]="base";
+        const auto repeated=current(original,recheck);
+        auto it=std::find_if(repeated.begin(),repeated.end(),[](auto& m){return m.id==q4;});
+        require(it!=repeated.end()&&it->profile=="base"&&it->checks&&it->single==before->single&&
+                fmt(it->pair.central())=="109.50","same profile retest");
+        for(bool ru:{false,true}){
+            const auto body=table(repeated,ru);
+            require(body.find("[base](models/"+Text(q4)+"/#current-two-gpu-api)")!=Text::npos &&
+                    body.find("line8")==Text::npos,"retested control is distinct from experimental profile");
         }
     }
     auto invalid=[&](auto edit){
@@ -212,6 +231,10 @@ int main(){return command([]{
         auto readme=read_file(root()/(ru?"README.ru.md":"README.md"));auto page=table(list,ru);
         for(bool narrow:{false,true}){
             auto chart=overview(list,ru,narrow),ds=detail(*i,f,ru,narrow);
+            const auto timing=response_chart(list,ru,narrow);
+            require(timing.find(ru?"Медиана API":"API median")!=Text::npos &&
+                    readme.find("assets/read-ahead-")==Text::npos,"separate engine tests from API medians");
+            size_t timing_cursor=0;
             require(readme.find(trim(page))!=Text::npos,"README numbers differ from the model table");
             require(chart.find(ru?"Медиана API":"API median")!=Text::npos,"missing API label");
             size_t cursor=0;
@@ -229,6 +252,20 @@ int main(){return command([]{
                 auto line="["+Text(m.name)+"](models/"+Text(m.id)+"/) · "+m.window()+" | "+one+
                           " | **"+pair+"** | "+gain(m,ru)+" |";
                 require(page.find(line)!=Text::npos,"main table does not match the chart row");
+                const auto at=timing.find(">"+Text(m.name)+"</text>",timing_cursor);
+                require(at!=Text::npos,"missing model in API timing table");
+                const auto until=n+1==list.size()?timing.size():
+                    timing.find(">"+Text(list.at(n+1).name)+"</text>",at+1);
+                require(until!=Text::npos&&until>at,"unexpected API timing row order");
+                const auto t=timing.substr(at,until-at);
+                std::vector<double> completion;
+                for(const auto& sample:m.pair.samples)completion.push_back(sample.last);
+                require(t.find(">"+pair+"</text>")!=Text::npos && t.find(one+"</text>")!=Text::npos &&
+                        t.find(">"+gain(m,ru)+"</text>")!=Text::npos &&
+                        t.find(fixed(m.pair.first_ms(),0)+(ru?" мс":" ms")+"</text>")!=Text::npos &&
+                        t.find(fmt(median(completion),ru)+(ru?" с":" s")+"</text>")!=Text::npos,
+                        "API speeds, gains or timings differ across charts");
+                timing_cursor=until;
                 cursor=end;
             }
             require(ds.find(ru?"Медиана 20 ответов":"Median of 20 answers")!=Text::npos&&
@@ -237,7 +274,8 @@ int main(){return command([]{
             for(double value : {i->pair.central(),i->pair.pooled(),f.code,f.prose})
                 require(ds.find(fmt(value,ru))!=Text::npos,"missing DeepSeek summary rate");
             Text tail=narrow?"-small":"";if(ru)tail+="-ru";
-            for(auto& [stem,pic]:std::array<std::pair<Text,Text>,2>{{{"throughput"+tail,chart},{"deepseek-1214"+tail,ds}}}){
+            for(auto& [stem,pic]:std::array<std::pair<Text,Text>,3>{{
+                    {"throughput"+tail,chart},{"api-latency"+tail,timing},{"deepseek-1214"+tail,ds}}}){
                 auto path=current_asset(readme,stem);
                 require(read_file(root()/path)==pic,"chart differs from "+path+" generated "+fingerprint(stem,pic));
                 require(path==fingerprint(stem,pic),"old cache key");

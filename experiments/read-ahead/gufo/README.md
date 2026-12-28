@@ -37,6 +37,84 @@ The test changes these preliminary reads. The matrix operation still reads every
 
 Each row pools the time after the first token of ten 320-token responses. The matches require identical output digests, token counts and stop reasons. Test these settings on separate prompts before choosing a serving profile. For a transfer-dependent read limit, see the [payload experiment](../payload/).
 
+## Muse Glimmer 1.5 30B
+
+The [Muse preset](../../../models/muse-glimmer-15-30b/preset.json) sets a read budget of 4 MiB. During the feed-forward exchange each GPU reads the first budget from its local INT4 down projection and then up to twice that budget from the next offset. Before the next layer it reads twice the budget from the query matrix. These figures describe the ranges addressed. The step determines how many words the GPU touches in each range.
+
+### Weight reads
+
+The first rows use the original binary. `read1` through `read3` lower the budget in MiB. `compiled` switches to the patched build and keeps the original budget.
+
+<!-- mu-build -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Muse Glimmer 1.5 30B | `read1` | 42.638 | 41.635 | -2.35% | 0/10 | 10/10 |
+| Muse Glimmer 1.5 30B | `read2` | 42.638 | 42.076 | -1.32% | 0/10 | 10/10 |
+| Muse Glimmer 1.5 30B | `read3` | 42.638 | 42.494 | -0.34% | 3/10 | 10/10 |
+| Muse Glimmer 1.5 30B | `compiled` | 42.638 | 42.464 | -0.41% | 2/10 | 10/10 |
+<!-- /mu-build -->
+
+The next rows all use the patched binary. The four `step` profiles change the stride. `line20` and `line80` keep one word per 64 bytes and change the number of workgroups. `half` tests 20 groups with the original vector reads.
+
+<!-- mu-step -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Muse Glimmer 1.5 30B | `step1` | 42.464 | 42.524 | +0.14% | 6/10 | 10/10 |
+| Muse Glimmer 1.5 30B | `step2` | 42.464 | 42.636 | +0.41% | 7/10 | 10/10 |
+| Muse Glimmer 1.5 30B | `step4` | 42.464 | 42.563 | +0.23% | 6/10 | 10/10 |
+| Muse Glimmer 1.5 30B | `step8` | 42.464 | 42.648 | +0.43% | 7/10 | 10/10 |
+| Muse Glimmer 1.5 30B | `line20` | 42.464 | 42.427 | -0.09% | 6/10 | 10/10 |
+| Muse Glimmer 1.5 30B | `line80` | 42.464 | 42.520 | +0.13% | 6/10 | 10/10 |
+| Muse Glimmer 1.5 30B | `half` | 42.464 | 42.408 | -0.13% | 5/10 | 10/10 |
+<!-- /mu-step -->
+
+### Cost of a draft
+
+A verifier can check several proposed tokens in one pass. Each additional row costs time on both machines. The [Muse engine](../../../engines/muse/engine.patch) can choose how many tokens to propose using a cost per row. All three profiles here use the original binary and change only `GUFO_MS_TP_MUCOST`. The cost model affects draft length. The target model still decides which tokens to accept.
+
+| Profile | Value | Estimated verification time for n rows |
+| :-- | --: | --: |
+| `draft1` | 1 | 48 + 0.60 × n ms |
+| `draft2` | 2 | 48 + 0.94 × n ms |
+| `draft3` | 3 | 48 + 1.28 × n ms |
+
+The draft term stays at 10.9 ms. These are inputs to the policy. The table below reports the measured response rates.
+
+<!-- mu-cost -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Muse Glimmer 1.5 30B | `draft1` | 42.638 | 42.695 | +0.13% | 6/10 | 10/10 |
+| Muse Glimmer 1.5 30B | `draft2` | 42.638 | 42.698 | +0.14% | 7/10 | 10/10 |
+| Muse Glimmer 1.5 30B | `draft3` | 42.638 | 42.627 | -0.03% | 5/10 | 10/10 |
+<!-- /mu-cost -->
+
+For each test, check `MS_MU_PREFETCH` on both hosts for the budget in bytes. When trying a new cost, check `MS_MU_COST` on the host that chooses the draft. The [profile list](../profiles.json) gives the exact settings.
+
+### Both orders on Muse
+
+We ran the shortlist in reverse order with the prompts reversed as well. Each row pools 20 answers per profile. The first table uses the original profile as its control.
+
+<!-- mu-all -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Muse Glimmer 1.5 30B | `draft2` | 42.500 | 42.676 | +0.41% | 14/20 | 20/20 |
+| Muse Glimmer 1.5 30B | `draft1` | 42.500 | 42.624 | +0.29% | 13/20 | 20/20 |
+| Muse Glimmer 1.5 30B | `step8` | 42.500 | 42.661 | +0.38% | 14/20 | 20/20 |
+| Muse Glimmer 1.5 30B | `step2` | 42.500 | 42.614 | +0.27% | 12/20 | 20/20 |
+| Muse Glimmer 1.5 30B | `compiled` | 42.500 | 42.405 | -0.23% | 6/20 | 20/20 |
+<!-- /mu-all -->
+
+These rows compare flags in the same patched binary against `compiled`.
+
+<!-- mu-controls -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Muse Glimmer 1.5 30B | `step8` | 42.405 | 42.661 | +0.60% | 14/20 | 20/20 |
+| Muse Glimmer 1.5 30B | `step2` | 42.405 | 42.614 | +0.49% | 14/20 | 20/20 |
+<!-- /mu-controls -->
+
+`draft2` had the highest pooled rate. It keeps the original build and uses 0.94 ms per additional row. The strongest read setting was `step8`. Each won 14 of 20 comparisons with the original profile. Both matched all 20 responses.
+
 ## Reproduce
 
 Apply `gufo` to a fresh Gufo RX4 tree and build the binary on each host as shown in the [instructions](../METHOD.md). Choose a profile from [profiles.json](../profiles.json). For Qwen the startup marker is `STRIX_HINT_COVER` and for Muse it is `STRIX_HINT_LOCAL`. When the step or group count differs from the original, check that both logs report the expected step and group count.

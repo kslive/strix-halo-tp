@@ -16,7 +16,7 @@
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | **90,06** | [Базовый профиль](models/qwen38-flash-next-q2/preset.json) | [`line6` · +1,73%](models/qwen38-flash-next-q2/#matched-engine-tests) |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | **74,62** | [Базовый профиль](models/qwen38-flash-next-q4/preset.json) | [`width-fixed` · +2,87%](models/qwen38-flash-next-q4/#matched-engine-tests) |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | **42,95** | [DSpark](models/deepseek-v41-flash/#run-it) | [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) |
-| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | **39,32** | [Базовый профиль](models/muse-glimmer-15-30b/preset.json) | — |
+| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | **39,32** | [Базовый профиль](models/muse-glimmer-15-30b/preset.json) | [`draft2` · +0,41%](models/muse-glimmer-15-30b/#matched-engine-tests) |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | **35,02** | [Q6_K · 1](experiments/glm-q6/#reproduce) | [`read8` · +0,88%](models/glm53-flash/#matched-engine-tests) |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | **32,91** | [Базовый профиль](models/qwen38-27b/preset.json) | [`both-full` · +1,53%](models/qwen38-27b/#matched-engine-tests) |
 <!-- /model-index -->

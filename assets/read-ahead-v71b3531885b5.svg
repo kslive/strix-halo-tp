@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="637" viewBox="0 0 1120 637" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="704" viewBox="0 0 1120 704" role="img" aria-labelledby="title description">
 <title id="title">Two hosts before and after tuning</title><desc id="description">Both profiles use two GPUs. Rates use total decode time. Markers show the range after omitting one prompt at a time.</desc>
-<rect width="1120" height="637" rx="22" fill="#101426"/>
+<rect width="1120" height="704" rx="22" fill="#101426"/>
 <g font-family="Inter, Arial, Helvetica, sans-serif">
 <text x="30" y="48" text-anchor="start" font-size="34" font-weight="700" fill="#f4f7ff">Two hosts before and after tuning</text>
 <text x="1084" y="47" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">320 tokens per answer  ·  pooled tok/s</text>
@@ -77,6 +77,17 @@
 <rect x="600" y="499" width="7" height="4" rx="2" fill="#f4f7ff"/>
 <rect x="599" y="493" width="2" height="16" rx="1" fill="#f4f7ff"/>
 <rect x="606" y="493" width="2" height="16" rx="1" fill="#f4f7ff"/>
-<text x="32" y="585" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">White markers show the range of changes after omitting each prompt in turn.</text>
+<rect x="29" y="536" width="1062" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="576" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Muse Glimmer 1.5 30B</text>
+<text x="955" y="576" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">+0.41%</text>
+<text x="1084" y="576" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">14/20</text>
+<text x="415" y="576" text-anchor="end" font-size="23" font-weight="700" fill="#b4c1d9">42.50</text>
+<text x="535" y="576" text-anchor="end" font-size="23" font-weight="700" fill="#f4f7ff">42.68</text>
+<rect x="583" y="563" width="228" height="10" rx="5" fill="#29334e"/>
+<rect x="583" y="563" width="10" height="10" rx="4" fill="#53e3d3"/>
+<rect x="585" y="566" width="22" height="4" rx="2" fill="#f4f7ff"/>
+<rect x="584" y="560" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="606" y="560" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<text x="32" y="652" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">White markers show the range of changes after omitting each prompt in turn.</text>
 </g>
 </svg>

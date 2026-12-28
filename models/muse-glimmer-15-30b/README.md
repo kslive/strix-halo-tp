@@ -2,11 +2,69 @@
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/muse/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
+<!-- profile -->
+## Current two-GPU API
+
+**39.32 tok/s median** · 41.82 pooled · 354 ms to first token · 1M context
+
+![Current API decode rates by prompt](../../assets/muse-glimmer-15-30b.svg)
+
+The original preset remains active. The test below runs in isolation.
+
+### Matched engine tests
+
+We compared `draft2` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
+
+| Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |
+| :-- | --: | --: | --: | --: | --: |
+| Tuning · 320 tokens | 42.500 → 42.676 | 392.9 → 393.1 | +0.41% | 7/10 | 20/20 |
+
+We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason.
+
+Test profile · `--read-ahead draft2` · Original executable · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+
+<details>
+<summary>Build and preview this profile on both hosts</summary>
+
+Start in the repository root with the [native tools](../../docs/BUILD.md) and [verified weights](../../docs/WEIGHTS.md). Use fresh directories for this build. The source preparation step checks the original engine patches first.
+
+~~~bash
+(
+  set -eu
+  export SRC_DIR="$PWD/work/read-muse-glimmer-15-30b-draft2"
+  export BUILD_DIR="$PWD/build/read-muse-glimmer-15-30b-draft2"
+  native/build/prepare --out "$SRC_DIR" gufo muse
+  bash tools/build.sh gufo
+)
+~~~
+
+Set `ROOT` and `RAIL` and follow the [two-host setup](../../docs/RUN.md) for Gufo. Preview the command on each host. Use `rank0` on A and `rank1` on B. To start, append `--run` on A first, then on B.
+
+~~~bash
+ROLE=rank0  # rank1 on B
+native/build/launch muse-glimmer-15-30b "$ROLE" --root "$ROOT" --rail "$RAIL" \
+  --build "$PWD/build/read-muse-glimmer-15-30b-draft2" --read-ahead draft2
+~~~
+
+The launcher adds these settings to the original preset on both hosts.
+
+~~~text
+GUFO_MS_TP_MUCOST=2
+~~~
+
+</details>
+<!-- /profile -->
+
+<details>
+<summary>Original preset and per-prompt chart</summary>
+
 **39.32 tok/s on two systems**　/　31.33 on one　/　**+25.48%**　/　1,048,576 context
 
-![Decode rates by prompt for Muse Glimmer 1.5 30B](../../assets/muse-glimmer-15-30b.svg)
+[Decode rates by prompt for Muse Glimmer 1.5 30B](../../assets/muse-glimmer-15-30b.svg)
 
 The fastest prompt was **Rust · CSV parser** at 119.57 tok/s. The slowest was **RU · railways** at 26.57 tok/s. The largest relative improvement was on **RU · railways** (20.75 → 26.57 tok/s).
+
+</details>
 
 ## What changed
 
@@ -25,6 +83,8 @@ The main weights and the assistant are separate INT4 directories. Install the Mu
 
 ## Measurement details
 
+These measurements describe the original run. The current API result is [at the top](#current-two-gpu-api).
+
 | Hardware | Median tok/s | Pooled tok/s | Median TTFT | Standard / 24 | Thinking / 24 |
 | :-- | --: | --: | --: | --: | --: |
 | Single | 31.33 | 33.34 | 350 ms | 11 | 24 |
@@ -35,6 +95,8 @@ The main weights and the assistant are separate INT4 directories. Install the Mu
 **Near the context limit.** A separate input with 1,045,426 tokens produced 320 output tokens at 12.12 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
 
 ## Reproduce
+
+The commands below run the original preset. For the tuned variant, use the [profile and build instructions](#matched-engine-tests).
 
 | Input | Source revision | Files |
 | :-- | :-- | --: |

@@ -35,6 +35,7 @@ List current(List list,const Json& evidence);
 Focus focus(const Entry& ds);
 Text table(const List& list,bool ru);
 Text overview(const List& list,bool ru,bool narrow);
+Text response_chart(const List& list,bool ru,bool narrow);
 struct Trial {
     Text name,profile;
     double a,b,d,lo,hi;
@@ -43,7 +44,7 @@ struct Trial {
 using Trials=std::vector<Trial>;
 Trials trials(const List& list,const Json& report,const Json& picks,View suite,View stage,View baseline="base");
 Text grades(const List& list,const Json& report,const Json& picks,bool ru);
-Text trial_table(const Trials& samples,bool ru);
+Text trial_table(const Trials& samples,bool ru,bool match_chart=false);
 Text draft_counts(const List& list,const Json& data,const Json& captures);
 Text run_totals(const Json& data,const Json& choices,bool ru);
 Text reloads(const List& list,const Json& data,const Json& report,bool ru);

@@ -74,10 +74,11 @@ void update_profiles(Files& files,const List& reference,const List& entries,cons
             require(item.profile.empty(),"missing tests for a serving profile");
             continue;
         }
-        require(item.profile.empty()||item.profile==t->profile,"deployment differs from the selected comparison");
+        const bool retested=item.profile=="base";
+        require(item.profile.empty()||retested||item.profile==t->profile,"deployment differs from the selected comparison");
         const auto id=Text(item.id);
         auto& doc=files.page("models/"+id+"/README.md");
-        const auto key=item.profile.empty()?t->profile:item.profile;
+        const auto key=t->profile;
         auto patch=str(profiles.at(id).at(key).at("patch"));
         std::ostringstream s;
         const auto study="../../experiments/read-ahead/";
@@ -108,9 +109,14 @@ void update_profiles(Files& files,const List& reference,const List& entries,cons
              <<"![Current API decode rates by prompt](../../assets/"<<id<<".svg)\n\n"
              <<"The original preset remains active. The test below runs in isolation.\n\n";
         }
+        if(retested){
+            s<<"**The original `base` profile is still serving requests.** We measured it again. "
+             <<"The earlier and current API results use the same settings. The candidate below was tested separately.\n\n";
+            s<<recipe(id,"base",profiles.at(id).at("base"))<<"\n";
+        }
         s<<"### Matched engine tests\n\n"
          <<model_trials(report,id,t->profile)<<"\n"
-         <<(item.profile.empty()?"Test":"Serving")<<" profile · `--read-ahead "<<key<<"` · ";
+         <<((item.profile.empty()||retested)?"Test":"Serving")<<" profile · `--read-ahead "<<key<<"` · ";
         if(patch=="stock")s<<"Original executable";
         else if(patch=="laguna-q6")s<<"[Dense Q6_K change](../../experiments/glm-q6/)";
         else s<<"[Engine change]("<<study<<patch<<"/)";
@@ -151,7 +157,8 @@ Text model_index(const List& list,const Trials& measurements,bool ru){
             continue;
         }
         const auto link=dir+"#matched-engine-tests";
-        if(!model.profile.empty())s<<"[`"<<model.profile<<"`]("<<link<<")";
+        if(model.profile=="base")s<<"[`base`]("<<dir<<"#current-two-gpu-api)";
+        else if(!model.profile.empty())s<<"[`"<<model.profile<<"`]("<<link<<")";
         else if(model.id==glm)s<<"[Q6_K · 1](experiments/glm-q6/#reproduce)";
         else s<<"["<<tr(ru,"Preset","Базовый профиль")<<"]("<<dir<<"preset.json)";
         auto hit=std::find_if(measurements.begin(),measurements.end(),[&](const Trial& p){
@@ -179,7 +186,8 @@ void publish(bool edit){
     const Json short_profiles={{"qwen38-27b","both-full"},{"qwen4-35b-a3b","line8"},
                                {"qwen4-35b-a3b-uncensored","size3"},
                                {"qwen38-flash-next-q2","line6"},{"qwen38-flash-next-q4","width-fixed"},
-                               {"glm53-flash","read8"}};
+                               {"glm53-flash","read8"},
+                               {"muse-glimmer-15-30b","draft2"}};
     const auto selected=trials(reference,report,short_profiles,"short","repeat");
     const Json long_profiles={{"qwen4-35b-a3b","line8"},{"qwen4-35b-a3b-uncensored","size3"}};
     const Json hold_profiles=long_profiles;
@@ -260,6 +268,15 @@ void publish(bool edit){
           {"line6","read8","read6","compiled"},"repeat","gl-all");
     sweep("laguna",{"glm53-flash"},"compiled",
           {"line6","read8","read6"},"repeat","gl-controls");
+
+    sweep("gufo",{"muse-glimmer-15-30b"},"base",{"read1","read2","read3","compiled"},"sweep","mu-build");
+    sweep("gufo",{"muse-glimmer-15-30b"},"compiled",
+          {"step1","step2","step4","step8","line20","line80","half"},"sweep","mu-step");
+    sweep("gufo",{"muse-glimmer-15-30b"},"base",{"draft1","draft2","draft3"},"sweep","mu-cost");
+    sweep("gufo",{"muse-glimmer-15-30b"},"base",
+          {"draft2","draft1","step8","step2","compiled"},"repeat","mu-all");
+    sweep("gufo",{"muse-glimmer-15-30b"},"compiled",
+          {"step8","step2"},"repeat","mu-controls");
     auto& price_page=files.page("experiments/read-ahead/price/README.md");
     price_page=region(price_page,"draft-counts",
         draft_counts(reference,json(root()/"experiments/read-ahead/price/drafts.json"),runs.at("runs")));
@@ -352,20 +369,43 @@ void publish(bool edit){
         files.image(doc,"deepseek-1214"+suffix,detail(ds,f,ru,false),ru?Words{}:Words{"models/deepseek-v41-flash/README.md"});
         files.image(doc,"throughput-small"+suffix,overview(list,ru,true));
         auto& study=files.page(ru?"experiments/read-ahead/README.ru.md":"experiments/read-ahead/README.md");
-        doc=region(doc,"read-ahead",tuning(report,short_profiles,ru));
-        study=region(study,"short-runs",trial_table(selected,ru));
+        // Keep the main page on the deployed sample set. A different workload
+        // or a pooled rate belongs in the engine study, never in the API table.
+        auto notes=tuning(report,short_profiles,ru);
+        replace(notes,"(experiments/read-ahead/README.ru.md#","(#");
+        replace(notes,"(experiments/read-ahead/#","(#");
+        replace(notes,"[Full study](experiments/read-ahead/)","[All runs](runs.json)");
+        replace(notes,"[Все серии](experiments/read-ahead/README.ru.md)","[Все серии](runs.json)");
+        replace(notes,"(experiments/read-ahead/","(");
+        study=region(study,"engine-notes",notes);
+        const auto runs_total=std::to_string(count(report.at("runs")));
+        const auto answers_total=std::to_string(count(report.at("responses")));
+        const auto intro=ru?
+            "**[До и после настройки на двух станциях](experiments/read-ahead/README.ru.md)** · "
+            "Сравнили шаг чтения весов, длину черновика и распределение работы на GPU. "
+            "В отчёте отдельно показаны короткие и длинные ответы, новые задачи и совпадения результатов.\n\n"
+            "[Запуски · "+runs_total+"](experiments/read-ahead/runs.json) · [Ответы · "+answers_total+
+            "](experiments/read-ahead/summary.json) · [Патчи и команды](experiments/read-ahead/METHOD.md)" :
+            "**[Before and after tuning on two hosts](experiments/read-ahead/)** · "
+            "We tested weight read strides, draft length and GPU workgroups. "
+            "The study separates short and long answers, new prompts and output matches.\n\n"
+            "["+runs_total+" runs](experiments/read-ahead/runs.json) · ["+answers_total+
+            " responses](experiments/read-ahead/summary.json) · [Patches and commands](experiments/read-ahead/METHOD.md)";
+        doc=region(doc,"read-ahead",intro);
+        study=region(study,"short-runs",trial_table(selected,ru,true));
         study=region(study,"combined-runs",run_totals(runs,long_profiles,ru));
         study=region(study,"cached-runs",warm_prompts(runs,report,ru));
         study=region(study,"long-runs",trial_table(longer_runs,ru));
-        study=region(study,"held-runs",trial_table(extra_runs,ru));
+        study=region(study,"held-runs",trial_table(extra_runs,ru,true));
         study=region(study,"mixed-runs",trial_table(mixed_runs,ru));
         study=region(study,"grade-runs",grades(reference,report,hold_profiles,ru));
         for (bool small:{false,true}) {
             const Text stem=small?"read-ahead-small":"read-ahead";
             const Text more_stem=small?"read-held-small":"read-held";
             files.image(study,more_stem+suffix,experiment_chart(extra_runs,true,ru,small));
-            files.image(study,stem+suffix,experiment_chart(selected,false,ru,small),
-                        {ru?"README.ru.md":"README.md"});
+            files.image(study,stem+suffix,experiment_chart(selected,false,ru,small));
+            const Text timing=small?"api-latency-small":"api-latency";
+            files.image(doc,timing+suffix,response_chart(list,ru,small));
         }
         files.image(doc,"deepseek-1214-small"+suffix,detail(ds,f,ru,true));
     }

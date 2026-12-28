@@ -798,6 +798,84 @@
       "settings": {
         "GUFO_MS_TP_WARMU": "3"
       }
+    },
+    "read1": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_WARMU": "1"
+      }
+    },
+    "read2": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_WARMU": "2"
+      }
+    },
+    "compiled": {
+      "patch": "gufo",
+      "settings": {}
+    },
+    "step1": {
+      "patch": "gufo",
+      "settings": {
+        "STRIX_HINT_STEP": "1"
+      }
+    },
+    "step2": {
+      "patch": "gufo",
+      "settings": {
+        "STRIX_HINT_STEP": "2"
+      }
+    },
+    "step4": {
+      "patch": "gufo",
+      "settings": {
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "step8": {
+      "patch": "gufo",
+      "settings": {
+        "STRIX_HINT_STEP": "8"
+      }
+    },
+    "line20": {
+      "patch": "gufo",
+      "settings": {
+        "STRIX_HINT_GROUPS": "20",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "line80": {
+      "patch": "gufo",
+      "settings": {
+        "STRIX_HINT_GROUPS": "80",
+        "STRIX_HINT_STEP": "4"
+      }
+    },
+    "half": {
+      "patch": "gufo",
+      "settings": {
+        "STRIX_HINT_GROUPS": "20"
+      }
+    },
+    "draft1": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_MUCOST": "1"
+      }
+    },
+    "draft2": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_MUCOST": "2"
+      }
+    },
+    "draft3": {
+      "patch": "stock",
+      "settings": {
+        "GUFO_MS_TP_MUCOST": "3"
+      }
     }
   },
   "glm53-flash": {

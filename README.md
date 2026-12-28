@@ -36,36 +36,23 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 [Single vs pair](RESULTS.md) · [Eight models on the C++ API](experiments/serving/) · [Qwen4 long answers](experiments/gufo-cover/long/) · [397B and MiniMax archive](ARCHIVE.md)
 
-## C++/HIP tuning results
+## Response time
 
-Both hosts generated one 320-token answer at a time. This chart compares pooled decode rates in isolated tests. The model table above shows serving API medians.
+The rates and gains come from the same API calls as the [model table](#models). The timing columns show the median wait for the first and 320th tokens on two hosts.
 
-<a href="experiments/read-ahead/">
+<a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-v15e3498de1c1.svg">
-    <img alt="Two engine profiles on the same pair of systems." src="assets/read-ahead-v85d6eb6c540b.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-vcefbf39e0cc3.svg">
+    <img alt="API speed, gain over one host and response times on two hosts for all eight models." src="assets/api-latency-vcaac436bfd97.svg">
   </picture>
 </a>
 
+## C++/HIP tuning results
+
 <!-- read-ahead -->
-**Qwen4 35B Uncensored** gained **+7.62%** on short answers and **Qwen4 A3B** gained **+3.26%**. On [twelve other prompts](experiments/read-ahead/#transfer-to-other-prompts) after a fresh load and warm-up, the gains were **+1.89%** and **+1.15%** respectively. When the forward pass followed a longer workload, A3B scored **−0.42%**.
+**[Before and after tuning on two hosts](experiments/read-ahead/)** · We tested weight read strides, draft length and GPU workgroups. The study separates short and long answers, new prompts and output matches.
 
-<details>
-<summary>What each engine change contributed</summary>
-
-**Qwen4 Uncensored** · With the build and stride held fixed, the switch from a fixed to an [adaptive read limit](experiments/read-ahead/#sizing-each-read-on-uncensored) gave **+2.82%**.
-
-**Flash Next Q2** gained **+1.73%** with a 6 MiB limit. [Changing just the stride](experiments/read-ahead/payload/#change-the-stride) in the same build gave **+0.70%**.
-
-**Flash Next Q4** gained **+2.87%** over its original profile and **+2.37%** in a [second test](experiments/read-ahead/price/#combining-both-changes-on-flash-next-q4). With the same weight reads, [choosing the draft length](experiments/read-ahead/price/#both-orders-on-flash-next-q4) added **+0.94%**. It slowed down Q2 and both Qwen4 models.
-
-**Qwen3.8 27B** · `both-full` · **+1.53%**. In the same build, [changing just the GPU workgroups](experiments/read-ahead/sliced/#both-orders) gave **+0.33%**.
-
-**GLM-5.3 Flash** · `read8` · **+0.88%**. [Changing the read limits](experiments/read-ahead/laguna/) in the same build gave **+0.41%**.
-
-</details>
-
-[Full study](experiments/read-ahead/) · 224 runs, 2512 responses · [Patches and commands](experiments/read-ahead/METHOD.md) · [Data](experiments/read-ahead/summary.json)
+[245 runs](experiments/read-ahead/runs.json) · [2722 responses](experiments/read-ahead/summary.json) · [Patches and commands](experiments/read-ahead/METHOD.md)
 <!-- /read-ahead -->
 
 ## DeepSeek V4.1 Flash 1214

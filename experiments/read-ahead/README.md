@@ -9,20 +9,44 @@ The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The 
 ## Two hosts before and after tuning
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-v15e3498de1c1.svg">
-  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-v85d6eb6c540b.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-v3a699bfa1d24.svg">
+  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-v71b3531885b5.svg">
 </picture>
 
 <!-- short-runs -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen4 35B Uncensored | `size3` | 125.186 | 134.725 | +7.62% | 19/20 | 20/20 |
-| Qwen4 35B A3B | `line8` | 127.885 | 132.055 | +3.26% | 17/20 | 20/20 |
-| Qwen3.8 Flash Next Q4 | `width-fixed` | 78.437 | 80.691 | +2.87% | 20/20 | 20/20 |
-| Qwen3.8 Flash Next Q2 | `line6` | 93.430 | 95.046 | +1.73% | 19/20 | 20/20 |
-| Qwen3.8 27B | `both-full` | 34.683 | 35.213 | +1.53% | 19/20 | 20/20 |
-| GLM-5.3 Flash | `read8` | 35.164 | 35.475 | +0.88% | 20/20 | 20/20 |
+| Qwen4 35B Uncensored | `size3` | 125.19 | 134.72 | +7.62% | 19/20 | 20/20 |
+| Qwen4 35B A3B | `line8` | 127.88 | 132.05 | +3.26% | 17/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `width-fixed` | 78.44 | 80.69 | +2.87% | 20/20 | 20/20 |
+| Qwen3.8 Flash Next Q2 | `line6` | 93.43 | 95.05 | +1.73% | 19/20 | 20/20 |
+| Qwen3.8 27B | `both-full` | 34.68 | 35.21 | +1.53% | 19/20 | 20/20 |
+| GLM-5.3 Flash | `read8` | 35.16 | 35.47 | +0.88% | 20/20 | 20/20 |
+| Muse Glimmer 1.5 30B | `draft2` | 42.50 | 42.68 | +0.41% | 14/20 | 20/20 |
 <!-- /short-runs -->
+
+<!-- engine-notes -->
+**Qwen4 35B Uncensored** gained **+7.62%** on short answers and **Qwen4 A3B** gained **+3.26%**. On [twelve other prompts](#transfer-to-other-prompts) after a fresh load and warm-up, the gains were **+1.89%** and **+1.15%** respectively. When the forward pass followed a longer workload, A3B scored **−0.42%**.
+
+<details>
+<summary>What each engine change contributed</summary>
+
+**Qwen4 Uncensored** · With the build and stride held fixed, the switch from a fixed to an [adaptive read limit](#sizing-each-read-on-uncensored) gave **+2.82%**.
+
+**Flash Next Q2** gained **+1.73%** with a 6 MiB limit. [Changing just the stride](payload/#change-the-stride) in the same build gave **+0.70%**.
+
+**Flash Next Q4** gained **+2.87%** over its original profile and **+2.37%** in a [second test](price/#combining-both-changes-on-flash-next-q4). With the same weight reads, [choosing the draft length](price/#both-orders-on-flash-next-q4) added **+0.94%**. It slowed down Q2 and both Qwen4 models.
+
+**Qwen3.8 27B** · `both-full` · **+1.53%**. In the same build, [changing just the GPU workgroups](sliced/#both-orders) gave **+0.33%**.
+
+**GLM-5.3 Flash** · `read8` · **+0.88%**. [Changing the read limits](laguna/) in the same build gave **+0.41%**.
+
+**Muse Glimmer 1.5 30B** · `draft2` · **+0.41%**. [INT4 reads and draft cost](gufo/#muse-glimmer-15-30b)
+
+</details>
+
+[All runs](runs.json) · 245 runs, 2722 responses · [Patches and commands](METHOD.md) · [Data](summary.json)
+<!-- /engine-notes -->
 
 Both hosts generated one answer together. The same ten prompts ran in both orders. The `line6` and `line8` profiles read one 32-bit word per 64 bytes with limits of 6 and 8 MiB respectively. The `size3` profile varies the limit with the transfer size. We tuned on these ten prompts, then checked separate prompts below.
 
@@ -122,8 +146,8 @@ Each direction began with a fresh model load followed by warm-up. Decode rates e
 <!-- held-runs -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen4 35B Uncensored | `size3` | 133.576 | 136.104 | +1.89% | 21/24 | 24/24 |
-| Qwen4 35B A3B | `line8` | 136.843 | 138.418 | +1.15% | 17/24 | 24/24 |
+| Qwen4 35B Uncensored | `size3` | 133.58 | 136.10 | +1.89% | 21/24 | 24/24 |
+| Qwen4 35B A3B | `line8` | 136.84 | 138.42 | +1.15% | 17/24 | 24/24 |
 <!-- /held-runs -->
 
 ### Effect of earlier requests

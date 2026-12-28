@@ -132,7 +132,8 @@ Text table(const List& list,bool ru){
          <<" | **"<<fmt(m.pair.central(),ru)<<"** | "<<gain(m,ru)<<" | ["
          <<m.engine<<"]("<<m.link<<")";
         if(!m.profile.empty())
-            s<<" · ["<<m.profile<<"](models/"<<m.id<<"/#matched-engine-tests)";
+            s<<" · ["<<m.profile<<"](models/"<<m.id
+             <<(m.profile=="base"?"/#current-two-gpu-api)":"/#matched-engine-tests)");
         s<<" |\n";
     }
     return s.str();

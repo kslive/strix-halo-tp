@@ -123,12 +123,13 @@ Trials trials(const List& list,const Json& report,const Json& picks,View suite,V
     std::stable_sort(samples.begin(),samples.end(),[](const auto& a,const auto& b){return a.d>b.d;});
     return samples;
 }
-Text trial_table(const Trials& samples,bool ru){
+Text trial_table(const Trials& samples,bool ru,bool match_chart){
     std::ostringstream s;
     s<<tr(ru,"| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |",
              "| Модель | Профиль | Было, ток/с | Стало, ток/с | Разница | Быстрее | Совпало |")
      <<"\n| :-- | :-- | --: | --: | --: | --: | --: |\n";
-    auto rate=[ru](double x){
+    auto rate=[ru,match_chart](double x){
+        if(match_chart)return fmt(x,ru);
         auto t=fixed(x,3);
         if(ru)std::replace(t.begin(),t.end(),'.',',');
         return t;
@@ -259,6 +260,86 @@ Text profile_chart(const Entry& previous,const Entry& live,bool small){
     s.text(32,end+(small?6:1),20,grey,false,
            live.id==muse?"One measured response per prompt":"Two measured responses per prompt");
     return s.finish();
+}
+// The same eight API medians and gains as overview, with two more measured
+// timestamps. A median completion time cannot be inferred from a median rate.
+Text response_chart(const List& list,bool ru,bool narrow){
+    require(list.size()==8,"expected the complete API table");
+    const auto title=tr(ru,"Response time on two hosts","Время ответа на двух станциях");
+    Svg svg(narrow?560:1120,narrow?1048:614,title,
+        tr(ru,"Same API medians as the speed chart. Each bar ends at the 320th token.",
+              "Те же медианы API, что на графике скорости. Полоса заканчивается на 320-м токене."));
+    std::vector<double> ends;
+    double best=0;
+    for(const auto& m:list){
+        std::vector<double> times;
+        for(const auto& sample:m.pair.samples){
+            require(sample.tokens==320 && sample.first>0 && sample.last>sample.first,"incomplete timing");
+            times.push_back(sample.last);
+        }
+        ends.push_back(median(times));
+        best=std::max(best,m.gain().value_or(0));
+    }
+    const double limit=std::ceil(*std::max_element(ends.begin(),ends.end()));
+    require(limit>0 && limit<600,"invalid time scale");
+    auto scale=[=](double seconds){return static_cast<int>(std::lround((narrow?510:183)*seconds/limit));};
+    const auto ms=tr(ru," ms"," мс"),sec=tr(ru," s"," с");
+    if(narrow){
+        svg.text(24,43,27,paper,false,title);
+        svg.text(24,77,20,grey,false,tr(ru,"API median  ·  320 tokens per answer","Медиана API  ·  320 токенов в ответе"));
+        svg.text(534,77,20,mint,true,tr(ru,"Pair, tok/s","Пара, ток/с"));
+    }else{
+        svg.text(32,50,31,paper,false,title);
+        svg.text(1086,49,21,grey,true,tr(ru,"API median, tok/s  ·  320 tokens per answer",
+                                             "Медиана API, ток/с  ·  320 токенов в ответе"));
+        svg.text(34,99,19,grey,false,tr(ru,"Model","Модель"));
+        svg.text(391,99,19,grey,true,tr(ru,"Single","Одна"));
+        svg.text(500,99,19,mint,true,tr(ru,"Pair","Пара"));
+        svg.text(632,99,19,grey,true,tr(ru,"Gain","Прирост"));
+        svg.text(782,99,19,grey,true,tr(ru,"First token","Первый токен"));
+        svg.text(1085,99,19,grey,true,tr(ru,"Time to token 320","До 320-го токена"));
+    }
+    for(size_t i=0;i<list.size();++i){
+        const auto& m=list[i];
+        const auto color=m.id==deep?lilac:mint;
+        const auto ink=!m.single?grey:m.gain()==best?orange:paper;
+        const auto single=m.single?fmt(*m.single,ru):Text("—");
+        const auto pair=fmt(m.pair.central(),ru);
+        const auto first=fixed(m.pair.first_ms(),0)+Text(ms);
+        const auto last=fmt(ends[i],ru)+Text(sec);
+        const int y=(narrow?95:113)+static_cast<int>(i)*(narrow?114:55);
+        if(narrow){
+            if(m.id==deep)svg.rect(13,y,534,110,9,"#27213f");
+            svg.text(24,y+29,24,m.id==deep?color:paper,false,m.name);
+            svg.text(534,y+29,25,color,true,pair);
+            svg.text(24,y+55,19,grey,false,Text(tr(ru,"Single  ","Одна станция  "))+single);
+            svg.text(534,y+55,20,ink,true,gain(m,ru));
+            svg.rect(25,y+65,510,8,4,"#29334d");
+            svg.rect(25,y+65,scale(ends[i]),8,4,color);
+            svg.text(24,y+98,19,grey,false,Text(tr(ru,"First token  ","Первый токен  "))+first);
+            svg.text(534,y+98,19,paper,true,Text(tr(ru,"320 tokens  ","320 токенов  "))+last);
+        }else{
+            if(m.id==deep)svg.rect(17,y+2,1086,51,9,"#27213f");
+            svg.text(32,y+35,23,m.id==deep?color:paper,false,m.name);
+            svg.text(391,y+35,22,grey,true,single);
+            svg.text(500,y+35,24,color,true,pair);
+            svg.text(632,y+35,22,ink,true,gain(m,ru));
+            svg.text(782,y+35,21,grey,true,first);
+            svg.rect(805,y+21,183,12,5,"#29334d");
+            svg.rect(805,y+21,scale(ends[i]),12,5,color);
+            svg.text(1085,y+35,22,paper,true,last);
+            svg.rect(31,y+54,1056,1,0,"#28314c");
+        }
+    }
+    if(narrow){
+        svg.text(24,1030,18,grey,false,tr(ru,"Bars show total time, including the first token.",
+                                             "Полоса показывает полное время ответа."));
+    }else{
+        svg.text(32,590,19,grey,false,tr(ru,"Shorter bars mean less time from request to final token.",
+                                             "Чем короче полоса, тем быстрее готов весь ответ."));
+        svg.text(1085,590,19,grey,true,tr(ru,"Gain vs one host","Прирост к одной станции"));
+    }
+    return svg.finish();
 }
 Text overview(const List& list,bool ru,bool narrow){
     require(list.size()==8,"adjust chart height for new model count");

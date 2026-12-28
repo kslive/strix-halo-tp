@@ -36,36 +36,23 @@
 
 [Одна и две станции](RESULTS.md) · [8 моделей через API на C++](experiments/serving/README.ru.md) · [Длинные ответы Qwen4](experiments/gufo-cover/long/README.ru.md) · [Архив 397B и MiniMax](ARCHIVE.md)
 
-## Что даёт настройка C++/HIP
+## Время ответа
 
-На графике обе станции генерируют один ответ из 320 токенов. Здесь сравниваем скорость на стенде по суммарному времени генерации. В таблице моделей выше — медианы рабочего API.
+Скорости и прирост взяты из тех же запросов, что в [таблице моделей](#модели). Для двух станций добавили медианное время до первого и до 320-го токена.
 
-<a href="experiments/read-ahead/README.ru.md">
+<a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-ru-v0eed9018241c.svg">
-    <img alt="Сравнение двух профилей движка на двух станциях." src="assets/read-ahead-ru-v45596822d3e8.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-v3cc442c3e42d.svg">
+    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех восьми моделей." src="assets/api-latency-ru-v62d494ffc08b.svg">
   </picture>
 </a>
 
+## Что даёт настройка C++/HIP
+
 <!-- read-ahead -->
-**Qwen4 35B Uncensored** · **+7,62%** на коротких ответах. Для **Qwen4 A3B** получили **+3,26%**. После загрузки и прогрева модели на [12 других задачах](experiments/read-ahead/README.ru.md#проверка-на-других-задачах) прирост составил **+1,89%** и **+1,15%** соответственно. Когда первый проход шёл после длинной серии, у A3B вышло **−0,42%**.
+**[До и после настройки на двух станциях](experiments/read-ahead/README.ru.md)** · Сравнили шаг чтения весов, длину черновика и распределение работы на GPU. В отчёте отдельно показаны короткие и длинные ответы, новые задачи и совпадения результатов.
 
-<details>
-<summary>Что дали отдельные изменения в движках</summary>
-
-**Qwen4 Uncensored** · при той же сборке и шаге чтения переход с фиксированного [лимита на переменный](experiments/read-ahead/README.ru.md#как-меняется-лимит-у-uncensored) дал **+2,82%**.
-
-**Flash Next Q2** прибавила **+1,73%** с лимитом 6 МиБ. На одной сборке [смена шага чтения](experiments/read-ahead/payload/#change-the-stride) дала **+0,70%**.
-
-**Flash Next Q4** прибавила **+2,87%** к исходному профилю. [Повторный тест](experiments/read-ahead/price/#combining-both-changes-on-flash-next-q4) дал **+2,37%**. При одинаковом чтении весов [выбор длины черновика](experiments/read-ahead/price/#both-orders-on-flash-next-q4) дал **+0,94%**. На Q2 и обеих Qwen4 он замедлял генерацию.
-
-**Qwen3.8 27B** · `both-full` · **+1,53%**. В одной сборке [подбор сетки для двух типов матриц](experiments/read-ahead/sliced/#both-orders) дал **+0,33%**.
-
-**GLM-5.3 Flash** · `read8` · **+0,88%**. В одной сборке [настройка чтения весов](experiments/read-ahead/laguna/) дала **+0,41%**.
-
-</details>
-
-[Все серии](experiments/read-ahead/README.ru.md) · 224 запуска, 2512 ответов · [Патчи и запуск](experiments/read-ahead/METHOD.md) · [Данные](experiments/read-ahead/summary.json)
+[Запуски · 245](experiments/read-ahead/runs.json) · [Ответы · 2722](experiments/read-ahead/summary.json) · [Патчи и команды](experiments/read-ahead/METHOD.md)
 <!-- /read-ahead -->
 
 ## DeepSeek V4.1 Flash 1214
