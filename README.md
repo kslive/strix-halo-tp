@@ -52,7 +52,7 @@ The rates and gains come from the same API calls as the [model table](#models). 
 <!-- read-ahead -->
 **[Before and after tuning on two hosts](experiments/read-ahead/)** · We tested weight read strides, draft length and GPU workgroups. The study separates short and long answers, new prompts and output matches.
 
-[285 runs](experiments/read-ahead/runs.json) · [3202 responses](experiments/read-ahead/summary.json) · [Patches and commands](experiments/read-ahead/METHOD.md)
+[327 runs](experiments/read-ahead/runs.json) · [3958 responses](experiments/read-ahead/summary.json) · [Patches and commands](experiments/read-ahead/METHOD.md)
 <!-- /read-ahead -->
 
 ## DeepSeek V4.1 Flash 1214

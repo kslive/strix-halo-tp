@@ -45,7 +45,7 @@ The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The 
 
 </details>
 
-[All runs](runs.json) · 285 runs, 3202 responses · [Patches and commands](METHOD.md) · [Data](summary.json)
+[All runs](runs.json) · 327 runs, 3958 responses · [Patches and commands](METHOD.md) · [Data](summary.json)
 <!-- /engine-notes -->
 
 Both hosts generated one answer together. The same ten prompts ran in both orders. The `line6` and `line8` profiles read one 32-bit word per 64 bytes with limits of 6 and 8 MiB respectively. The `size3` profile varies the limit with the transfer size. We tuned on these ten prompts, then checked separate prompts below.
@@ -84,11 +84,13 @@ In a [second test](price/#combining-both-changes-on-flash-next-q4), the full Q4 
 
 The `size3` profile budgets 3 MiB plus 64 bytes per byte of partial results in flight. It stops at 8 MiB or the end of the tensor, whichever comes first. [C++ calculation](payload/strix_payload.hpp)
 
+<!-- read-limits -->
 | Control | Before, tok/s | With `size3`, tok/s | Gain | Wins |
 | :-- | --: | --: | --: | --: |
-| `base` · original build | 125.186 | 134.725 | +7.62% | 19/20 |
-| `built` · new build, original settings | 128.512 | 134.725 | +4.83% | 19/20 |
-| `line8` · same build, fixed 8 MiB | 131.033 | 134.725 | +2.82% | 17/20 |
+| `base` · original preset | 125.19 | 134.72 | +7.62% | 19/20 |
+| `built` · new build, original settings | 128.51 | 134.72 | +4.83% | 19/20 |
+| `line8` · same build, fixed 8 MiB | 131.03 | 134.72 | +2.82% | 17/20 |
+<!-- /read-limits -->
 
 The last row isolates the adaptive limit. All 20 outputs matched in each comparison. Each row has its own baseline.
 
@@ -96,11 +98,13 @@ The last row isolates the adaptive limit. All 20 outputs matched in each compari
 
 Each row ends at `line8`. The control changes, so the percentages cannot be added.
 
-| Control | Control tok/s | New tok/s | Change | Wins |
+<!-- stride-controls -->
+| Control | Before, tok/s | With `line8`, tok/s | Gain | Wins |
 | :-- | --: | --: | --: | --: |
-| `base` · original launch | 127.885 | 132.055 | +3.26% | 17/20 |
-| `read8` · original build, 8 MiB | 128.679 | 132.055 | +2.62% | 16/20 |
-| `built8` · same build, 8 MiB, original stride | 129.128 | 132.055 | +2.27% | 14/20 |
+| `base` · original preset | 127.88 | 132.05 | +3.26% | 17/20 |
+| `read8` · original build, 8 MiB | 128.68 | 132.05 | +2.62% | 16/20 |
+| `built8` · same build, 8 MiB, original stride | 129.13 | 132.05 | +2.27% | 14/20 |
+<!-- /stride-controls -->
 
 The stride comparison holds the executable and read limit fixed. The original build with 8 MiB alone gained 0.62% over `base`. Removing one distinct prompt at a time leaves the full change between +3.01% and +3.62%. The ten prompts occur twice each.
 
@@ -130,6 +134,9 @@ We started four sessions in order. The first and last used the original profile.
 | :-- | :-- | --: | --: | --: | --: |
 | Qwen4 35B A3B | `line8` | 119.80 → 125.57 (+4.81%) | 126.72 → 130.74 (+3.17%) | 29/40 | 40/40 |
 | Qwen4 35B Uncensored | `size3` | 122.85 → 126.54 (+3.00%) | 127.71 → 131.53 (+2.99%) | 34/40 | 40/40 |
+| Qwen3.8 Flash Next Q2 | `line6` | 89.22 → 92.83 (+4.05%) | 93.22 → 94.96 (+1.87%) | 36/40 | 40/40 |
+| Qwen3.8 Flash Next Q4 | `width-fixed` | 75.67 → 77.11 (+1.90%) | 78.63 → 80.57 (+2.47%) | 40/40 | 40/40 |
+| Muse Glimmer 1.5 30B | `stride-draft` | 42.85 → 43.64 (+1.85%) | 42.52 → 43.13 (+1.43%) | 18/20 | 20/20 |
 <!-- /reloaded -->
 
 ## Longer Qwen4 answers
@@ -139,8 +146,8 @@ The same ten prompts in both orders, with a 2,048-token limit. The model may fin
 <!-- long-runs -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen4 35B A3B | `line8` | 147.361 | 150.341 | +2.02% | 14/20 | 20/20 |
-| Qwen4 35B Uncensored | `size3` | 146.957 | 149.413 | +1.67% | 14/20 | 20/20 |
+| Qwen4 35B A3B | `line8` | 147.36 | 150.34 | +2.02% | 14/20 | 20/20 |
+| Qwen4 35B Uncensored | `size3` | 146.96 | 149.41 | +1.67% | 14/20 | 20/20 |
 <!-- /long-runs -->
 
 ## Transfer to other prompts
@@ -148,8 +155,8 @@ The same ten prompts in both orders, with a 2,048-token limit. The model may fin
 Each profile ran [twelve separate prompts](../deepseek-projections/holdout.json) in both orders with a 1,024-token limit per answer. We selected the read stride and budget on the short suite.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/read-held-small-v9d6b0a14abd6.svg">
-  <img alt="Decode rates on twelve additional prompts in both orders." src="../../assets/read-held-vda204e0189c7.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/read-held-small-v2edc06249cda.svg">
+  <img alt="Decode rates on twelve additional prompts in both orders." src="../../assets/read-held-vb196369e75ca.svg">
 </picture>
 
 Each direction began with a fresh model load followed by warm-up. Decode rates exclude load and warm-up time.
@@ -157,7 +164,10 @@ Each direction began with a fresh model load followed by warm-up. Decode rates e
 <!-- held-runs -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 Flash Next Q2 | `line6` | 90.26 | 94.73 | +4.95% | 24/24 | 24/24 |
+| Qwen3.8 Flash Next Q4 | `width-fixed` | 82.80 | 85.15 | +2.84% | 24/24 | 24/24 |
 | Qwen4 35B Uncensored | `size3` | 133.58 | 136.10 | +1.89% | 21/24 | 24/24 |
+| Muse Glimmer 1.5 30B | `stride-draft` | 50.19 | 51.11 | +1.84% | 23/24 | 24/24 |
 | Qwen4 35B A3B | `line8` | 136.84 | 138.42 | +1.15% | 17/24 | 24/24 |
 <!-- /held-runs -->
 
@@ -168,8 +178,8 @@ The first Qwen4 test ran the forward pass after long and short responses. The co
 <!-- mixed-runs -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen4 35B Uncensored | `size3` | 132.827 | 134.277 | +1.09% | 16/24 | 24/24 |
-| Qwen4 35B A3B | `line8` | 137.658 | 137.086 | -0.42% | 12/24 | 24/24 |
+| Qwen4 35B Uncensored | `size3` | 132.83 | 134.28 | +1.09% | 16/24 | 24/24 |
+| Qwen4 35B A3B | `line8` | 137.66 | 137.09 | -0.42% | 12/24 | 24/24 |
 <!-- /mixed-runs -->
 
 ### Response checks
@@ -181,6 +191,9 @@ Each arrow goes from the original profile to the candidate. A matching verdict m
 | :-- | :-- | --: | --: | --: | --: | --: |
 | Qwen4 35B A3B | `line8` | 3 → 3 | 6 → 6 | 21 → 21 | 52/52 | 52/52 |
 | Qwen4 35B Uncensored | `size3` | 3 → 3 | 8 → 8 | 22 → 22 | 52/52 | 52/52 |
+| Qwen3.8 Flash Next Q2 | `line6` | 3 → 3 | 11 → 11 | 24 → 24 | 52/52 | 52/52 |
+| Qwen3.8 Flash Next Q4 | `width-fixed` | 3 → 3 | 15 → 15 | 23 → 23 | 52/52 | 52/52 |
+| Muse Glimmer 1.5 30B | `stride-draft` | 3 → 3 | 11 → 11 | 24 → 24 | 52/52 | 52/52 |
 <!-- /grade-runs -->
 
 ## Run it

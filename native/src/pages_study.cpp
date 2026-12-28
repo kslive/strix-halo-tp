@@ -189,6 +189,33 @@ Text warm_prompts(const Json& runs,const Json& report,bool ru){
     }
     return s.str();
 }
+Text qwen_controls(const List& list,const Json& report,View model,bool ru){
+    require(model==uncensored||model==q4,"unknown Qwen4 comparison");
+    const bool adaptive=model==uncensored;
+    const Text profile=adaptive?"size3":"line8";
+    const Json pick={{Text(model),profile}};
+    std::ostringstream s;
+    s<<tr(ru,"| Control | Before, tok/s | With ","| Исходный вариант | Было, ток/с | С ")
+     <<'`'<<profile<<'`'<<tr(ru,", tok/s | Gain | Wins |",", ток/с | Прирост | Победы |")
+     <<"\n| :-- | --: | --: | --: | --: |\n";
+    std::optional<double> target;
+    auto line=[&](View control,View en,View local){
+        const auto row=trials(list,report,pick,"short","repeat",control).at(0);
+        require((!target||*target==row.b)&&row.matched==row.total,"incompatible Qwen4 controls");
+        target=row.b;
+        s<<"| `"<<control<<"` · "<<tr(ru,en,local)<<" | "<<fmt(row.a,ru)<<" | "<<fmt(row.b,ru)
+         <<" | "<<(row.d>=0?"+":"")<<fmt(row.d,ru)<<"% | "<<row.wins<<"/"<<row.total<<" |\n";
+    };
+    line("base","original preset","исходный профиль");
+    if(adaptive){
+        line("built","new build, original settings","новая сборка, исходные настройки");
+        line("line8","same build, fixed 8 MiB","та же сборка, постоянные 8 МиБ");
+    }else{
+        line("read8","original build, 8 MiB","исходная сборка, 8 МиБ");
+        line("built8","same build, 8 MiB, original stride","та же новая сборка, 8 МиБ, исходный шаг");
+    }
+    return s.str();
+}
 Text model_trials(const Json& report,View model,View profile){
     const Json* short_run=nullptr;
     const Json* fresh=nullptr;
@@ -218,19 +245,18 @@ Text model_trials(const Json& report,View model,View profile){
     s<<"We compared `"<<profile<<"` with `base` using both hosts for one response. "
      <<"We ran each set once in each order. Throughput pools tokens and time after the first token. "
      <<"First-token times are medians.\n\n"
-     <<"| Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |\n"
+     <<"| Test | Pooled tok/s before → after | First token, ms | Change | Faster prompts | Matched responses |\n"
      <<"| :-- | --: | --: | --: | --: | --: |\n";
     auto line=[&](View name,const Json* row){
         if(!row)return;
         const auto& a=row->at("control");
         const auto& b=row->at("candidate");
-        auto pair=[&](const char* key,int digits){
-            return fixed(real(a.at(key)),digits)+" → "+fixed(real(b.at(key)),digits);
-        };
+        const auto rates=fmt(real(a.at("pooled")))+" → "+fmt(real(b.at("pooled")));
+        const auto first=fixed(real(a.at("first_ms")),1)+" → "+fixed(real(b.at("first_ms")),1);
         const auto delta=real(row->at("delta_pct"));
         const auto n=count(row->at("n")),prompts=count(row->at("prompts"));
         require(n==2*prompts&&count(row->at("prompts_won"))<=prompts,"unexpected prompt count");
-        s<<"| "<<name<<" | "<<pair("pooled",3)<<" | "<<pair("first_ms",1)
+        s<<"| "<<name<<" | "<<rates<<" | "<<first
          <<" | "<<(delta>=0?"+":"")<<fmt(delta)<<"% | "<<count(row->at("prompts_won"))<<"/"<<prompts
          <<" | "<<count(row->at("matched"))<<"/"<<n<<" |\n";
     };
@@ -329,7 +355,7 @@ Text tuning(const Json& report,const Json& choices,bool ru) {
     const auto q2_total=delta("qwen38-flash-next-q2","base","line6","short");
     const auto q2_stride=delta("qwen38-flash-next-q2","built6","line6","short");
     const auto flash=delta("qwen38-flash-next-q4","base","width-fixed","short");
-    const auto second=delta("qwen38-flash-next-q4","base","width-fixed","short","verify");
+    const auto second=delta("qwen38-flash-next-q4","base","width-fixed","short","combine");
     const auto policy=delta("qwen38-flash-next-q4","width-default","width-fixed","short");
     auto change=[&](double value){return Text(value>=0?"+":"−")+fmt(std::abs(value),ru)+"%";};
     auto form=[](u64 n,View one,View few,View many) {

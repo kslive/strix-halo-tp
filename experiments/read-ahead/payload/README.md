@@ -29,20 +29,20 @@ Each adaptive profile stops at 8 MiB or the tensor boundary, whichever comes fir
 <!-- full-runs -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 Flash Next Q2 | `built6` | 93.799 | 94.275 | +0.51% | 9/10 | 10/10 |
-| Qwen3.8 Flash Next Q2 | `line6` | 93.799 | 94.878 | +1.15% | 10/10 | 10/10 |
-| Qwen3.8 Flash Next Q2 | `line8` | 93.799 | 94.035 | +0.25% | 7/10 | 10/10 |
-| Qwen3.8 Flash Next Q2 | `size1` | 93.799 | 94.318 | +0.55% | 9/10 | 10/10 |
-| Qwen3.8 Flash Next Q2 | `size2` | 93.799 | 94.513 | +0.76% | 10/10 | 10/10 |
-| Qwen3.8 Flash Next Q2 | `size3` | 93.799 | 94.757 | +1.02% | 9/10 | 10/10 |
-| Qwen3.8 Flash Next Q2 | `size4` | 93.799 | 94.452 | +0.70% | 10/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `built6` | 78.822 | 79.164 | +0.43% | 9/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `line6` | 78.822 | 79.370 | +0.69% | 9/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `line8` | 78.822 | 79.078 | +0.32% | 6/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `size1` | 78.822 | 79.295 | +0.60% | 10/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `size2` | 78.822 | 79.391 | +0.72% | 10/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `size3` | 78.822 | 79.567 | +0.95% | 10/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `size4` | 78.822 | 79.134 | +0.40% | 8/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `built6` | 93.80 | 94.28 | +0.51% | 9/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `line6` | 93.80 | 94.88 | +1.15% | 10/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `line8` | 93.80 | 94.04 | +0.25% | 7/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `size1` | 93.80 | 94.32 | +0.55% | 9/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `size2` | 93.80 | 94.51 | +0.76% | 10/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `size3` | 93.80 | 94.76 | +1.02% | 9/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `size4` | 93.80 | 94.45 | +0.70% | 10/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `built6` | 78.82 | 79.16 | +0.43% | 9/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `line6` | 78.82 | 79.37 | +0.69% | 9/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `line8` | 78.82 | 79.08 | +0.32% | 6/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `size1` | 78.82 | 79.29 | +0.60% | 10/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `size2` | 78.82 | 79.39 | +0.72% | 10/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `size3` | 78.82 | 79.57 | +0.95% | 10/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `size4` | 78.82 | 79.13 | +0.40% | 8/10 | 10/10 |
 <!-- /full-runs -->
 
 On Q2, `line6` led `size3` by 0.12 tok/s. On Q4, `size3` led `line6` by 0.20 tok/s. We repeated the close comparisons with the prompts in reverse order.
@@ -54,14 +54,14 @@ The control here is `line8`. Both sides have the same executable, 64-byte stride
 <!-- adaptive -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 Flash Next Q2 | `size1` | 94.035 | 94.318 | +0.30% | 10/10 | 10/10 |
-| Qwen3.8 Flash Next Q2 | `size2` | 94.035 | 94.513 | +0.51% | 9/10 | 10/10 |
-| Qwen3.8 Flash Next Q2 | `size3` | 94.035 | 94.757 | +0.77% | 10/10 | 10/10 |
-| Qwen3.8 Flash Next Q2 | `size4` | 94.035 | 94.452 | +0.44% | 10/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `size1` | 79.078 | 79.295 | +0.27% | 10/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `size2` | 79.078 | 79.391 | +0.40% | 10/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `size3` | 79.078 | 79.567 | +0.62% | 10/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `size4` | 79.078 | 79.134 | +0.07% | 6/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `size1` | 94.04 | 94.32 | +0.30% | 10/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `size2` | 94.04 | 94.51 | +0.51% | 9/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `size3` | 94.04 | 94.76 | +0.77% | 10/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `size4` | 94.04 | 94.45 | +0.44% | 10/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `size1` | 79.08 | 79.29 | +0.27% | 10/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `size2` | 79.08 | 79.39 | +0.40% | 10/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `size3` | 79.08 | 79.57 | +0.62% | 10/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `size4` | 79.08 | 79.13 | +0.07% | 6/10 | 10/10 |
 <!-- /adaptive -->
 
 </details>
@@ -73,15 +73,15 @@ We reversed the ten prompts and the order of the shortlisted profiles. Each row 
 <!-- shortlist -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 Flash Next Q2 | `built6` | 94.309 | 94.390 | +0.09% | 12/20 | 20/20 |
-| Qwen3.8 Flash Next Q2 | `line6` | 94.309 | 95.046 | +0.78% | 19/20 | 20/20 |
-| Qwen3.8 Flash Next Q2 | `line8` | 94.309 | 94.482 | +0.18% | 13/20 | 20/20 |
-| Qwen3.8 Flash Next Q2 | `size3` | 94.309 | 94.928 | +0.66% | 17/20 | 20/20 |
-| Qwen3.8 Flash Next Q4 | `built6` | 79.338 | 79.523 | +0.23% | 14/20 | 20/20 |
-| Qwen3.8 Flash Next Q4 | `line6` | 79.338 | 79.844 | +0.64% | 19/20 | 20/20 |
-| Qwen3.8 Flash Next Q4 | `line8` | 79.338 | 79.434 | +0.12% | 9/20 | 20/20 |
-| Qwen3.8 Flash Next Q4 | `size2` | 79.338 | 79.746 | +0.51% | 19/20 | 20/20 |
-| Qwen3.8 Flash Next Q4 | `size3` | 79.338 | 79.984 | +0.81% | 20/20 | 20/20 |
+| Qwen3.8 Flash Next Q2 | `built6` | 94.31 | 94.39 | +0.09% | 12/20 | 20/20 |
+| Qwen3.8 Flash Next Q2 | `line6` | 94.31 | 95.05 | +0.78% | 19/20 | 20/20 |
+| Qwen3.8 Flash Next Q2 | `line8` | 94.31 | 94.48 | +0.18% | 13/20 | 20/20 |
+| Qwen3.8 Flash Next Q2 | `size3` | 94.31 | 94.93 | +0.66% | 17/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `built6` | 79.34 | 79.52 | +0.23% | 14/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `line6` | 79.34 | 79.84 | +0.64% | 19/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `line8` | 79.34 | 79.43 | +0.12% | 9/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `size2` | 79.34 | 79.75 | +0.51% | 19/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `size3` | 79.34 | 79.98 | +0.81% | 20/20 | 20/20 |
 <!-- /shortlist -->
 
 ### Change the stride
@@ -91,8 +91,8 @@ In the same executable, `built6` and `line6` keep the 6 MiB budget. Only the str
 <!-- stride -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 Flash Next Q2 | `line6` | 94.390 | 95.046 | +0.70% | 19/20 | 20/20 |
-| Qwen3.8 Flash Next Q4 | `line6` | 79.523 | 79.844 | +0.40% | 18/20 | 20/20 |
+| Qwen3.8 Flash Next Q2 | `line6` | 94.39 | 95.05 | +0.70% | 19/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `line6` | 79.52 | 79.84 | +0.40% | 18/20 | 20/20 |
 <!-- /stride -->
 
 ### Change the read limit
@@ -102,12 +102,12 @@ We compare each adaptive profile with two fixed limits on the same build. `line6
 <!-- limits -->
 | Model · control | Candidate | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Q2 · `line6` | `size3` | 95.046 | 94.928 | -0.12% | 8/20 | 20/20 |
-| Q2 · `line8` | `size3` | 94.482 | 94.928 | +0.47% | 18/20 | 20/20 |
-| Q4 · `line6` | `size2` | 79.844 | 79.746 | -0.12% | 3/20 | 20/20 |
-| Q4 · `line6` | `size3` | 79.844 | 79.984 | +0.17% | 8/20 | 20/20 |
-| Q4 · `line8` | `size2` | 79.434 | 79.746 | +0.39% | 20/20 | 20/20 |
-| Q4 · `line8` | `size3` | 79.434 | 79.984 | +0.69% | 20/20 | 20/20 |
+| Q2 · `line6` | `size3` | 95.05 | 94.93 | -0.12% | 8/20 | 20/20 |
+| Q2 · `line8` | `size3` | 94.48 | 94.93 | +0.47% | 18/20 | 20/20 |
+| Q4 · `line6` | `size2` | 79.84 | 79.75 | -0.12% | 3/20 | 20/20 |
+| Q4 · `line6` | `size3` | 79.84 | 79.98 | +0.17% | 8/20 | 20/20 |
+| Q4 · `line8` | `size2` | 79.43 | 79.75 | +0.39% | 20/20 | 20/20 |
+| Q4 · `line8` | `size3` | 79.43 | 79.98 | +0.69% | 20/20 | 20/20 |
 <!-- /limits -->
 
 The fixed 6 MiB setting won on Q2. Changing only the stride improved throughput by 0.70% on Q2 and 0.40% on Q4. On Q4 the adaptive `size3` limit beat `line6` by 0.17% overall, but it won just 8 of 20 responses and 5 of 10 prompts when both orders were pooled per prompt. Omitting one prompt at a time gave a range from −0.02% to +0.24%. With the [modified draft policy](../price/#combining-both-changes-on-flash-next-q4), the adaptive limit added only 0.020 tok/s. We kept the fixed 6 MiB setting.

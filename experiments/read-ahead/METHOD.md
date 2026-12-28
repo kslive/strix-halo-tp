@@ -71,7 +71,7 @@ for suite in speed cross-forward cross-reverse smoke quality; do
 done
 ```
 
-The `combine` stage repeats each individual setting against the original profile within a combined-settings test. Each side must include a fresh forward pass followed by a fresh reverse pass. The `repeat` rows for the combined candidates use the same control sessions.
+The `combine` stage repeats each individual setting against the original profile within a combined-settings test. Each side must include a fresh forward pass followed by a fresh reverse pass. The `repeat` rows for the combined candidates use the same control sessions. For Flash Next Q4, the `combine` comparison with `width-fixed` uses two independent ten-request passes. Its separate `verify` speed comparison uses one twenty-request pass after the twelve additional tasks. The request counts are equal, but the prior requests differ.
 
 The short suite uses ten 320-token prompts. For most models `speed` includes the reverse pass after the first ten. The Muse preset runs one order. The initial parameter sweep used one pass and one fresh warm-up per setting. The two orders in a repeated comparison use the same prompts. The `cross-*` suites use [12 further prompts](../deepseek-projections/holdout.json) with a 1,024-token limit. The `long-*` suites use the ten Qwen speed prompts with a 2,048-token limit. Both longer suites allow natural stops. Check the actual length in the data.
 

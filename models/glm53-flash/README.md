@@ -15,9 +15,9 @@ The original preset remains active. The test below runs in isolation.
 
 We compared `read8` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
 
-| Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |
+| Test | Pooled tok/s before → after | First token, ms | Change | Faster prompts | Matched responses |
 | :-- | --: | --: | --: | --: | --: |
-| Tuning · 320 tokens | 35.164 → 35.475 | 660.7 → 649.6 | +0.88% | 10/10 | 20/20 |
+| Tuning · 320 tokens | 35.16 → 35.47 | 660.7 → 649.6 | +0.88% | 10/10 | 20/20 |
 
 We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason.
 

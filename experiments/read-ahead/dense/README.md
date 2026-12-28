@@ -11,9 +11,9 @@ The control is `base`. The two `read` profiles change only the read range. The l
 <!-- full-runs -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `read3` | 34.841 | 35.032 | +0.55% | 10/10 | 10/10 |
-| Qwen3.8 27B | `read8` | 34.841 | 35.108 | +0.77% | 9/10 | 10/10 |
-| Qwen3.8 27B | `wide8` | 34.841 | 35.197 | +1.02% | 9/10 | 10/10 |
+| Qwen3.8 27B | `read3` | 34.84 | 35.03 | +0.55% | 10/10 | 10/10 |
+| Qwen3.8 27B | `read8` | 34.84 | 35.11 | +0.77% | 9/10 | 10/10 |
+| Qwen3.8 27B | `wide8` | 34.84 | 35.20 | +1.02% | 9/10 | 10/10 |
 <!-- /full-runs -->
 
 ## Combined kernel
@@ -25,9 +25,9 @@ These rows use a separate build, `compiled`, with the new kernel disabled as the
 <!-- fused -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `fused20` | 34.849 | 35.156 | +0.88% | 10/10 | 10/10 |
-| Qwen3.8 27B | `fused40` | 34.849 | 35.199 | +1.00% | 10/10 | 10/10 |
-| Qwen3.8 27B | `fused80` | 34.849 | 35.172 | +0.93% | 9/10 | 10/10 |
+| Qwen3.8 27B | `fused20` | 34.85 | 35.16 | +0.88% | 10/10 | 10/10 |
+| Qwen3.8 27B | `fused40` | 34.85 | 35.20 | +1.00% | 10/10 | 10/10 |
+| Qwen3.8 27B | `fused80` | 34.85 | 35.17 | +0.93% | 9/10 | 10/10 |
 <!-- /fused -->
 
 The fastest combined kernel and `wide8` reached almost the same throughput in the first pass. Their controls differ. The measurements do not establish an advantage for the extra patch. We repeated `wide8` in reverse order against the original build.
@@ -35,7 +35,7 @@ The fastest combined kernel and `wide8` reached almost the same throughput in th
 <!-- wide -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `wide8` | 34.819 | 35.208 | +1.12% | 19/20 | 20/20 |
+| Qwen3.8 27B | `wide8` | 34.82 | 35.21 | +1.12% | 19/20 | 20/20 |
 <!-- /wide -->
 
 ## Cost of a DFlash verification
@@ -92,11 +92,11 @@ The number after `draft-` gives the percentage of the extra time that the contro
 <!-- penalty -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `draft-30` | 35.203 | 34.404 | -2.27% | 2/10 | 10/10 |
-| Qwen3.8 27B | `draft-50` | 35.203 | 34.712 | -1.39% | 3/10 | 10/10 |
-| Qwen3.8 27B | `draft-68` | 35.203 | 34.812 | -1.11% | 2/10 | 10/10 |
-| Qwen3.8 27B | `draft-85` | 35.203 | 34.821 | -1.08% | 2/10 | 10/10 |
-| Qwen3.8 27B | `draft-130` | 35.203 | 34.926 | -0.79% | 5/10 | 10/10 |
+| Qwen3.8 27B | `draft-30` | 35.20 | 34.40 | -2.27% | 2/10 | 10/10 |
+| Qwen3.8 27B | `draft-50` | 35.20 | 34.71 | -1.39% | 3/10 | 10/10 |
+| Qwen3.8 27B | `draft-68` | 35.20 | 34.81 | -1.11% | 2/10 | 10/10 |
+| Qwen3.8 27B | `draft-85` | 35.20 | 34.82 | -1.08% | 2/10 | 10/10 |
+| Qwen3.8 27B | `draft-130` | 35.20 | 34.93 | -0.79% | 5/10 | 10/10 |
 <!-- /penalty -->
 
 We then ran the shortlist in reverse order with the prompts reversed. These 20-response comparisons isolate the penalty change against `wide8`.
@@ -104,9 +104,9 @@ We then ran the shortlist in reverse order with the prompts reversed. These 20-r
 <!-- penalty-again -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `draft-130` | 35.109 | 34.971 | -0.40% | 11/20 | 20/20 |
-| Qwen3.8 27B | `draft-85` | 35.109 | 34.795 | -0.90% | 4/20 | 20/20 |
-| Qwen3.8 27B | `draft-68` | 35.109 | 34.734 | -1.07% | 4/20 | 20/20 |
+| Qwen3.8 27B | `draft-130` | 35.11 | 34.97 | -0.40% | 11/20 | 20/20 |
+| Qwen3.8 27B | `draft-85` | 35.11 | 34.79 | -0.90% | 4/20 | 20/20 |
+| Qwen3.8 27B | `draft-68` | 35.11 | 34.73 | -1.07% | 4/20 | 20/20 |
 <!-- /penalty-again -->
 
 The next table compares the same profiles with the original `base` profile. It includes the cost policy, read-ahead and the peer sum.
@@ -114,9 +114,9 @@ The next table compares the same profiles with the original `base` profile. It i
 <!-- penalty-base -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `draft-130` | 34.704 | 34.971 | +0.77% | 13/20 | 20/20 |
-| Qwen3.8 27B | `draft-85` | 34.704 | 34.795 | +0.26% | 8/20 | 20/20 |
-| Qwen3.8 27B | `draft-68` | 34.704 | 34.734 | +0.09% | 9/20 | 20/20 |
+| Qwen3.8 27B | `draft-130` | 34.70 | 34.97 | +0.77% | 13/20 | 20/20 |
+| Qwen3.8 27B | `draft-85` | 34.70 | 34.79 | +0.26% | 8/20 | 20/20 |
+| Qwen3.8 27B | `draft-68` | 34.70 | 34.73 | +0.09% | 9/20 | 20/20 |
 <!-- /penalty-base -->
 
 The original `wide8` controller kept the best pooled rate, 35.109 tok/s. The fitted 68% penalty fell 1.07% behind it on the full answers. The 130% policy came closest by total time, down 0.39%. The 85% policy had the highest median, 33.975 against 33.826 tok/s, but won only four of twenty requests against `wide8`. Output digests matched in every comparison. The [GPU workgroup tests](../sliced/) also check the effect of combining both changes.

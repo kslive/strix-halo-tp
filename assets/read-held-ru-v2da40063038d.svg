@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="570" viewBox="0 0 1120 570" role="img" aria-labelledby="title description">
+<title id="title">Две станции до и после настройки</title><desc id="description">В обоих тестах работают два GPU. Скорость считаем по общему времени генерации. Отрезок показывает разброс без одной задачи.</desc>
+<rect width="1120" height="570" rx="22" fill="#101426"/>
+<g font-family="Inter, Arial, Helvetica, sans-serif">
+<text x="30" y="48" text-anchor="start" font-size="34" font-weight="700" fill="#f4f7ff">Две станции до и после настройки</text>
+<text x="1084" y="47" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">12 других задач  ·  ток/с</text>
+<text x="33" y="106" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">Модель</text>
+<text x="415" y="106" text-anchor="end" font-size="20" font-weight="500" fill="#b4c1d9">Было</text>
+<text x="535" y="106" text-anchor="end" font-size="20" font-weight="500" fill="#b4c1d9">Стало</text>
+<text x="583" y="106" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">0%</text>
+<text x="811" y="106" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">+6%</text>
+<text x="955" y="106" text-anchor="end" font-size="20" font-weight="500" fill="#b4c1d9">Разница</text>
+<text x="1084" y="106" text-anchor="end" font-size="20" font-weight="500" fill="#b4c1d9">Быстрее</text>
+<rect x="29" y="134" width="1062" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="174" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Qwen3.8 Flash Next Q2</text>
+<text x="955" y="174" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">+4,95%</text>
+<text x="1084" y="174" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">24/24</text>
+<text x="415" y="174" text-anchor="end" font-size="23" font-weight="700" fill="#b4c1d9">90,26</text>
+<text x="535" y="174" text-anchor="end" font-size="23" font-weight="700" fill="#f4f7ff">94,73</text>
+<rect x="583" y="161" width="228" height="10" rx="5" fill="#29334e"/>
+<rect x="583" y="161" width="188" height="10" rx="4" fill="#53e3d3"/>
+<rect x="700" y="164" width="91" height="4" rx="2" fill="#f4f7ff"/>
+<rect x="699" y="158" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="790" y="158" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="29" y="201" width="1062" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="241" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Qwen3.8 Flash Next Q4</text>
+<text x="955" y="241" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">+2,84%</text>
+<text x="1084" y="241" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">24/24</text>
+<text x="415" y="241" text-anchor="end" font-size="23" font-weight="700" fill="#b4c1d9">82,80</text>
+<text x="535" y="241" text-anchor="end" font-size="23" font-weight="700" fill="#f4f7ff">85,15</text>
+<rect x="583" y="228" width="228" height="10" rx="5" fill="#29334e"/>
+<rect x="583" y="228" width="108" height="10" rx="4" fill="#53e3d3"/>
+<rect x="687" y="231" width="9" height="4" rx="2" fill="#f4f7ff"/>
+<rect x="686" y="225" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="695" y="225" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="29" y="268" width="1062" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="308" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Qwen4 35B Uncensored</text>
+<text x="955" y="308" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">+1,89%</text>
+<text x="1084" y="308" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">21/24</text>
+<text x="415" y="308" text-anchor="end" font-size="23" font-weight="700" fill="#b4c1d9">133,58</text>
+<text x="535" y="308" text-anchor="end" font-size="23" font-weight="700" fill="#f4f7ff">136,10</text>
+<rect x="583" y="295" width="228" height="10" rx="5" fill="#29334e"/>
+<rect x="583" y="295" width="72" height="10" rx="4" fill="#53e3d3"/>
+<rect x="649" y="298" width="16" height="4" rx="2" fill="#f4f7ff"/>
+<rect x="648" y="292" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="664" y="292" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="29" y="335" width="1062" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="375" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Muse Glimmer 1.5 30B</text>
+<text x="955" y="375" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">+1,84%</text>
+<text x="1084" y="375" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">23/24</text>
+<text x="415" y="375" text-anchor="end" font-size="23" font-weight="700" fill="#b4c1d9">50,19</text>
+<text x="535" y="375" text-anchor="end" font-size="23" font-weight="700" fill="#f4f7ff">51,11</text>
+<rect x="583" y="362" width="228" height="10" rx="5" fill="#29334e"/>
+<rect x="583" y="362" width="70" height="10" rx="4" fill="#53e3d3"/>
+<rect x="648" y="365" width="7" height="4" rx="2" fill="#f4f7ff"/>
+<rect x="647" y="359" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="654" y="359" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="29" y="402" width="1062" height="1" rx="0" fill="#2b3653"/>
+<text x="32" y="442" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Qwen4 35B A3B</text>
+<text x="955" y="442" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">+1,15%</text>
+<text x="1084" y="442" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">17/24</text>
+<text x="415" y="442" text-anchor="end" font-size="23" font-weight="700" fill="#b4c1d9">136,84</text>
+<text x="535" y="442" text-anchor="end" font-size="23" font-weight="700" fill="#f4f7ff">138,42</text>
+<rect x="583" y="429" width="228" height="10" rx="5" fill="#29334e"/>
+<rect x="583" y="429" width="44" height="10" rx="4" fill="#53e3d3"/>
+<rect x="621" y="432" width="12" height="4" rx="2" fill="#f4f7ff"/>
+<rect x="620" y="426" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<rect x="632" y="426" width="2" height="16" rx="1" fill="#f4f7ff"/>
+<text x="32" y="518" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">Белые отрезки показывают разброс результата, если по очереди убрать одну задачу.</text>
+</g>
+</svg>

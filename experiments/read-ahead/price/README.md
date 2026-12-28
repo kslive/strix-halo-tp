@@ -39,18 +39,18 @@ Each model used the read profile from calibration. The control and all three pol
 <!-- full-runs -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen4 35B A3B | `width-fixed` | 132.045 | 128.751 | -2.49% | 3/10 | 10/10 |
-| Qwen4 35B A3B | `width-session` | 132.045 | 129.114 | -2.22% | 2/10 | 10/10 |
-| Qwen4 35B A3B | `width-ratio` | 132.045 | 129.572 | -1.87% | 4/10 | 10/10 |
-| Qwen4 35B Uncensored | `width-fixed` | 133.384 | 128.732 | -3.49% | 2/10 | 10/10 |
-| Qwen4 35B Uncensored | `width-session` | 133.384 | 130.052 | -2.50% | 3/10 | 10/10 |
-| Qwen4 35B Uncensored | `width-ratio` | 133.384 | 128.498 | -3.66% | 1/10 | 10/10 |
-| Qwen3.8 Flash Next Q2 | `width-fixed` | 94.824 | 92.703 | -2.24% | 2/10 | 10/10 |
-| Qwen3.8 Flash Next Q2 | `width-session` | 94.824 | 94.358 | -0.49% | 3/10 | 10/10 |
-| Qwen3.8 Flash Next Q2 | `width-ratio` | 94.824 | 93.984 | -0.89% | 2/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `width-fixed` | 79.519 | 80.564 | +1.31% | 9/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `width-session` | 79.519 | 80.527 | +1.27% | 8/10 | 10/10 |
-| Qwen3.8 Flash Next Q4 | `width-ratio` | 79.519 | 80.428 | +1.14% | 8/10 | 10/10 |
+| Qwen4 35B A3B | `width-fixed` | 132.04 | 128.75 | -2.49% | 3/10 | 10/10 |
+| Qwen4 35B A3B | `width-session` | 132.04 | 129.11 | -2.22% | 2/10 | 10/10 |
+| Qwen4 35B A3B | `width-ratio` | 132.04 | 129.57 | -1.87% | 4/10 | 10/10 |
+| Qwen4 35B Uncensored | `width-fixed` | 133.38 | 128.73 | -3.49% | 2/10 | 10/10 |
+| Qwen4 35B Uncensored | `width-session` | 133.38 | 130.05 | -2.50% | 3/10 | 10/10 |
+| Qwen4 35B Uncensored | `width-ratio` | 133.38 | 128.50 | -3.66% | 1/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `width-fixed` | 94.82 | 92.70 | -2.24% | 2/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `width-session` | 94.82 | 94.36 | -0.49% | 3/10 | 10/10 |
+| Qwen3.8 Flash Next Q2 | `width-ratio` | 94.82 | 93.98 | -0.89% | 2/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `width-fixed` | 79.52 | 80.56 | +1.31% | 9/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `width-session` | 79.52 | 80.53 | +1.27% | 8/10 | 10/10 |
+| Qwen3.8 Flash Next Q4 | `width-ratio` | 79.52 | 80.43 | +1.14% | 8/10 | 10/10 |
 <!-- /full-runs -->
 
 ## Both orders on Flash Next Q4
@@ -60,9 +60,9 @@ We ran the same prompts in reverse and reversed the order of the four policies. 
 <!-- both-orders -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 Flash Next Q4 | `width-fixed` | 79.937 | 80.691 | +0.94% | 16/20 | 20/20 |
-| Qwen3.8 Flash Next Q4 | `width-session` | 79.937 | 80.684 | +0.93% | 17/20 | 20/20 |
-| Qwen3.8 Flash Next Q4 | `width-ratio` | 79.937 | 79.966 | +0.04% | 10/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `width-fixed` | 79.94 | 80.69 | +0.94% | 16/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `width-session` | 79.94 | 80.68 | +0.93% | 17/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `width-ratio` | 79.94 | 79.97 | +0.04% | 10/20 | 20/20 |
 <!-- /both-orders -->
 
 The fixed and session rules finished within 0.01 tok/s of each other. We chose the simpler fixed rule for further checks. Removing each prompt in turn leaves the fixed rule ahead by 0.82–1.08%. The ratio rule's range crosses zero. The [full change](../#two-hosts-before-and-after-tuning) from the original profile also includes weight reads and a new build. The two percentages use different controls.
@@ -81,11 +81,11 @@ The first three rows compare each change with the same control. The last two sho
 <!-- factorial -->
 | Control | Candidate | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| `width-default` | `width-fixed` | 79.965 | 80.662 | +0.87% | 16/20 | 20/20 |
-| `width-default` | `width-size3` | 79.965 | 80.051 | +0.11% | 13/20 | 20/20 |
-| `width-default` | `width-both` | 79.965 | 80.682 | +0.90% | 16/20 | 20/20 |
-| `width-fixed` | `width-both` | 80.662 | 80.682 | +0.02% | 10/20 | 20/20 |
-| `width-size3` | `width-both` | 80.051 | 80.682 | +0.79% | 16/20 | 20/20 |
+| `width-default` | `width-fixed` | 79.97 | 80.66 | +0.87% | 16/20 | 20/20 |
+| `width-default` | `width-size3` | 79.97 | 80.05 | +0.11% | 13/20 | 20/20 |
+| `width-default` | `width-both` | 79.97 | 80.68 | +0.90% | 16/20 | 20/20 |
+| `width-fixed` | `width-both` | 80.66 | 80.68 | +0.02% | 10/20 | 20/20 |
+| `width-size3` | `width-both` | 80.05 | 80.68 | +0.79% | 16/20 | 20/20 |
 <!-- /factorial -->
 
 The adaptive limit added 0.020 tok/s to the fixed cost rule. It won 10 of 20 responses and 3 of 10 prompts when both orders were pooled per prompt. Omitting one prompt at a time moved the change between −0.016% and +0.049%. We kept `width-fixed` for the separate prompt test. With the original serving preset as the reference it rose from 78.792 to 80.662 tok/s (+2.37%). The first comparison gave +2.87%.

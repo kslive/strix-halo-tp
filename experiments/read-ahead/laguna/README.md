@@ -22,20 +22,20 @@ Each comparison uses ten prompts with 320 generated tokens. `compiled` runs the 
 <!-- build-run -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| GLM-5.3 Flash | `compiled` | 35.053 | 35.320 | +0.76% | 7/10 | 10/10 |
+| GLM-5.3 Flash | `compiled` | 35.05 | 35.32 | +0.76% | 7/10 | 10/10 |
 <!-- /build-run -->
 
 <!-- full-runs -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| GLM-5.3 Flash | `read6` | 35.320 | 35.416 | +0.27% | 8/10 | 10/10 |
-| GLM-5.3 Flash | `read8` | 35.320 | 35.483 | +0.46% | 10/10 | 10/10 |
-| GLM-5.3 Flash | `read1` | 35.320 | 35.228 | -0.26% | 1/10 | 10/10 |
-| GLM-5.3 Flash | `skip` | 35.320 | 34.879 | -1.25% | 0/10 | 10/10 |
-| GLM-5.3 Flash | `norouter` | 35.320 | 35.071 | -0.70% | 0/10 | 10/10 |
-| GLM-5.3 Flash | `line3` | 35.320 | 35.336 | +0.05% | 6/10 | 10/10 |
-| GLM-5.3 Flash | `line6` | 35.320 | 35.440 | +0.34% | 9/10 | 10/10 |
-| GLM-5.3 Flash | `line8` | 35.320 | 35.409 | +0.25% | 7/10 | 10/10 |
+| GLM-5.3 Flash | `read6` | 35.32 | 35.42 | +0.27% | 8/10 | 10/10 |
+| GLM-5.3 Flash | `read8` | 35.32 | 35.48 | +0.46% | 10/10 | 10/10 |
+| GLM-5.3 Flash | `read1` | 35.32 | 35.23 | -0.26% | 1/10 | 10/10 |
+| GLM-5.3 Flash | `skip` | 35.32 | 34.88 | -1.25% | 0/10 | 10/10 |
+| GLM-5.3 Flash | `norouter` | 35.32 | 35.07 | -0.70% | 0/10 | 10/10 |
+| GLM-5.3 Flash | `line3` | 35.32 | 35.34 | +0.05% | 6/10 | 10/10 |
+| GLM-5.3 Flash | `line6` | 35.32 | 35.44 | +0.34% | 9/10 | 10/10 |
+| GLM-5.3 Flash | `line8` | 35.32 | 35.41 | +0.25% | 7/10 | 10/10 |
 <!-- /full-runs -->
 
 `read1`, `read6` and `read8` change the projection budget only. `norouter` leaves the projection alone and skips router reads. `skip` removes both preliminary reads. The three `line` settings combine 40 groups with one word per 64 bytes and vary the projection budget.
@@ -47,10 +47,10 @@ We ran the shortlist in reverse order with the prompts reversed as well. Each ro
 <!-- gl-all -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| GLM-5.3 Flash | `line6` | 35.164 | 35.426 | +0.74% | 20/20 | 20/20 |
-| GLM-5.3 Flash | `read8` | 35.164 | 35.475 | +0.88% | 20/20 | 20/20 |
-| GLM-5.3 Flash | `read6` | 35.164 | 35.414 | +0.71% | 19/20 | 20/20 |
-| GLM-5.3 Flash | `compiled` | 35.164 | 35.331 | +0.47% | 17/20 | 20/20 |
+| GLM-5.3 Flash | `line6` | 35.16 | 35.43 | +0.74% | 20/20 | 20/20 |
+| GLM-5.3 Flash | `read8` | 35.16 | 35.47 | +0.88% | 20/20 | 20/20 |
+| GLM-5.3 Flash | `read6` | 35.16 | 35.41 | +0.71% | 19/20 | 20/20 |
+| GLM-5.3 Flash | `compiled` | 35.16 | 35.33 | +0.47% | 17/20 | 20/20 |
 <!-- /gl-all -->
 
 These rows compare flags in the same patched binary against `compiled`.
@@ -58,9 +58,9 @@ These rows compare flags in the same patched binary against `compiled`.
 <!-- gl-controls -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| GLM-5.3 Flash | `line6` | 35.331 | 35.426 | +0.27% | 18/20 | 20/20 |
-| GLM-5.3 Flash | `read8` | 35.331 | 35.475 | +0.41% | 20/20 | 20/20 |
-| GLM-5.3 Flash | `read6` | 35.331 | 35.414 | +0.24% | 17/20 | 20/20 |
+| GLM-5.3 Flash | `line6` | 35.33 | 35.43 | +0.27% | 18/20 | 20/20 |
+| GLM-5.3 Flash | `read8` | 35.33 | 35.47 | +0.41% | 20/20 | 20/20 |
+| GLM-5.3 Flash | `read6` | 35.33 | 35.41 | +0.24% | 17/20 | 20/20 |
 <!-- /gl-controls -->
 
 `read8` led both passes. It reads up to 8 MiB before a projection and keeps the router at 3 MiB. In the same binary it improved the pooled rate by 0.41%. The larger change against `base` includes the difference between builds. We kept both comparisons separate.

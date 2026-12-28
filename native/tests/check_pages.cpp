@@ -126,7 +126,21 @@ int main(){return command([]{
     const auto mixed=trials(list,evidence,pick,"holdout","repeat");
     const auto quick=trials(list,evidence,pick,"short","repeat");
     for(bool held:{true,false})for(bool ru:{true,false})for(bool narrow:{true,false}){
-        const auto chart=experiment_chart(held?fresh:quick,held,ru,narrow);
+        const auto& rows=held?fresh:quick;
+        const auto chart=experiment_chart(rows,held,ru,narrow);
+        const auto comparison=trial_table(rows,ru);
+        for(const auto& row:rows){
+            const auto before=fmt(row.a,ru),after=fmt(row.b,ru);
+            require(comparison.find("| "+before+" | "+after+" |")!=Text::npos,
+                    "trial table changes the precision of the chart");
+            if(narrow)
+                require(chart.find(">"+before+" → "+after+"</text>")!=Text::npos,
+                        "phone rates differ from the trial table");
+            else
+                require(chart.find(">"+before+"</text>")!=Text::npos &&
+                        chart.find(">"+after+"</text>")!=Text::npos,
+                        "desktop rates differ from the trial table");
+        }
         require(chart.find(ru?"Две станции":"Two hosts")!=Text::npos &&
                 chart.find(ru?"до и после":"before and after")!=Text::npos &&
                 chart.find(held?(ru?"12 других задач":"12 new prompts"):
@@ -147,8 +161,24 @@ int main(){return command([]{
     }
     rejects([&]{trials(list,bad,pick,"holdout","verify");});
     const auto profile_table=model_trials(evidence,q4,"line8");
+    for(const auto* suite:{&fresh,&quick,&mixed}){
+        for(const auto& row:*suite)
+            require(profile_table.find("| "+fmt(row.a)+" → "+fmt(row.b)+" |")!=Text::npos,
+                    "model page has different rates from the trial table");
+    }
     for(auto line:{"Tuning · 320","Other prompts · mixed","Other prompts · fresh","First token, ms","Faster prompts","Answer checks"})
         require(profile_table.find(line)!=Text::npos,"missing model comparison");
+    for(bool ru:{false,true}){
+        for(const auto model:{q4,uncensored}){
+            const auto controls=qwen_controls(list,evidence,model,ru);
+            const Json choice={{Text(model),model==q4?"line8":"size3"}};
+            const auto baseline=trials(list,evidence,choice,"short","repeat").at(0);
+            const auto rates=" | "+fmt(baseline.a,ru)+" | "+fmt(baseline.b,ru)+" | ";
+            require(controls.find(rates)!=Text::npos,"control and chart rates differ");
+            require(std::count(controls.begin(),controls.end(),'\n')==5,"incomplete control table");
+        }
+    }
+    rejects([&]{qwen_controls(list,evidence,glm,false);});
     rejects([&]{model_trials(bad,q4,"line8");});
     rejects([&]{model_trials(evidence,q4,"missing");});
     auto invalid=evidence;

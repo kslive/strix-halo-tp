@@ -52,7 +52,7 @@
 <!-- read-ahead -->
 **[До и после настройки на двух станциях](experiments/read-ahead/README.ru.md)** · Сравнили шаг чтения весов, длину черновика и распределение работы на GPU. В отчёте отдельно показаны короткие и длинные ответы, новые задачи и совпадения результатов.
 
-[Запуски · 285](experiments/read-ahead/runs.json) · [Ответы · 3202](experiments/read-ahead/summary.json) · [Патчи и команды](experiments/read-ahead/METHOD.md)
+[Запуски · 327](experiments/read-ahead/runs.json) · [Ответы · 3958](experiments/read-ahead/summary.json) · [Патчи и команды](experiments/read-ahead/METHOD.md)
 <!-- /read-ahead -->
 
 ## DeepSeek V4.1 Flash 1214

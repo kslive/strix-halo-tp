@@ -6136,6 +6136,1896 @@
         59,
         57
       ]
+    },
+    "fast-base-cross-forward-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "base",
+      "suite": "cross-forward",
+      "rows": [
+        ["cpp_ring",54,759,0.22803976,7.718974578,"stop","86601e55492f6b3acf6ba6718d4c943a7b5a757cb09803cb0c6845db380a7de8",null,0],
+        ["ru_lake",83,1024,0.361280252,20.85023676,"length","8bb72d78740088e496ce373cdd895409aea13c9cff4592cb07a1a16d96957ea5",null,0],
+        ["ts_search",58,1024,0.201011538,8.084305481,"length","e8f47589cc916d9395b54381b7e7871761d4039635c5eeb96c83ad9887acc1c4",null,0],
+        ["en_port",64,1024,0.212425313,13.676216445,"length","3a6ba7b41b12c3b262679480d39b4106ef4f042b141e507af93e0f88da699856",null,0],
+        ["go_journal",55,1024,0.190202563,9.114174676,"length","4a19905d70e26b85e4a3714198d1d063f9030ec99aec50a44d3d14fd42857420",null,0],
+        ["en_sound",66,1024,0.211962241,12.745894842,"length","15c0b7b07a4ff99a43979bc4252938de4a0483ee807b4a3966645c16e2b0e55c",null,0],
+        ["cpp_mesh",59,1024,0.200357148,7.369642636,"length","280957c59c48ca8acbff8b6bec6c12e7b588f9426bc20d7c5019898462e78151",null,0],
+        ["ru_city",82,1024,0.245774487,15.765945948,"length","d42f5c5c944903d171e8d605a0bbbc5d8c53fc9a2e5e1727ad97658c658c8830",null,0],
+        ["sql_book",60,1024,0.200975791,7.513465698,"length","8f8c711c8632e76eb25867ad3c77ca5b5f65ec77b4b3c2853217f5588818f327",null,0],
+        ["en_plan",67,1024,0.21627727,12.922140846,"length","fe3388b04bb2c9c6a8aef3fea4fd3782afdb9e1c7df141ebf5cc30a15ba04750",null,0],
+        ["js_diff",56,1024,0.191456251,7.074506628,"length","3f02672e2ff049e200f71b9c8493700e51a38de39e239eac0f7b0c1a972c2bae",null,0],
+        ["ru_garden",86,1024,0.254079132,15.564875318,"length","572247ba422974f434e42262f8c3602a6469332d451e4b9c5a6495c2322868cc",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fast-base-speed-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "base",
+      "suite": "speed",
+      "rows": [
+        ["py_cache",46,320,0.175778705,2.470277808,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.179395389,3.502875605,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.170902962,2.5541088,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.18549759,4.429841394,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.198676085,5.063110473,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.178665196,2.557553681,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.179486801,4.556703876,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.185124208,2.172078568,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.185069955,3.992880523,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.207759524,5.040789718,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0],
+        ["ru_weather",64,320,0.205272054,4.951118248,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0],
+        ["en_clock",50,320,0.180876927,3.961051039,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["rust_csv",53,320,0.184928911,2.185738458,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_city",50,320,0.183677997,4.556898282,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["go_pool",48,320,0.177963606,2.560569145,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["ru_rail",61,320,0.197225906,5.030635364,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["en_shop",52,320,0.183992598,4.350600307,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ts_queue",45,320,0.172364351,2.548223416,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_sky",48,320,0.179084414,3.527765624,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["py_cache",46,320,0.171422639,2.531621411,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fast-base-smoke-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "base",
+      "suite": "smoke",
+      "rows": [
+        ["calc",51,24,0.186982264,0.369834336,"stop","0eca42fed6165ce194bdeb4b3ece0bc683cac3e5b368ac23367df1b1b2fe4de2",false,0],
+        ["tool",312,42,0.480275934,0.671008243,"tool_calls","a1936a76ca65e88571cdee02c5fc6d8ea262b04aed75126b6b20d7521fd10141",true,0],
+        ["caps",41,11,0.165270504,0.233840544,"stop","1f7a0120895fd9231f6946b70d1774b85a84e979993bb49ba8f3bbdd15eafea4",true,0],
+        ["schema",44,11,0.171551642,0.265326302,"stop","2cb967adbd5393b9d59a78854bdb66f15db07469a4608ca62e2a8ee3cdc9491c",true,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fast-base-quality-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "base",
+      "suite": "quality",
+      "rows": [
+        ["spot_01",50,2,0.182740242,0.230973209,"stop","0b918943df0962bc7a1824c0555a389347b4febdc7cf9d1254406d80ce44e3f9",false,0],
+        ["spot_02",37,2,0.157713086,0.184993271,"stop","6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",true,0],
+        ["spot_03",54,4,0.189429127,0.26746209,"stop","39eaae5bce4a058a8d818e4e094c67952b8c824d61e69d42d24279f50a342fc9",false,0],
+        ["spot_04",42,3,0.165069787,0.214210572,"stop","0a2d643bfd24a028cd236e76575d828424ccffbfa47392bd09d8ca9dc85e2f8d",false,0],
+        ["spot_05",41,2,0.163206612,0.213000736,"stop","c6f3ac57944a531490cd39902d0f777715fd005efac9a30622d5f5205e7f6894",false,0],
+        ["spot_06",42,2,0.164090554,0.215036355,"stop","3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278",false,0],
+        ["spot_07",50,2,0.181447701,0.233562772,"stop","6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",false,0],
+        ["spot_08",62,2,0.205050197,0.232441332,"stop","24b6b54a5dc63ee4673a2a6194c8d7afe52a79101a17752b3fd3a892f177f269",true,0],
+        ["spot_09",58,4,0.192006527,0.223428585,"stop","81a83544cf93c245178cbc1620030f1123f435af867c79d87135983c52ab39d9",true,0],
+        ["spot_10",45,2,0.171557123,0.219991688,"stop","69f59c273b6e669ac32a6dd5e1b2cb63333d8b004f9696447aee2d422ce63763",false,0],
+        ["spot_11",65,3,0.209768906,0.260246746,"stop","a9b46beca45fbcee732ae59378b79f71e36acc0d1b895d23fdec700232c8a779",true,0],
+        ["spot_12",61,1,0.196511391,0.196511391,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",false,0],
+        ["spot_13",52,2,0.184459678,0.231959084,"stop","4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",false,0],
+        ["spot_14",42,1,0.165966203,0.165966203,"stop","4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",false,0],
+        ["spot_15",54,2,0.186240197,0.236031216,"stop","3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278",false,0],
+        ["spot_16",60,2,0.197535248,0.245113533,"stop","4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a",false,0],
+        ["spot_17",56,1,0.190239923,0.190239923,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,0],
+        ["spot_18",55,3,0.187970693,0.258909289,"stop","2259dddcee697772ee6a652e8e719b89a2f0a2a91811476fcb2170b96fc6b53c",false,0],
+        ["spot_19",49,18,0.177007837,0.338531622,"stop","79720206ead923a9418f3eb436bdd4fc620274868c367c01d6a0eb795f4912e1",true,0],
+        ["spot_20",55,7,0.193494907,0.311389226,"stop","ed94bd1b0820bfc791dd74c5d60e075a6d2478b288491ce660a607b5a4087deb",true,0],
+        ["spot_21",68,11,0.215632237,0.342369013,"stop","9e8b9af6a83cc3fba90eea9b2180e2305b260368876c990cd4efb489ef139ed6",true,0],
+        ["spot_22",50,10,0.179314487,0.242711373,"stop","5fd14428a9d76afd82cbf427f66c1bddb7cb741092e6c87e14fae3c3f65a6c45",true,0],
+        ["spot_23",63,3,0.208884971,0.241983424,"stop","642a957a9a744db889cda9058ed0ccf77c3f0faab9cd32f65bb7fd16fa2f0ad7",true,0],
+        ["spot_24",65,8,0.207040641,0.269477943,"stop","0f556ee3a6a492b40ffacb862ba97ba5ec4803b405f2b9dc03bfefead26fb3cf",true,0],
+        ["think_spot_01",78,56,0.239173397,0.616584228,"stop","39fa9ec190eee7b6f4dff1100d6343e10918d044c75eac8f9e9a2596173f80c9",true,122],
+        ["think_spot_02",65,76,0.211375137,0.774058535,"stop","6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",true,224],
+        ["think_spot_03",82,66,0.248969539,0.797620766,"stop","e33b9415bc4a982987af86b16a908b7751defc31af926d0b0bdd87709eea014f",true,140],
+        ["think_spot_04",70,73,0.217907807,0.9129775,"stop","82c01ce15b431d420eb6a1febfba7d7a2b69e5bcdcb929cb42cd3e9179d43fc4",true,214],
+        ["think_spot_05",69,386,0.215948271,2.862641421,"stop","d48ff4b2f68a10fd7c86f185a6ccede0dc0f2c48538d697cb33b6ada3f1e85db",true,701],
+        ["think_spot_06",70,58,0.218355851,0.707077776,"stop","2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",true,178],
+        ["think_spot_07",78,103,0.237864675,0.921383166,"stop","76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",true,235],
+        ["think_spot_08",90,59,0.266723691,0.662410597,"stop","24b6b54a5dc63ee4673a2a6194c8d7afe52a79101a17752b3fd3a892f177f269",true,204],
+        ["think_spot_09",86,252,0.260630607,1.979708216,"stop","81a83544cf93c245178cbc1620030f1123f435af867c79d87135983c52ab39d9",true,670],
+        ["think_spot_10",73,63,0.227134106,0.70684646,"stop","5316ca1c5ddca8e6ceccfce58f3b8540e540ee22f6180fb89492904051b3d531",true,181],
+        ["think_spot_11",93,66,0.26375194,0.943478466,"stop","a9b46beca45fbcee732ae59378b79f71e36acc0d1b895d23fdec700232c8a779",true,194],
+        ["think_spot_12",89,144,0.256474929,1.320421577,"stop","4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",true,352],
+        ["think_spot_13",80,96,0.240618527,0.946939027,"stop","19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7",true,186],
+        ["think_spot_14",70,118,0.22354858,1.352028673,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,355],
+        ["think_spot_15",82,120,0.246126139,0.912533656,"stop","e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",true,175],
+        ["think_spot_16",88,219,0.260286069,1.656472011,"stop","5f9c4ab08cac7457e9111a30e4664920607ea2c115a1433d7be98e97e64244ca",true,387],
+        ["think_spot_17",84,102,0.253740744,1.00480137,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,320],
+        ["think_spot_18",83,78,0.251469001,0.816795592,"stop","452089fa9745afcbdde2d59e68bce7ccd8abbaa162ad1cfd322d65f3377e0c8a",true,144],
+        ["think_spot_19",77,118,0.241825938,1.089328271,"stop","c7f1c1e3fbdde77cfe9a9bb3e851b5d5434dd22d589b74a1450beff6abe1ea6e",true,311],
+        ["think_spot_20",83,90,0.252546258,0.977877796,"stop","f4bb061967f9e843ad4e0671f4ca76a86760464bf742b583ca5164b0528effb9",true,272],
+        ["think_spot_21",96,90,0.275278175,0.881737965,"stop","9e8b9af6a83cc3fba90eea9b2180e2305b260368876c990cd4efb489ef139ed6",true,263],
+        ["think_spot_22",78,123,0.242712456,1.286062914,"stop","5fd14428a9d76afd82cbf427f66c1bddb7cb741092e6c87e14fae3c3f65a6c45",true,261],
+        ["think_spot_23",91,53,0.268521584,0.670614282,"stop","642a957a9a744db889cda9058ed0ccf77c3f0faab9cd32f65bb7fd16fa2f0ad7",true,164],
+        ["think_spot_24",93,140,0.272903087,1.292260394,"stop","0f556ee3a6a492b40ffacb862ba97ba5ec4803b405f2b9dc03bfefead26fb3cf",true,380]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fast-line6-cross-forward-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "line6",
+      "suite": "cross-forward",
+      "rows": [
+        ["cpp_ring",54,759,0.18541759,5.717085469,"stop","86601e55492f6b3acf6ba6718d4c943a7b5a757cb09803cb0c6845db380a7de8",null,0],
+        ["ru_lake",83,1024,0.246203153,15.802970006,"length","8bb72d78740088e496ce373cdd895409aea13c9cff4592cb07a1a16d96957ea5",null,0],
+        ["ts_search",58,1024,0.195269406,7.832741092,"length","e8f47589cc916d9395b54381b7e7871761d4039635c5eeb96c83ad9887acc1c4",null,0],
+        ["en_port",64,1024,0.207020344,13.336469916,"length","3a6ba7b41b12c3b262679480d39b4106ef4f042b141e507af93e0f88da699856",null,0],
+        ["go_journal",55,1024,0.189406334,8.931523089,"length","4a19905d70e26b85e4a3714198d1d063f9030ec99aec50a44d3d14fd42857420",null,0],
+        ["en_sound",66,1024,0.213613518,12.425666155,"length","15c0b7b07a4ff99a43979bc4252938de4a0483ee807b4a3966645c16e2b0e55c",null,0],
+        ["cpp_mesh",59,1024,0.195417834,7.14513469,"length","280957c59c48ca8acbff8b6bec6c12e7b588f9426bc20d7c5019898462e78151",null,0],
+        ["ru_city",82,1024,0.247522215,15.435940236,"length","d42f5c5c944903d171e8d605a0bbbc5d8c53fc9a2e5e1727ad97658c658c8830",null,0],
+        ["sql_book",60,1024,0.198591846,7.413955878,"length","8f8c711c8632e76eb25867ad3c77ca5b5f65ec77b4b3c2853217f5588818f327",null,0],
+        ["en_plan",67,1024,0.21497491,12.606212556,"length","fe3388b04bb2c9c6a8aef3fea4fd3782afdb9e1c7df141ebf5cc30a15ba04750",null,0],
+        ["js_diff",56,1024,0.190591963,6.979770421,"length","3f02672e2ff049e200f71b9c8493700e51a38de39e239eac0f7b0c1a972c2bae",null,0],
+        ["ru_garden",86,1024,0.246415468,15.345223574,"length","572247ba422974f434e42262f8c3602a6469332d451e4b9c5a6495c2322868cc",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fast-line6-speed-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "line6",
+      "suite": "speed",
+      "rows": [
+        ["py_cache",46,320,0.171174698,2.399381614,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.176664851,3.444967651,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.168220187,2.591689747,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.186175871,4.336118756,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.198267188,4.955858327,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.176749981,2.553641807,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.18530336,4.562948612,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.190017862,2.249893904,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.184831431,3.936496607,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.213090498,4.979252117,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0],
+        ["ru_weather",64,320,0.213120173,4.974352916,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0],
+        ["en_clock",50,320,0.181243398,3.98075725,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["rust_csv",53,320,0.189468409,2.252356279,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_city",50,320,0.184765437,4.573695168,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["go_pool",48,320,0.182399755,2.56777613,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["ru_rail",61,320,0.204180518,5.11394399,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["en_shop",52,320,0.184948161,4.27684689,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ts_queue",45,320,0.1764944,2.616259841,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_sky",48,320,0.189011688,3.503396299,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["py_cache",46,320,0.176306577,2.519478319,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fast-line6-smoke-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "line6",
+      "suite": "smoke",
+      "rows": [
+        ["calc",51,24,0.181798012,0.360325138,"stop","0eca42fed6165ce194bdeb4b3ece0bc683cac3e5b368ac23367df1b1b2fe4de2",false,0],
+        ["tool",312,42,0.457853886,0.646202146,"tool_calls","a1936a76ca65e88571cdee02c5fc6d8ea262b04aed75126b6b20d7521fd10141",true,0],
+        ["caps",41,11,0.163199799,0.235112405,"stop","1f7a0120895fd9231f6946b70d1774b85a84e979993bb49ba8f3bbdd15eafea4",true,0],
+        ["schema",44,11,0.172536652,0.266979402,"stop","2cb967adbd5393b9d59a78854bdb66f15db07469a4608ca62e2a8ee3cdc9491c",true,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fast-line6-quality-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "line6",
+      "suite": "quality",
+      "rows": [
+        ["spot_01",50,2,0.178654896,0.224639544,"stop","0b918943df0962bc7a1824c0555a389347b4febdc7cf9d1254406d80ce44e3f9",false,0],
+        ["spot_02",37,2,0.154431645,0.180849647,"stop","6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",true,0],
+        ["spot_03",54,4,0.184767851,0.259857578,"stop","39eaae5bce4a058a8d818e4e094c67952b8c824d61e69d42d24279f50a342fc9",false,0],
+        ["spot_04",42,3,0.163543706,0.211689731,"stop","0a2d643bfd24a028cd236e76575d828424ccffbfa47392bd09d8ca9dc85e2f8d",false,0],
+        ["spot_05",41,2,0.162203383,0.209772332,"stop","c6f3ac57944a531490cd39902d0f777715fd005efac9a30622d5f5205e7f6894",false,0],
+        ["spot_06",42,2,0.163669953,0.214130295,"stop","3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278",false,0],
+        ["spot_07",50,2,0.17729629,0.229231607,"stop","6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",false,0],
+        ["spot_08",62,2,0.201837598,0.229671474,"stop","24b6b54a5dc63ee4673a2a6194c8d7afe52a79101a17752b3fd3a892f177f269",true,0],
+        ["spot_09",58,4,0.193201214,0.224239281,"stop","81a83544cf93c245178cbc1620030f1123f435af867c79d87135983c52ab39d9",true,0],
+        ["spot_10",45,2,0.170031767,0.2177781,"stop","69f59c273b6e669ac32a6dd5e1b2cb63333d8b004f9696447aee2d422ce63763",false,0],
+        ["spot_11",65,3,0.207846297,0.257790898,"stop","a9b46beca45fbcee732ae59378b79f71e36acc0d1b895d23fdec700232c8a779",true,0],
+        ["spot_12",61,1,0.202535482,0.202535482,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",false,0],
+        ["spot_13",52,2,0.188554278,0.235478945,"stop","4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",false,0],
+        ["spot_14",42,1,0.167327016,0.167327016,"stop","4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",false,0],
+        ["spot_15",54,2,0.190626879,0.236712998,"stop","3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278",false,0],
+        ["spot_16",60,2,0.202250386,0.248579632,"stop","4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a",false,0],
+        ["spot_17",56,1,0.194545203,0.194545203,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,0],
+        ["spot_18",55,3,0.194452088,0.264557574,"stop","2259dddcee697772ee6a652e8e719b89a2f0a2a91811476fcb2170b96fc6b53c",false,0],
+        ["spot_19",49,18,0.18066008,0.339664943,"stop","79720206ead923a9418f3eb436bdd4fc620274868c367c01d6a0eb795f4912e1",true,0],
+        ["spot_20",55,7,0.195140233,0.311895718,"stop","ed94bd1b0820bfc791dd74c5d60e075a6d2478b288491ce660a607b5a4087deb",true,0],
+        ["spot_21",68,11,0.221012307,0.423594617,"stop","9e8b9af6a83cc3fba90eea9b2180e2305b260368876c990cd4efb489ef139ed6",true,0],
+        ["spot_22",50,10,0.178701995,0.24135275,"stop","5fd14428a9d76afd82cbf427f66c1bddb7cb741092e6c87e14fae3c3f65a6c45",true,0],
+        ["spot_23",63,3,0.206486588,0.235239323,"stop","642a957a9a744db889cda9058ed0ccf77c3f0faab9cd32f65bb7fd16fa2f0ad7",true,0],
+        ["spot_24",65,8,0.212579115,0.275122788,"stop","0f556ee3a6a492b40ffacb862ba97ba5ec4803b405f2b9dc03bfefead26fb3cf",true,0],
+        ["think_spot_01",78,56,0.246926199,0.616156367,"stop","39fa9ec190eee7b6f4dff1100d6343e10918d044c75eac8f9e9a2596173f80c9",true,122],
+        ["think_spot_02",65,76,0.215742018,0.778371001,"stop","6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",true,224],
+        ["think_spot_03",82,66,0.257662256,0.881806678,"stop","e33b9415bc4a982987af86b16a908b7751defc31af926d0b0bdd87709eea014f",true,140],
+        ["think_spot_04",70,73,0.223991734,0.915911025,"stop","82c01ce15b431d420eb6a1febfba7d7a2b69e5bcdcb929cb42cd3e9179d43fc4",true,214],
+        ["think_spot_05",69,386,0.224697704,2.846089674,"stop","d48ff4b2f68a10fd7c86f185a6ccede0dc0f2c48538d697cb33b6ada3f1e85db",true,701],
+        ["think_spot_06",70,58,0.23116766,0.788106585,"stop","2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",true,178],
+        ["think_spot_07",78,103,0.238630196,0.980517,"stop","76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",true,235],
+        ["think_spot_08",90,59,0.263056759,0.649557362,"stop","24b6b54a5dc63ee4673a2a6194c8d7afe52a79101a17752b3fd3a892f177f269",true,204],
+        ["think_spot_09",86,252,0.260964471,1.901960038,"stop","81a83544cf93c245178cbc1620030f1123f435af867c79d87135983c52ab39d9",true,670],
+        ["think_spot_10",73,63,0.235859471,0.710815826,"stop","5316ca1c5ddca8e6ceccfce58f3b8540e540ee22f6180fb89492904051b3d531",true,181],
+        ["think_spot_11",93,66,0.275772852,0.939376861,"stop","a9b46beca45fbcee732ae59378b79f71e36acc0d1b895d23fdec700232c8a779",true,194],
+        ["think_spot_12",89,144,0.266723911,1.240762939,"stop","4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",true,352],
+        ["think_spot_13",80,96,0.250104511,0.942999168,"stop","19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7",true,186],
+        ["think_spot_14",70,118,0.226989576,1.257860508,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,355],
+        ["think_spot_15",82,120,0.254701374,0.92186405,"stop","e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",true,175],
+        ["think_spot_16",88,219,0.263231618,1.645408212,"stop","5f9c4ab08cac7457e9111a30e4664920607ea2c115a1433d7be98e97e64244ca",true,387],
+        ["think_spot_17",84,102,0.257117911,0.992995135,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,320],
+        ["think_spot_18",83,78,0.255660599,0.799000308,"stop","452089fa9745afcbdde2d59e68bce7ccd8abbaa162ad1cfd322d65f3377e0c8a",true,144],
+        ["think_spot_19",77,118,0.245956875,1.066419367,"stop","c7f1c1e3fbdde77cfe9a9bb3e851b5d5434dd22d589b74a1450beff6abe1ea6e",true,311],
+        ["think_spot_20",83,90,0.257688285,0.958911046,"stop","f4bb061967f9e843ad4e0671f4ca76a86760464bf742b583ca5164b0528effb9",true,272],
+        ["think_spot_21",96,90,0.280740942,0.864852328,"stop","9e8b9af6a83cc3fba90eea9b2180e2305b260368876c990cd4efb489ef139ed6",true,263],
+        ["think_spot_22",78,123,0.246520116,1.263559835,"stop","5fd14428a9d76afd82cbf427f66c1bddb7cb741092e6c87e14fae3c3f65a6c45",true,261],
+        ["think_spot_23",91,53,0.27128771,0.658188315,"stop","642a957a9a744db889cda9058ed0ccf77c3f0faab9cd32f65bb7fd16fa2f0ad7",true,164],
+        ["think_spot_24",93,140,0.275036336,1.199511009,"stop","0f556ee3a6a492b40ffacb862ba97ba5ec4803b405f2b9dc03bfefead26fb3cf",true,380]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fast-line6-cross-reverse-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "line6",
+      "suite": "cross-reverse",
+      "rows": [
+        ["ru_garden",86,1024,0.245022657,15.377304714,"length","572247ba422974f434e42262f8c3602a6469332d451e4b9c5a6495c2322868cc",null,0],
+        ["js_diff",56,1024,0.200909823,6.863391374,"length","3f02672e2ff049e200f71b9c8493700e51a38de39e239eac0f7b0c1a972c2bae",null,0],
+        ["en_plan",67,1024,0.212714099,12.643149622,"length","fe3388b04bb2c9c6a8aef3fea4fd3782afdb9e1c7df141ebf5cc30a15ba04750",null,0],
+        ["sql_book",60,1024,0.199074829,7.533573303,"length","8f8c711c8632e76eb25867ad3c77ca5b5f65ec77b4b3c2853217f5588818f327",null,0],
+        ["ru_city",82,1024,0.240879769,15.4477934,"length","d42f5c5c944903d171e8d605a0bbbc5d8c53fc9a2e5e1727ad97658c658c8830",null,0],
+        ["cpp_mesh",59,1024,0.196276792,7.135272701,"length","280957c59c48ca8acbff8b6bec6c12e7b588f9426bc20d7c5019898462e78151",null,0],
+        ["en_sound",66,1024,0.215710088,12.536951688,"length","15c0b7b07a4ff99a43979bc4252938de4a0483ee807b4a3966645c16e2b0e55c",null,0],
+        ["go_journal",55,1024,0.187112785,9.024219147,"length","4a19905d70e26b85e4a3714198d1d063f9030ec99aec50a44d3d14fd42857420",null,0],
+        ["en_port",64,1024,0.211604771,13.520552492,"length","3a6ba7b41b12c3b262679480d39b4106ef4f042b141e507af93e0f88da699856",null,0],
+        ["ts_search",58,1024,0.1922907,7.816354285,"length","e8f47589cc916d9395b54381b7e7871761d4039635c5eeb96c83ad9887acc1c4",null,0],
+        ["ru_lake",83,1024,0.244966371,15.804517371,"length","8bb72d78740088e496ce373cdd895409aea13c9cff4592cb07a1a16d96957ea5",null,0],
+        ["cpp_ring",54,759,0.185815574,5.977102621,"stop","86601e55492f6b3acf6ba6718d4c943a7b5a757cb09803cb0c6845db380a7de8",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fast-base-cross-reverse-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "base",
+      "suite": "cross-reverse",
+      "rows": [
+        ["ru_garden",86,1024,0.244605562,15.503448479,"length","572247ba422974f434e42262f8c3602a6469332d451e4b9c5a6495c2322868cc",null,0],
+        ["js_diff",56,1024,0.193014933,6.956013688,"length","3f02672e2ff049e200f71b9c8493700e51a38de39e239eac0f7b0c1a972c2bae",null,0],
+        ["en_plan",67,1024,0.225544167,12.845361676,"length","fe3388b04bb2c9c6a8aef3fea4fd3782afdb9e1c7df141ebf5cc30a15ba04750",null,0],
+        ["sql_book",60,1024,0.197328131,7.768747484,"length","8f8c711c8632e76eb25867ad3c77ca5b5f65ec77b4b3c2853217f5588818f327",null,0],
+        ["ru_city",82,1024,0.23978542,15.661170177,"length","d42f5c5c944903d171e8d605a0bbbc5d8c53fc9a2e5e1727ad97658c658c8830",null,0],
+        ["cpp_mesh",59,1024,0.198209991,7.336419761,"length","280957c59c48ca8acbff8b6bec6c12e7b588f9426bc20d7c5019898462e78151",null,0],
+        ["en_sound",66,1024,0.213890433,12.688596238,"length","15c0b7b07a4ff99a43979bc4252938de4a0483ee807b4a3966645c16e2b0e55c",null,0],
+        ["go_journal",55,1024,0.187593109,9.291033598,"length","4a19905d70e26b85e4a3714198d1d063f9030ec99aec50a44d3d14fd42857420",null,0],
+        ["en_port",64,1024,0.212626855,13.698832473,"length","3a6ba7b41b12c3b262679480d39b4106ef4f042b141e507af93e0f88da699856",null,0],
+        ["ts_search",58,1024,0.19215276,8.408646648,"length","e8f47589cc916d9395b54381b7e7871761d4039635c5eeb96c83ad9887acc1c4",null,0],
+        ["ru_lake",83,1024,0.247689476,16.612601755,"length","8bb72d78740088e496ce373cdd895409aea13c9cff4592cb07a1a16d96957ea5",null,0],
+        ["cpp_ring",54,759,0.186165271,6.229547015,"stop","86601e55492f6b3acf6ba6718d4c943a7b5a757cb09803cb0c6845db380a7de8",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fast-base-speed-2": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "base",
+      "suite": "speed",
+      "rows": [
+        ["py_cache",46,320,0.172326546,2.500060382,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.177245553,3.691306535,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.16951845,2.585224479,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.184771508,4.616964906,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.199439425,5.032321329,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.176111159,2.564489584,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.181940671,4.538097751,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.182730958,2.138609816,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.183442957,3.894303065,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.204566735,4.961049117,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0],
+        ["ru_weather",64,320,0.203470882,4.963152065,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0],
+        ["en_clock",50,320,0.1789651,3.820164659,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["rust_csv",53,320,0.183689151,2.178988653,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_city",50,320,0.181437323,4.522899356,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["go_pool",48,320,0.176627872,2.564121722,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["ru_rail",61,320,0.198675507,5.054406656,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["en_shop",52,320,0.182113435,4.335960217,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ts_queue",45,320,0.169605775,2.513727805,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_sky",48,320,0.176649091,3.444078779,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["py_cache",46,320,0.172867964,2.440278366,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fast-line6-speed-2": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "line6",
+      "suite": "speed",
+      "rows": [
+        ["py_cache",46,320,0.171660191,2.395903037,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.1777855,3.481914619,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.169402893,2.52370313,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.185564211,4.335103716,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.198910419,4.961067001,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.177208594,2.518816924,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.179259154,4.467159708,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.182558854,2.102888475,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.182128223,3.875740117,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.207573244,4.8736856,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0],
+        ["ru_weather",64,320,0.205456099,4.886104864,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0],
+        ["en_clock",50,320,0.177894876,3.757912204,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["rust_csv",53,320,0.182218183,2.140044787,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_city",50,320,0.181677075,4.452874432,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["go_pool",48,320,0.176431892,2.59639881,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["ru_rail",61,320,0.199656763,4.975103038,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["en_shop",52,320,0.183681487,4.249117571,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ts_queue",45,320,0.17026732,2.569005203,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_sky",48,320,0.180311284,3.385449042,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["py_cache",46,320,0.170805944,2.462134702,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fast-line6-speed-3": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "line6",
+      "suite": "speed",
+      "rows": [
+        ["py_cache",46,320,0.171624114,2.390227826,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.178674493,3.464227239,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.169641171,2.513377455,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.185719633,4.329031297,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.200491134,4.946817422,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.178277866,2.541106565,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.181161905,4.46056151,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.183191254,2.121841657,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.182634346,3.80690322,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.204764407,4.872281578,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0],
+        ["ru_weather",64,320,0.205494621,4.859772294,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0],
+        ["en_clock",50,320,0.178748824,3.758155252,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["rust_csv",53,320,0.185479952,2.140719076,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_city",50,320,0.183000234,4.433567404,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["go_pool",48,320,0.177199898,2.591043742,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["ru_rail",61,320,0.198794851,4.964986137,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["en_shop",52,320,0.189472807,4.2562316,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ts_queue",45,320,0.168855403,2.486931653,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_sky",48,320,0.18123899,3.387322438,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["py_cache",46,320,0.17077704,2.376366769,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "fast-base-speed-3": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "base",
+      "suite": "speed",
+      "rows": [
+        ["py_cache",46,320,0.172118244,2.438065061,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.178209518,3.513014792,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.169849735,2.562774657,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.18494779,4.4009582,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.199445156,5.034545895,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.177080754,2.561994598,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.180646696,4.534193102,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.182854861,2.201314853,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.179747352,3.86205968,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.204746302,4.958581943,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0],
+        ["ru_weather",64,320,0.205259128,4.94413888,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0],
+        ["en_clock",50,320,0.181899694,3.820581284,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["rust_csv",53,320,0.183265965,2.173979064,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_city",50,320,0.183116393,4.523662702,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["go_pool",48,320,0.176440399,2.545436194,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["ru_rail",61,320,0.198014783,5.062371265,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["en_shop",52,320,0.184007099,4.325770038,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ts_queue",45,320,0.168711652,2.519486604,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_sky",48,320,0.175822295,3.433375473,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["py_cache",46,320,0.17026748,2.419913547,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-base-cross-forward-1": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "base",
+      "suite": "cross-forward",
+      "rows": [
+        ["cpp_ring",54,1024,0.185379152,8.229447026,"length","6f00cf31d6ab89b1604977e3bff0391c6ccbb190c5898570e7081628379e4550",null,0],
+        ["ru_lake",83,1024,0.216211541,18.351228293,"length","c0dc8bafeceeba2af371e1eb1f708640888cbae2b19b84164fd256dfb7c32c13",null,0],
+        ["ts_search",58,1024,0.182096303,8.275491937,"length","bbfd609705c8e0f369ec6cdd0498da3bb97d1abf192bd324702161e7cec2806d",null,0],
+        ["en_port",64,1024,0.197889648,15.578822611,"length","d2dc92f6ed5120d3fc5395b95535412e28ec7b07330158b4fb39583bc19853f8",null,0],
+        ["go_journal",55,1024,0.177259691,10.164836061,"length","132b68ca9671558fe4ca7a4b94c9ef17d1765f7527929cf56958c9cefe75acab",null,0],
+        ["en_sound",66,1024,0.197655988,14.788965411,"length","bec1f5574f6dd9f5ba2dcb4521bbc8c316e657cc79306da4a4dbd74c8d4cf200",null,0],
+        ["cpp_mesh",59,1024,0.187825135,8.629080816,"length","dc0114b98cbb36f9850208af26b376ad855a78d7570c4497bd3c6cc5b654a3e5",null,0],
+        ["ru_city",82,1024,0.211003735,18.128646279,"length","63348d2785e8f814f9ac2f2da07969b4519122518717fa4078771225824e74a0",null,0],
+        ["sql_book",60,1024,0.183126998,8.548569463,"length","9a0653de1b95c2dd3a13a6234cc9e1ea940d63bb538ac30f3ae90f83135b2695",null,0],
+        ["en_plan",67,1024,0.196918245,14.245437043,"length","8b56c25293d45263058c440aecea02a0dccf61f708057458bd0acd0fef3fff5c",null,0],
+        ["js_diff",56,1024,0.182599987,8.250695644,"length","5622c4bfb7c2b15cc09d3579d0a4ed933ab255af4cacfc998f3298c48b5a2144",null,0],
+        ["ru_garden",86,1024,0.212945579,17.434507571,"length","96b555a399f76f72700a51082b340abd13895636121430838a155440c734dbf9",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-base-speed-1": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "base",
+      "suite": "speed",
+      "rows": [
+        ["py_cache",46,320,0.17164106,3.208807089,"length","fd2c5f5cb302f155fcba919dd888c90cb18c03212fe269c95bc7089cf490d39d",null,0],
+        ["en_sky",48,320,0.176566115,4.102895756,"length","a6d5ae104b6e2d31dcc1c4bd90c0ae4e29610e05d21dc461570966cb083458f4",null,0],
+        ["ts_queue",45,320,0.16590584,3.120173026,"length","cf2f1b2788f3f8782a856d9491a2e9d5341c57268658a9aa27706c0f9cb46a9e",null,0],
+        ["en_shop",52,320,0.180244796,4.809798509,"length","c90dc877859b2c195b7f034e163329a4ec19bcfa9937011e8086d87035ec5d35",null,0],
+        ["ru_rail",61,320,0.182283091,5.507057217,"length","ca56bcd602a6acbcc3df8c21a7f3f2510fa62fb92887fb4877493fb116da83fb",null,0],
+        ["go_pool",48,320,0.170888413,3.324556896,"length","e9570fca90af412f969dc5f3c21df7104d932cff807b49727d2d0d801c7337db",null,0],
+        ["en_city",50,320,0.1767548,5.116829346,"length","74d58b401b15c5bf20778e82f809df66ed04b5252229bad0887ec8f0cfc705c1",null,0],
+        ["rust_csv",53,320,0.17302345,2.825473789,"length","1dbb5ef6203075b78e1733e1d2d89d5cadd5636ebed54a525640d6ce68277b7b",null,0],
+        ["en_clock",50,320,0.178416327,4.736304229,"length","29f9d6427f3ca90917033a35b4a9d4f37e47b058d20dae78d497a86c2b2344a1",null,0],
+        ["ru_weather",64,320,0.187865644,5.552146226,"length","ff4ed64eb4428f9422e1b08b5b7a7c1c3b2609f3bc4112ed7138d6aa7435c15a",null,0],
+        ["ru_weather",64,320,0.186382573,5.478361841,"length","ff4ed64eb4428f9422e1b08b5b7a7c1c3b2609f3bc4112ed7138d6aa7435c15a",null,0],
+        ["en_clock",50,320,0.182073056,4.734478705,"length","29f9d6427f3ca90917033a35b4a9d4f37e47b058d20dae78d497a86c2b2344a1",null,0],
+        ["rust_csv",53,320,0.175746734,2.787337731,"length","1dbb5ef6203075b78e1733e1d2d89d5cadd5636ebed54a525640d6ce68277b7b",null,0],
+        ["en_city",50,320,0.176813621,5.086920186,"length","74d58b401b15c5bf20778e82f809df66ed04b5252229bad0887ec8f0cfc705c1",null,0],
+        ["go_pool",48,320,0.170177456,3.30180426,"length","e9570fca90af412f969dc5f3c21df7104d932cff807b49727d2d0d801c7337db",null,0],
+        ["ru_rail",61,320,0.182809051,5.473325826,"length","ca56bcd602a6acbcc3df8c21a7f3f2510fa62fb92887fb4877493fb116da83fb",null,0],
+        ["en_shop",52,320,0.178458465,4.818197911,"length","c90dc877859b2c195b7f034e163329a4ec19bcfa9937011e8086d87035ec5d35",null,0],
+        ["ts_queue",45,320,0.163969456,3.093031342,"length","cf2f1b2788f3f8782a856d9491a2e9d5341c57268658a9aa27706c0f9cb46a9e",null,0],
+        ["en_sky",48,320,0.175409609,4.125710429,"length","a6d5ae104b6e2d31dcc1c4bd90c0ae4e29610e05d21dc461570966cb083458f4",null,0],
+        ["py_cache",46,320,0.16786208,3.18888634,"length","fd2c5f5cb302f155fcba919dd888c90cb18c03212fe269c95bc7089cf490d39d",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-base-smoke-1": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "base",
+      "suite": "smoke",
+      "rows": [
+        ["calc",51,2,0.183595009,0.238510225,"stop","eb624dbe56eb6620ae62080c10a273cab73ae8eca98ab17b731446a31c79393a",false,0],
+        ["tool",312,42,0.518695545,0.745462367,"tool_calls","a1936a76ca65e88571cdee02c5fc6d8ea262b04aed75126b6b20d7521fd10141",true,0],
+        ["caps",41,11,0.168775739,0.270058759,"stop","1f7a0120895fd9231f6946b70d1774b85a84e979993bb49ba8f3bbdd15eafea4",true,0],
+        ["schema",44,14,0.172243072,0.292120856,"stop","724b89fc54ad80328e96a742ae2cc04a3278c1e7b85ed1b4eb1212af9484ca94",true,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-base-quality-1": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "base",
+      "suite": "quality",
+      "rows": [
+        ["spot_01",50,2,0.178624578,0.23294249,"stop","d59eced1ded07f84c145592f65bdf854358e009c5cd705f5215bf18697fed103",false,0],
+        ["spot_02",37,2,0.161488559,0.192406287,"stop","6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",true,0],
+        ["spot_03",54,4,0.180556552,0.259227341,"stop","e33b9415bc4a982987af86b16a908b7751defc31af926d0b0bdd87709eea014f",true,0],
+        ["spot_04",42,3,0.166810942,0.220824582,"stop","0a2d643bfd24a028cd236e76575d828424ccffbfa47392bd09d8ca9dc85e2f8d",false,0],
+        ["spot_05",41,3,0.161795717,0.218796186,"stop","d48ff4b2f68a10fd7c86f185a6ccede0dc0f2c48538d697cb33b6ada3f1e85db",true,0],
+        ["spot_06",42,2,0.169319421,0.230735127,"stop","4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a",false,0],
+        ["spot_07",50,2,0.174893829,0.206363355,"stop","c2356069e9d1e79ca924378153cfbbfb4d4416b1f99d41a2940bfdb66c5319db",false,0],
+        ["spot_08",62,2,0.188604143,0.22113733,"stop","24b6b54a5dc63ee4673a2a6194c8d7afe52a79101a17752b3fd3a892f177f269",true,0],
+        ["spot_09",58,4,0.179941796,0.216825037,"stop","81a83544cf93c245178cbc1620030f1123f435af867c79d87135983c52ab39d9",true,0],
+        ["spot_10",45,2,0.166781166,0.198346943,"stop","5316ca1c5ddca8e6ceccfce58f3b8540e540ee22f6180fb89492904051b3d531",true,0],
+        ["spot_11",65,3,0.192934872,0.250157989,"stop","a9b46beca45fbcee732ae59378b79f71e36acc0d1b895d23fdec700232c8a779",true,0],
+        ["spot_12",61,1,0.179556622,0.179556622,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",false,0],
+        ["spot_13",52,2,0.180912243,0.232433042,"stop","4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",false,0],
+        ["spot_14",42,1,0.168715406,0.168715406,"stop","e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",false,0],
+        ["spot_15",54,2,0.17788147,0.228879616,"stop","4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",false,0],
+        ["spot_16",60,2,0.185122092,0.240406843,"stop","5f9c4ab08cac7457e9111a30e4664920607ea2c115a1433d7be98e97e64244ca",true,0],
+        ["spot_17",56,1,0.183553712,0.183553712,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,0],
+        ["spot_18",55,3,0.184268837,0.262130794,"stop","2259dddcee697772ee6a652e8e719b89a2f0a2a91811476fcb2170b96fc6b53c",false,0],
+        ["spot_19",49,18,0.174921642,0.332989025,"stop","79720206ead923a9418f3eb436bdd4fc620274868c367c01d6a0eb795f4912e1",true,0],
+        ["spot_20",55,7,0.184776272,0.280173559,"stop","ed94bd1b0820bfc791dd74c5d60e075a6d2478b288491ce660a607b5a4087deb",true,0],
+        ["spot_21",68,14,0.201689662,0.320268692,"stop","793bca0b29cd42a6a1e5f1d3417d279a9c571d6e0b96dedc6e945787122a24b1",true,0],
+        ["spot_22",50,10,0.172632505,0.245452756,"stop","5fd14428a9d76afd82cbf427f66c1bddb7cb741092e6c87e14fae3c3f65a6c45",true,0],
+        ["spot_23",63,3,0.188398487,0.222218624,"stop","642a957a9a744db889cda9058ed0ccf77c3f0faab9cd32f65bb7fd16fa2f0ad7",true,0],
+        ["spot_24",65,8,0.185387151,0.258360771,"stop","0f556ee3a6a492b40ffacb862ba97ba5ec4803b405f2b9dc03bfefead26fb3cf",true,0],
+        ["think_spot_01",78,78,0.207656949,0.802420296,"stop","39fa9ec190eee7b6f4dff1100d6343e10918d044c75eac8f9e9a2596173f80c9",true,166],
+        ["think_spot_02",65,116,0.19001598,1.18014261,"stop","6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",true,279],
+        ["think_spot_03",82,79,0.208898254,0.827052548,"stop","e33b9415bc4a982987af86b16a908b7751defc31af926d0b0bdd87709eea014f",true,153],
+        ["think_spot_04",70,79,0.196333776,0.822510703,"stop","82c01ce15b431d420eb6a1febfba7d7a2b69e5bcdcb929cb42cd3e9179d43fc4",true,203],
+        ["think_spot_05",69,127,0.192162889,1.090304572,"stop","d48ff4b2f68a10fd7c86f185a6ccede0dc0f2c48538d697cb33b6ada3f1e85db",true,246],
+        ["think_spot_06",70,81,0.197907396,0.81134125,"stop","2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",true,180],
+        ["think_spot_07",78,95,0.207624187,0.934899267,"stop","76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",true,216],
+        ["think_spot_08",90,97,0.21716702,0.973315983,"stop","24b6b54a5dc63ee4673a2a6194c8d7afe52a79101a17752b3fd3a892f177f269",true,304],
+        ["think_spot_09",86,266,0.213917758,2.155962413,"stop","81a83544cf93c245178cbc1620030f1123f435af867c79d87135983c52ab39d9",true,666],
+        ["think_spot_10",73,60,0.203611608,0.673357692,"stop","5316ca1c5ddca8e6ceccfce58f3b8540e540ee22f6180fb89492904051b3d531",true,155],
+        ["think_spot_11",93,85,0.217794361,1.049567239,"stop","a9b46beca45fbcee732ae59378b79f71e36acc0d1b895d23fdec700232c8a779",true,242],
+        ["think_spot_12",89,276,0.210802927,2.018079725,"stop","4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",true,436],
+        ["think_spot_13",80,114,0.213235113,1.002630995,"stop","19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7",true,200],
+        ["think_spot_14",70,210,0.201698068,1.700498049,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,578],
+        ["think_spot_15",82,123,0.211195416,1.071347055,"stop","e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",true,188],
+        ["think_spot_16",88,258,0.216405919,2.071067736,"stop","5f9c4ab08cac7457e9111a30e4664920607ea2c115a1433d7be98e97e64244ca",true,483],
+        ["think_spot_17",84,108,0.219568639,1.211252559,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,287],
+        ["think_spot_18",83,86,0.21355206,0.985705523,"stop","b82e433b0e43031412d8ac5ff3031a10203b3b91e9f6c93b8550e3ced7952b7c",false,212],
+        ["think_spot_19",77,140,0.204934978,1.274441811,"stop","c7f1c1e3fbdde77cfe9a9bb3e851b5d5434dd22d589b74a1450beff6abe1ea6e",true,311],
+        ["think_spot_20",83,108,0.216306101,1.013597207,"stop","f4bb061967f9e843ad4e0671f4ca76a86760464bf742b583ca5164b0528effb9",true,256],
+        ["think_spot_21",96,96,0.226571754,0.986109022,"stop","793bca0b29cd42a6a1e5f1d3417d279a9c571d6e0b96dedc6e945787122a24b1",true,278],
+        ["think_spot_22",78,154,0.205000701,1.536083885,"stop","5fd14428a9d76afd82cbf427f66c1bddb7cb741092e6c87e14fae3c3f65a6c45",true,334],
+        ["think_spot_23",91,61,0.220285798,0.733864838,"stop","642a957a9a744db889cda9058ed0ccf77c3f0faab9cd32f65bb7fd16fa2f0ad7",true,185],
+        ["think_spot_24",93,135,0.218129942,1.146013901,"stop","0f556ee3a6a492b40ffacb862ba97ba5ec4803b405f2b9dc03bfefead26fb3cf",true,233]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-width-fixed-cross-forward-1": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "width-fixed",
+      "suite": "cross-forward",
+      "rows": [
+        ["cpp_ring",54,1024,0.177143111,8.220430925,"length","6f00cf31d6ab89b1604977e3bff0391c6ccbb190c5898570e7081628379e4550",null,0],
+        ["ru_lake",83,1024,0.202463879,17.690999285,"length","c0dc8bafeceeba2af371e1eb1f708640888cbae2b19b84164fd256dfb7c32c13",null,0],
+        ["ts_search",58,1024,0.178893514,7.997004138,"length","bbfd609705c8e0f369ec6cdd0498da3bb97d1abf192bd324702161e7cec2806d",null,0],
+        ["en_port",64,1024,0.19128168,15.128173442,"length","d2dc92f6ed5120d3fc5395b95535412e28ec7b07330158b4fb39583bc19853f8",null,0],
+        ["go_journal",55,1024,0.175586452,9.97038605,"length","132b68ca9671558fe4ca7a4b94c9ef17d1765f7527929cf56958c9cefe75acab",null,0],
+        ["en_sound",66,1024,0.193644556,14.401865302,"length","bec1f5574f6dd9f5ba2dcb4521bbc8c316e657cc79306da4a4dbd74c8d4cf200",null,0],
+        ["cpp_mesh",59,1024,0.179464548,8.201303719,"length","dc0114b98cbb36f9850208af26b376ad855a78d7570c4497bd3c6cc5b654a3e5",null,0],
+        ["ru_city",82,1024,0.204769637,17.730602864,"length","63348d2785e8f814f9ac2f2da07969b4519122518717fa4078771225824e74a0",null,0],
+        ["sql_book",60,1024,0.177930152,8.290995563,"length","9a0653de1b95c2dd3a13a6234cc9e1ea940d63bb538ac30f3ae90f83135b2695",null,0],
+        ["en_plan",67,1024,0.189849456,13.976331437,"length","8b56c25293d45263058c440aecea02a0dccf61f708057458bd0acd0fef3fff5c",null,0],
+        ["js_diff",56,1024,0.177836967,8.153127042,"length","5622c4bfb7c2b15cc09d3579d0a4ed933ab255af4cacfc998f3298c48b5a2144",null,0],
+        ["ru_garden",86,1024,0.206291529,16.949811009,"length","96b555a399f76f72700a51082b340abd13895636121430838a155440c734dbf9",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-width-fixed-speed-1": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "width-fixed",
+      "suite": "speed",
+      "rows": [
+        ["py_cache",46,320,0.166701206,3.173474365,"length","fd2c5f5cb302f155fcba919dd888c90cb18c03212fe269c95bc7089cf490d39d",null,0],
+        ["en_sky",48,320,0.175102051,3.975710565,"length","a6d5ae104b6e2d31dcc1c4bd90c0ae4e29610e05d21dc461570966cb083458f4",null,0],
+        ["ts_queue",45,320,0.168710687,3.024853175,"length","cf2f1b2788f3f8782a856d9491a2e9d5341c57268658a9aa27706c0f9cb46a9e",null,0],
+        ["en_shop",52,320,0.177504912,4.713492632,"length","c90dc877859b2c195b7f034e163329a4ec19bcfa9937011e8086d87035ec5d35",null,0],
+        ["ru_rail",61,320,0.178794478,5.481768219,"length","ca56bcd602a6acbcc3df8c21a7f3f2510fa62fb92887fb4877493fb116da83fb",null,0],
+        ["go_pool",48,320,0.171649104,3.204044498,"length","e9570fca90af412f969dc5f3c21df7104d932cff807b49727d2d0d801c7337db",null,0],
+        ["en_city",50,320,0.176376649,5.012681856,"length","74d58b401b15c5bf20778e82f809df66ed04b5252229bad0887ec8f0cfc705c1",null,0],
+        ["rust_csv",53,320,0.172385801,2.894824403,"length","1dbb5ef6203075b78e1733e1d2d89d5cadd5636ebed54a525640d6ce68277b7b",null,0],
+        ["en_clock",50,320,0.181481272,4.788704944,"length","29f9d6427f3ca90917033a35b4a9d4f37e47b058d20dae78d497a86c2b2344a1",null,0],
+        ["ru_weather",64,320,0.190176291,5.446399558,"length","ff4ed64eb4428f9422e1b08b5b7a7c1c3b2609f3bc4112ed7138d6aa7435c15a",null,0],
+        ["ru_weather",64,320,0.184964205,5.318848538,"length","ff4ed64eb4428f9422e1b08b5b7a7c1c3b2609f3bc4112ed7138d6aa7435c15a",null,0],
+        ["en_clock",50,320,0.177300006,4.656107941,"length","29f9d6427f3ca90917033a35b4a9d4f37e47b058d20dae78d497a86c2b2344a1",null,0],
+        ["rust_csv",53,320,0.173172751,2.955652713,"length","1dbb5ef6203075b78e1733e1d2d89d5cadd5636ebed54a525640d6ce68277b7b",null,0],
+        ["en_city",50,320,0.178470038,5.082207039,"length","74d58b401b15c5bf20778e82f809df66ed04b5252229bad0887ec8f0cfc705c1",null,0],
+        ["go_pool",48,320,0.169383412,3.305998932,"length","e9570fca90af412f969dc5f3c21df7104d932cff807b49727d2d0d801c7337db",null,0],
+        ["ru_rail",61,320,0.182986204,5.429981109,"length","ca56bcd602a6acbcc3df8c21a7f3f2510fa62fb92887fb4877493fb116da83fb",null,0],
+        ["en_shop",52,320,0.178351695,4.714806935,"length","c90dc877859b2c195b7f034e163329a4ec19bcfa9937011e8086d87035ec5d35",null,0],
+        ["ts_queue",45,320,0.163322049,3.197415968,"length","cf2f1b2788f3f8782a856d9491a2e9d5341c57268658a9aa27706c0f9cb46a9e",null,0],
+        ["en_sky",48,320,0.180414255,4.233926272,"length","a6d5ae104b6e2d31dcc1c4bd90c0ae4e29610e05d21dc461570966cb083458f4",null,0],
+        ["py_cache",46,320,0.168948705,3.219692619,"length","fd2c5f5cb302f155fcba919dd888c90cb18c03212fe269c95bc7089cf490d39d",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-width-fixed-smoke-1": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "width-fixed",
+      "suite": "smoke",
+      "rows": [
+        ["calc",51,2,0.175502634,0.225870234,"stop","eb624dbe56eb6620ae62080c10a273cab73ae8eca98ab17b731446a31c79393a",false,0],
+        ["tool",312,42,0.484198414,0.708666761,"tool_calls","a1936a76ca65e88571cdee02c5fc6d8ea262b04aed75126b6b20d7521fd10141",true,0],
+        ["caps",41,11,0.166877208,0.26627451,"stop","1f7a0120895fd9231f6946b70d1774b85a84e979993bb49ba8f3bbdd15eafea4",true,0],
+        ["schema",44,14,0.170107794,0.290702768,"stop","724b89fc54ad80328e96a742ae2cc04a3278c1e7b85ed1b4eb1212af9484ca94",true,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-width-fixed-quality-1": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "width-fixed",
+      "suite": "quality",
+      "rows": [
+        ["spot_01",50,2,0.177141949,0.227860169,"stop","d59eced1ded07f84c145592f65bdf854358e009c5cd705f5215bf18697fed103",false,0],
+        ["spot_02",37,2,0.157892423,0.188854845,"stop","6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",true,0],
+        ["spot_03",54,4,0.17938014,0.258918651,"stop","e33b9415bc4a982987af86b16a908b7751defc31af926d0b0bdd87709eea014f",true,0],
+        ["spot_04",42,3,0.164734716,0.217833304,"stop","0a2d643bfd24a028cd236e76575d828424ccffbfa47392bd09d8ca9dc85e2f8d",false,0],
+        ["spot_05",41,3,0.160453952,0.214044075,"stop","d48ff4b2f68a10fd7c86f185a6ccede0dc0f2c48538d697cb33b6ada3f1e85db",true,0],
+        ["spot_06",42,2,0.165799871,0.224408154,"stop","4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a",false,0],
+        ["spot_07",50,2,0.170848548,0.203976634,"stop","c2356069e9d1e79ca924378153cfbbfb4d4416b1f99d41a2940bfdb66c5319db",false,0],
+        ["spot_08",62,2,0.18406832,0.215603749,"stop","24b6b54a5dc63ee4673a2a6194c8d7afe52a79101a17752b3fd3a892f177f269",true,0],
+        ["spot_09",58,4,0.177668048,0.213913058,"stop","81a83544cf93c245178cbc1620030f1123f435af867c79d87135983c52ab39d9",true,0],
+        ["spot_10",45,2,0.164830156,0.198285267,"stop","5316ca1c5ddca8e6ceccfce58f3b8540e540ee22f6180fb89492904051b3d531",true,0],
+        ["spot_11",65,3,0.18413201,0.239152794,"stop","a9b46beca45fbcee732ae59378b79f71e36acc0d1b895d23fdec700232c8a779",true,0],
+        ["spot_12",61,1,0.176566937,0.176566937,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",false,0],
+        ["spot_13",52,2,0.174692441,0.225998686,"stop","4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",false,0],
+        ["spot_14",42,1,0.166774053,0.166774053,"stop","e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",false,0],
+        ["spot_15",54,2,0.177677787,0.224599825,"stop","4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",false,0],
+        ["spot_16",60,2,0.180215511,0.230696655,"stop","5f9c4ab08cac7457e9111a30e4664920607ea2c115a1433d7be98e97e64244ca",true,0],
+        ["spot_17",56,1,0.180651341,0.180651341,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,0],
+        ["spot_18",55,3,0.179686566,0.256159099,"stop","2259dddcee697772ee6a652e8e719b89a2f0a2a91811476fcb2170b96fc6b53c",false,0],
+        ["spot_19",49,18,0.170963124,0.320536877,"stop","79720206ead923a9418f3eb436bdd4fc620274868c367c01d6a0eb795f4912e1",true,0],
+        ["spot_20",55,7,0.180979869,0.278258446,"stop","ed94bd1b0820bfc791dd74c5d60e075a6d2478b288491ce660a607b5a4087deb",true,0],
+        ["spot_21",68,14,0.195625092,0.312377176,"stop","793bca0b29cd42a6a1e5f1d3417d279a9c571d6e0b96dedc6e945787122a24b1",true,0],
+        ["spot_22",50,10,0.173047736,0.243912018,"stop","5fd14428a9d76afd82cbf427f66c1bddb7cb741092e6c87e14fae3c3f65a6c45",true,0],
+        ["spot_23",63,3,0.185765202,0.220173186,"stop","642a957a9a744db889cda9058ed0ccf77c3f0faab9cd32f65bb7fd16fa2f0ad7",true,0],
+        ["spot_24",65,8,0.18455798,0.258713334,"stop","0f556ee3a6a492b40ffacb862ba97ba5ec4803b405f2b9dc03bfefead26fb3cf",true,0],
+        ["think_spot_01",78,78,0.208145768,0.753668486,"stop","39fa9ec190eee7b6f4dff1100d6343e10918d044c75eac8f9e9a2596173f80c9",true,166],
+        ["think_spot_02",65,116,0.196278211,1.180393461,"stop","6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",true,279],
+        ["think_spot_03",82,79,0.213735886,0.954623977,"stop","e33b9415bc4a982987af86b16a908b7751defc31af926d0b0bdd87709eea014f",true,153],
+        ["think_spot_04",70,79,0.201608188,0.874047072,"stop","82c01ce15b431d420eb6a1febfba7d7a2b69e5bcdcb929cb42cd3e9179d43fc4",true,203],
+        ["think_spot_05",69,127,0.196794071,1.082813497,"stop","d48ff4b2f68a10fd7c86f185a6ccede0dc0f2c48538d697cb33b6ada3f1e85db",true,246],
+        ["think_spot_06",70,81,0.201588191,0.930228791,"stop","2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",true,180],
+        ["think_spot_07",78,95,0.210335889,0.963431907,"stop","76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",true,216],
+        ["think_spot_08",90,97,0.222623446,0.9619819,"stop","24b6b54a5dc63ee4673a2a6194c8d7afe52a79101a17752b3fd3a892f177f269",true,304],
+        ["think_spot_09",86,266,0.216980459,2.302629818,"stop","81a83544cf93c245178cbc1620030f1123f435af867c79d87135983c52ab39d9",true,666],
+        ["think_spot_10",73,60,0.205128793,0.778653131,"stop","5316ca1c5ddca8e6ceccfce58f3b8540e540ee22f6180fb89492904051b3d531",true,155],
+        ["think_spot_11",93,85,0.22136607,1.015087019,"stop","a9b46beca45fbcee732ae59378b79f71e36acc0d1b895d23fdec700232c8a779",true,242],
+        ["think_spot_12",89,276,0.217441016,2.124126268,"stop","4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",true,436],
+        ["think_spot_13",80,114,0.216974338,1.097482135,"stop","19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7",true,200],
+        ["think_spot_14",70,210,0.203569579,1.912108365,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,578],
+        ["think_spot_15",82,123,0.216618128,1.119859395,"stop","e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",true,188],
+        ["think_spot_16",88,258,0.221727941,2.126337738,"stop","5f9c4ab08cac7457e9111a30e4664920607ea2c115a1433d7be98e97e64244ca",true,483],
+        ["think_spot_17",84,108,0.220980084,1.19356911,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,287],
+        ["think_spot_18",83,86,0.218555082,1.017247684,"stop","b82e433b0e43031412d8ac5ff3031a10203b3b91e9f6c93b8550e3ced7952b7c",false,212],
+        ["think_spot_19",77,140,0.210625323,1.285916859,"stop","c7f1c1e3fbdde77cfe9a9bb3e851b5d5434dd22d589b74a1450beff6abe1ea6e",true,311],
+        ["think_spot_20",83,108,0.219543812,1.123451673,"stop","f4bb061967f9e843ad4e0671f4ca76a86760464bf742b583ca5164b0528effb9",true,256],
+        ["think_spot_21",96,96,0.231385721,0.980008134,"stop","793bca0b29cd42a6a1e5f1d3417d279a9c571d6e0b96dedc6e945787122a24b1",true,278],
+        ["think_spot_22",78,154,0.209287496,1.549679533,"stop","5fd14428a9d76afd82cbf427f66c1bddb7cb741092e6c87e14fae3c3f65a6c45",true,334],
+        ["think_spot_23",91,61,0.228056508,0.752614904,"stop","642a957a9a744db889cda9058ed0ccf77c3f0faab9cd32f65bb7fd16fa2f0ad7",true,185],
+        ["think_spot_24",93,135,0.223652101,1.273166131,"stop","0f556ee3a6a492b40ffacb862ba97ba5ec4803b405f2b9dc03bfefead26fb3cf",true,233]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-width-fixed-cross-reverse-1": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "width-fixed",
+      "suite": "cross-reverse",
+      "rows": [
+        ["ru_garden",86,1024,0.208761166,16.827502793,"length","96b555a399f76f72700a51082b340abd13895636121430838a155440c734dbf9",null,0],
+        ["js_diff",56,1024,0.178170684,8.077673837,"length","5622c4bfb7c2b15cc09d3579d0a4ed933ab255af4cacfc998f3298c48b5a2144",null,0],
+        ["en_plan",67,1024,0.191702502,13.780300611,"length","8b56c25293d45263058c440aecea02a0dccf61f708057458bd0acd0fef3fff5c",null,0],
+        ["sql_book",60,1024,0.178953557,8.280328644,"length","9a0653de1b95c2dd3a13a6234cc9e1ea940d63bb538ac30f3ae90f83135b2695",null,0],
+        ["ru_city",82,1024,0.204578206,17.645225457,"length","63348d2785e8f814f9ac2f2da07969b4519122518717fa4078771225824e74a0",null,0],
+        ["cpp_mesh",59,1024,0.178839282,8.304459393,"length","dc0114b98cbb36f9850208af26b376ad855a78d7570c4497bd3c6cc5b654a3e5",null,0],
+        ["en_sound",66,1024,0.192697765,14.327735487,"length","bec1f5574f6dd9f5ba2dcb4521bbc8c316e657cc79306da4a4dbd74c8d4cf200",null,0],
+        ["go_journal",55,1024,0.17441058,9.957188931,"length","132b68ca9671558fe4ca7a4b94c9ef17d1765f7527929cf56958c9cefe75acab",null,0],
+        ["en_port",64,1024,0.188412623,15.129822215,"length","d2dc92f6ed5120d3fc5395b95535412e28ec7b07330158b4fb39583bc19853f8",null,0],
+        ["ts_search",58,1024,0.180886724,7.935111866,"length","bbfd609705c8e0f369ec6cdd0498da3bb97d1abf192bd324702161e7cec2806d",null,0],
+        ["ru_lake",83,1024,0.203902796,17.73930225,"length","c0dc8bafeceeba2af371e1eb1f708640888cbae2b19b84164fd256dfb7c32c13",null,0],
+        ["cpp_ring",54,1024,0.175231294,8.146501056,"length","6f00cf31d6ab89b1604977e3bff0391c6ccbb190c5898570e7081628379e4550",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-base-cross-reverse-1": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "base",
+      "suite": "cross-reverse",
+      "rows": [
+        ["ru_garden",86,1024,0.210338683,17.434153694,"length","96b555a399f76f72700a51082b340abd13895636121430838a155440c734dbf9",null,0],
+        ["js_diff",56,1024,0.178138103,8.337963016,"length","5622c4bfb7c2b15cc09d3579d0a4ed933ab255af4cacfc998f3298c48b5a2144",null,0],
+        ["en_plan",67,1024,0.192823492,14.158701052,"length","8b56c25293d45263058c440aecea02a0dccf61f708057458bd0acd0fef3fff5c",null,0],
+        ["sql_book",60,1024,0.181156752,8.523257763,"length","9a0653de1b95c2dd3a13a6234cc9e1ea940d63bb538ac30f3ae90f83135b2695",null,0],
+        ["ru_city",82,1024,0.204236745,18.111416334,"length","63348d2785e8f814f9ac2f2da07969b4519122518717fa4078771225824e74a0",null,0],
+        ["cpp_mesh",59,1024,0.180928173,8.60923083,"length","dc0114b98cbb36f9850208af26b376ad855a78d7570c4497bd3c6cc5b654a3e5",null,0],
+        ["en_sound",66,1024,0.192538776,14.865162072,"length","bec1f5574f6dd9f5ba2dcb4521bbc8c316e657cc79306da4a4dbd74c8d4cf200",null,0],
+        ["go_journal",55,1024,0.175434116,10.188134374,"length","132b68ca9671558fe4ca7a4b94c9ef17d1765f7527929cf56958c9cefe75acab",null,0],
+        ["en_port",64,1024,0.191296609,15.624426907,"length","d2dc92f6ed5120d3fc5395b95535412e28ec7b07330158b4fb39583bc19853f8",null,0],
+        ["ts_search",58,1024,0.178201562,8.21494314,"length","bbfd609705c8e0f369ec6cdd0498da3bb97d1abf192bd324702161e7cec2806d",null,0],
+        ["ru_lake",83,1024,0.202842,18.224161278,"length","c0dc8bafeceeba2af371e1eb1f708640888cbae2b19b84164fd256dfb7c32c13",null,0],
+        ["cpp_ring",54,1024,0.177007185,8.20631612,"length","6f00cf31d6ab89b1604977e3bff0391c6ccbb190c5898570e7081628379e4550",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-base-speed-2": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "base",
+      "suite": "speed",
+      "rows": [
+        ["py_cache",46,320,0.168334358,3.268277534,"length","fd2c5f5cb302f155fcba919dd888c90cb18c03212fe269c95bc7089cf490d39d",null,0],
+        ["en_sky",48,320,0.174236242,4.109524257,"length","a6d5ae104b6e2d31dcc1c4bd90c0ae4e29610e05d21dc461570966cb083458f4",null,0],
+        ["ts_queue",45,320,0.170103777,3.119556435,"length","cf2f1b2788f3f8782a856d9491a2e9d5341c57268658a9aa27706c0f9cb46a9e",null,0],
+        ["en_shop",52,320,0.178517386,4.842137079,"length","c90dc877859b2c195b7f034e163329a4ec19bcfa9937011e8086d87035ec5d35",null,0],
+        ["ru_rail",61,320,0.179628036,5.556494136,"length","ca56bcd602a6acbcc3df8c21a7f3f2510fa62fb92887fb4877493fb116da83fb",null,0],
+        ["go_pool",48,320,0.168691921,3.271916611,"length","e9570fca90af412f969dc5f3c21df7104d932cff807b49727d2d0d801c7337db",null,0],
+        ["en_city",50,320,0.176279726,5.173208856,"length","74d58b401b15c5bf20778e82f809df66ed04b5252229bad0887ec8f0cfc705c1",null,0],
+        ["rust_csv",53,320,0.171192706,2.742852617,"length","1dbb5ef6203075b78e1733e1d2d89d5cadd5636ebed54a525640d6ce68277b7b",null,0],
+        ["en_clock",50,320,0.176695874,4.730800636,"length","29f9d6427f3ca90917033a35b4a9d4f37e47b058d20dae78d497a86c2b2344a1",null,0],
+        ["ru_weather",64,320,0.185640326,5.620478529,"length","ff4ed64eb4428f9422e1b08b5b7a7c1c3b2609f3bc4112ed7138d6aa7435c15a",null,0],
+        ["ru_weather",64,320,0.186241517,5.563390017,"length","ff4ed64eb4428f9422e1b08b5b7a7c1c3b2609f3bc4112ed7138d6aa7435c15a",null,0],
+        ["en_clock",50,320,0.177069998,4.722549999,"length","29f9d6427f3ca90917033a35b4a9d4f37e47b058d20dae78d497a86c2b2344a1",null,0],
+        ["rust_csv",53,320,0.173086752,2.782903162,"length","1dbb5ef6203075b78e1733e1d2d89d5cadd5636ebed54a525640d6ce68277b7b",null,0],
+        ["en_city",50,320,0.176490136,5.139231708,"length","74d58b401b15c5bf20778e82f809df66ed04b5252229bad0887ec8f0cfc705c1",null,0],
+        ["go_pool",48,320,0.170611003,3.309403041,"length","e9570fca90af412f969dc5f3c21df7104d932cff807b49727d2d0d801c7337db",null,0],
+        ["ru_rail",61,320,0.177895201,5.541332468,"length","ca56bcd602a6acbcc3df8c21a7f3f2510fa62fb92887fb4877493fb116da83fb",null,0],
+        ["en_shop",52,320,0.178041286,4.776144285,"length","c90dc877859b2c195b7f034e163329a4ec19bcfa9937011e8086d87035ec5d35",null,0],
+        ["ts_queue",45,320,0.16371221,3.11796777,"length","cf2f1b2788f3f8782a856d9491a2e9d5341c57268658a9aa27706c0f9cb46a9e",null,0],
+        ["en_sky",48,320,0.173965025,4.055245178,"length","a6d5ae104b6e2d31dcc1c4bd90c0ae4e29610e05d21dc461570966cb083458f4",null,0],
+        ["py_cache",46,320,0.167258444,3.192631496,"length","fd2c5f5cb302f155fcba919dd888c90cb18c03212fe269c95bc7089cf490d39d",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-width-fixed-speed-2": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "width-fixed",
+      "suite": "speed",
+      "rows": [
+        ["py_cache",46,320,0.16752713,3.180442348,"length","fd2c5f5cb302f155fcba919dd888c90cb18c03212fe269c95bc7089cf490d39d",null,0],
+        ["en_sky",48,320,0.173741724,3.938268315,"length","a6d5ae104b6e2d31dcc1c4bd90c0ae4e29610e05d21dc461570966cb083458f4",null,0],
+        ["ts_queue",45,320,0.163280938,3.004328028,"length","cf2f1b2788f3f8782a856d9491a2e9d5341c57268658a9aa27706c0f9cb46a9e",null,0],
+        ["en_shop",52,320,0.17886788,4.716867365,"length","c90dc877859b2c195b7f034e163329a4ec19bcfa9937011e8086d87035ec5d35",null,0],
+        ["ru_rail",61,320,0.178939837,5.408101158,"length","ca56bcd602a6acbcc3df8c21a7f3f2510fa62fb92887fb4877493fb116da83fb",null,0],
+        ["go_pool",48,320,0.168895144,3.177640976,"length","e9570fca90af412f969dc5f3c21df7104d932cff807b49727d2d0d801c7337db",null,0],
+        ["en_city",50,320,0.182770765,5.060103862,"length","74d58b401b15c5bf20778e82f809df66ed04b5252229bad0887ec8f0cfc705c1",null,0],
+        ["rust_csv",53,320,0.174220014,2.715060583,"length","1dbb5ef6203075b78e1733e1d2d89d5cadd5636ebed54a525640d6ce68277b7b",null,0],
+        ["en_clock",50,320,0.177871235,4.694588941,"length","29f9d6427f3ca90917033a35b4a9d4f37e47b058d20dae78d497a86c2b2344a1",null,0],
+        ["ru_weather",64,320,0.186815657,5.460126661,"length","ff4ed64eb4428f9422e1b08b5b7a7c1c3b2609f3bc4112ed7138d6aa7435c15a",null,0],
+        ["ru_weather",64,320,0.187704871,5.444657441,"length","ff4ed64eb4428f9422e1b08b5b7a7c1c3b2609f3bc4112ed7138d6aa7435c15a",null,0],
+        ["en_clock",50,320,0.176783329,4.657781706,"length","29f9d6427f3ca90917033a35b4a9d4f37e47b058d20dae78d497a86c2b2344a1",null,0],
+        ["rust_csv",53,320,0.173335289,2.674681796,"length","1dbb5ef6203075b78e1733e1d2d89d5cadd5636ebed54a525640d6ce68277b7b",null,0],
+        ["en_city",50,320,0.176087669,5.055329748,"length","74d58b401b15c5bf20778e82f809df66ed04b5252229bad0887ec8f0cfc705c1",null,0],
+        ["go_pool",48,320,0.169608937,3.182277832,"length","e9570fca90af412f969dc5f3c21df7104d932cff807b49727d2d0d801c7337db",null,0],
+        ["ru_rail",61,320,0.177944654,5.420235352,"length","ca56bcd602a6acbcc3df8c21a7f3f2510fa62fb92887fb4877493fb116da83fb",null,0],
+        ["en_shop",52,320,0.17795879,4.672807412,"length","c90dc877859b2c195b7f034e163329a4ec19bcfa9937011e8086d87035ec5d35",null,0],
+        ["ts_queue",45,320,0.164350913,3.073861209,"length","cf2f1b2788f3f8782a856d9491a2e9d5341c57268658a9aa27706c0f9cb46a9e",null,0],
+        ["en_sky",48,320,0.173712248,4.001685737,"length","a6d5ae104b6e2d31dcc1c4bd90c0ae4e29610e05d21dc461570966cb083458f4",null,0],
+        ["py_cache",46,320,0.171259863,3.153787447,"length","fd2c5f5cb302f155fcba919dd888c90cb18c03212fe269c95bc7089cf490d39d",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-width-fixed-speed-3": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "width-fixed",
+      "suite": "speed",
+      "rows": [
+        ["py_cache",46,320,0.167921562,3.177672786,"length","fd2c5f5cb302f155fcba919dd888c90cb18c03212fe269c95bc7089cf490d39d",null,0],
+        ["en_sky",48,320,0.172654699,3.945348028,"length","a6d5ae104b6e2d31dcc1c4bd90c0ae4e29610e05d21dc461570966cb083458f4",null,0],
+        ["ts_queue",45,320,0.163275398,3.002509887,"length","cf2f1b2788f3f8782a856d9491a2e9d5341c57268658a9aa27706c0f9cb46a9e",null,0],
+        ["en_shop",52,320,0.178245108,4.731196951,"length","c90dc877859b2c195b7f034e163329a4ec19bcfa9937011e8086d87035ec5d35",null,0],
+        ["ru_rail",61,320,0.180016983,5.412388696,"length","ca56bcd602a6acbcc3df8c21a7f3f2510fa62fb92887fb4877493fb116da83fb",null,0],
+        ["go_pool",48,320,0.168862473,3.177964675,"length","e9570fca90af412f969dc5f3c21df7104d932cff807b49727d2d0d801c7337db",null,0],
+        ["en_city",50,320,0.177582723,5.0528387,"length","74d58b401b15c5bf20778e82f809df66ed04b5252229bad0887ec8f0cfc705c1",null,0],
+        ["rust_csv",53,320,0.171809428,2.720432522,"length","1dbb5ef6203075b78e1733e1d2d89d5cadd5636ebed54a525640d6ce68277b7b",null,0],
+        ["en_clock",50,320,0.176577902,4.686315201,"length","29f9d6427f3ca90917033a35b4a9d4f37e47b058d20dae78d497a86c2b2344a1",null,0],
+        ["ru_weather",64,320,0.184924048,5.438753531,"length","ff4ed64eb4428f9422e1b08b5b7a7c1c3b2609f3bc4112ed7138d6aa7435c15a",null,0],
+        ["ru_weather",64,320,0.185029135,5.41952755,"length","ff4ed64eb4428f9422e1b08b5b7a7c1c3b2609f3bc4112ed7138d6aa7435c15a",null,0],
+        ["en_clock",50,320,0.176177698,4.652531696,"length","29f9d6427f3ca90917033a35b4a9d4f37e47b058d20dae78d497a86c2b2344a1",null,0],
+        ["rust_csv",53,320,0.172552777,2.671726615,"length","1dbb5ef6203075b78e1733e1d2d89d5cadd5636ebed54a525640d6ce68277b7b",null,0],
+        ["en_city",50,320,0.176289129,5.051629184,"length","74d58b401b15c5bf20778e82f809df66ed04b5252229bad0887ec8f0cfc705c1",null,0],
+        ["go_pool",48,320,0.16990267,3.169037505,"length","e9570fca90af412f969dc5f3c21df7104d932cff807b49727d2d0d801c7337db",null,0],
+        ["ru_rail",61,320,0.178655822,5.422615231,"length","ca56bcd602a6acbcc3df8c21a7f3f2510fa62fb92887fb4877493fb116da83fb",null,0],
+        ["en_shop",52,320,0.178029284,4.671310185,"length","c90dc877859b2c195b7f034e163329a4ec19bcfa9937011e8086d87035ec5d35",null,0],
+        ["ts_queue",45,320,0.164543535,3.077045651,"length","cf2f1b2788f3f8782a856d9491a2e9d5341c57268658a9aa27706c0f9cb46a9e",null,0],
+        ["en_sky",48,320,0.174048772,4.019756033,"length","a6d5ae104b6e2d31dcc1c4bd90c0ae4e29610e05d21dc461570966cb083458f4",null,0],
+        ["py_cache",46,320,0.167357289,3.158807654,"length","fd2c5f5cb302f155fcba919dd888c90cb18c03212fe269c95bc7089cf490d39d",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "quality-base-speed-3": {
+      "model": "qwen38-flash-next-q4",
+      "profile": "base",
+      "suite": "speed",
+      "rows": [
+        ["py_cache",46,320,0.167822004,3.27121106,"length","fd2c5f5cb302f155fcba919dd888c90cb18c03212fe269c95bc7089cf490d39d",null,0],
+        ["en_sky",48,320,0.173241453,4.090937515,"length","a6d5ae104b6e2d31dcc1c4bd90c0ae4e29610e05d21dc461570966cb083458f4",null,0],
+        ["ts_queue",45,320,0.171287516,3.115817524,"length","cf2f1b2788f3f8782a856d9491a2e9d5341c57268658a9aa27706c0f9cb46a9e",null,0],
+        ["en_shop",52,320,0.17799095,4.848568376,"length","c90dc877859b2c195b7f034e163329a4ec19bcfa9937011e8086d87035ec5d35",null,0],
+        ["ru_rail",61,320,0.184946349,5.552684049,"length","ca56bcd602a6acbcc3df8c21a7f3f2510fa62fb92887fb4877493fb116da83fb",null,0],
+        ["go_pool",48,320,0.168837505,3.276214004,"length","e9570fca90af412f969dc5f3c21df7104d932cff807b49727d2d0d801c7337db",null,0],
+        ["en_city",50,320,0.176018098,5.178073743,"length","74d58b401b15c5bf20778e82f809df66ed04b5252229bad0887ec8f0cfc705c1",null,0],
+        ["rust_csv",53,320,0.172287848,2.751461363,"length","1dbb5ef6203075b78e1733e1d2d89d5cadd5636ebed54a525640d6ce68277b7b",null,0],
+        ["en_clock",50,320,0.175771945,4.741519146,"length","29f9d6427f3ca90917033a35b4a9d4f37e47b058d20dae78d497a86c2b2344a1",null,0],
+        ["ru_weather",64,320,0.185697513,5.635138215,"length","ff4ed64eb4428f9422e1b08b5b7a7c1c3b2609f3bc4112ed7138d6aa7435c15a",null,0],
+        ["ru_weather",64,320,0.185508908,5.579086615,"length","ff4ed64eb4428f9422e1b08b5b7a7c1c3b2609f3bc4112ed7138d6aa7435c15a",null,0],
+        ["en_clock",50,320,0.177385331,4.717036373,"length","29f9d6427f3ca90917033a35b4a9d4f37e47b058d20dae78d497a86c2b2344a1",null,0],
+        ["rust_csv",53,320,0.173127077,2.774489027,"length","1dbb5ef6203075b78e1733e1d2d89d5cadd5636ebed54a525640d6ce68277b7b",null,0],
+        ["en_city",50,320,0.177810311,5.130422661,"length","74d58b401b15c5bf20778e82f809df66ed04b5252229bad0887ec8f0cfc705c1",null,0],
+        ["go_pool",48,320,0.172031196,3.31684727,"length","e9570fca90af412f969dc5f3c21df7104d932cff807b49727d2d0d801c7337db",null,0],
+        ["ru_rail",61,320,0.177842371,5.530948207,"length","ca56bcd602a6acbcc3df8c21a7f3f2510fa62fb92887fb4877493fb116da83fb",null,0],
+        ["en_shop",52,320,0.178269144,4.763489581,"length","c90dc877859b2c195b7f034e163329a4ec19bcfa9937011e8086d87035ec5d35",null,0],
+        ["ts_queue",45,320,0.165856856,3.134151826,"length","cf2f1b2788f3f8782a856d9491a2e9d5341c57268658a9aa27706c0f9cb46a9e",null,0],
+        ["en_sky",48,320,0.176474487,4.050955956,"length","a6d5ae104b6e2d31dcc1c4bd90c0ae4e29610e05d21dc461570966cb083458f4",null,0],
+        ["py_cache",46,320,0.166501399,3.188100268,"length","fd2c5f5cb302f155fcba919dd888c90cb18c03212fe269c95bc7089cf490d39d",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-base-cross-forward-1": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "base",
+      "suite": "cross-forward",
+      "rows": [
+        ["cpp_ring",196,1024,0.378385632,9.500857616,"length","b79531be2b9709ea45f0616b2f3262c70c95c0f5bb372e105cf615527a668525",null,0],
+        ["ru_lake",219,1024,0.408899464,35.728547554,"length","192a22df381e140a4694c29f4709d69d0754d0fbb1b4710075f933745a5eae11",null,0],
+        ["ts_search",202,1024,0.410232633,10.040138637,"length","84c872c97659b4fb1bfef6369a4504748b9cb5dbd66bad38de374d3b4c11814d",null,0],
+        ["en_port",206,1024,0.360182887,31.620859067,"length","945759e90a7d1073c011f9a0d5535fa03ff06adb960e41f59f974f8fe62cabb5",null,0],
+        ["go_journal",198,1024,0.398725328,14.115227637,"length","501a8c66e59044b58e915e47aa554bbda1f0faf169890f7a181ea8fc3b78f8b7",null,0],
+        ["en_sound",205,1024,0.415027997,24.953633617,"length","e8003c756d6a39f11eedef6bad7d9901e1acd6a46f9c7f5934029c2e57ff06c2",null,0],
+        ["cpp_mesh",200,1024,0.398151198,8.783385968,"length","546f4b3f837f9d5e9a97e2d3319489f33c2e588c1a9d9d133c657e042a7dfb17",null,0],
+        ["ru_city",219,946,0.40789839,31.402277301,"stop","355921ae0209e74f283e09bdc4dcaaffa4d6521c7c72b9b1f7d59e20213374f5",null,0],
+        ["sql_book",204,1024,0.405121965,14.323864299,"length","237f9e7d3e42767b2d894f6a78fa818989ea4d6fadf16dd941d3689f9b4168e2",null,0],
+        ["en_plan",207,1024,0.402004268,25.687069036,"length","e2aec8faa32ef64fe0563e53150b3ee38c5cedbf354c3adbd20a44404ddd3e42",null,0],
+        ["js_diff",200,1024,0.398067109,8.489529877,"length","1006b3cc3f75e6e63582c59b3c03484f454f45b0d526301eb92a6b21fbfcef05",null,0],
+        ["ru_garden",220,1024,0.418235513,33.830994731,"length","1f1eccab29168873fca36265084c7d4b063bfc58bc6dafc8b23d07b88b714ce1",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-base-speed-1": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "base",
+      "suite": "speed",
+      "rows": [
+        ["ru_weather",200,320,0.403398822,11.932003085,"length","965b5a887504e628cccf9193550c765b0bd9dc52a8579d084bf895db6928654b",null,0],
+        ["en_clock",191,320,0.398702455,8.38675413,"length","5f576ceedb0c0f6b63bc75aebe612f508b95547197d8bf4fe74643d09d272ba3",null,0],
+        ["rust_csv",196,320,0.401605488,3.625653314,"length","75a370ffbff4c525b1df4747e22fecd432cea9655f083d1f1884f157f2035e77",null,0],
+        ["en_city",191,320,0.395493466,10.100201956,"length","41cf32408feb087dd91548070a8cdcc88e6d73b31c772d9720cf5d6e7a497593",null,0],
+        ["go_pool",191,320,0.381989022,4.943464044,"length","bdae45c85b9c04158e929756c393a08acc34f7ea48e9985e44ed8b374063d79c",null,0],
+        ["ru_rail",197,320,0.368320871,13.160027973,"length","d749e15f0f0ac6e13c17585218fe459492108ea6b4ab86d397a608e6f74f2d3f",null,0],
+        ["en_shop",193,320,0.359139233,10.599435595,"length","017266377fc57ebcab050db22036862eacbc190fbe9fe43d7fb5ff1578dc954b",null,0],
+        ["ts_queue",188,320,0.397758308,4.590540077,"length","231f0a6e1c819d8f90a7c7b83f071d2350aac0ffbe01ae3e4cb8ddf93c3cb0a0",null,0],
+        ["en_sky",188,320,0.388443459,7.328932578,"length","11701645cd6cc0b59ed0cb1e8f826f4ee56125acd6419ea2a3b40477e5da7bfa",null,0],
+        ["py_cache",189,320,0.392113575,3.957263141,"length","3098886a7764d3340d1301945b7e525f3984e4192d83f937594cb531a43b6d63",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-base-smoke-1": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "base",
+      "suite": "smoke",
+      "rows": [
+        ["calc",193,1,0.395465854,0.395465854,"stop","e29c9c180c6279b0b02abd6a1801c7c04082cf486ec027aa13515e4f3884bb6b",false,0],
+        ["tool",700,95,1.400123009,5.632838228,"tool_calls","a1936a76ca65e88571cdee02c5fc6d8ea262b04aed75126b6b20d7521fd10141",true,131],
+        ["caps",184,11,0.38867784,0.479538555,"stop","1f7a0120895fd9231f6946b70d1774b85a84e979993bb49ba8f3bbdd15eafea4",true,0],
+        ["schema",185,13,0.380607403,0.483046337,"stop","724b89fc54ad80328e96a742ae2cc04a3278c1e7b85ed1b4eb1212af9484ca94",true,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-base-quality-1": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "base",
+      "suite": "quality",
+      "rows": [
+        ["spot_01",191,1,0.404233222,0.404233222,"stop","2858dcd1057d3eae7f7d5f782167e24b61153c01551450a628cee722509f6529",false,0],
+        ["spot_02",177,1,0.392768007,0.392768007,"stop","6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",true,0],
+        ["spot_03",193,2,0.399017538,0.472822717,"stop","1c4fba56f321870ca2e48f45c05b058d6bd7f1ffc048b9fa7e501f58f7a554a6",false,0],
+        ["spot_04",185,1,0.403475958,0.403475958,"stop","14063697603e22d600d336bee6cff12c8be93509ce84a0642918d89b2aef1753",false,0],
+        ["spot_05",180,1,0.381104217,0.381104217,"stop","093434a3ee9e0a010bb2c2aae06c2614dd24894062a1caf26718a01e175569b8",false,0],
+        ["spot_06",184,1,0.407110408,0.407110408,"stop","4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",false,0],
+        ["spot_07",191,1,0.391602544,0.391602544,"stop","2fca346db656187102ce806ac732e06a62df0dbb2829e511a770556d398e1a6e",false,0],
+        ["spot_08",207,2,0.420167198,0.484241936,"stop","24b6b54a5dc63ee4673a2a6194c8d7afe52a79101a17752b3fd3a892f177f269",true,0],
+        ["spot_09",193,2,0.392118175,0.477331112,"stop","81a83544cf93c245178cbc1620030f1123f435af867c79d87135983c52ab39d9",true,0],
+        ["spot_10",185,1,0.395159267,0.395159267,"stop","5316ca1c5ddca8e6ceccfce58f3b8540e540ee22f6180fb89492904051b3d531",true,0],
+        ["spot_11",205,3,0.398023588,0.618479491,"stop","a9b46beca45fbcee732ae59378b79f71e36acc0d1b895d23fdec700232c8a779",true,0],
+        ["spot_12",195,1,0.40134607,0.40134607,"stop","e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb",false,0],
+        ["spot_13",192,1,0.391270068,0.391270068,"stop","4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3",false,0],
+        ["spot_14",183,1,0.389438742,0.389438742,"stop","e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",false,0],
+        ["spot_15",194,2,0.399247921,0.547104313,"stop","cf3bae39dd692048a8bf961182e6a34dfd323eeb0748e162eaf055107f1cb873",false,0],
+        ["spot_16",202,1,0.406945347,0.406945347,"stop","4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",false,0],
+        ["spot_17",199,1,0.397546339,0.397546339,"stop","4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",false,0],
+        ["spot_18",195,2,0.407597283,0.475614882,"stop","be9d01805420e78da42d5fb82702094816a5647b4c828eb7aca75f134bbce46a",false,0],
+        ["spot_19",190,16,0.398695531,0.539253339,"stop","79720206ead923a9418f3eb436bdd4fc620274868c367c01d6a0eb795f4912e1",true,0],
+        ["spot_20",198,6,0.401774425,0.672364964,"stop","f4bb061967f9e843ad4e0671f4ca76a86760464bf742b583ca5164b0528effb9",true,0],
+        ["spot_21",210,14,0.391938857,0.552794441,"stop","793bca0b29cd42a6a1e5f1d3417d279a9c571d6e0b96dedc6e945787122a24b1",true,0],
+        ["spot_22",188,6,0.40571423,0.476046544,"stop","5fd14428a9d76afd82cbf427f66c1bddb7cb741092e6c87e14fae3c3f65a6c45",true,0],
+        ["spot_23",199,2,0.396552209,0.481040151,"stop","642a957a9a744db889cda9058ed0ccf77c3f0faab9cd32f65bb7fd16fa2f0ad7",true,0],
+        ["spot_24",205,7,0.396841603,0.555225036,"stop","0f556ee3a6a492b40ffacb862ba97ba5ec4803b405f2b9dc03bfefead26fb3cf",true,0],
+        ["think_spot_01",188,65,0.4826016,0.941886762,"stop","39fa9ec190eee7b6f4dff1100d6343e10918d044c75eac8f9e9a2596173f80c9",true,182],
+        ["think_spot_02",174,56,0.472706228,0.91788808,"stop","6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",true,162],
+        ["think_spot_03",190,74,0.473983752,0.941475517,"stop","e33b9415bc4a982987af86b16a908b7751defc31af926d0b0bdd87709eea014f",true,204],
+        ["think_spot_04",182,55,0.463101744,0.865390799,"stop","82c01ce15b431d420eb6a1febfba7d7a2b69e5bcdcb929cb42cd3e9179d43fc4",true,152],
+        ["think_spot_05",177,98,0.454988987,1.629164619,"stop","d48ff4b2f68a10fd7c86f185a6ccede0dc0f2c48538d697cb33b6ada3f1e85db",true,254],
+        ["think_spot_06",181,62,0.466833516,0.802709061,"stop","2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",true,190],
+        ["think_spot_07",188,73,0.463276893,0.985085604,"stop","76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",true,230],
+        ["think_spot_08",204,82,0.485030972,0.943186868,"stop","24b6b54a5dc63ee4673a2a6194c8d7afe52a79101a17752b3fd3a892f177f269",true,254],
+        ["think_spot_09",190,136,0.482791217,1.680483002,"stop","81a83544cf93c245178cbc1620030f1123f435af867c79d87135983c52ab39d9",true,444],
+        ["think_spot_10",182,92,0.475844364,1.398121854,"stop","5316ca1c5ddca8e6ceccfce58f3b8540e540ee22f6180fb89492904051b3d531",true,320],
+        ["think_spot_11",202,102,0.485218303,1.302646213,"stop","a9b46beca45fbcee732ae59378b79f71e36acc0d1b895d23fdec700232c8a779",true,335],
+        ["think_spot_12",192,114,0.468425502,1.260768556,"stop","4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",true,273],
+        ["think_spot_13",189,83,0.483078176,1.020969272,"stop","19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7",true,192],
+        ["think_spot_14",180,103,0.47521024,1.356964602,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,280],
+        ["think_spot_15",191,101,0.476486212,1.075726326,"stop","e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",true,182],
+        ["think_spot_16",199,96,0.479021553,1.267493462,"stop","5f9c4ab08cac7457e9111a30e4664920607ea2c115a1433d7be98e97e64244ca",true,217],
+        ["think_spot_17",196,77,0.478662807,1.005113764,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,231],
+        ["think_spot_18",192,87,0.483891257,1.078128707,"stop","452089fa9745afcbdde2d59e68bce7ccd8abbaa162ad1cfd322d65f3377e0c8a",true,228],
+        ["think_spot_19",187,103,0.476121475,1.278419673,"stop","79720206ead923a9418f3eb436bdd4fc620274868c367c01d6a0eb795f4912e1",true,265],
+        ["think_spot_20",195,91,0.479964928,1.157381949,"stop","ed94bd1b0820bfc791dd74c5d60e075a6d2478b288491ce660a607b5a4087deb",true,234],
+        ["think_spot_21",207,112,0.490077628,1.295137403,"stop","793bca0b29cd42a6a1e5f1d3417d279a9c571d6e0b96dedc6e945787122a24b1",true,317],
+        ["think_spot_22",185,157,0.467901647,2.138445566,"stop","5fd14428a9d76afd82cbf427f66c1bddb7cb741092e6c87e14fae3c3f65a6c45",true,391],
+        ["think_spot_23",196,59,0.4738389,0.743008284,"stop","642a957a9a744db889cda9058ed0ccf77c3f0faab9cd32f65bb7fd16fa2f0ad7",true,184],
+        ["think_spot_24",202,86,0.484684129,0.887706473,"stop","0f556ee3a6a492b40ffacb862ba97ba5ec4803b405f2b9dc03bfefead26fb3cf",true,217]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-stride-draft-cross-forward-1": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "stride-draft",
+      "suite": "cross-forward",
+      "rows": [
+        ["cpp_ring",196,1024,0.381363846,9.327701874,"length","b79531be2b9709ea45f0616b2f3262c70c95c0f5bb372e105cf615527a668525",null,0],
+        ["ru_lake",219,1024,0.404730819,34.839868922,"length","192a22df381e140a4694c29f4709d69d0754d0fbb1b4710075f933745a5eae11",null,0],
+        ["ts_search",202,1024,0.373849816,9.770419649,"length","84c872c97659b4fb1bfef6369a4504748b9cb5dbd66bad38de374d3b4c11814d",null,0],
+        ["en_port",206,1024,0.405222274,31.207034284,"length","945759e90a7d1073c011f9a0d5535fa03ff06adb960e41f59f974f8fe62cabb5",null,0],
+        ["go_journal",198,1024,0.397542501,13.699621071,"length","501a8c66e59044b58e915e47aa554bbda1f0faf169890f7a181ea8fc3b78f8b7",null,0],
+        ["en_sound",205,1024,0.394397714,24.511675521,"length","e8003c756d6a39f11eedef6bad7d9901e1acd6a46f9c7f5934029c2e57ff06c2",null,0],
+        ["cpp_mesh",200,1024,0.361365843,8.745697584,"length","546f4b3f837f9d5e9a97e2d3319489f33c2e588c1a9d9d133c657e042a7dfb17",null,0],
+        ["ru_city",219,946,0.391268385,30.916919217,"stop","355921ae0209e74f283e09bdc4dcaaffa4d6521c7c72b9b1f7d59e20213374f5",null,0],
+        ["sql_book",204,1024,0.400124124,13.76255872,"length","237f9e7d3e42767b2d894f6a78fa818989ea4d6fadf16dd941d3689f9b4168e2",null,0],
+        ["en_plan",207,1024,0.402328753,25.162973055,"length","e2aec8faa32ef64fe0563e53150b3ee38c5cedbf354c3adbd20a44404ddd3e42",null,0],
+        ["js_diff",200,1024,0.38766462,8.404427442,"length","1006b3cc3f75e6e63582c59b3c03484f454f45b0d526301eb92a6b21fbfcef05",null,0],
+        ["ru_garden",220,1024,0.417251041,33.058873659,"length","1f1eccab29168873fca36265084c7d4b063bfc58bc6dafc8b23d07b88b714ce1",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-stride-draft-speed-1": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "stride-draft",
+      "suite": "speed",
+      "rows": [
+        ["ru_weather",200,320,0.394030248,11.900070461,"length","965b5a887504e628cccf9193550c765b0bd9dc52a8579d084bf895db6928654b",null,0],
+        ["en_clock",191,320,0.410104984,8.093441603,"length","5f576ceedb0c0f6b63bc75aebe612f508b95547197d8bf4fe74643d09d272ba3",null,0],
+        ["rust_csv",196,320,0.396364731,3.593350047,"length","75a370ffbff4c525b1df4747e22fecd432cea9655f083d1f1884f157f2035e77",null,0],
+        ["en_city",191,320,0.395428118,9.901960933,"length","41cf32408feb087dd91548070a8cdcc88e6d73b31c772d9720cf5d6e7a497593",null,0],
+        ["go_pool",191,320,0.399186941,4.996149192,"length","bdae45c85b9c04158e929756c393a08acc34f7ea48e9985e44ed8b374063d79c",null,0],
+        ["ru_rail",197,320,0.394624657,12.768571557,"length","d749e15f0f0ac6e13c17585218fe459492108ea6b4ab86d397a608e6f74f2d3f",null,0],
+        ["en_shop",193,320,0.409705602,10.783729072,"length","017266377fc57ebcab050db22036862eacbc190fbe9fe43d7fb5ff1578dc954b",null,0],
+        ["ts_queue",188,320,0.408307723,4.475797113,"length","231f0a6e1c819d8f90a7c7b83f071d2350aac0ffbe01ae3e4cb8ddf93c3cb0a0",null,0],
+        ["en_sky",188,320,0.389212863,7.224279012,"length","11701645cd6cc0b59ed0cb1e8f826f4ee56125acd6419ea2a3b40477e5da7bfa",null,0],
+        ["py_cache",189,320,0.390740407,3.862392173,"length","3098886a7764d3340d1301945b7e525f3984e4192d83f937594cb531a43b6d63",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-stride-draft-smoke-1": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "stride-draft",
+      "suite": "smoke",
+      "rows": [
+        ["calc",193,1,0.384111395,0.384111395,"stop","e29c9c180c6279b0b02abd6a1801c7c04082cf486ec027aa13515e4f3884bb6b",false,0],
+        ["tool",700,95,1.470546711,5.66416022,"tool_calls","a1936a76ca65e88571cdee02c5fc6d8ea262b04aed75126b6b20d7521fd10141",true,131],
+        ["caps",184,11,0.393011391,0.474436363,"stop","1f7a0120895fd9231f6946b70d1774b85a84e979993bb49ba8f3bbdd15eafea4",true,0],
+        ["schema",185,13,0.369336885,0.488636903,"stop","724b89fc54ad80328e96a742ae2cc04a3278c1e7b85ed1b4eb1212af9484ca94",true,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-stride-draft-quality-1": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "stride-draft",
+      "suite": "quality",
+      "rows": [
+        ["spot_01",191,1,0.388807701,0.388807701,"stop","2858dcd1057d3eae7f7d5f782167e24b61153c01551450a628cee722509f6529",false,0],
+        ["spot_02",177,1,0.378952267,0.378952267,"stop","6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",true,0],
+        ["spot_03",193,2,0.398482656,0.50226214,"stop","1c4fba56f321870ca2e48f45c05b058d6bd7f1ffc048b9fa7e501f58f7a554a6",false,0],
+        ["spot_04",185,1,0.384301683,0.384301683,"stop","14063697603e22d600d336bee6cff12c8be93509ce84a0642918d89b2aef1753",false,0],
+        ["spot_05",180,1,0.400022944,0.400022944,"stop","093434a3ee9e0a010bb2c2aae06c2614dd24894062a1caf26718a01e175569b8",false,0],
+        ["spot_06",184,1,0.390271876,0.390271876,"stop","4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",false,0],
+        ["spot_07",191,1,0.39102822,0.39102822,"stop","2fca346db656187102ce806ac732e06a62df0dbb2829e511a770556d398e1a6e",false,0],
+        ["spot_08",207,2,0.404626927,0.510801919,"stop","24b6b54a5dc63ee4673a2a6194c8d7afe52a79101a17752b3fd3a892f177f269",true,0],
+        ["spot_09",193,2,0.388137049,0.496758063,"stop","81a83544cf93c245178cbc1620030f1123f435af867c79d87135983c52ab39d9",true,0],
+        ["spot_10",185,1,0.390521016,0.390521016,"stop","5316ca1c5ddca8e6ceccfce58f3b8540e540ee22f6180fb89492904051b3d531",true,0],
+        ["spot_11",205,3,0.371093039,0.636839394,"stop","a9b46beca45fbcee732ae59378b79f71e36acc0d1b895d23fdec700232c8a779",true,0],
+        ["spot_12",195,1,0.399420301,0.399420301,"stop","e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb",false,0],
+        ["spot_13",192,1,0.386123319,0.386123319,"stop","4523540f1504cd17100c4835e85b7eefd49911580f8efff0599a8f283be6b9e3",false,0],
+        ["spot_14",183,1,0.386025958,0.386025958,"stop","e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",false,0],
+        ["spot_15",194,2,0.359406088,0.56749833,"stop","cf3bae39dd692048a8bf961182e6a34dfd323eeb0748e162eaf055107f1cb873",false,0],
+        ["spot_16",202,1,0.391249296,0.391249296,"stop","4fc82b26aecb47d2868c4efbe3581732a3e7cbcc6c2efb32062c08170a05eeb8",false,0],
+        ["spot_17",199,1,0.387078868,0.387078868,"stop","4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",false,0],
+        ["spot_18",195,2,0.400212199,0.497834598,"stop","be9d01805420e78da42d5fb82702094816a5647b4c828eb7aca75f134bbce46a",false,0],
+        ["spot_19",190,16,0.397695325,0.567297854,"stop","79720206ead923a9418f3eb436bdd4fc620274868c367c01d6a0eb795f4912e1",true,0],
+        ["spot_20",198,6,0.394431382,0.68880798,"stop","f4bb061967f9e843ad4e0671f4ca76a86760464bf742b583ca5164b0528effb9",true,0],
+        ["spot_21",210,14,0.410909208,0.566348938,"stop","793bca0b29cd42a6a1e5f1d3417d279a9c571d6e0b96dedc6e945787122a24b1",true,0],
+        ["spot_22",188,6,0.377874589,0.494264692,"stop","5fd14428a9d76afd82cbf427f66c1bddb7cb741092e6c87e14fae3c3f65a6c45",true,0],
+        ["spot_23",199,2,0.400228682,0.499786493,"stop","642a957a9a744db889cda9058ed0ccf77c3f0faab9cd32f65bb7fd16fa2f0ad7",true,0],
+        ["spot_24",205,7,0.398327944,0.578845241,"stop","0f556ee3a6a492b40ffacb862ba97ba5ec4803b405f2b9dc03bfefead26fb3cf",true,0],
+        ["think_spot_01",188,65,0.496675258,0.950138677,"stop","39fa9ec190eee7b6f4dff1100d6343e10918d044c75eac8f9e9a2596173f80c9",true,182],
+        ["think_spot_02",174,56,0.482031684,0.91312429,"stop","6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",true,162],
+        ["think_spot_03",190,74,0.492695069,1.021363436,"stop","e33b9415bc4a982987af86b16a908b7751defc31af926d0b0bdd87709eea014f",true,204],
+        ["think_spot_04",182,55,0.471773362,0.850419162,"stop","82c01ce15b431d420eb6a1febfba7d7a2b69e5bcdcb929cb42cd3e9179d43fc4",true,152],
+        ["think_spot_05",177,98,0.483181908,1.602481964,"stop","d48ff4b2f68a10fd7c86f185a6ccede0dc0f2c48538d697cb33b6ada3f1e85db",true,254],
+        ["think_spot_06",181,62,0.467268936,0.798751583,"stop","2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",true,190],
+        ["think_spot_07",188,73,0.501571009,1.054470571,"stop","76a50887d8f1c2e9301755428990ad81479ee21c25b43215cf524541e0503269",true,230],
+        ["think_spot_08",204,82,0.485334578,0.985546762,"stop","24b6b54a5dc63ee4673a2a6194c8d7afe52a79101a17752b3fd3a892f177f269",true,254],
+        ["think_spot_09",190,136,0.49738331,1.571769434,"stop","81a83544cf93c245178cbc1620030f1123f435af867c79d87135983c52ab39d9",true,444],
+        ["think_spot_10",182,92,0.472372078,1.375087963,"stop","5316ca1c5ddca8e6ceccfce58f3b8540e540ee22f6180fb89492904051b3d531",true,320],
+        ["think_spot_11",202,102,0.485664389,1.291152408,"stop","a9b46beca45fbcee732ae59378b79f71e36acc0d1b895d23fdec700232c8a779",true,335],
+        ["think_spot_12",192,114,0.485771471,1.26856123,"stop","4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",true,273],
+        ["think_spot_13",189,83,0.479191971,0.998520574,"stop","19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7",true,192],
+        ["think_spot_14",180,103,0.494674212,1.319938953,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,280],
+        ["think_spot_15",191,101,0.477625123,1.073173824,"stop","e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",true,182],
+        ["think_spot_16",199,96,0.492219854,1.114448717,"stop","5f9c4ab08cac7457e9111a30e4664920607ea2c115a1433d7be98e97e64244ca",true,217],
+        ["think_spot_17",196,77,0.497535456,1.112160442,"stop","4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",true,231],
+        ["think_spot_18",192,87,0.532304288,1.180578889,"stop","452089fa9745afcbdde2d59e68bce7ccd8abbaa162ad1cfd322d65f3377e0c8a",true,228],
+        ["think_spot_19",187,103,0.477009565,1.264754086,"stop","79720206ead923a9418f3eb436bdd4fc620274868c367c01d6a0eb795f4912e1",true,265],
+        ["think_spot_20",195,91,0.478592834,1.144906227,"stop","ed94bd1b0820bfc791dd74c5d60e075a6d2478b288491ce660a607b5a4087deb",true,234],
+        ["think_spot_21",207,112,0.493731368,1.273030029,"stop","793bca0b29cd42a6a1e5f1d3417d279a9c571d6e0b96dedc6e945787122a24b1",true,317],
+        ["think_spot_22",185,157,0.478111117,2.134010102,"stop","5fd14428a9d76afd82cbf427f66c1bddb7cb741092e6c87e14fae3c3f65a6c45",true,391],
+        ["think_spot_23",196,59,0.473989561,0.805925201,"stop","642a957a9a744db889cda9058ed0ccf77c3f0faab9cd32f65bb7fd16fa2f0ad7",true,184],
+        ["think_spot_24",202,86,0.498374265,0.907651863,"stop","0f556ee3a6a492b40ffacb862ba97ba5ec4803b405f2b9dc03bfefead26fb3cf",true,217]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-stride-draft-cross-reverse-1": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "stride-draft",
+      "suite": "cross-reverse",
+      "rows": [
+        ["ru_garden",220,1024,0.423597472,33.287354905,"length","1f1eccab29168873fca36265084c7d4b063bfc58bc6dafc8b23d07b88b714ce1",null,0],
+        ["js_diff",200,1024,0.405440728,8.428027529,"length","1006b3cc3f75e6e63582c59b3c03484f454f45b0d526301eb92a6b21fbfcef05",null,0],
+        ["en_plan",207,1024,0.403733235,25.107798336,"length","e2aec8faa32ef64fe0563e53150b3ee38c5cedbf354c3adbd20a44404ddd3e42",null,0],
+        ["sql_book",204,1024,0.401768638,13.806895746,"length","237f9e7d3e42767b2d894f6a78fa818989ea4d6fadf16dd941d3689f9b4168e2",null,0],
+        ["ru_city",219,946,0.403901332,30.995319208,"stop","355921ae0209e74f283e09bdc4dcaaffa4d6521c7c72b9b1f7d59e20213374f5",null,0],
+        ["cpp_mesh",200,1024,0.371138815,8.737541399,"length","546f4b3f837f9d5e9a97e2d3319489f33c2e588c1a9d9d133c657e042a7dfb17",null,0],
+        ["en_sound",205,1024,0.402422329,24.340701766,"length","e8003c756d6a39f11eedef6bad7d9901e1acd6a46f9c7f5934029c2e57ff06c2",null,0],
+        ["go_journal",198,1024,0.403240788,13.754155599,"length","501a8c66e59044b58e915e47aa554bbda1f0faf169890f7a181ea8fc3b78f8b7",null,0],
+        ["en_port",206,1024,0.414192406,31.182279387,"length","945759e90a7d1073c011f9a0d5535fa03ff06adb960e41f59f974f8fe62cabb5",null,0],
+        ["ts_search",202,1024,0.406032682,9.893420964,"length","84c872c97659b4fb1bfef6369a4504748b9cb5dbd66bad38de374d3b4c11814d",null,0],
+        ["ru_lake",219,1024,0.38665463,34.557656891,"length","192a22df381e140a4694c29f4709d69d0754d0fbb1b4710075f933745a5eae11",null,0],
+        ["cpp_ring",196,1024,0.396424032,9.324558777,"length","b79531be2b9709ea45f0616b2f3262c70c95c0f5bb372e105cf615527a668525",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-base-cross-reverse-1": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "base",
+      "suite": "cross-reverse",
+      "rows": [
+        ["ru_garden",220,1024,0.405172505,33.768725757,"length","1f1eccab29168873fca36265084c7d4b063bfc58bc6dafc8b23d07b88b714ce1",null,0],
+        ["js_diff",200,1024,0.403304498,8.406866662,"length","1006b3cc3f75e6e63582c59b3c03484f454f45b0d526301eb92a6b21fbfcef05",null,0],
+        ["en_plan",207,1024,0.39488197,25.425799255,"length","e2aec8faa32ef64fe0563e53150b3ee38c5cedbf354c3adbd20a44404ddd3e42",null,0],
+        ["sql_book",204,1024,0.396047484,14.161576323,"length","237f9e7d3e42767b2d894f6a78fa818989ea4d6fadf16dd941d3689f9b4168e2",null,0],
+        ["ru_city",219,946,0.415437578,31.522216863,"stop","355921ae0209e74f283e09bdc4dcaaffa4d6521c7c72b9b1f7d59e20213374f5",null,0],
+        ["cpp_mesh",200,1024,0.39802829,8.775061537,"length","546f4b3f837f9d5e9a97e2d3319489f33c2e588c1a9d9d133c657e042a7dfb17",null,0],
+        ["en_sound",205,1024,0.394673027,24.619894673,"length","e8003c756d6a39f11eedef6bad7d9901e1acd6a46f9c7f5934029c2e57ff06c2",null,0],
+        ["go_journal",198,1024,0.402915646,13.985501966,"length","501a8c66e59044b58e915e47aa554bbda1f0faf169890f7a181ea8fc3b78f8b7",null,0],
+        ["en_port",206,1024,0.401055246,31.539135017,"length","945759e90a7d1073c011f9a0d5535fa03ff06adb960e41f59f974f8fe62cabb5",null,0],
+        ["ts_search",202,1024,0.402452155,10.071019018,"length","84c872c97659b4fb1bfef6369a4504748b9cb5dbd66bad38de374d3b4c11814d",null,0],
+        ["ru_lake",219,1024,0.419489974,35.489432385,"length","192a22df381e140a4694c29f4709d69d0754d0fbb1b4710075f933745a5eae11",null,0],
+        ["cpp_ring",196,1024,0.398598403,9.437710767,"length","b79531be2b9709ea45f0616b2f3262c70c95c0f5bb372e105cf615527a668525",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-base-speed-2": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "base",
+      "suite": "speed",
+      "rows": [
+        ["ru_weather",200,320,0.377111333,11.995301801,"length","965b5a887504e628cccf9193550c765b0bd9dc52a8579d084bf895db6928654b",null,0],
+        ["en_clock",191,320,0.404490029,8.356725284,"length","5f576ceedb0c0f6b63bc75aebe612f508b95547197d8bf4fe74643d09d272ba3",null,0],
+        ["rust_csv",196,320,0.402761687,3.651578962,"length","75a370ffbff4c525b1df4747e22fecd432cea9655f083d1f1884f157f2035e77",null,0],
+        ["en_city",191,320,0.392818939,10.012644749,"length","41cf32408feb087dd91548070a8cdcc88e6d73b31c772d9720cf5d6e7a497593",null,0],
+        ["go_pool",191,320,0.388822999,5.000242083,"length","bdae45c85b9c04158e929756c393a08acc34f7ea48e9985e44ed8b374063d79c",null,0],
+        ["ru_rail",197,320,0.389308994,13.205616723,"length","d749e15f0f0ac6e13c17585218fe459492108ea6b4ab86d397a608e6f74f2d3f",null,0],
+        ["en_shop",193,320,0.399289785,10.604444145,"length","017266377fc57ebcab050db22036862eacbc190fbe9fe43d7fb5ff1578dc954b",null,0],
+        ["ts_queue",188,320,0.394084309,4.655569488,"length","231f0a6e1c819d8f90a7c7b83f071d2350aac0ffbe01ae3e4cb8ddf93c3cb0a0",null,0],
+        ["en_sky",188,320,0.399459223,7.39755847,"length","11701645cd6cc0b59ed0cb1e8f826f4ee56125acd6419ea2a3b40477e5da7bfa",null,0],
+        ["py_cache",189,320,0.405148438,3.96567339,"length","3098886a7764d3340d1301945b7e525f3984e4192d83f937594cb531a43b6d63",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-stride-draft-speed-2": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "stride-draft",
+      "suite": "speed",
+      "rows": [
+        ["ru_weather",200,320,0.40273599,12.011127089,"length","965b5a887504e628cccf9193550c765b0bd9dc52a8579d084bf895db6928654b",null,0],
+        ["en_clock",191,320,0.397612608,8.214841402,"length","5f576ceedb0c0f6b63bc75aebe612f508b95547197d8bf4fe74643d09d272ba3",null,0],
+        ["rust_csv",196,320,0.408006094,3.624179416,"length","75a370ffbff4c525b1df4747e22fecd432cea9655f083d1f1884f157f2035e77",null,0],
+        ["en_city",191,320,0.389728814,9.886724694,"length","41cf32408feb087dd91548070a8cdcc88e6d73b31c772d9720cf5d6e7a497593",null,0],
+        ["go_pool",191,320,0.411492856,5.010193248,"length","bdae45c85b9c04158e929756c393a08acc34f7ea48e9985e44ed8b374063d79c",null,0],
+        ["ru_rail",197,320,0.404693642,12.738589501,"length","d749e15f0f0ac6e13c17585218fe459492108ea6b4ab86d397a608e6f74f2d3f",null,0],
+        ["en_shop",193,320,0.389570196,10.760488032,"length","017266377fc57ebcab050db22036862eacbc190fbe9fe43d7fb5ff1578dc954b",null,0],
+        ["ts_queue",188,320,0.396462725,4.548459808,"length","231f0a6e1c819d8f90a7c7b83f071d2350aac0ffbe01ae3e4cb8ddf93c3cb0a0",null,0],
+        ["en_sky",188,320,0.398760057,7.246108167,"length","11701645cd6cc0b59ed0cb1e8f826f4ee56125acd6419ea2a3b40477e5da7bfa",null,0],
+        ["py_cache",189,320,0.394154672,3.922404765,"length","3098886a7764d3340d1301945b7e525f3984e4192d83f937594cb531a43b6d63",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-stride-draft-speed-3": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "stride-draft",
+      "suite": "speed",
+      "rows": [
+        ["ru_weather",200,320,0.396492551,11.930180426,"length","965b5a887504e628cccf9193550c765b0bd9dc52a8579d084bf895db6928654b",null,0],
+        ["en_clock",191,320,0.401052982,8.239602544,"length","5f576ceedb0c0f6b63bc75aebe612f508b95547197d8bf4fe74643d09d272ba3",null,0],
+        ["rust_csv",196,320,0.403706606,3.595359698,"length","75a370ffbff4c525b1df4747e22fecd432cea9655f083d1f1884f157f2035e77",null,0],
+        ["en_city",191,320,0.408071899,9.869500454,"length","41cf32408feb087dd91548070a8cdcc88e6d73b31c772d9720cf5d6e7a497593",null,0],
+        ["go_pool",191,320,0.399761462,5.001555926,"length","bdae45c85b9c04158e929756c393a08acc34f7ea48e9985e44ed8b374063d79c",null,0],
+        ["ru_rail",197,320,0.393401474,12.797515356,"length","d749e15f0f0ac6e13c17585218fe459492108ea6b4ab86d397a608e6f74f2d3f",null,0],
+        ["en_shop",193,320,0.413421679,10.798355705,"length","017266377fc57ebcab050db22036862eacbc190fbe9fe43d7fb5ff1578dc954b",null,0],
+        ["ts_queue",188,320,0.411691432,4.546865526,"length","231f0a6e1c819d8f90a7c7b83f071d2350aac0ffbe01ae3e4cb8ddf93c3cb0a0",null,0],
+        ["en_sky",188,320,0.403895845,7.267845114,"length","11701645cd6cc0b59ed0cb1e8f826f4ee56125acd6419ea2a3b40477e5da7bfa",null,0],
+        ["py_cache",189,320,0.403421382,3.951759987,"length","3098886a7764d3340d1301945b7e525f3984e4192d83f937594cb531a43b6d63",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "muse-base-speed-3": {
+      "model": "muse-glimmer-15-30b",
+      "profile": "base",
+      "suite": "speed",
+      "rows": [
+        ["ru_weather",200,320,0.374462877,12.068721094,"length","965b5a887504e628cccf9193550c765b0bd9dc52a8579d084bf895db6928654b",null,0],
+        ["en_clock",191,320,0.380593191,8.357555938,"length","5f576ceedb0c0f6b63bc75aebe612f508b95547197d8bf4fe74643d09d272ba3",null,0],
+        ["rust_csv",196,320,0.404026361,3.623708805,"length","75a370ffbff4c525b1df4747e22fecd432cea9655f083d1f1884f157f2035e77",null,0],
+        ["en_city",191,320,0.387155197,10.096317962,"length","41cf32408feb087dd91548070a8cdcc88e6d73b31c772d9720cf5d6e7a497593",null,0],
+        ["go_pool",191,320,0.391926806,5.026856285,"length","bdae45c85b9c04158e929756c393a08acc34f7ea48e9985e44ed8b374063d79c",null,0],
+        ["ru_rail",197,320,0.379462404,13.248320475,"length","d749e15f0f0ac6e13c17585218fe459492108ea6b4ab86d397a608e6f74f2d3f",null,0],
+        ["en_shop",193,320,0.36128903,10.62772415,"length","017266377fc57ebcab050db22036862eacbc190fbe9fe43d7fb5ff1578dc954b",null,0],
+        ["ts_queue",188,320,0.367141532,4.628010211,"length","231f0a6e1c819d8f90a7c7b83f071d2350aac0ffbe01ae3e4cb8ddf93c3cb0a0",null,0],
+        ["en_sky",188,320,0.400247621,7.361196395,"length","11701645cd6cc0b59ed0cb1e8f826f4ee56125acd6419ea2a3b40477e5da7bfa",null,0],
+        ["py_cache",189,320,0.395686889,3.965462999,"length","3098886a7764d3340d1301945b7e525f3984e4192d83f937594cb531a43b6d63",null,0]
+      ],
+      "cached": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
     }
   },
   "comparisons": [
@@ -8301,7 +10191,7 @@
       ]
     },
     {
-      "stage": "verify",
+      "stage": "combine",
       "before": [
         "quality-base-short-forward-4",
         "quality-base-short-reverse-4"
@@ -8312,7 +10202,7 @@
       ]
     },
     {
-      "stage": "verify",
+      "stage": "combine",
       "before": [
         "quality-base-short-forward-4",
         "quality-base-short-reverse-4"
@@ -9511,6 +11401,261 @@
       "after": [
         "uncensored-size3-speed-4",
         "uncensored-size3-speed-5"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "fast-base-cross-forward-1"
+      ],
+      "after": [
+        "fast-line6-cross-forward-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "fast-base-smoke-1"
+      ],
+      "after": [
+        "fast-line6-smoke-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "fast-base-quality-1"
+      ],
+      "after": [
+        "fast-line6-quality-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "fast-base-speed-1"
+      ],
+      "after": [
+        "fast-line6-speed-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "fast-base-cross-reverse-1"
+      ],
+      "after": [
+        "fast-line6-cross-reverse-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "fast-base-cross-forward-1",
+        "fast-base-cross-reverse-1"
+      ],
+      "after": [
+        "fast-line6-cross-forward-1",
+        "fast-line6-cross-reverse-1"
+      ]
+    },
+    {
+      "stage": "reload",
+      "before": [
+        "fast-base-speed-2"
+      ],
+      "after": [
+        "fast-line6-speed-2"
+      ]
+    },
+    {
+      "stage": "reload",
+      "before": [
+        "fast-base-speed-3"
+      ],
+      "after": [
+        "fast-line6-speed-3"
+      ]
+    },
+    {
+      "stage": "reload",
+      "before": [
+        "fast-base-speed-2",
+        "fast-base-speed-3"
+      ],
+      "after": [
+        "fast-line6-speed-2",
+        "fast-line6-speed-3"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "quality-base-cross-forward-1"
+      ],
+      "after": [
+        "quality-width-fixed-cross-forward-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "quality-base-smoke-1"
+      ],
+      "after": [
+        "quality-width-fixed-smoke-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "quality-base-quality-1"
+      ],
+      "after": [
+        "quality-width-fixed-quality-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "quality-base-speed-1"
+      ],
+      "after": [
+        "quality-width-fixed-speed-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "quality-base-cross-reverse-1"
+      ],
+      "after": [
+        "quality-width-fixed-cross-reverse-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "quality-base-cross-forward-1",
+        "quality-base-cross-reverse-1"
+      ],
+      "after": [
+        "quality-width-fixed-cross-forward-1",
+        "quality-width-fixed-cross-reverse-1"
+      ]
+    },
+    {
+      "stage": "reload",
+      "before": [
+        "quality-base-speed-2"
+      ],
+      "after": [
+        "quality-width-fixed-speed-2"
+      ]
+    },
+    {
+      "stage": "reload",
+      "before": [
+        "quality-base-speed-3"
+      ],
+      "after": [
+        "quality-width-fixed-speed-3"
+      ]
+    },
+    {
+      "stage": "reload",
+      "before": [
+        "quality-base-speed-2",
+        "quality-base-speed-3"
+      ],
+      "after": [
+        "quality-width-fixed-speed-2",
+        "quality-width-fixed-speed-3"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "muse-base-cross-forward-1"
+      ],
+      "after": [
+        "muse-stride-draft-cross-forward-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "muse-base-smoke-1"
+      ],
+      "after": [
+        "muse-stride-draft-smoke-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "muse-base-quality-1"
+      ],
+      "after": [
+        "muse-stride-draft-quality-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "muse-base-speed-1"
+      ],
+      "after": [
+        "muse-stride-draft-speed-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "muse-base-cross-reverse-1"
+      ],
+      "after": [
+        "muse-stride-draft-cross-reverse-1"
+      ]
+    },
+    {
+      "stage": "verify",
+      "before": [
+        "muse-base-cross-forward-1",
+        "muse-base-cross-reverse-1"
+      ],
+      "after": [
+        "muse-stride-draft-cross-forward-1",
+        "muse-stride-draft-cross-reverse-1"
+      ]
+    },
+    {
+      "stage": "reload",
+      "before": [
+        "muse-base-speed-2"
+      ],
+      "after": [
+        "muse-stride-draft-speed-2"
+      ]
+    },
+    {
+      "stage": "reload",
+      "before": [
+        "muse-base-speed-3"
+      ],
+      "after": [
+        "muse-stride-draft-speed-3"
+      ]
+    },
+    {
+      "stage": "reload",
+      "before": [
+        "muse-base-speed-2",
+        "muse-base-speed-3"
+      ],
+      "after": [
+        "muse-stride-draft-speed-2",
+        "muse-stride-draft-speed-3"
       ]
     }
   ]

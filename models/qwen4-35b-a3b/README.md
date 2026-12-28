@@ -15,12 +15,12 @@ The original preset remains active. The test below runs in isolation.
 
 We compared `line8` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
 
-| Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |
+| Test | Pooled tok/s before → after | First token, ms | Change | Faster prompts | Matched responses |
 | :-- | --: | --: | --: | --: | --: |
-| Tuning · 320 tokens | 127.885 → 132.055 | 119.7 → 119.2 | +3.26% | 9/10 | 20/20 |
-| Long · up to 2,048 | 147.361 → 150.341 | 136.7 → 137.2 | +2.02% | 8/10 | 20/20 |
-| Other prompts · fresh | 136.843 → 138.418 | 139.0 → 141.4 | +1.15% | 9/12 | 24/24 |
-| Other prompts · mixed | 137.658 → 137.086 | 144.4 → 144.6 | -0.42% | 7/12 | 24/24 |
+| Tuning · 320 tokens | 127.88 → 132.05 | 119.7 → 119.2 | +3.26% | 9/10 | 20/20 |
+| Long · up to 2,048 | 147.36 → 150.34 | 136.7 → 137.2 | +2.02% | 8/10 | 20/20 |
+| Other prompts · fresh | 136.84 → 138.42 | 139.0 → 141.4 | +1.15% | 9/12 | 24/24 |
+| Other prompts · mixed | 137.66 → 137.09 | 144.4 → 144.6 | -0.42% | 7/12 | 24/24 |
 
 We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason. The other prompts were held out during tuning and used a 1,024-token limit. Both fresh runs started after a reload and warm-up. In the mixed test, the forward pass followed a longer workload.
 

@@ -124,19 +124,13 @@ Trials trials(const List& list,const Json& report,const Json& picks,View suite,V
     std::stable_sort(samples.begin(),samples.end(),[](const auto& a,const auto& b){return a.d>b.d;});
     return samples;
 }
-Text trial_table(const Trials& samples,bool ru,bool match_chart){
+Text trial_table(const Trials& samples,bool ru){
     std::ostringstream s;
     s<<tr(ru,"| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |",
              "| Модель | Профиль | Было, ток/с | Стало, ток/с | Разница | Быстрее | Совпало |")
      <<"\n| :-- | :-- | --: | --: | --: | --: | --: |\n";
-    auto rate=[ru,match_chart](double x){
-        if(match_chart)return fmt(x,ru);
-        auto t=fixed(x,3);
-        if(ru)std::replace(t.begin(),t.end(),'.',',');
-        return t;
-    };
     for(const auto& p:samples){
-        s<<"| "<<p.name<<" | `"<<p.profile<<"` | "<<rate(p.a)<<" | "<<rate(p.b)
+        s<<"| "<<p.name<<" | `"<<p.profile<<"` | "<<fmt(p.a,ru)<<" | "<<fmt(p.b,ru)
          <<" | "<<(p.d>=0?"+":"")<<fmt(p.d,ru)<<"% | "<<p.wins<<"/"<<p.total
          <<" | "<<p.matched<<"/"<<p.total<<" |\n";
     }

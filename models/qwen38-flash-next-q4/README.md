@@ -15,11 +15,14 @@ The original preset remains active. The test below runs in isolation.
 
 We compared `width-fixed` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
 
-| Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |
+| Test | Pooled tok/s before → after | First token, ms | Change | Faster prompts | Matched responses |
 | :-- | --: | --: | --: | --: | --: |
-| Tuning · 320 tokens | 78.437 → 80.691 | 179.4 → 178.1 | +2.87% | 10/10 | 20/20 |
+| Tuning · 320 tokens | 78.44 → 80.69 | 179.4 → 178.1 | +2.87% | 10/10 | 20/20 |
+| Other prompts · fresh | 82.80 → 85.15 | 189.6 → 184.6 | +2.84% | 12/12 | 24/24 |
 
-We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason.
+We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason. The other prompts were held out during tuning and used a 1,024-token limit.
+
+**Answer checks** · 3/4 basic checks, 15/24 with reasoning off and 23/24 with reasoning on. Across all 52 checks, 52 verdicts and 52 outputs matched the control.
 
 Test profile · `--read-ahead width-fixed` · [Engine change](../../experiments/read-ahead/price/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 

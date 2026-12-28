@@ -190,7 +190,10 @@ void publish(bool edit){
                                {"muse-glimmer-15-30b","stride-draft"}};
     const auto selected=trials(reference,report,short_profiles,"short","repeat");
     const Json long_profiles={{"qwen4-35b-a3b","line8"},{"qwen4-35b-a3b-uncensored","size3"}};
-    const Json hold_profiles=long_profiles;
+    const Json hold_profiles={{"qwen4-35b-a3b","line8"},{"qwen4-35b-a3b-uncensored","size3"},
+                               {"qwen38-flash-next-q2","line6"},
+                               {"qwen38-flash-next-q4","width-fixed"},
+                               {"muse-glimmer-15-30b","stride-draft"}};
     const auto longer_runs=trials(reference,report,long_profiles,"long","verify");
     const auto extra_runs=trials(reference,report,hold_profiles,"holdout","verify");
     const auto mixed_runs=trials(reference,report,long_profiles,"holdout","repeat");
@@ -407,12 +410,14 @@ void publish(bool edit){
             "["+runs_total+" runs](experiments/read-ahead/runs.json) · ["+answers_total+
             " responses](experiments/read-ahead/summary.json) · [Patches and commands](experiments/read-ahead/METHOD.md)";
         doc=region(doc,"read-ahead",intro);
-        study=region(study,"short-runs",trial_table(selected,ru,true));
+        study=region(study,"short-runs",trial_table(selected,ru));
         study=region(study,"combined-runs",run_totals(runs,long_profiles,ru));
+        study=region(study,"read-limits",qwen_controls(reference,report,uncensored,ru));
+        study=region(study,"stride-controls",qwen_controls(reference,report,q4,ru));
         study=region(study,"cached-runs",warm_prompts(runs,report,ru));
         study=region(study,"reloaded",reloads(reference,runs,report,ru));
         study=region(study,"long-runs",trial_table(longer_runs,ru));
-        study=region(study,"held-runs",trial_table(extra_runs,ru,true));
+        study=region(study,"held-runs",trial_table(extra_runs,ru));
         study=region(study,"mixed-runs",trial_table(mixed_runs,ru));
         study=region(study,"grade-runs",grades(reference,report,hold_profiles,ru));
         for (bool small:{false,true}) {

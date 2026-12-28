@@ -44,13 +44,14 @@ struct Trial {
 using Trials=std::vector<Trial>;
 Trials trials(const List& list,const Json& report,const Json& picks,View suite,View stage,View baseline="base");
 Text grades(const List& list,const Json& report,const Json& picks,bool ru);
-Text trial_table(const Trials& samples,bool ru,bool match_chart=false);
+Text trial_table(const Trials& samples,bool ru);
 Text draft_counts(const List& list,const Json& data,const Json& captures);
 Text run_totals(const Json& data,const Json& choices,bool ru);
 Text reloads(const List& list,const Json& data,const Json& report,bool ru);
 Text warm_prompts(const Json& runs,const Json& report,bool ru);
 Text tuning(const Json& report,const Json& choices,bool ru);
 Text recipe(View model,View profile,const Json& spec);
+Text qwen_controls(const List& list,const Json& report,View model,bool ru);
 Text model_trials(const Json& report,View model,View profile);
 Text profile_chart(const Entry& previous,const Entry& live,bool small);
 Text experiment_chart(const Trials& samples,bool held,bool ru,bool narrow);

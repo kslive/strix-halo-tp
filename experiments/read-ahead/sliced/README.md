@@ -51,13 +51,13 @@ Each row compares a dispatch policy with `slice-control` in the same build. Both
 <!-- full-runs -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `slice-five` | 35.240 | 35.198 | -0.12% | 3/10 | 10/10 |
-| Qwen3.8 27B | `slice-mixed` | 35.240 | 35.194 | -0.13% | 2/10 | 10/10 |
-| Qwen3.8 27B | `slice-tile` | 35.240 | 35.154 | -0.24% | 1/10 | 10/10 |
-| Qwen3.8 27B | `iq-two` | 35.240 | 35.241 | +0.01% | 5/10 | 10/10 |
-| Qwen3.8 27B | `iq-four` | 35.240 | 35.185 | -0.16% | 3/10 | 10/10 |
-| Qwen3.8 27B | `both-lite` | 35.240 | 35.196 | -0.12% | 3/10 | 10/10 |
-| Qwen3.8 27B | `both-full` | 35.240 | 35.236 | -0.01% | 4/10 | 10/10 |
+| Qwen3.8 27B | `slice-five` | 35.24 | 35.20 | -0.12% | 3/10 | 10/10 |
+| Qwen3.8 27B | `slice-mixed` | 35.24 | 35.19 | -0.13% | 2/10 | 10/10 |
+| Qwen3.8 27B | `slice-tile` | 35.24 | 35.15 | -0.24% | 1/10 | 10/10 |
+| Qwen3.8 27B | `iq-two` | 35.24 | 35.24 | +0.01% | 5/10 | 10/10 |
+| Qwen3.8 27B | `iq-four` | 35.24 | 35.18 | -0.16% | 3/10 | 10/10 |
+| Qwen3.8 27B | `both-lite` | 35.24 | 35.20 | -0.12% | 3/10 | 10/10 |
+| Qwen3.8 27B | `both-full` | 35.24 | 35.24 | -0.01% | 4/10 | 10/10 |
 <!-- /full-runs -->
 
 ### Both orders
@@ -67,7 +67,7 @@ We repeated the same prompts in reverse and reversed the order of the shortliste
 <!-- stock-again -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `wide8` | 34.683 | 35.053 | +1.06% | 20/20 | 20/20 |
+| Qwen3.8 27B | `wide8` | 34.68 | 35.05 | +1.06% | 20/20 | 20/20 |
 <!-- /stock-again -->
 
 Next we changed binaries and left the new dispatch rules disabled. The reference here is `wide8`.
@@ -75,7 +75,7 @@ Next we changed binaries and left the new dispatch rules disabled. The reference
 <!-- patched-build -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `slice-control` | 35.053 | 35.098 | +0.13% | 15/20 | 20/20 |
+| Qwen3.8 27B | `slice-control` | 35.05 | 35.10 | +0.13% | 15/20 | 20/20 |
 <!-- /patched-build -->
 
 Finally, we enabled the shortlisted dispatch rules against `slice-control` in the same binary. We checked the kernel selection logs on both hosts.
@@ -83,8 +83,8 @@ Finally, we enabled the shortlisted dispatch rules against `slice-control` in th
 <!-- short-kernels -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `both-full` | 35.098 | 35.213 | +0.33% | 12/20 | 20/20 |
-| Qwen3.8 27B | `iq-two` | 35.098 | 35.127 | +0.08% | 9/20 | 20/20 |
+| Qwen3.8 27B | `both-full` | 35.10 | 35.21 | +0.33% | 12/20 | 20/20 |
+| Qwen3.8 27B | `iq-two` | 35.10 | 35.13 | +0.08% | 9/20 | 20/20 |
 <!-- /short-kernels -->
 
 `both-full` had the highest pooled rate. The change against `slice-control` was close to zero in the first order and larger on the return pass. The kernel-only gains above do not carry over to whole answers at the same scale.
@@ -98,9 +98,9 @@ We ran six profiles on fresh loads, then repeated the test with both profile ord
 <!-- mix-recheck -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `both-full` | 34.693 | 35.141 | +1.29% | 20/20 | 20/20 |
-| Qwen3.8 27B | `draft-85` | 34.693 | 34.735 | +0.12% | 8/20 | 20/20 |
-| Qwen3.8 27B | `draft-130` | 34.693 | 34.898 | +0.59% | 13/20 | 20/20 |
+| Qwen3.8 27B | `both-full` | 34.69 | 35.14 | +1.29% | 20/20 | 20/20 |
+| Qwen3.8 27B | `draft-85` | 34.69 | 34.74 | +0.12% | 8/20 | 20/20 |
+| Qwen3.8 27B | `draft-130` | 34.69 | 34.90 | +0.59% | 13/20 | 20/20 |
 <!-- /mix-recheck -->
 
 **Complete change compared with `base`**
@@ -108,8 +108,8 @@ We ran six profiles on fresh loads, then repeated the test with both profile ord
 <!-- mix-base -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `both-85` | 34.693 | 34.784 | +0.26% | 8/20 | 20/20 |
-| Qwen3.8 27B | `both-130` | 34.693 | 34.930 | +0.68% | 13/20 | 20/20 |
+| Qwen3.8 27B | `both-85` | 34.69 | 34.78 | +0.26% | 8/20 | 20/20 |
+| Qwen3.8 27B | `both-130` | 34.69 | 34.93 | +0.68% | 13/20 | 20/20 |
 <!-- /mix-base -->
 
 **Only the penalty changes.** The control is `both-full` with its standard penalty.
@@ -117,8 +117,8 @@ We ran six profiles on fresh loads, then repeated the test with both profile ord
 <!-- mix-build -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `both-85` | 35.141 | 34.784 | -1.02% | 4/20 | 20/20 |
-| Qwen3.8 27B | `both-130` | 35.141 | 34.930 | -0.60% | 11/20 | 20/20 |
+| Qwen3.8 27B | `both-85` | 35.14 | 34.78 | -1.02% | 4/20 | 20/20 |
+| Qwen3.8 27B | `both-130` | 35.14 | 34.93 | -0.60% | 11/20 | 20/20 |
 <!-- /mix-build -->
 
 **Only the engine build and workgroups change.** The first comparison uses `draft-85` as its control. The second uses `draft-130`.
@@ -126,13 +126,13 @@ We ran six profiles on fresh loads, then repeated the test with both profile ord
 <!-- mix-cost85 -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `both-85` | 34.735 | 34.784 | +0.14% | 14/20 | 20/20 |
+| Qwen3.8 27B | `both-85` | 34.74 | 34.78 | +0.14% | 14/20 | 20/20 |
 <!-- /mix-cost85 -->
 
 <!-- mix-cost130 -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `both-130` | 34.898 | 34.930 | +0.09% | 13/20 | 20/20 |
+| Qwen3.8 27B | `both-130` | 34.90 | 34.93 | +0.09% | 13/20 | 20/20 |
 <!-- /mix-cost130 -->
 
 **Two penalties in the same patched build.** The control is `both-85`.
@@ -140,7 +140,7 @@ We ran six profiles on fresh loads, then repeated the test with both profile ord
 <!-- mix-separate -->
 | Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| Qwen3.8 27B | `both-130` | 34.784 | 34.930 | +0.42% | 12/20 | 20/20 |
+| Qwen3.8 27B | `both-130` | 34.78 | 34.93 | +0.42% | 12/20 | 20/20 |
 <!-- /mix-separate -->
 
 We kept the standard penalty for the next tests. With the new workgroups, the 85% penalty raised the median from 33.89 to 34.05 tok/s but won only four of twenty requests and took 1.03% more total decode time. The 130% penalty also reduced pooled throughput. At the standard penalty, `both-full` beat `base` on all 20 responses in this repeat. All output digests matched.

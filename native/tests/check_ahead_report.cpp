@@ -10,6 +10,35 @@ int main(){return command([]{
     require(summary==json(dir/"summary.json"),"stale read-ahead summary");
     require(ahead_table(summary).find("Matched")!=Text::npos &&
             ahead_table(summary,true).find("Совпало")!=Text::npos,"missing headings");
+    // A cold pair of ten-request passes and a warmed twenty-request run
+    // have the same size, but belong to different configurations of the test.
+    {
+        bool combined=false,warmed=false;
+        for(size_t i=0;i<runs.at("comparisons").size();++i){
+            const auto& row=summary.at("comparisons").at(i);
+            if(str(row.at("model"))!="qwen38-flash-next-q4" || str(row.at("from"))!="base" ||
+               str(row.at("to"))!="width-fixed" || str(row.at("suite"))!="short" || count(row.at("n"))!=20)
+                continue;
+            const auto& pair=runs.at("comparisons").at(i);
+            const auto stage=str(pair.at("stage"));
+            if(stage!="verify" && stage!="combine")continue;
+            const auto& prev=pair.at("before");const auto& next=pair.at("after");
+            const auto ref=str(prev.front());
+            if(stage=="verify"){
+                require(prev.size()==1 && str(runs.at("runs").at(ref).at("suite"))=="speed",
+                        "expected one warm speed run");
+                warmed=true;
+            }else{
+                require(prev.size()==2 && next.size()==2,"expected both prompt orders");
+                auto swapped=runs;
+                auto& item=swapped.at("comparisons").at(i);
+                for(const auto side:{"before","after"})std::swap(item.at(side).at(0),item.at(side).at(1));
+                rejects([&]{ahead_report(swapped);});
+                combined=true;
+            }
+        }
+        require(combined&&warmed,"keep both Q4 control sets");
+    }
     // Equal totals do not guarantee that the same tasks passed.
     bool tested=false;
     for(const auto& pair:runs.at("comparisons")){

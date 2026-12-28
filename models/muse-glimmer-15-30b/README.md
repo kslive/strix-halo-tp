@@ -15,11 +15,14 @@ The original preset remains active. The test below runs in isolation.
 
 We compared `stride-draft` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
 
-| Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |
+| Test | Pooled tok/s before → after | First token, ms | Change | Faster prompts | Matched responses |
 | :-- | --: | --: | --: | --: | --: |
-| Tuning · 320 tokens | 42.445 → 42.932 | 393.8 → 391.5 | +1.15% | 8/10 | 20/20 |
+| Tuning · 320 tokens | 42.44 → 42.93 | 393.8 → 391.5 | +1.15% | 8/10 | 20/20 |
+| Other prompts · fresh | 50.19 → 51.11 | 402.2 → 402.0 | +1.84% | 12/12 | 24/24 |
 
-We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason.
+We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason. The other prompts were held out during tuning and used a 1,024-token limit.
+
+**Answer checks** · 3/4 basic checks, 11/24 with reasoning off and 24/24 with reasoning on. Across all 52 checks, 52 verdicts and 52 outputs matched the control.
 
 Test profile · `--read-ahead stride-draft` · [Engine change](../../experiments/read-ahead/gufo/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
