@@ -4,6 +4,8 @@
 
 The patches target Linux x86-64 on AMD Strix Halo. Use two matching source trees. Initial checks were done on Radeon 8060S with the RADV Vulkan driver, Vulkan 1.4.341, GNU C++ 15.2, a Clang 24 HIP compiler and the gfx1151 target.
 
+For a [named C++/HIP profile](../experiments/read-ahead/), build the local tools first. Then open the [model page](../MODELS.md) and expand **Build and preview this profile**. Its commands select the pinned engine tree and apply any extra patches in order. The generic build below is the original preset.
+
 ## Build the local tools
 
 From the repository root, build the [native tools](../native/) once on each Linux host. Install the development packages listed [below](#linux-prerequisites) first. Pass `-DSTRIX_JSON_INCLUDE_DIR=/path/to/include` when `nlohmann/json.hpp` is outside the standard include paths. Keep them in this checkout so they can find the pinned manifests.

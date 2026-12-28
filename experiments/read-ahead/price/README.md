@@ -4,7 +4,7 @@
 
 Each decoding cycle verifies an anchor token and up to seven draft tokens. A longer draft can save another pass through the model. It also makes the current pass slower. This experiment measures that trade-off separately for four two-GPU configurations.
 
-**Only Flash Next Q4 beat its default in the first pass.** Its fastest policy, `width-fixed`, took 39.596 seconds of decode time instead of 40.116. It accepted 27 more draft tokens. On A3B the same policy accepted 16 more tokens and still lost 2.49% in throughput. Extra accepted tokens alone do not predict the result. This screen uses one order, so it cannot establish a stable speedup.
+**Only Flash Next Q4 beat its default in the first pass.** Its fastest policy, `width-fixed`, took 39.596 seconds of decode time instead of 40.116. It accepted 27 more draft tokens. On A3B the same policy accepted 16 more tokens and still lost 2.49% in throughput. Extra accepted tokens alone do not predict the result. [Both orders](#both-orders-on-flash-next-q4) put the extra gain from the fixed rule at 0.94%.
 
 ## Timing data
 
@@ -52,6 +52,20 @@ Each model used the read profile from calibration. The control and all three pol
 | Qwen3.8 Flash Next Q4 | `width-session` | 79.519 | 80.527 | +1.27% | 8/10 | 10/10 |
 | Qwen3.8 Flash Next Q4 | `width-ratio` | 79.519 | 80.428 | +1.14% | 8/10 | 10/10 |
 <!-- /full-runs -->
+
+## Both orders on Flash Next Q4
+
+We ran the same prompts in reverse and reversed the order of the four policies. The table pools both runs, including the first pass above. Each comparison uses the same binary and the same weight reads. Only the rule for choosing the draft length changes.
+
+<!-- both-orders -->
+| Model | Profile | Before, tok/s | After, tok/s | Change | Faster | Matched |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| Qwen3.8 Flash Next Q4 | `width-fixed` | 79.937 | 80.691 | +0.94% | 16/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `width-session` | 79.937 | 80.684 | +0.93% | 17/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `width-ratio` | 79.937 | 79.966 | +0.04% | 10/20 | 20/20 |
+<!-- /both-orders -->
+
+The fixed and session rules finished within 0.01 tok/s of each other. We chose the simpler fixed rule for further checks. Removing each prompt in turn leaves the fixed rule ahead by 0.82–1.08%. The ratio rule's range crosses zero. The [full change](../#two-hosts-before-and-after-tuning) from the original profile also includes weight reads and a new build. The two percentages use different controls.
 
 ## Where the time went
 

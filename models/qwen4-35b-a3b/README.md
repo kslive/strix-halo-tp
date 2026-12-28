@@ -16,6 +16,40 @@ The original preset remains active. The test below runs in isolation.
 The `line8` profile changed pooled throughput from **127.885** to **132.055 tok/s** in two prompt orders. It was faster on 17/20 responses. 20/20 output pairs matched.
 
 Test profile · `--read-ahead line8` · [Engine change](../../experiments/read-ahead/payload/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+
+<details>
+<summary>Build and preview this profile on both hosts</summary>
+
+Start in the repository root with the [native tools](../../docs/BUILD.md) and [verified weights](../../docs/WEIGHTS.md). Use fresh directories for this build. The source preparation step checks the original engine patches first.
+
+~~~bash
+(
+  set -eu
+  export SRC_DIR="$PWD/work/read-qwen4-35b-a3b-line8"
+  export BUILD_DIR="$PWD/build/read-qwen4-35b-a3b-line8"
+  native/build/prepare --out "$SRC_DIR" gufo-rx4 muse
+  bash experiments/read-ahead/apply.sh "$SRC_DIR/gufo-rx4" gufo
+  bash experiments/read-ahead/apply.sh "$SRC_DIR/gufo-rx4" payload
+  bash tools/build.sh gufo-rx4
+)
+~~~
+
+Set `ROOT` and `RAIL` and follow the [two-host setup](../../docs/RUN.md) for Gufo. Preview the command on each host. Use `rank0` on A and `rank1` on B. To start, append `--run` on A first, then on B.
+
+~~~bash
+ROLE=rank0  # rank1 on B
+native/build/launch qwen4-35b-a3b "$ROLE" --root "$ROOT" --rail "$RAIL" \
+  --build "$PWD/build/read-qwen4-35b-a3b-line8" --read-ahead line8
+~~~
+
+The launcher adds these settings to the original preset on both hosts.
+
+~~~text
+GUFO_MS_TP_WARM_MB=8
+STRIX_HINT_STEP=4
+~~~
+
+</details>
 <!-- /profile -->
 
 <details>

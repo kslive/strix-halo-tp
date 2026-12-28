@@ -16,6 +16,39 @@ The original preset remains active. The test below runs in isolation.
 The `wide8` profile changed pooled throughput from **34.819** to **35.208 tok/s** in two prompt orders. It was faster on 19/20 responses. 20/20 output pairs matched.
 
 Test profile · `--read-ahead wide8` · Original executable · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+
+<details>
+<summary>Build and preview this profile on both hosts</summary>
+
+Start in the repository root with the [native tools](../../docs/BUILD.md) and [verified weights](../../docs/WEIGHTS.md). Use fresh directories for this build. The source preparation step checks the original engine patches first.
+
+~~~bash
+(
+  set -eu
+  export SRC_DIR="$PWD/work/read-qwen38-27b-wide8"
+  export BUILD_DIR="$PWD/build/read-qwen38-27b-wide8"
+  native/build/prepare --out "$SRC_DIR" gufo muse
+  bash tools/build.sh gufo
+)
+~~~
+
+Set `ROOT` and `RAIL` and follow the [two-host setup](../../docs/RUN.md) for Gufo. Preview the command on each host. Use `rank0` on A and `rank1` on B. To start, append `--run` on A first, then on B.
+
+~~~bash
+ROLE=rank0  # rank1 on B
+native/build/launch qwen38-27b "$ROLE" --root "$ROOT" --rail "$RAIL" \
+  --build "$PWD/build/read-qwen38-27b-wide8" --read-ahead wide8
+~~~
+
+The launcher adds these settings to the original preset on both hosts.
+
+~~~text
+GUFO_MS_TP_FAST_ADD=1
+GUFO_MS_TP_PRIME27=8
+GUFO_MS_TP_WIDEADD=1
+~~~
+
+</details>
 <!-- /profile -->
 
 <details>

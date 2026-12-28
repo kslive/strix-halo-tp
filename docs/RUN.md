@@ -2,6 +2,8 @@
 
 The recipes here are for one model at a time on two isolated Linux hosts. **A** is the coordinator, **B** the other station. On A the HTTP server listens on loopback port 8080 for the standard presets. DeepSeek and selected experiments use port 19561. Send one stream at a time. Stop both ranks before switching models. The launcher runs in the foreground and performs no installation or service changes.
 
+**Using a tuned profile?** Keep the connection setup below. Replace the two generic launch lines with the example under **Build and preview this profile** on the [model page](../MODELS.md). Use the same profile and matching build on both ranks. Omitting `--read-ahead` selects the original preset.
+
 Start with the [build](BUILD.md) and [input files](WEIGHTS.md) on **each** host. Replace the example device names with the local names on that host. Use a private, local filesystem for inputs and run the commands from the repository root. The following shell examples assume Bash.
 
 | Engine | Host A | Host B | Model examples |

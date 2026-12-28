@@ -112,6 +112,7 @@ void update_profiles(Files& files,const List& reference,const List& entries,cons
         else s<<"[Engine change]("<<study<<patch<<"/)";
         s<<" · [Settings]("<<study<<"profiles.json) · [Build and launch]("<<study
          <<"METHOD.md) · [Results and controls]("<<study<<")\n";
+        s<<recipe(id,key,profiles.at(id).at(key));
         doc=region(doc,"profile",s.str());
     }
 }
@@ -147,7 +148,7 @@ void publish(bool edit){
     require(report==json(root()/"experiments/read-ahead/summary.json"),"stale read-ahead summary");
     const Json short_profiles={{"qwen38-27b","wide8"},{"qwen4-35b-a3b","line8"},
                                {"qwen4-35b-a3b-uncensored","size3"},
-                               {"qwen38-flash-next-q2","cover6"},{"qwen38-flash-next-q4","cover6"}};
+                               {"qwen38-flash-next-q2","cover6"},{"qwen38-flash-next-q4","width-fixed"}};
     const auto selected=trials(reference,report,short_profiles,"short","repeat");
     const Json long_profiles={{"qwen4-35b-a3b","line8"},{"qwen4-35b-a3b-uncensored","size3"}};
     const Json hold_profiles=long_profiles;
@@ -159,19 +160,22 @@ void publish(bool edit){
     auto& ds=*it;auto f=focus(ds);
     Files files;
     update_profiles(files,reference,list,selected);
-    auto sweep=[&](View folder,const Words& names,View baseline,const Words& targets){
+    auto sweep=[&](View folder,const Words& names,View baseline,const Words& targets,
+                   View stage="sweep",View section="full-runs"){
         Trials rows;
         for(const auto& name:names){
             for(const auto& profile:targets){
-                auto one=trials(reference,report,Json{{name,profile}},"short","sweep",baseline);
+                auto one=trials(reference,report,Json{{name,profile}},"short",stage,baseline);
                 rows.push_back(one.at(0));
             }
         }
         auto& doc=files.page("experiments/read-ahead/"+Text(folder)+"/README.md");
-        doc=region(doc,"full-runs",trial_table(rows,false));
+        doc=region(doc,section,trial_table(rows,false));
     };
     sweep("price",{"qwen4-35b-a3b","qwen4-35b-a3b-uncensored","qwen38-flash-next-q2","qwen38-flash-next-q4"},
           "width-default",{"width-fixed","width-session","width-ratio"});
+    sweep("price",{"qwen38-flash-next-q4"},"width-default",
+          {"width-fixed","width-session","width-ratio"},"repeat","both-orders");
     auto& price_page=files.page("experiments/read-ahead/price/README.md");
     price_page=region(price_page,"draft-counts",
         draft_counts(reference,json(root()/"experiments/read-ahead/price/drafts.json"),runs.at("runs")));

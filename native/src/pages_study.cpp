@@ -137,6 +137,57 @@ Text warm_prompts(const Json& runs,const Json& report,bool ru){
     }
     return s.str();
 }
+Text recipe(View model,View profile,const Json& spec){
+    require(identifier(model)&&identifier(profile),"unexpected profile name in recipe");
+    const auto patch=str(spec.at("patch"));
+    require(one_of(patch,{"stock","gufo","payload","price","dense","sliced","laguna"}),"unknown patch");
+    const auto preset=json(root()/"models"/model/"preset.json");
+    Text engine=str(preset.at("engine"));
+    if(engine=="muse")engine="gufo";
+    const bool laguna=engine=="laguna";
+    require(one_of(engine,{"gufo","gufo-rx4","laguna"}),"unsupported recipe engine");
+    Words layers;
+    if(patch!="stock"){
+        require(laguna==(patch=="laguna"),"patch and engine disagree");
+        if(!laguna)engine="gufo-rx4";
+        if(patch=="price"||patch=="payload"){
+            layers={"gufo","payload"};
+            if(patch=="price")layers.push_back("price");
+        }else layers.push_back(patch);
+    }
+    const auto dir="read-"+Text(model)+"-"+Text(profile);
+    std::ostringstream s;
+    s<<"\n<details>\n<summary>Build and preview this profile on both hosts</summary>\n\n"
+     <<"Start in the repository root with the [native tools](../../docs/BUILD.md) and "
+     <<"[verified weights](../../docs/WEIGHTS.md). Use fresh directories for this build. "
+     <<"The source preparation step checks the original engine patches first.\n\n"
+     <<"~~~bash\n(\n  set -eu\n"
+     <<"  export SRC_DIR=\"$PWD/work/"<<dir<<"\"\n"
+     <<"  export BUILD_DIR=\"$PWD/build/"<<dir<<"\"\n"
+     <<"  native/build/prepare --out \"$SRC_DIR\" "<<(laguna?"gufo muse laguna":engine+" muse")<<"\n";
+    for(const auto& layer:layers)
+        s<<"  bash experiments/read-ahead/apply.sh \"$SRC_DIR/"<<engine<<"\" "<<layer<<"\n";
+    if(laguna)s<<"  bash tools/build.sh gufo\n";
+    s<<"  bash tools/build.sh "<<engine<<"\n)\n~~~\n\n"
+     <<"Set `ROOT` and `RAIL` and follow the [two-host setup](../../docs/RUN.md) for "
+     <<(laguna?"Laguna":"Gufo")<<". Preview the command on each host. "
+     <<"Use `rank0` on A and `rank1` on B. To start, append `--run` on A first, then on B.\n\n"
+     <<"~~~bash\nROLE=rank0  # rank1 on B\n"
+     <<"native/build/launch "<<model<<" \"$ROLE\" --root \"$ROOT\" --rail \"$RAIL\" \\\n"
+     <<"  --build \"$PWD/build/"<<dir<<"\" --read-ahead "<<profile<<"\n~~~\n";
+    const auto& flags=spec.at("settings");
+    if(!flags.empty()){
+        s<<"\nThe launcher adds these settings to the original preset on both hosts.\n\n~~~text\n";
+        for(const auto& [key,v]:flags.items()){
+            const auto value=str(v);
+            require(identifier(key)&&identifier(value),"invalid recipe setting");
+            s<<key<<"="<<value<<"\n";
+        }
+        s<<"~~~\n";
+    }
+    s<<"\n</details>\n";
+    return s.str();
+}
 Text tuning(const Json& report,bool ru) {
     const auto runs=std::to_string(count(report.at("runs")));
     const auto answers=std::to_string(count(report.at("responses")));
@@ -150,7 +201,7 @@ Text tuning(const Json& report,bool ru) {
             require(!value && count(row.at("matched"))==n,"comparison mismatch");
             value=real(row.at("delta_pct"));
         }
-        require(value.has_value(),"missing Qwen4 comparison");
+        require(value.has_value(),"missing comparison in study summary");
         return *value;
     };
     const auto overall=delta(uncensored,"base","size3","short");
@@ -159,6 +210,8 @@ Text tuning(const Json& report,bool ru) {
     const auto short_gain=delta(q4,"base","line8","short");
     const auto holdout=delta(q4,"base","line8","holdout","verify");
     const auto reused=delta(q4,"base","line8","holdout");
+    const auto flash=delta("qwen38-flash-next-q4","base","width-fixed","short");
+    const auto policy=delta("qwen38-flash-next-q4","width-default","width-fixed","short");
     auto change=[&](double value){return Text(value>=0?"+":"−")+fmt(std::abs(value),ru)+"%";};
     auto form=[](u64 n,View one,View few,View many) {
         if(n%100>=11&&n%100<=14) return Text(many);
@@ -173,6 +226,9 @@ Text tuning(const Json& report,bool ru) {
         "после загрузки и прогрева модели получили **"+change(transfer)+"** у Uncensored и **"+
         change(holdout)+"** у A3B. Когда прямой проход шёл после длинной серии, у A3B получилось **"+
         change(reused)+"**.\n\n"
+        "**Flash Next Q4** получила **"+change(flash)+"** к исходному профилю. При одинаковом чтении весов "
+        "[выбор длины черновика](experiments/read-ahead/price/#both-orders-on-flash-next-q4) "
+        "дал **"+change(policy)+"**. На Q2 и обеих Qwen4 он замедлял генерацию.\n\n"
         "[Все серии](experiments/read-ahead/README.ru.md) · "+runs+
         form(count(report.at("runs"))," запуск"," запуска"," запусков")+", "+answers+
         form(count(report.at("responses"))," ответ"," ответа"," ответов")+
@@ -186,6 +242,9 @@ Text tuning(const Json& report,bool ru) {
         "a fresh load and warm-up, Uncensored gained **"+change(transfer)+"** and A3B gained **"+
         change(holdout)+"**. When the forward pass followed a longer workload, A3B scored **"+
         change(reused)+"**.\n\n"
+        "**Flash Next Q4** gained **"+change(flash)+"** over its original profile. With the same weight reads, "
+        "[choosing the draft length](experiments/read-ahead/price/#both-orders-on-flash-next-q4) "
+        "added **"+change(policy)+"**. It slowed down Q2 and both Qwen4 models.\n\n"
         "[Full study](experiments/read-ahead/) · "+runs+" runs, "+answers+
         " responses · [Patches and commands](experiments/read-ahead/METHOD.md) · "
         "[Data](experiments/read-ahead/summary.json)";

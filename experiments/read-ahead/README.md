@@ -9,8 +9,8 @@ The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The 
 ## Two hosts before and after tuning
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-v8c43f31639f2.svg">
-  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-v0ecf52b41f6a.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/read-ahead-small-v0e86fc45d730.svg">
+  <img alt="Pooled decode rates on two hosts before and after changing read-ahead." src="../../assets/read-ahead-v6c2d894f11cf.svg">
 </picture>
 
 <!-- short-runs -->
@@ -18,7 +18,7 @@ The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The 
 | :-- | :-- | --: | --: | --: | --: | --: |
 | Qwen4 35B Uncensored | `size3` | 125.186 | 134.725 | +7.62% | 19/20 | 20/20 |
 | Qwen4 35B A3B | `line8` | 127.885 | 132.055 | +3.26% | 17/20 | 20/20 |
-| Qwen3.8 Flash Next Q4 | `cover6` | 77.972 | 79.516 | +1.98% | 20/20 | 20/20 |
+| Qwen3.8 Flash Next Q4 | `width-fixed` | 78.437 | 80.691 | +2.87% | 20/20 | 20/20 |
 | Qwen3.8 27B | `wide8` | 34.819 | 35.208 | +1.12% | 19/20 | 20/20 |
 | Qwen3.8 Flash Next Q2 | `cover6` | 93.443 | 94.376 | +1.00% | 19/20 | 20/20 |
 <!-- /short-runs -->
@@ -51,7 +51,7 @@ The [DeepSeek experiment](../deepseek-overlap/) motivated this test. Each model 
 | [Qwen · DFlash width](price/) | Number of draft tokens to verify based on 5,460 two-GPU cycles |
 | [Laguna · GLM](laguna/kda.patch) | Separate limits for KDA projections and expert routing |
 
-In the first [DFlash width test](price/#complete-responses), only Flash Next Q4 sped up. Its fixed policy won nine of ten comparisons. All three alternatives were slower on Q2 and both Qwen4 models. We kept each loss in the report.
+On **Flash Next Q4**, `width-fixed` gained 2.87% over the original profile. To [isolate draft length](price/#both-orders-on-flash-next-q4), we fixed the read settings and changed only the width rule. Across both orders it gained 0.94%, won 16 of 20 comparisons and matched all 20 outputs. In the first pass, all three rules slowed down Q2 and both Qwen4 models.
 
 ## Sizing each read on Uncensored
 

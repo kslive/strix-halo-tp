@@ -1,4 +1,5 @@
 #include "launch.hpp"
+#include "pages.hpp"
 using namespace st;
 
 namespace {
@@ -22,6 +23,24 @@ void profiles() {
             for (const auto& [name,profile]:profiles.items()) {
                 const auto p=plan(model,role,name);
                 const auto patch=str(profile.at("patch"));
+                const auto doc=pages::recipe(model,name,profile);
+                const auto build=p.binary.parent_path().filename().string();
+                const auto folder="read-"+model+"-"+name;
+                require(doc.find("bash tools/build.sh "+build+"\n")!=Text::npos,"missing build command");
+                require(doc.find("native/build/launch "+model+" \"$ROLE\"")!=Text::npos&&
+                        doc.find("--build \"$PWD/build/"+folder+"\" --read-ahead "+name+"\n")!=Text::npos,
+                        "launch example does not select this build and profile");
+                const auto with_path=plan(model,role,name,{"--build","/test/"+folder});
+                require(with_path.binary==fs::path("/test")/folder/build/"gufo","launch recipe binary");
+                for(const auto& [key,v]:profile.at("settings").items())
+                    require(doc.find("\n"+key+"="+str(v)+"\n")!=Text::npos,"missing setting in recipe");
+                const auto apply="bash experiments/read-ahead/apply.sh \"$SRC_DIR/"+build+"\" ";
+                if(patch=="stock")require(doc.find("apply.sh")==Text::npos,"unexpected patch");
+                else require(doc.find(apply+patch+"\n")!=Text::npos,"missing profile patch");
+                if(patch=="payload"||patch=="price")
+                    require(doc.find(apply+"gufo\n")<doc.find(apply+"payload\n"),"wrong reader patch order");
+                if(patch=="price")
+                    require(doc.find(apply+"payload\n")<doc.find(apply+"price\n"),"wrong width patch order");
                 auto vars=base.vars;
                 for (const auto& [k,v]:profile.at("settings").items()) vars[k]=str(v);
                 if (one_of(patch,{"gufo","dense","sliced","payload","price"})) {
@@ -36,6 +55,8 @@ void profiles() {
             }
         }
     }
+    rejects([]{pages::recipe("invalid/profile","base",Json{});});
+    rejects([]{pages::recipe(q4,"bad profile",Json{});});
     rejects([]{plan(deep,"rank1","base");});
     rejects([]{plan(fast,"rank0","../invalid");});
     rejects([]{plan(fast,"rank1","wide8");});

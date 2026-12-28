@@ -13,9 +13,46 @@ The original preset remains active. The test below runs in isolation.
 
 ### Matched engine tests
 
-The `cover6` profile changed pooled throughput from **77.972** to **79.516 tok/s** in two prompt orders. It was faster on 20/20 responses. 20/20 output pairs matched.
+The `width-fixed` profile changed pooled throughput from **78.437** to **80.691 tok/s** in two prompt orders. It was faster on 20/20 responses. 20/20 output pairs matched.
 
-Test profile · `--read-ahead cover6` · Original executable · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+Test profile · `--read-ahead width-fixed` · [Engine change](../../experiments/read-ahead/price/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
+
+<details>
+<summary>Build and preview this profile on both hosts</summary>
+
+Start in the repository root with the [native tools](../../docs/BUILD.md) and [verified weights](../../docs/WEIGHTS.md). Use fresh directories for this build. The source preparation step checks the original engine patches first.
+
+~~~bash
+(
+  set -eu
+  export SRC_DIR="$PWD/work/read-qwen38-flash-next-q4-width-fixed"
+  export BUILD_DIR="$PWD/build/read-qwen38-flash-next-q4-width-fixed"
+  native/build/prepare --out "$SRC_DIR" gufo-rx4 muse
+  bash experiments/read-ahead/apply.sh "$SRC_DIR/gufo-rx4" gufo
+  bash experiments/read-ahead/apply.sh "$SRC_DIR/gufo-rx4" payload
+  bash experiments/read-ahead/apply.sh "$SRC_DIR/gufo-rx4" price
+  bash tools/build.sh gufo-rx4
+)
+~~~
+
+Set `ROOT` and `RAIL` and follow the [two-host setup](../../docs/RUN.md) for Gufo. Preview the command on each host. Use `rank0` on A and `rank1` on B. To start, append `--run` on A first, then on B.
+
+~~~bash
+ROLE=rank0  # rank1 on B
+native/build/launch qwen38-flash-next-q4 "$ROLE" --root "$ROOT" --rail "$RAIL" \
+  --build "$PWD/build/read-qwen38-flash-next-q4-width-fixed" --read-ahead width-fixed
+~~~
+
+The launcher adds these settings to the original preset on both hosts.
+
+~~~text
+GUFO_MS_TP_COVER=1
+GUFO_MS_TP_WARM_MB=6
+STRIX_DFLASH_COST=41
+STRIX_HINT_STEP=4
+~~~
+
+</details>
 <!-- /profile -->
 
 <details>

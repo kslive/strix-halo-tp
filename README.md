@@ -42,8 +42,8 @@ Both hosts generated one 320-token answer at a time. This chart compares pooled 
 
 <a href="experiments/read-ahead/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-v8c43f31639f2.svg">
-    <img alt="Two engine profiles on the same pair of systems." src="assets/read-ahead-v0ecf52b41f6a.svg">
+    <source media="(max-width: 600px)" srcset="assets/read-ahead-small-v0e86fc45d730.svg">
+    <img alt="Two engine profiles on the same pair of systems." src="assets/read-ahead-v6c2d894f11cf.svg">
   </picture>
 </a>
 
@@ -52,7 +52,9 @@ Both hosts generated one 320-token answer at a time. This chart compares pooled 
 
 On [twelve other prompts](experiments/read-ahead/#transfer-to-other-prompts) after a fresh load and warm-up, Uncensored gained **+1.89%** and A3B gained **+1.15%**. When the forward pass followed a longer workload, A3B scored **−0.42%**.
 
-[Full study](experiments/read-ahead/) · 147 runs, 1742 responses · [Patches and commands](experiments/read-ahead/METHOD.md) · [Data](experiments/read-ahead/summary.json)
+**Flash Next Q4** gained **+2.87%** over its original profile. With the same weight reads, [choosing the draft length](experiments/read-ahead/price/#both-orders-on-flash-next-q4) added **+0.94%**. It slowed down Q2 and both Qwen4 models.
+
+[Full study](experiments/read-ahead/) · 153 runs, 1802 responses · [Patches and commands](experiments/read-ahead/METHOD.md) · [Data](experiments/read-ahead/summary.json)
 <!-- /read-ahead -->
 
 ## DeepSeek V4.1 Flash 1214
@@ -79,7 +81,7 @@ The model [recovered three records in order](models/deepseek-v41-flash/retrieval
 ## Reproduce a run
 
 1. [Pick a recipe](MODELS.md) and [prepare the weights](docs/WEIGHTS.md). This repository distributes source changes and timings. You obtain weights separately.
-2. [Build the engine](docs/BUILD.md) on both hosts and [launch both ranks](docs/RUN.md).
+2. [Build on both hosts](docs/BUILD.md) and [connect the ranks](docs/RUN.md). For a named C++/HIP profile, expand **Build and preview this profile** on the model page. It lists the patches in order and the exact launch flags.
 3. [Measure the stream](native/#time-the-stream) using the C++ client. Compare results with [the published runs](RESULTS.md).
 
 Verify the published results from the repository root with the [C++20 build dependencies](docs/BUILD.md#linux-prerequisites). The check runs without model weights.

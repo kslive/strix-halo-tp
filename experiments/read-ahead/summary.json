@@ -1,6 +1,6 @@
 {
-  "runs": 147,
-  "responses": 1742,
+  "runs": 153,
+  "responses": 1802,
   "comparisons": [
     {
       "model": "qwen38-27b",
@@ -4310,6 +4310,195 @@
       "omit_one_prompt_pct": [
         0.895013,
         1.458519
+      ],
+      "prompts": 10,
+      "prompts_won": 8
+    },
+    {
+      "model": "qwen38-flash-next-q4",
+      "stage": "repeat",
+      "suite": "short",
+      "from": "base",
+      "to": "width-ratio",
+      "n": 20,
+      "matched": 20,
+      "control": {
+        "first_ms": 179.418988,
+        "median": 74.541786,
+        "pooled": 78.436526
+      },
+      "candidate": {
+        "first_ms": 177.500835,
+        "median": 76.121776,
+        "pooled": 79.965988
+      },
+      "wins": 15,
+      "delta_pct": 1.949936,
+      "omit_one_prompt_pct": [
+        1.722507,
+        2.367317
+      ],
+      "prompts": 10,
+      "prompts_won": 8
+    },
+    {
+      "model": "qwen38-flash-next-q4",
+      "stage": "repeat",
+      "suite": "short",
+      "from": "base",
+      "to": "width-session",
+      "n": 20,
+      "matched": 20,
+      "control": {
+        "first_ms": 179.418988,
+        "median": 74.541786,
+        "pooled": 78.436526
+      },
+      "candidate": {
+        "first_ms": 178.015137,
+        "median": 77.634672,
+        "pooled": 80.683543
+      },
+      "wins": 20,
+      "delta_pct": 2.864758,
+      "omit_one_prompt_pct": [
+        2.698898,
+        3.075113
+      ],
+      "prompts": 10,
+      "prompts_won": 10
+    },
+    {
+      "model": "qwen38-flash-next-q4",
+      "stage": "repeat",
+      "suite": "short",
+      "from": "base",
+      "to": "width-fixed",
+      "n": 20,
+      "matched": 20,
+      "control": {
+        "first_ms": 179.418988,
+        "median": 74.541786,
+        "pooled": 78.436526
+      },
+      "candidate": {
+        "first_ms": 178.053364,
+        "median": 77.394513,
+        "pooled": 80.691185
+      },
+      "wins": 20,
+      "delta_pct": 2.8745,
+      "omit_one_prompt_pct": [
+        2.720971,
+        3.075839
+      ],
+      "prompts": 10,
+      "prompts_won": 10
+    },
+    {
+      "model": "qwen38-flash-next-q4",
+      "stage": "repeat",
+      "suite": "short",
+      "from": "base",
+      "to": "width-default",
+      "n": 20,
+      "matched": 20,
+      "control": {
+        "first_ms": 179.418988,
+        "median": 74.541786,
+        "pooled": 78.436526
+      },
+      "candidate": {
+        "first_ms": 178.589899,
+        "median": 76.762711,
+        "pooled": 79.937071
+      },
+      "wins": 20,
+      "delta_pct": 1.913069,
+      "omit_one_prompt_pct": [
+        1.796359,
+        1.976642
+      ],
+      "prompts": 10,
+      "prompts_won": 10
+    },
+    {
+      "model": "qwen38-flash-next-q4",
+      "stage": "repeat",
+      "suite": "short",
+      "from": "width-default",
+      "to": "width-ratio",
+      "n": 20,
+      "matched": 20,
+      "control": {
+        "first_ms": 178.589899,
+        "median": 76.762711,
+        "pooled": 79.937071
+      },
+      "candidate": {
+        "first_ms": 177.500835,
+        "median": 76.121776,
+        "pooled": 79.965988
+      },
+      "wins": 10,
+      "delta_pct": 0.036175,
+      "omit_one_prompt_pct": [
+        -0.151638,
+        0.383102
+      ],
+      "prompts": 10,
+      "prompts_won": 6
+    },
+    {
+      "model": "qwen38-flash-next-q4",
+      "stage": "repeat",
+      "suite": "short",
+      "from": "width-default",
+      "to": "width-session",
+      "n": 20,
+      "matched": 20,
+      "control": {
+        "first_ms": 178.589899,
+        "median": 76.762711,
+        "pooled": 79.937071
+      },
+      "candidate": {
+        "first_ms": 178.015137,
+        "median": 77.634672,
+        "pooled": 80.683543
+      },
+      "wins": 17,
+      "delta_pct": 0.933824,
+      "omit_one_prompt_pct": [
+        0.825255,
+        1.077178
+      ],
+      "prompts": 10,
+      "prompts_won": 9
+    },
+    {
+      "model": "qwen38-flash-next-q4",
+      "stage": "repeat",
+      "suite": "short",
+      "from": "width-default",
+      "to": "width-fixed",
+      "n": 20,
+      "matched": 20,
+      "control": {
+        "first_ms": 178.589899,
+        "median": 76.762711,
+        "pooled": 79.937071
+      },
+      "candidate": {
+        "first_ms": 178.053364,
+        "median": 77.394513,
+        "pooled": 80.691185
+      },
+      "wins": 16,
+      "delta_pct": 0.943384,
+      "omit_one_prompt_pct": [
+        0.82303,
+        1.07789
       ],
       "prompts": 10,
       "prompts_won": 8
