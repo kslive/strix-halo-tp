@@ -13,7 +13,13 @@ The original preset remains active. The test below runs in isolation.
 
 ### Matched engine tests
 
-The `width-fixed` profile changed pooled throughput from **78.437** to **80.691 tok/s** in two prompt orders. It was faster on 20/20 responses. 20/20 output pairs matched.
+We compared `width-fixed` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
+
+| Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |
+| :-- | --: | --: | --: | --: | --: |
+| Tuning · 320 tokens | 78.437 → 80.691 | 179.4 → 178.1 | +2.87% | 10/10 | 20/20 |
+
+We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason.
 
 Test profile · `--read-ahead width-fixed` · [Engine change](../../experiments/read-ahead/price/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
@@ -58,7 +64,7 @@ STRIX_HINT_STEP=4
 <details>
 <summary>Original preset and per-prompt chart</summary>
 
-**74.62 tok/s on two systems**　/　No matched single-station measurement　/　262,144 context
+**74.62 tok/s on two systems**　/　See [one-host control](#single-station-control)　/　262,144 context
 
 [Decode rates by prompt for Qwen3.8 Flash Next](../../assets/qwen38-flash-next-q4.svg)
 
@@ -84,15 +90,47 @@ This checkpoint loads its own Q4 shards. The Q2 auxiliary conversion does not ap
 
 ## Measurement details
 
-These measurements describe the original run. The current API result is [at the top](#current-two-gpu-api).
+The table compares the original pair with the newly measured single-host control. The current pair is [at the top](#current-two-gpu-api).
 
 | Hardware | Median tok/s | Pooled tok/s | Median TTFT | Standard / 24 | Thinking / 24 |
 | :-- | --: | --: | --: | --: | --: |
-| Pair | 74.62 | 77.45 | 182 ms | 15 | 23 |
+| Single | 56.83 | 59.04 | 229 ms | 15 | 23 |
+| Original pair | 74.62 | 77.45 | 182 ms | 15 | 23 |
 
 [Raw measurements](measurements.json) cover 20 sequential 320-token generations per configuration. The two sets of 24 strict checks use separate prompts. The comparison measures the whole configuration. Individual patches have no isolated gain assigned here.
 
 **Near the context limit.** A separate input with 260,842 tokens produced 320 output tokens at 70.02 tok/s. This checks capacity and decode speed. Accuracy across the whole window requires its own test.
+
+## Single-station control
+
+The [one-host rows](measurements.json) use the same four UD-Q4_K_XL shards, Q4_K_M draft, 262,144-token context and 320-token output budget as the pair. We checked all five file digests and used the original Gufo RX4 executable with tensor parallelism off. Both machines contribute to one stream in the paired run. The two configurations were measured at different times.
+
+On one host, the model passed all four smoke checks and scored 15/24 with reasoning off and 23/24 with reasoning on. All 48 verdicts agreed with the original pair. We sent one warm-up followed by the same ten prompts in forward and reverse order. The decode rate excludes the first token. The standalone command below uses the public model name and a loopback port. Use the original build from [Reproduce](#reproduce) for this control.
+
+~~~bash
+export MODEL=qwen38-flash-next-q4
+native/build/weights verify "$MODEL" "$ROOT"
+bin="$PWD/build/gufo-rx4"
+export HIP_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1
+export LD_LIBRARY_PATH="$bin:$PWD/build:${ROCM_PATH:-/opt/rocm}/lib"
+"$bin/gufo" serve llm --host 127.0.0.1 --port 8080 \
+  --served-model-name "$MODEL" --sessions 1 --max-request-bytes 33554432 \
+  --context 262144 --cache-ram-bytes off --speculative dflash2 --log-progress \
+  --model "$ROOT/large/quality/UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf" \
+  --dflash-model "$ROOT/large/dflash38/Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf"
+~~~
+
+Use a second terminal for the client. Each output file must be new.
+
+~~~bash
+for suite in speed smoke quality
+do
+  native/build/bench --model qwen38-flash-next-q4 --family qwen \
+    --port 8080 --suite "$suite" --digests --out "single-q4-$suite.jsonl"
+done
+~~~
+
+Stop the single-host process before testing the pair.
 
 ## Reproduce
 

@@ -49,6 +49,7 @@ Text run_totals(const Json& data,const Json& choices,bool ru);
 Text warm_prompts(const Json& runs,const Json& report,bool ru);
 Text tuning(const Json& report,bool ru);
 Text recipe(View model,View profile,const Json& spec);
+Text model_trials(const Json& report,View model,View profile);
 Text profile_chart(const Entry& previous,const Entry& live,bool small);
 Text experiment_chart(const Trials& samples,bool held,bool ru,bool narrow);
 Text detail(const Entry& ds,const Focus& f,bool ru,bool narrow);

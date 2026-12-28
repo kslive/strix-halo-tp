@@ -4,9 +4,9 @@
 
 ## One stream on two machines
 
-[![Median decode by model](assets/throughput-v3ead0f2b0f94.svg)](README.md#models)
+[![Median decode by model](assets/throughput-v6c72ae8d91a6.svg)](README.md#models)
 
-Four of the six profiles with paired and single-host measurements gained at least 25%. Each Qwen4 variant lost two standard exact-match checks on the pair. DeepSeek and Flash Next Q4 lack a comparable single-host measurement.
+The chart and table use the same per-request medians. A dash means no comparable single-host result. The **Gain** column uses the full precision of both medians before rounding. See the [matched engine tests](experiments/read-ahead/) for comparisons with both hosts active on each side.
 
 <!-- results -->
 | Model | Quant | Window | One | Two | Gain | Pair TTFT |
@@ -14,7 +14,7 @@ Four of the six profiles with paired and single-host measurements gained at leas
 | [Qwen4-35B-A3B](models/qwen4-35b-a3b/) | UD-Q4_K_XL | 1M | 101.32 | **121.67** | +20.09% | 67 ms |
 | [Qwen4-35B-A3B Uncensored](models/qwen4-35b-a3b-uncensored/) | UD-Q4_K_XL | 1M | 104.66 | **120.29** | +14.94% | 65 ms |
 | [Qwen3.8 Flash Next](models/qwen38-flash-next-q2/) | GSQ-RCO Q2_0 | 256K | 65.87 | **90.06** | +36.72% | 186 ms |
-| [Qwen3.8 Flash Next](models/qwen38-flash-next-q4/) | UD-Q4_K_XL | 256K | — | **74.62** | — | 182 ms |
+| [Qwen3.8 Flash Next](models/qwen38-flash-next-q4/) | UD-Q4_K_XL | 256K | 56.83 | **74.62** | +31.30% | 182 ms |
 | [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | UD-Q2_K_XL | 1M | — | **42.95** | — | 249 ms |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) | INT4 | 1M | 31.33 | **39.32** | +25.48% | 354 ms |
 | [GLM-5.3 Flash](models/glm53-flash/) | AJ-IQ2_XXS | 1M | 20.34 | **35.02** | +72.20% | 661 ms |

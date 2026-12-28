@@ -137,6 +137,70 @@ Text warm_prompts(const Json& runs,const Json& report,bool ru){
     }
     return s.str();
 }
+Text model_trials(const Json& report,View model,View profile){
+    const Json* short_run=nullptr;
+    const Json* fresh=nullptr;
+    const Json* long_run=nullptr;
+    const Json* mixed=nullptr;
+    const Json* smoke=nullptr;
+    const Json* quality_run=nullptr;
+    for(const auto& row:report.at("comparisons")){
+        if(str(row.at("model"))!=model||str(row.at("from"))!="base"||str(row.at("to"))!=profile)continue;
+        const auto stage=str(row.at("stage")),suite=str(row.at("suite"));
+        const auto n=count(row.at("n"));
+        auto take=[&](const Json*& slot,u64 size){
+            require(!slot&&n==size,"ambiguous profile test");
+            slot=&row;
+        };
+        if(stage=="repeat"&&suite=="short")take(short_run,20);
+        if(stage=="verify"&&suite=="long")take(long_run,20);
+        if(suite=="holdout"&&n==24){
+            if(stage=="verify")take(fresh,24);
+            if(stage=="repeat")take(mixed,24);
+        }
+        if(stage=="verify"&&suite=="smoke")take(smoke,4);
+        if(stage=="verify"&&suite=="quality")take(quality_run,48);
+    }
+    require(short_run,"no paired short run for this profile");
+    std::ostringstream s;
+    s<<"We compared `"<<profile<<"` with `base` using both hosts for one response. "
+     <<"We ran each set once in each order. Throughput pools tokens and time after the first token. "
+     <<"First-token times are medians.\n\n"
+     <<"| Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |\n"
+     <<"| :-- | --: | --: | --: | --: | --: |\n";
+    auto line=[&](View name,const Json* row){
+        if(!row)return;
+        const auto& a=row->at("control");
+        const auto& b=row->at("candidate");
+        auto pair=[&](const char* key,int digits){
+            return fixed(real(a.at(key)),digits)+" → "+fixed(real(b.at(key)),digits);
+        };
+        const auto delta=real(row->at("delta_pct"));
+        const auto n=count(row->at("n")),prompts=count(row->at("prompts"));
+        require(n==2*prompts&&count(row->at("prompts_won"))<=prompts,"unexpected prompt count");
+        s<<"| "<<name<<" | "<<pair("pooled",3)<<" | "<<pair("first_ms",1)
+         <<" | "<<(delta>=0?"+":"")<<fmt(delta)<<"% | "<<count(row->at("prompts_won"))<<"/"<<prompts
+         <<" | "<<count(row->at("matched"))<<"/"<<n<<" |\n";
+    };
+    line("Tuning · 320 tokens",short_run);
+    line("Long · up to 2,048",long_run);
+    line("Other prompts · fresh",fresh);
+    line("Other prompts · mixed",mixed);
+    s<<"\nWe count a prompt as faster if its two responses together improved. "
+     <<"A match requires the same output digest, token count and stop reason.";
+    if(fresh)s<<" The other prompts were held out during tuning and used a 1,024-token limit.";
+    if(mixed)s<<" Both fresh runs started after a reload and warm-up. In the mixed test, the forward pass followed a longer workload.";
+    s<<"\n";
+    if(smoke&&quality_run){
+        const auto same=count(smoke->at("same_verdict"))+count(quality_run->at("same_verdict"));
+        const auto matched=count(smoke->at("matched"))+count(quality_run->at("matched"));
+        const auto& passed=quality_run->at("candidate").at("passed");
+        s<<"\n**Answer checks** · "<<count(smoke->at("candidate").at("passed").at(0))<<"/4 basic checks, "
+         <<count(passed.at(0))<<"/24 with reasoning off and "<<count(passed.at(1))<<"/24 with reasoning on. "
+         <<"Across all 52 checks, "<<same<<" verdicts and "<<matched<<" outputs matched the control.\n";
+    }
+    return s.str();
+}
 Text recipe(View model,View profile,const Json& spec){
     require(identifier(model)&&identifier(profile),"unexpected profile name in recipe");
     const auto patch=str(spec.at("patch"));

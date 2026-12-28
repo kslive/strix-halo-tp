@@ -3,7 +3,7 @@
 <rect width="1120" height="614" rx="22" fill="#101426"/>
 <g font-family="Inter, Arial, Helvetica, sans-serif">
 <text x="32" y="50" text-anchor="start" font-size="31" font-weight="700" fill="#f4f7ff">Скорость генерации</text>
-<text x="1086" y="49" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">Медиана, ток/с  ·  320 токенов в ответе</text>
+<text x="1086" y="49" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">Медиана API, ток/с  ·  320 токенов в ответе</text>
 <text x="34" y="99" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Модель</text>
 <text x="391" y="99" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">Одна</text>
 <text x="500" y="99" text-anchor="end" font-size="19" font-weight="500" fill="#53e3d3">Пара</text>
@@ -42,10 +42,11 @@
 <text x="1085" y="258" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+36,72%</text>
 <rect x="31" y="277" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="313" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q4</text>
-<text x="391" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">—</text>
+<text x="391" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">56,83</text>
 <text x="500" y="313" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">74,62</text>
 <rect x="536" y="296" width="241" height="15" rx="5" fill="#53e3d3"/>
-<text x="1085" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">—</text>
+<rect x="536" y="315" width="183" height="4" rx="2" fill="#8d9cbf"/>
+<text x="1085" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+31,30%</text>
 <rect x="31" y="332" width="1056" height="1" rx="0" fill="#28314c"/>
 <rect x="17" y="335" width="1086" height="51" rx="9" fill="#27213f"/>
 <text x="32" y="368" text-anchor="start" font-size="23" font-weight="700" fill="#bca7ff">DeepSeek V4.1 Flash</text>

@@ -62,7 +62,8 @@ struct Files{
         }
     }
 };
-void update_profiles(Files& files,const List& reference,const List& entries,const Trials& trials_data){
+void update_profiles(Files& files,const List& reference,const List& entries,const Trials& trials_data,
+                     const Json& report){
     const auto profiles=json(root()/"experiments/read-ahead/profiles.json");
     for(const auto& item:entries){
         if(item.id==deep)continue;
@@ -104,9 +105,7 @@ void update_profiles(Files& files,const List& reference,const List& entries,cons
              <<"The original preset remains active. The test below runs in isolation.\n\n";
         }
         s<<"### Matched engine tests\n\n"
-         <<"The `"<<t->profile<<"` profile changed pooled throughput from **"<<fixed(t->a,3)
-         <<"** to **"<<fixed(t->b,3)<<" tok/s** in two prompt orders. It was faster on "<<t->wins<<"/"<<t->total
-         <<" responses. "<<t->matched<<"/"<<t->total<<" output pairs matched.\n\n"
+         <<model_trials(report,id,t->profile)<<"\n"
          <<(item.profile.empty()?"Test":"Serving")<<" profile · `--read-ahead "<<key<<"` · ";
         if(patch=="stock")s<<"Original executable";
         else s<<"[Engine change]("<<study<<patch<<"/)";
@@ -159,7 +158,7 @@ void publish(bool edit){
     require(it!=list.end(),"missing DeepSeek");
     auto& ds=*it;auto f=focus(ds);
     Files files;
-    update_profiles(files,reference,list,selected);
+    update_profiles(files,reference,list,selected,report);
     auto sweep=[&](View folder,const Words& names,View baseline,const Words& targets,
                    View stage="sweep",View section="full-runs"){
         Trials rows;
@@ -176,6 +175,16 @@ void publish(bool edit){
           "width-default",{"width-fixed","width-session","width-ratio"});
     sweep("price",{"qwen38-flash-next-q4"},"width-default",
           {"width-fixed","width-session","width-ratio"},"repeat","both-orders");
+    sweep("dense",{"qwen38-27b"},"base",{"read3","read8","wide8"});
+    sweep("dense",{"qwen38-27b"},"compiled",{"fused20","fused40","fused80"},"sweep","fused");
+    sweep("dense",{"qwen38-27b"},"base",{"wide8"},"repeat","wide");
+    sweep("gufo",{"qwen38-flash-next-q2"},"compiled6",
+          {"step4","step2","groups20","ffn1-next6","ffn3-next8","step4-g20-ffn1"});
+    sweep("gufo",{"qwen38-flash-next-q4"},"compiled6",{"step4","step4-half"},"sweep","q4-runs");
+    sweep("payload",{"qwen38-flash-next-q2"},"cover6",
+          {"built6","line6","line8","size1","size2","size3","size4"});
+    sweep("payload",{"qwen38-flash-next-q2"},"line8",
+          {"size1","size2","size3","size4"},"sweep","adaptive");
     auto& price_page=files.page("experiments/read-ahead/price/README.md");
     price_page=region(price_page,"draft-counts",
         draft_counts(reference,json(root()/"experiments/read-ahead/price/drafts.json"),runs.at("runs")));

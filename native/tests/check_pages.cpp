@@ -53,6 +53,18 @@ int main(){return command([]{
            count(row.at("n"))==24){bad["comparisons"].push_back(row);break;}
     }
     rejects([&]{trials(list,bad,pick,"holdout","verify");});
+    const auto profile_table=model_trials(evidence,q4,"line8");
+    for(auto line:{"Tuning · 320","Other prompts · mixed","Other prompts · fresh","First token, ms","Faster prompts","Answer checks"})
+        require(profile_table.find(line)!=Text::npos,"missing model comparison");
+    rejects([&]{model_trials(bad,q4,"line8");});
+    rejects([&]{model_trials(evidence,q4,"missing");});
+    auto invalid=evidence;
+    for(auto& row:invalid.at("comparisons")){
+        if(str(row.at("model"))==q4&&str(row.at("to"))=="line8"&&
+           str(row.at("suite"))=="short"&&str(row.at("stage"))=="repeat"&&
+           str(row.at("from"))=="base")row["prompts_won"]=11;
+    }
+    rejects([&]{model_trials(invalid,q4,"line8");});
     auto prior=std::find_if(list.begin(),list.end(),[](auto& m){return m.id==q4;});
     require(prior!=list.end(),"missing Qwen4 profile");
     auto candidate=*prior;candidate.profile="test";
@@ -95,8 +107,25 @@ int main(){return command([]{
         auto readme=read_file(root()/(ru?"README.ru.md":"README.md"));auto page=table(list,ru);
         for(bool narrow:{false,true}){
             auto chart=overview(list,ru,narrow),ds=detail(*i,f,ru,narrow);
-            for(auto& m:list)require(chart.find(m.name)!=Text::npos&&page.find(m.name)!=Text::npos&&
-                chart.find(fmt(m.pair.central(),ru))!=Text::npos,"missing model or measurement");
+            require(readme.find(trim(page))!=Text::npos,"README numbers differ from the model table");
+            require(chart.find(ru?"Медиана API":"API median")!=Text::npos,"missing API label");
+            size_t cursor=0;
+            for(size_t n=0;n<list.size();++n){
+                const auto& m=list.at(n);
+                auto start=chart.find(">"+Text(m.name)+"</text>",cursor);
+                require(start!=Text::npos,"missing or out-of-order model");
+                auto end=n+1==list.size()?chart.size():chart.find(">"+Text(list.at(n+1).name)+"</text>",start+1);
+                require(end!=Text::npos&&end>start,"unknown chart row");
+                auto row=chart.substr(start,end-start);
+                auto pair=fmt(m.pair.central(),ru);
+                auto one=m.single?fmt(*m.single,ru):Text("—");
+                require(row.find(">"+pair+"</text>")!=Text::npos&&row.find(one+"</text>")!=Text::npos&&
+                        row.find(">"+gain(m,ru)+"</text>")!=Text::npos,"incomplete model row");
+                auto line="["+Text(m.name)+"](models/"+Text(m.id)+"/) · "+m.window()+" | "+one+
+                          " | **"+pair+"** | "+gain(m,ru)+" |";
+                require(page.find(line)!=Text::npos,"main table does not match the chart row");
+                cursor=end;
+            }
             require(ds.find(ru?"Медиана 20 ответов":"Median of 20 answers")!=Text::npos&&
                     ds.find(ru?"общее время генерации":"total decode time")!=Text::npos,
                     "label median and aggregate separately");

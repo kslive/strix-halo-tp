@@ -125,9 +125,11 @@ Focus focus(const Entry& ds){
 }
 Text table(const List& list,bool ru){
     std::ostringstream s;
-    s<<tr(ru,"| Model · context | tok/s | Source |","| Модель · окно | ток/с | Код |")<<"\n| :-- | --: | :-- |\n";
+    s<<tr(ru,"| Model · context | Single | Pair | Gain | Source |","| Модель · окно | Одна | Пара | Прирост | Код |")
+     <<"\n| :-- | --: | --: | --: | :-- |\n";
     for(auto& m:list) {
-        s<<"| "<<label(m.name,m.id)<<" · "<<m.window()<<" | **"<<fmt(m.pair.central(),ru)<<"** | ["
+        s<<"| "<<label(m.name,m.id)<<" · "<<m.window()<<" | "<<(m.single?fmt(*m.single,ru):"—")
+         <<" | **"<<fmt(m.pair.central(),ru)<<"** | "<<gain(m,ru)<<" | ["
          <<(m.profile.empty()?Text(m.engine):m.profile)<<"]("<<m.link<<") |\n";
     }
     return s.str();

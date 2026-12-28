@@ -3636,6 +3636,142 @@
         ["en_sky",48,320,0.177539322,3.986718208,"length","a6d5ae104b6e2d31dcc1c4bd90c0ae4e29610e05d21dc461570966cb083458f4",null,0],
         ["py_cache",46,320,0.169841076,3.134504477,"length","fd2c5f5cb302f155fcba919dd888c90cb18c03212fe269c95bc7089cf490d39d",null,0]
       ]
+    },
+    "fast-cover6-short-forward-3": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "cover6",
+      "suite": "short-forward",
+      "rows": [
+        ["py_cache",46,320,0.174469566,2.408646859,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.182112672,3.500679199,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.171977948,2.539077667,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.187979217,4.395769424,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.203139683,5.017299556,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.181498036,2.553188089,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.182715557,4.506458781,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.184220267,2.190087561,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.184200379,3.845391419,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.207351676,4.912092012,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0]
+      ]
+    },
+    "fast-built6-short-forward-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "built6",
+      "suite": "short-forward",
+      "rows": [
+        ["py_cache",46,320,0.174906367,2.405071563,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.179072493,3.486016839,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.171871088,2.538181402,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.188398555,4.359697303,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.201199404,4.998663673,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.17869323,2.542547414,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.182961829,4.496728919,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.187787727,2.122324409,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.183799525,3.828777789,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.210317615,4.918094171,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0]
+      ]
+    },
+    "fast-line6-short-forward-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "line6",
+      "suite": "short-forward",
+      "rows": [
+        ["py_cache",46,320,0.173427696,2.398969576,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.179417873,3.470757397,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.171860858,2.523248042,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.187854062,4.322202987,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.200823978,4.959171317,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.178956535,2.52581992,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.182204174,4.46646395,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.184592426,2.119021366,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.18297285,3.81086735,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.209318516,4.87703509,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0]
+      ]
+    },
+    "fast-line8-short-forward-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "line8",
+      "suite": "short-forward",
+      "rows": [
+        ["py_cache",46,320,0.173279177,2.407822068,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.179143066,3.496492655,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.173974404,2.543836299,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.188297336,4.374488857,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.20364276,4.995259148,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.180136255,2.54605382,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.182465245,4.496178964,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.18455165,2.112020017,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.182096722,3.907464399,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.208710542,4.900051894,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0]
+      ]
+    },
+    "fast-size1-short-forward-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "size1",
+      "suite": "short-forward",
+      "rows": [
+        ["py_cache",46,320,0.173704797,2.398877843,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.180967388,3.493942127,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.171140173,2.533758863,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.187476281,4.365106208,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.202915442,4.993327996,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.180417354,2.542975079,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.182025267,4.489416623,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.184751295,2.104193154,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.182937624,3.858849845,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.208882966,4.896694118,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0]
+      ]
+    },
+    "fast-size2-short-forward-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "size2",
+      "suite": "short-forward",
+      "rows": [
+        ["py_cache",46,320,0.17401496,2.398027503,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.183591093,3.491370661,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.171169989,2.52197088,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.190179535,4.348955959,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.202904641,4.973577435,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.182274376,2.551560437,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.184809274,4.493767578,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.186522707,2.10573288,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.183634354,3.842373873,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.207131181,4.890866977,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0]
+      ]
+    },
+    "fast-size3-short-forward-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "size3",
+      "suite": "short-forward",
+      "rows": [
+        ["py_cache",46,320,0.173417787,2.404218519,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.180451989,3.478721808,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.17415828,2.543803447,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.18772592,4.322022908,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.203240543,4.958575206,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.180273793,2.537010049,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.184218563,4.465862959,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.185250444,2.105421996,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.183139563,3.826798466,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.208967586,4.883294193,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0]
+      ]
+    },
+    "fast-size4-short-forward-1": {
+      "model": "qwen38-flash-next-q2",
+      "profile": "size4",
+      "suite": "short-forward",
+      "rows": [
+        ["py_cache",46,320,0.175456742,2.404033581,"length","c5b0a926d9a9e723c8932b534048c011b3472ad925de30f121aa505d573d64a9",null,0],
+        ["en_sky",48,320,0.18005917,3.489730566,"length","5ab41e060ae88b99587c2596b9015203f28db2459829fc979736f7375eba1ad7",null,0],
+        ["ts_queue",45,320,0.172464394,2.53932359,"length","3b6e4277fc96143f5dcd6d04ed9a4898414be5b42bda37977399ab14c878d404",null,0],
+        ["en_shop",52,320,0.18651324,4.354717647,"length","fa5e2666c1a321067f4f1cc06e1cbb1f8ce602cb9eea6628c28bd5724bdee26a",null,0],
+        ["ru_rail",61,320,0.200515287,4.977568632,"length","1b2e3b29e6c6176623f70d5ffe938e6b706b8dbe792376857e697abc0cc5c50b",null,0],
+        ["go_pool",48,320,0.177806221,2.52818601,"length","925c0fcd22c29d10d4ed6c9d9666bc1628b6e24cf4fe8528fb7a330e8dff479d",null,0],
+        ["en_city",50,320,0.183512294,4.496694654,"length","a10a557ee2933c00fc4c794b9f1ccd51467f9b09ab835121e6d63aad54bf55fb",null,0],
+        ["rust_csv",53,320,0.184170562,2.109910919,"length","f14def48a2ba2bd13b14d4704db058c0128f768db9a62d83252c5185f6b2651a",null,0],
+        ["en_clock",50,320,0.182531129,3.830285796,"length","a2da82ae6d07c32fd9b9984bcff88c8be3a684f1bc48974e452cd06af52839f7",null,0],
+        ["ru_weather",64,320,0.205450871,4.891625374,"length","a855170efe44dace27cf31cafa308046f731afbfa23055e764beac42d1b607a1",null,0]
+      ]
     }
   },
   "comparisons": [
@@ -5162,6 +5298,159 @@
       "after": [
         "quality-width-fixed-short-forward-1",
         "quality-width-fixed-short-reverse-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-cover6-short-forward-3"
+      ],
+      "after": [
+        "fast-built6-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-cover6-short-forward-3"
+      ],
+      "after": [
+        "fast-line6-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-cover6-short-forward-3"
+      ],
+      "after": [
+        "fast-line8-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-cover6-short-forward-3"
+      ],
+      "after": [
+        "fast-size1-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-cover6-short-forward-3"
+      ],
+      "after": [
+        "fast-size2-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-cover6-short-forward-3"
+      ],
+      "after": [
+        "fast-size3-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-cover6-short-forward-3"
+      ],
+      "after": [
+        "fast-size4-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-built6-short-forward-1"
+      ],
+      "after": [
+        "fast-line6-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-built6-short-forward-1"
+      ],
+      "after": [
+        "fast-line8-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-built6-short-forward-1"
+      ],
+      "after": [
+        "fast-size1-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-built6-short-forward-1"
+      ],
+      "after": [
+        "fast-size2-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-built6-short-forward-1"
+      ],
+      "after": [
+        "fast-size3-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-built6-short-forward-1"
+      ],
+      "after": [
+        "fast-size4-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-line8-short-forward-1"
+      ],
+      "after": [
+        "fast-size1-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-line8-short-forward-1"
+      ],
+      "after": [
+        "fast-size2-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-line8-short-forward-1"
+      ],
+      "after": [
+        "fast-size3-short-forward-1"
+      ]
+    },
+    {
+      "stage": "sweep",
+      "before": [
+        "fast-line8-short-forward-1"
+      ],
+      "after": [
+        "fast-size4-short-forward-1"
       ]
     }
   ]

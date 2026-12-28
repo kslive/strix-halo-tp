@@ -20,23 +20,33 @@ struct Svg{
     Text finish(){return s.str()+"</g>\n</svg>\n";}
 };
 Text compact(const List& list,bool ru){
-    Svg svg(560,702,tr(ru,"Pair speeds","Скорость пары"),
-        tr(ru,"Eight model medians, tokens per second.","Восемь моделей. Медиана в токенах за секунду."));
-    svg.text(24,43,27,paper,false,tr(ru,"Median decode speed","Медианная скорость"));
-    svg.text(534,43,21,grey,true,tr(ru,"tok/s","ток/с"));
-    svg.rect(24,62,511,1,0,"#354057");
-    double max=list.front().pair.central();auto w=[=](double x){return std::lround(510*x/max);};
-    int y=103;
-    for(auto& m:list){
-        auto color=m.id==deep?lilac:mint;
+    Svg svg(560,893,tr(ru,"Pair speeds","Скорость пары"),
+        tr(ru,"Median output tokens per second on one station and on two.",
+              "Медиана в токенах за секунду на одной станции и на двух."));
+    svg.text(24,43,27,paper,false,tr(ru,"Decode speed","Скорость генерации"));
+    svg.text(534,43,21,mint,true,tr(ru,"Pair, tok/s","Пара, ток/с"));
+    svg.text(24,76,20,grey,false,tr(ru,"API median  ·  320 tokens per answer","Медиана API  ·  320 токенов в ответе"));
+    double max_rate=0,best=0;
+    for(const auto& m:list){
+        max_rate=std::max({max_rate,m.pair.central(),m.single.value_or(0)});
+        best=std::max(best,m.gain().value_or(0));
+    }
+    require(max_rate>0,"invalid scale");
+    auto w=[=](double x){return std::lround(510*x/max_rate);};
+    int y=126;
+    for(const auto& m:list){
+        const auto color=m.id==deep?lilac:mint;
+        if(m.id==deep)svg.rect(13,y-31,534,90,9,"#27213f");
         svg.text(24,y,24,m.id==deep?color:paper,false,m.name);
         svg.text(534,y,25,color,true,fmt(m.pair.central(),ru));
-        svg.rect(25,y+13,510,10,5,"#29334d");svg.rect(25,y+13,w(m.pair.central()),10,5,color);
-        if(m.single)svg.rect(25,y+28,w(*m.single),4,2,"#8e9dc1");
-        y+=71;
+        svg.rect(25,y+12,510,9,4,"#29334d");svg.rect(25,y+12,w(m.pair.central()),9,4,color);
+        if(m.single)svg.rect(25,y+24,w(*m.single),4,2,"#8e9dc1");
+        const auto one=Text(tr(ru,"Single  ","Одна станция  "))+(m.single?fmt(*m.single,ru):"—");
+        svg.text(24,y+51,19,grey,false,one);
+        svg.text(534,y+51,20,!m.single?grey:m.gain()==best?orange:paper,true,gain(m,ru));
+        y+=94;
     }
-    svg.rect(24,660,29,10,4,mint);svg.text(64,672,20,grey,false,tr(ru,"Pair","Две станции"));
-    svg.rect(270,663,29,4,2,"#8e9dc1");svg.text(309,672,20,grey,false,tr(ru,"Single","Одна станция"));
+    svg.text(24,870,18,grey,false,tr(ru,"—   No matched single-station measurement","—   Нет сопоставимого замера на одной станции"));
     return svg.finish();
 }
 }
@@ -254,10 +264,12 @@ Text overview(const List& list,bool ru,bool narrow){
         tr(ru,"Eight active models, one request at a time. DeepSeek uses a one million token window.",
            "Восемь моделей, по одному запросу. Окно DeepSeek составляет миллион токенов."));
     svg.text(32,50,31,paper,false,tr(ru,"Decode speed","Скорость генерации"));
-    svg.text(1086,49,21,grey,true,tr(ru,"Median tok/s  ·  320 tokens per answer","Медиана, ток/с  ·  320 токенов в ответе"));
+    svg.text(1086,49,21,grey,true,tr(ru,"API median, tok/s  ·  320 tokens per answer","Медиана API, ток/с  ·  320 токенов в ответе"));
     svg.text(34,99,19,grey,false,tr(ru,"Model","Модель"));svg.text(391,99,19,grey,true,tr(ru,"Single","Одна"));
     svg.text(500,99,19,mint,true,tr(ru,"Pair","Пара"));svg.text(1085,99,19,grey,true,tr(ru,"Gain","Прирост"));
-    auto ceiling=std::ceil(list.front().pair.central()/25)*25;
+    double fastest=0;
+    for(const auto& m:list)fastest=std::max({fastest,m.pair.central(),m.single.value_or(0)});
+    auto ceiling=std::ceil(fastest/25)*25;
     require(ceiling>0&&ceiling<=500,"adjust chart scale");
     auto scale=[=](double x){return std::lround(x*403/ceiling);};
     for(int t=0;t<=ceiling;t+=25){

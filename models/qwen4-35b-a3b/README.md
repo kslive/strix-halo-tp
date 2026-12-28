@@ -13,7 +13,18 @@ The original preset remains active. The test below runs in isolation.
 
 ### Matched engine tests
 
-The `line8` profile changed pooled throughput from **127.885** to **132.055 tok/s** in two prompt orders. It was faster on 17/20 responses. 20/20 output pairs matched.
+We compared `line8` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
+
+| Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |
+| :-- | --: | --: | --: | --: | --: |
+| Tuning · 320 tokens | 127.885 → 132.055 | 119.7 → 119.2 | +3.26% | 9/10 | 20/20 |
+| Long · up to 2,048 | 147.361 → 150.341 | 136.7 → 137.2 | +2.02% | 8/10 | 20/20 |
+| Other prompts · fresh | 136.843 → 138.418 | 139.0 → 141.4 | +1.15% | 9/12 | 24/24 |
+| Other prompts · mixed | 137.658 → 137.086 | 144.4 → 144.6 | -0.42% | 7/12 | 24/24 |
+
+We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason. The other prompts were held out during tuning and used a 1,024-token limit. Both fresh runs started after a reload and warm-up. In the mixed test, the forward pass followed a longer workload.
+
+**Answer checks** · 3/4 basic checks, 6/24 with reasoning off and 21/24 with reasoning on. Across all 52 checks, 52 verdicts and 52 outputs matched the control.
 
 Test profile · `--read-ahead line8` · [Engine change](../../experiments/read-ahead/payload/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 

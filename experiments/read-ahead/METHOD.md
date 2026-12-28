@@ -26,10 +26,10 @@ The [patch helper](apply.sh) checks a prepared Git worktree. It checks the diff 
 | Patch in profiles.json | Source change | Apply to |
 | :-- | :-- | :-- |
 | `stock` | Configuration only | [Normal build](../../docs/BUILD.md) |
-| `dense` | [FP32 add and weight reads](dense/prime27.patch) · [Shape checks](dense/strix27.hpp) | Fresh Gufo RX4 |
-| `sliced` | [27B Q5_K grid selection](sliced/) · [Dispatch](sliced/strix_sliced.hpp) | Fresh Gufo RX4 |
-| `gufo` | [Read stride and group count](gufo/hint.patch) · [Reader policy](gufo/strix_hint.hpp) | Fresh Gufo RX4 |
-| `payload` | [Vary the cap by exchange size](payload/payload.patch) · [Byte limits](payload/strix_payload.hpp) | Apply after `gufo` |
+| `dense` | [FP32 add and weight reads](dense/) · [Patch](dense/prime27.patch) · [Shape checks](dense/strix27.hpp) | Fresh Gufo RX4 |
+| `sliced` | [27B Q5_K and IQ4_XS grids](sliced/) · [Dispatch](sliced/strix_sliced.hpp) | Fresh Gufo RX4 |
+| `gufo` | [Read stride and group count](gufo/) · [Patch](gufo/hint.patch) · [Reader policy](gufo/strix_hint.hpp) | Fresh Gufo RX4 |
+| `payload` | [Vary the cap by exchange size](payload/) · [Patch](payload/payload.patch) · [Byte limits](payload/strix_payload.hpp) | Apply after `gufo` |
 | `price` | [DFlash width from measured cycle times](price/) · [Selector](price/strix_dflash.hpp) | Apply after `gufo` and `payload` |
 | `laguna` | [Projection and router read limits](laguna/kda.patch) · [Bounds](laguna/strix_kda.hpp) | Fresh Laguna |
 

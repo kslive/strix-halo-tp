@@ -44,9 +44,9 @@ The [DeepSeek experiment](../deepseek-overlap/) motivated this test. Each model 
 
 | Engine path | What the test changes |
 | :-- | :-- |
-| [Gufo · Qwen and Muse](gufo/hint.patch) | Distance between reads, number of workgroups, limits for feed-forward weights and the following layer |
-| [Gufo · variable size](payload/payload.patch) | Read limit derived from the size of the activation exchange |
-| [Qwen3.8 27B](dense/prime27.patch) | Peer addition and weight reads in the same HIP launch |
+| [Gufo · Qwen and Muse](gufo/) | Distance between reads, number of workgroups, limits for feed-forward weights and the following layer |
+| [Gufo · variable size](payload/) | Read limit derived from the size of the activation exchange |
+| [Qwen3.8 27B](dense/) | Peer addition and weight reads in the same HIP launch |
 | [27B · half-width matrices](sliced/) | Q5_K and IQ4_XS workgroup selection by local shape and token count |
 | [Qwen · DFlash width](price/) | Number of draft tokens to verify based on 5,460 two-GPU cycles |
 | [Laguna · GLM](laguna/kda.patch) | Separate limits for KDA projections and expert routing |

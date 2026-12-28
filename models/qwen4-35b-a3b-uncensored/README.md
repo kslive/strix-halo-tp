@@ -13,7 +13,18 @@ The original preset remains active. The test below runs in isolation.
 
 ### Matched engine tests
 
-The `size3` profile changed pooled throughput from **125.186** to **134.725 tok/s** in two prompt orders. It was faster on 19/20 responses. 20/20 output pairs matched.
+We compared `size3` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
+
+| Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |
+| :-- | --: | --: | --: | --: | --: |
+| Tuning · 320 tokens | 125.186 → 134.725 | 120.0 → 118.0 | +7.62% | 10/10 | 20/20 |
+| Long · up to 2,048 | 146.957 → 149.413 | 134.6 → 134.6 | +1.67% | 7/10 | 20/20 |
+| Other prompts · fresh | 133.576 → 136.104 | 141.9 → 140.9 | +1.89% | 10/12 | 24/24 |
+| Other prompts · mixed | 132.827 → 134.277 | 144.0 → 146.8 | +1.09% | 10/12 | 24/24 |
+
+We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason. The other prompts were held out during tuning and used a 1,024-token limit. Both fresh runs started after a reload and warm-up. In the mixed test, the forward pass followed a longer workload.
+
+**Answer checks** · 3/4 basic checks, 8/24 with reasoning off and 22/24 with reasoning on. Across all 52 checks, 52 verdicts and 52 outputs matched the control.
 
 Test profile · `--read-ahead size3` · [Engine change](../../experiments/read-ahead/payload/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 

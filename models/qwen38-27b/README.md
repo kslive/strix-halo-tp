@@ -13,7 +13,13 @@ The original preset remains active. The test below runs in isolation.
 
 ### Matched engine tests
 
-The `wide8` profile changed pooled throughput from **34.819** to **35.208 tok/s** in two prompt orders. It was faster on 19/20 responses. 20/20 output pairs matched.
+We compared `wide8` with `base` using both hosts for one response. We ran each set once in each order. Throughput pools tokens and time after the first token. First-token times are medians.
+
+| Test | Before → after, tok/s | First token, ms | Change | Faster prompts | Matched responses |
+| :-- | --: | --: | --: | --: | --: |
+| Tuning · 320 tokens | 34.819 → 35.208 | 322.9 → 324.1 | +1.12% | 10/10 | 20/20 |
+
+We count a prompt as faster if its two responses together improved. A match requires the same output digest, token count and stop reason.
 
 Test profile · `--read-ahead wide8` · Original executable · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
