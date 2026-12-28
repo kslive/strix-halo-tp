@@ -2,10 +2,9 @@
 // with both orders of execution kept together, even across repeated blocks.
 #include "routes.hpp"
 #include "bench.hpp"
+#include "paired_times.hpp"
 namespace st::routes {
 namespace {
-using Times=std::array<double,2>;
-using Clusters=std::array<Times,10>;
 void check(const Json& row,View task,View route,size_t block,size_t pass){
     require(getstr(row,"task")==task&&getstr(row,"route")==route&&
             count(row.at("block"))==block+1&&count(row.at("pass"))==pass+1,"unexpected request order");
@@ -19,31 +18,6 @@ void check(const Json& row,View task,View route,size_t block,size_t pass){
             rate>0&&std::abs(rate-319/(last-first))<1e-6,"invalid response timing");
     if(row.contains("engine_rate"))require(real(row.at("engine_rate"))>0,"invalid backend rate");
 }
-void uncertainty(Stats& out,const Clusters& groups){
-    // Deterministic 32-bit LCG for portable percentile ranks. Ten draws per sample.
-    u32 seed=26219;
-    std::vector<double> values(50000);
-    for(double& x:values){
-        double a=0,b=0;
-        for(size_t draw=0;draw<groups.size();++draw){
-            seed=1664525u*seed+1013904223u;
-            auto [c,d]=groups[(u64(seed)*groups.size())>>32];a+=c;b+=d;
-        }
-        x=100*(a/b-1);
-    }
-    std::sort(values.begin(),values.end());
-    out.lower=values[1249];out.upper=values[48749];
-    // Two-sided sensitivity check under exchangeable labels within each prompt.
-    auto magnitude=[&](size_t mask){
-        double sum=0;
-        for(size_t j=0;j<groups.size();++j)
-            sum+=(mask&(1u<<j)?-1:1)*(groups[j][0]-groups[j][1]);
-        return std::abs(sum);
-    };
-    double observed=magnitude(0);size_t n=0;
-    for(size_t mask=0;mask<1024;++mask)n+=magnitude(mask)+1e-10>=observed;
-    out.p=n/1024.0;
-}
 }
 void Sample::append(double duration,double ttft){
     seconds+=duration;first.push_back(1000*ttft);rates.push_back(319/duration);
@@ -54,7 +28,7 @@ Stats analyze(const Json& data){
     require(rows.is_array()&&!rows.empty()&&rows.size()%40==0&&rows.size()<=640,"expected complete blocks");
     const auto tasks=keys(Suite{}.prompts.at("fixed"));
     require(tasks.size()==10,"expected ten prompts");
-    Stats result;Clusters groups{};
+    Stats result;paired_times::Clusters<10> groups{};
     for(size_t k=0;k<rows.size();k+=2){
         size_t block=k/40,pass=k/20%2,j=k/2%10,i=pass?9-j:j;
         bool swapped=(i+pass+block)%2!=0;
@@ -74,7 +48,9 @@ Stats analyze(const Json& data){
             c->changes.push_back(gain);c->wins+=gain>0;
         }
     }
-    uncertainty(result,groups);return result;
+    auto stats=paired_times::analyze(groups);
+    result.lower=stats.lower;result.upper=stats.upper;result.p=stats.p;
+    return result;
 }
 Stats published(){
     auto file=root()/"experiments/stream-languages/router-pair.json";

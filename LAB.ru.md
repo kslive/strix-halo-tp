@@ -4,9 +4,13 @@
 
 ## DeepSeek
 
+<!-- current-api -->
+[Текущий API](models/deepseek-v41-flash/) · **42,95 ток/с** по медиане 20 ответов. [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) · [Выборка и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md).
+<!-- /current-api -->
+
 [Длинные ответы и тесты ядер](experiments/deepseek-projections/README.ru.md) · На 24 парах по 1 024 токена выбор длины черновика дал **44,88 → 45,72 ток/с**. Все 24 пары ответов совпали.
 
-[Рабочий API и профиль GPU](experiments/deepseek-pair/README.ru.md) · **39,54 ток/с** по медиане, 7 из 8 ответов с кодом быстрее 50 ток/с. Патчи HIP, DSpark и замеры по обеим станциям.
+[Исходная сборка и профиль GPU](experiments/deepseek-pair/README.ru.md) · **39,54 ток/с** по медиане, замеры по 131 циклу проверки на каждой GPU.
 
 [![Результат по каждой задаче и уровню рассуждения](assets/repair.svg)](experiments/repair/)
 

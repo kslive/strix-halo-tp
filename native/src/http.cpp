@@ -92,7 +92,11 @@ double transfer(const Json& spec,Port port,View model,std::function<void(View,do
     require(task.size()<=80&&identifier(task),"short task ID required");
     require(body.is_object()&&body.at("messages").is_array(),"messages required");
     body["model"]=model;body["stream"]=true;body["stream_options"]={{"include_usage",true}};
-    if(!body.contains("temperature"))body["temperature"]=0;
+    // Legacy fixtures omit the field and expect greedy sampling. Plans that
+    // deliberately test a server default must also omit it on the wire.
+    if(spec.value("server_temperature",false))
+        require(!body.contains("temperature"),"ambiguous temperature");
+    else if(!body.contains("temperature"))body["temperature"]=0;
     return exchange_local(port,body.dump(),std::move(receive));
 }
 Response request(const Json& spec,Port port,View model,const Observer& observe){

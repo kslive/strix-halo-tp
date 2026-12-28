@@ -11,6 +11,8 @@ struct Suite{
     Json row(const Stream& s,const Json& spec,double seconds,bool compare=false)const;
 };
 Json settings(View family,bool thinking,u32 budget);
+void sampled_plan(std::span<Json> requests,View temperature,std::optional<u32> seed);
+Json variable_summary(std::span<const Json> rows,u32 limit);
 Json long_summary(std::span<const Json> rows);
 Json summary(std::span<const Json> rows,u32 limit=320);
 void paired(const Json& trials,std::ostream& out);

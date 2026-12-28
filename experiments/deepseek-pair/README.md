@@ -2,7 +2,9 @@
 
 [Русский](README.ru.md) · [Model](../../models/deepseek-v41-flash/) · [Timings](throughput.json) · [HIP events](phases.json) · [Build](#reproduce) · [Long answers and kernel tests](../deepseek-projections/)
 
-The deployed C++ route reached **39.54 tok/s median** across 20 answers. It cleared 50 tok/s on seven of eight coding answers and none of twelve prose answers. The [paired leaderboard](../../README.md#models) keeps the original 38.35 control. This repeat used the same weight split, 1,048,576-token window and greedy prompts. The actual prompts were short.
+[Current API results](../../models/deepseek-v41-flash/) · [Follow-up tests](../deepseek-overlap/)
+
+The earlier C++ route reached **39.54 tok/s median** across 20 answers. It cleared 50 tok/s on seven of eight coding answers and none of twelve prose answers. The [paired leaderboard](../../README.md#models) keeps the original 38.35 control. This repeat used the same weight split, 1,048,576-token window and greedy prompts. The actual prompts were short.
 
 ## Deployment check
 
@@ -95,7 +97,7 @@ bash "$D/check.sh" --hip "$G"
 SRC_DIR="$PWD/work/ds-lab" BUILD_DIR="$PWD/build/ds-lab" bash tools/build.sh gufo-rx4
 ~~~
 
-Choose `loader` to reproduce the deployment shown above. Choose `adaptive` to add just the width policy to the loader. The `dual`, `width` and `stages` overlays build on each other. The HIP test requires at least `dual` and an idle gfx1151. Set `ROCM_PATH` when needed. Use `--build-hip` to check compilation only.
+Choose `loader` to reproduce the earlier deployment shown above. Choose `adaptive` to add just the width policy to the loader. The `dual`, `width` and `stages` overlays build on each other. The HIP test requires at least `dual` and an idle gfx1151. Set `ROCM_PATH` when needed. Use `--build-hip` to check compilation only.
 
 Set the [usual two-rank parameters](../../models/deepseek-v41-flash/#run-it). Start rank0 before rank1. Example for width policy 2 on both hosts
 
@@ -104,6 +106,6 @@ native/build/pair deepseek-v41-flash "$RANK" --rail "$RAIL" --root "$ROOT" \
   --build "$PWD/build/ds-lab" --context 1048576 --read-slice 1 --ds-width 2 --run
 ~~~
 
-Omit trial flags on the deployment build. For the exchange trials use `--ds-join off|dual|fast|both|pin|all`. `both` combines both joins and `all` also pins workers. Use `--ds-profile` with the stages build and normal width policy for sampled `ST_CLOCK` records. These flags belong to the launcher. Always pass the same options on each host.
+Omit trial flags on the earlier deployment build. For the exchange trials use `--ds-join off|dual|fast|both|pin|all`. `both` combines both joins and `all` also pins workers. Use `--ds-profile` with the stages build and normal width policy for sampled `ST_CLOCK` records. These flags belong to the launcher. Always pass the same options on each host.
 
 Run the [speed suite](../../docs/RUN.md) on rank0, family `deepseek`. The initial sweeps used one warm-up and ten requests. The repeat used a warm-up, ten requests and their reverse. Each measured answer reaches 320 tokens. Trials restart the model and exclude warm-up. The [C++ verifier](../../native/src/ds_pair.cpp) checks the structure and recomputes rates and the chart from numeric intervals. Matching counts were recorded locally. The repository excludes response bodies and station logs.

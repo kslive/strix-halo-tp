@@ -27,6 +27,7 @@ inline Text gain(const Entry& m,bool ru){
     auto g=m.gain();if(!g)return "—";return (*g>=0?"+":"")+fmt(*g,ru)+"%";
 }
 Measurements decode(const Json& rows,bool reverse=false);
+Measurements deployment(const Json& data);
 List models();
 Focus focus(const Entry& ds);
 Text table(const List& list,bool ru);

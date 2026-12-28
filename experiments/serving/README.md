@@ -6,6 +6,8 @@
 
 ## Generation speed
 
+For DeepSeek, **Reference** tracks the [current deployment](../../models/deepseek-v41-flash/). **C++ API** preserves the earlier run across all eight models.
+
 Rates are tokens per second. **Reference** and **C++ API** are medians of individual answers in separate runs. **Pooled** uses the total decode time of the new run. **TTFT** is the median wait for the first token with a warm model.
 
 <!-- speeds -->
@@ -15,8 +17,8 @@ Rates are tokens per second. **Reference** and **C++ API** are medians of indivi
 | [Qwen4 35B Uncensored](../../models/qwen4-35b-a3b-uncensored/) | 120.29 | **120.28** | 126.88 | 62 ms |
 | [Qwen3.8 Flash Next Q2](../../models/qwen38-flash-next-q2/) | 90.06 | **90.61** | 92.46 | 185 ms |
 | [Qwen3.8 Flash Next Q4](../../models/qwen38-flash-next-q4/) | 74.62 | **75.06** | 78.05 | 181 ms |
+| [DeepSeek V4.1 Flash](../../models/deepseek-v41-flash/) | 42.95 | **38.92** | 42.29 | 250 ms |
 | [Muse Glimmer 1.5 30B](../../models/muse-glimmer-15-30b/) | 39.32 | **37.87** | 43.92 | 400 ms |
-| [DeepSeek V4.1 Flash](../../models/deepseek-v41-flash/) | 38.35 | **38.92** | 42.29 | 250 ms |
 | [GLM-5.3 Flash](../../models/glm53-flash/) | 35.02 | **35.44** | 35.24 | 654 ms |
 | [Qwen3.8 27B](../../models/qwen38-27b/) | 32.91 | **33.49** | 34.72 | 324 ms |
 <!-- /speeds -->
@@ -34,8 +36,8 @@ Both speed columns below use medians. **≥50 tok/s** counts individual answers.
 | [Qwen4 35B Uncensored](../../models/qwen4-35b-a3b-uncensored/) | 178.74 | 109.54 | 20/20 | 10/10 |
 | [Qwen3.8 Flash Next Q2](../../models/qwen38-flash-next-q2/) | 135.29 | 73.43 | 20/20 | 10/10 |
 | [Qwen3.8 Flash Next Q4](../../models/qwen38-flash-next-q4/) | 105.37 | 65.83 | 20/20 | 10/10 |
-| [Muse Glimmer 1.5 30B](../../models/muse-glimmer-15-30b/) | 93.09 | 34.16 | 4/10 | — |
 | [DeepSeek V4.1 Flash](../../models/deepseek-v41-flash/) | 59.11 | 37.34 | 8/20 | 10/10 |
+| [Muse Glimmer 1.5 30B](../../models/muse-glimmer-15-30b/) | 93.09 | 34.16 | 4/10 | — |
 | [GLM-5.3 Flash](../../models/glm53-flash/) | 43.66 | 31.15 | 0/20 | 10/10 |
 | [Qwen3.8 27B](../../models/qwen38-27b/) | 54.47 | 28.56 | 6/20 | 10/10 |
 <!-- /split -->
@@ -53,8 +55,8 @@ Each pair of numbers shows **station A / station B**. GPU activity is the mean b
 | [Qwen4 35B Uncensored](../../models/qwen4-35b-a3b-uncensored/) | 94 / 93 | 94.9 / 94.1 | 72 / 66 | 17.67 |
 | [Qwen3.8 Flash Next Q2](../../models/qwen38-flash-next-q2/) | 98 / 90 | 95.0 / 93.6 | 79 / 72 | 22.24 |
 | [Qwen3.8 Flash Next Q4](../../models/qwen38-flash-next-q4/) | 99 / 91 | 74.9 / 73.5 | 77 / 67 | 22.72 |
-| [Muse Glimmer 1.5 30B](../../models/muse-glimmer-15-30b/) | 99 / 99 | 99.8 / 98.5 | 75 / 72 | 38.37 |
 | [DeepSeek V4.1 Flash](../../models/deepseek-v41-flash/) | 97 / 89 | 15.3 / 19.8 | 76 / 67 | 94.42 |
+| [Muse Glimmer 1.5 30B](../../models/muse-glimmer-15-30b/) | 99 / 99 | 99.8 / 98.5 | 75 / 72 | 38.37 |
 | [GLM-5.3 Flash](../../models/glm53-flash/) | 99 / 97 | 10.2 / 10.5 | 83 / 75 | 173.84 |
 | [Qwen3.8 27B](../../models/qwen38-27b/) | 99 / 99 | 82.7 / 82.1 | 84 / 72 | 37.00 |
 <!-- /devices -->

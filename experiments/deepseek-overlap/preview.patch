@@ -1,0 +1,15 @@
+--- a/src/models/deepseek41flash/runner.cpp
++++ b/src/models/deepseek41flash/runner.cpp
+@@ -1051,6 +1051,12 @@
+     if (deepseek.position() >= max_context_)
+       return TextDecodeSelection{.stop = true, .piece = {}};
+     std::string error;
++    // In a TP2 DSpark cycle the anchor can come from the host sampler.
++    // Preview uses a device draw instead. Both sample the same distribution,
++    // but their tokens need not match, even for an identical request seed.
++    // Let the scheduler emit the first real selection on this path only.
++    if (tp() && use_dspark_ && DsparkSamplerBridge::DrawsFromSoftmax(sampler))
++      return std::nullopt;
+     const int drawn = deepseek.session().DeviceSample(sampler);
+     const auto logits = deepseek.session().CopyLogits(&error);
+     if (logits.empty())

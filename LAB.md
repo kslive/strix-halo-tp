@@ -4,9 +4,13 @@
 
 ## DeepSeek
 
+<!-- current-api -->
+[Current API](models/deepseek-v41-flash/) · **42.95 tok/s** median over 20 answers. [GPU transfers](experiments/deepseek-overlap/) · [Sampling and first-token latency](experiments/deepseek-overlap/SAMPLING.md).
+<!-- /current-api -->
+
 [Long answers and kernel tests](experiments/deepseek-projections/) · Changing draft width raised pooled throughput from **44.88 to 45.72 tok/s** on 24 pairs of 1,024-token answers. Every pair matched.
 
-[Deployed API and GPU profile](experiments/deepseek-pair/) · **39.54 tok/s median**, with 7 of 8 code answers above 50 tok/s. Includes HIP and DSpark patches and timings for both ranks.
+[Baseline API and GPU profile](experiments/deepseek-pair/) · **39.54 tok/s** median and 131 verification cycles per GPU.
 
 [![Eight code repairs on the paired model](assets/repair.svg)](experiments/repair/)
 

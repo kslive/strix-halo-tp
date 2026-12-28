@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "projections.hpp"
+#include "paired_times.hpp"
 using namespace st;
 namespace {
 using ShapeKey=std::array<u64,4>;
@@ -68,9 +69,98 @@ u64 check_kernels(const Json& data) {
 }
 } // namespace
 int main(){return command([]{
+    {
+        using namespace paired_times;
+        Clusters<10> identical{};
+        identical.fill({4.,4.});
+        const auto tie=analyze(identical);
+        require(tie.p==1&&tie.lower==0&&tie.upper==0,"equal durations changed");
+        identical[0][0]=0;
+        rejects([&]{analyze(identical);});
+        Clusters<12> faster{};
+        faster.fill({5.,4.});
+        const auto effect=analyze(faster);
+        require(effect.p==2./4096&&effect.lower==25&&effect.upper==25,"wrong prompt count");
+        Clusters<10> mixed{};
+        for(size_t i=0;i<10;++i)mixed[i]={i<5?2.:1.,i<5?1.:2.};
+        auto opposite=analyze(mixed);
+        require(opposite.p==1&&opposite.lower<0&&opposite.upper>0,"incorrect pairing");
+        const auto adjusted=holm({.5,.03125,.0625,.03125,.75});
+        require(adjusted==std::vector<double>{1,.15625,.1875,.15625,1},"wrong step-down correction");
+        require(holm({.125,.125,.25})==std::vector<double>{.375,.375,.375},"non-monotone correction");
+        rejects([]{holm({-.001,.5});});
+        rejects([]{holm({.3,1.1});});
+    }
     const auto dir=root()/"experiments/deepseek-projections";
     const auto data=json(dir/"holdout.json");
     const auto trials=json(dir/"streams.json");
+    const auto folder=root()/"experiments/deepseek-overlap";
+    const auto more=json(folder/"long.json");
+    auto bad_long=[&](auto edit){
+        auto x=more;
+        edit(x);
+        rejects([&]{pages::long_exchanges(x,false);});
+    };
+    bad_long([](Json& x){x["user"]="extra";});
+    bad_long([](Json& x){x["trials"][2]["runs"][0]["mode"]="bad";});
+    bad_long([](Json& x){x["trials"][2]["runs"][1]["rows"][0]["digest"]="bad";});
+    bad_long([](Json& x){x["trials"][2]["runs"][3]["rows"].erase(1);});
+    bad_long([](Json& x){x["trials"][0]["trial"]="other";});
+    bad_long([](Json& x){x["trials"][0]["runs"][0]["mode"]="other";});
+    bad_long([](Json& x){x["trials"][0]["runs"][2]["reverse"]=false;});
+    bad_long([](Json& x){x["trials"][0]["runs"][3]["rows"][1]["task"]="extra";});
+    bad_long([](Json& x){x["trials"][0]["runs"][0]["rows"][1]["hostname"]="extra";});
+    bad_long([](Json& x){x["trials"][0]["runs"][0]["rows"][0]["input_tokens"]=100;});
+    bad_long([](Json& x){x["trials"][0]["runs"][0]["rows"][2]["digest"]=Text(64,'a');});
+    bad_long([](Json& x){x["trials"][1]["runs"][2]["rows"][2]["output_tokens"]=1023;});
+    bad_long([](Json& x){x["trials"][1]["runs"][3]["rows"][2]["last_s"]=0;});
+    bad_long([](Json& x){x["trials"][1]["runs"][0]["rows"].erase(1);});
+    bad_long([](Json& x){x["trials"][1]["runs"].erase(0);});
+    bad_long([](Json& x){x["trials"].erase(0);});
+    for(bool ru:{false,true}){
+        const auto tables=pages::long_exchanges(more,ru);
+        require(tables.first.find("/24")!=Text::npos && tables.second.find("/24")!=Text::npos &&
+                tables.extension.find("/24")!=Text::npos,
+                "missing long comparison");
+        const auto page=read_file(folder/(ru?"README.ru.md":"README.md"));
+        require(page.find(tables.first)!=Text::npos && page.find(tables.second)!=Text::npos &&
+                page.find(tables.extension)!=Text::npos,"stale long tables");
+    }
+    const auto exchange=json(folder/"streams.json");
+    auto invalid=[&](auto edit){
+        auto t=exchange;
+        edit(t);
+        rejects([&]{pages::exchange_trials(t,false);});
+    };
+    invalid([](Json& t){t["hostname"]="unexpected";});
+    invalid([](Json& t){t["context"]=32768;});
+    invalid([](Json& t){t["trials"][0]["runs"][0]["mode"]=1;});
+    invalid([](Json& t){t["trials"][0]["order"]="reverse";});
+    invalid([](Json& t){t["trials"][0]["runs"][0]["rows"][1][0]="en_shop";});
+    invalid([](Json& t){t["trials"][0]["runs"][1]["rows"][1][1]=1;});
+    invalid([](Json& t){t["trials"][0]["runs"][1]["rows"][0][2]=319;});
+    invalid([](Json& t){t["trials"][0]["runs"][1]["rows"][1][3]=0;});
+    invalid([](Json& t){t["trials"][0]["runs"][1]["rows"][1][4]=0;});
+    invalid([](Json& t){t["trials"][0]["runs"][1]["rows"][1][5]=Text(64,'a');});
+    invalid([](Json& t){t["trials"][0]["runs"][0]["rows"][1].push_back("body");});
+    invalid([](Json& t){t["trials"][0]["runs"][0]["rows"].erase(1);});
+    invalid([](Json& t){t["trials"][0]["runs"].erase(0);});
+    invalid([](Json& t){t["trials"].erase(0);});
+    for(bool ru:{false,true}) {
+        const auto summary=pages::exchange_trials(exchange,ru);
+        for(auto key:{"mid","combined"}) {
+            const auto& text=summary.tables.at(key);
+            require(text.find(ru?"по Холму":"Holm p")!=Text::npos&&text.find("</details>")!=Text::npos,
+                    "missing sensitivity check");
+        }
+        require(summary.answers==890 && summary.tables.size()==9 && summary.chart.find("DeepSeek")!=Text::npos,"wrong exchange trial count");
+        const auto published=read_file(folder/(ru?"README.ru.md":"README.md"));
+        const auto stem=ru?"ds-ahead-ru":"ds-ahead";
+        require(published.find("assets/"+Text(stem)+"-v"+sha256(summary.chart).substr(0,12)+".svg")!=Text::npos,
+                "outdated read-ahead chart");
+        for(const auto& item:summary.tables)
+            require(published.find(item.second)!=Text::npos,"outdated exchange table");
+    }
     auto change=[&](auto edit){
         auto t=trials;
         edit(t["batches"]);

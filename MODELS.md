@@ -13,7 +13,7 @@ Open a model name for the exact quantization, weight manifest and settings. The 
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/#what-changed) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5893) | Native Q2_0 routed experts and repacked auxiliary tensors |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/#what-changed) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5697) | Overlapped decode and two-rank vocabulary screening |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/#what-changed) | [Gufo + Muse · HIP](engines/muse/engine.patch#L231) | Packed KV tiles, paired output head and prompt handling |
-| [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | [RX4](engines/gufo/rx4.patch) + [C++ loader](experiments/deepseek-load/) | DSpark verifies draft tokens. Each rank reads its own slice of the weights. |
+| [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | [RX4](engines/gufo/rx4.patch) + [C++ loader](experiments/deepseek-load/) + [DSpark](experiments/deepseek-overlap/) | Each GPU reads its own weight slice and fetches the next weights during transfers. The decoder adapts draft length for greedy requests. |
 | [GLM-5.3 Flash](models/glm53-flash/#what-changed) | [Laguna · HIP](engines/laguna/engine.patch#L842) | Split expert routing, shared-branch overlap, custom Q4_K kernels |
 | [Qwen3.8-27B](models/qwen38-27b/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L635) | WMMA attention, transposed values and packed output projection |
 

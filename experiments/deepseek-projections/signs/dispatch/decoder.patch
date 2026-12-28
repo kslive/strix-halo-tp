@@ -1,0 +1,31 @@
+--- a/src/models/deepseek41flash/runtime/v41_decode.cpp
++++ b/src/models/deepseek41flash/runtime/v41_decode.cpp
+@@ -43,0 +44 @@
++#include "strix_books.hpp"
+@@ -2689,0 +2691,22 @@
++        namespace sb = strix_books;
++        static const unsigned profile = sb::parse(std::getenv("STRIX_DSPARK_BOOKS"));
++        if (profile && tp && n >= 2 && n <= 6 && kSwigluLimit == 10.0f) {
++          const sb::View view{w, w_up, w_up ? d->route_w : nullptr,
++                              plan ? plan : d->expert_plan, x, y,
++                              (uint64_t)m * k / 256 * expert_block_bytes(type),
++                              m, k, static_cast<uint32_t>(n), static_cast<uint32_t>(rows),
++                              x_slot, slots_per_x, type, zero_dropped, unordered,
++                              w_table != nullptr || w_up_table != nullptr};
++          const auto path = sb::select(view, profile);
++          if (path != sb::Path::stock) {
++            if (sb::run(view, path) != 0) return false;
++            static std::atomic_uint seen[7][2]{};
++            auto& bits = seen[unsigned(path)][w_up != nullptr];
++            const unsigned bit = 1u << n;
++            if (!(bits.load(std::memory_order_relaxed) & bit) &&
++                !(bits.fetch_or(bit, std::memory_order_relaxed) & bit))
++              std::fprintf(stderr, "strix_books path=%u gate=%u type=%d rows=%u\n",
++                           unsigned(path), unsigned(w_up != nullptr), type, unsigned(n));
++            return true;
++          }
++        }
+--- a/src/models/deepseek41flash/extension.cmake
++++ b/src/models/deepseek41flash/extension.cmake
+@@ -93,0 +94 @@
++      kernels/rocm/strix_books/strix_books.hip.cpp

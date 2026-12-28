@@ -1,0 +1,119 @@
+--- a/src/models/deepseek41flash/runtime/v41_decode.cpp
++++ b/src/models/deepseek41flash/runtime/v41_decode.cpp
+@@ -39,6 +39,11 @@
+ #include "tensor_types.h"
+ #include "tp.h"
+ #include "v41_dspark.h"
++#include "src/families/qwen/qwen4exp_engine/rocm/kernels.hpp"
++#include "strix_ahead.hpp"
++#include <atomic>
++#include <cstdio>
++#include <cstdlib>
+ 
+ namespace {
+ 
+@@ -967,6 +972,35 @@
+  * (make_activations sizes it); null on one GPU. */
+ void* tp_own(const ds41_decoder* d) {
+   return d->tp_own;
++}
++
++// The existing ROCm prefetch kernel reads device memory and discards
++// its results. Only the device cache is shared with the next GEMV.
++namespace sa = strix_ahead;
++namespace side = gufo::models::qwen4exp::rocm;
++struct ReadAhead {
++  sa::Site site{};
++  const ds41_tensor* a{};
++  const ds41_tensor* b{};
++};
++bool queue_ahead(ds41_tp* tp, const void* input,
++                 const gufo::distributed::GatherBlock& block,
++                 const side::PrefetchRanges& ranges, unsigned blocks, sa::Site site) {
++  gufo::distributed::StartedGather op{};
++  if (!gufo::distributed::StartGather(*tp->communicator, input, block,
++                                     nullptr, &op, &tp->error))
++    return false;
++  side::PrefetchRangesKernelLaunch(ranges, blocks, nullptr);
++  // Preserve the original wait and consume this gather before its
++  // window is eligible for reuse, including on a failed kernel launch.
++  gufo::distributed::FinishGather(op, nullptr);
++  static std::atomic<unsigned> seen{0};
++  if (!(seen.load(std::memory_order_relaxed) & site) &&
++      !(seen.fetch_or(site, std::memory_order_relaxed) & site)) {
++    std::fprintf(stderr, "strix_ahead site=%u blocks=%u bytes=%zu\n",
++                 unsigned(site),blocks,ranges.bytes[0]+ranges.bytes[1]);
++  }
++  return hipPeekAtLastError() == hipSuccess;
+ }
+ 
+ /* Joins this rank's `own` block of a split output, rows x its columns of
+@@ -974,7 +1008,8 @@
+  * peer's into the full rows of `out`, queued on the stream in chunks that fit
+  * one exchange. Staging reads the wider rank's block size from `own`. */
+ bool tp_gather(const ds41_decoder* d, const void* own, void* out, uint64_t rows,
+-               uint64_t full, uint64_t rank0, size_t element_bytes) {
++               uint64_t full, uint64_t rank0, size_t element_bytes,
++               ReadAhead ahead = {}) {
+   ds41_tp* tp = d->engine->tp;
+   const uint64_t cols0 = rank0, cols1 = full - rank0;
+   const uint64_t own_cols = tp->rank == 0 ? cols0 : cols1;
+@@ -990,6 +1025,26 @@
+         .cols0 = cols0,
+         .cols1 = cols1,
+         .element_bytes = element_bytes};
++    if (ahead.a) {
++      static const auto policy = sa::decode(std::getenv("STRIX_DSPARK_AHEAD"));
++      const auto bytes = sa::budget(policy, ahead.site, rows, rows==m,
++                                     !d->engine->expert_store, d->argmax_out!=nullptr);
++      if (bytes) {
++        side::PrefetchRanges ranges{};
++        const auto append = [&](const ds41_tensor* t, std::size_t limit) {
++          if (!t || !t->bytes || !limit) return;
++          const auto* p = dev(d,t);
++          const auto n = sa::bound(t->bytes,limit,reinterpret_cast<std::uintptr_t>(p));
++          if (!n) return;
++          ranges.data[ranges.count] = p;
++          ranges.bytes[ranges.count++] = n;
++        };
++        append(ahead.a,ahead.b?bytes/2:bytes);
++        append(ahead.b,bytes-ranges.bytes[0]);
++        if (ranges.count)
++          return queue_ahead(tp,own,block,ranges,policy.blocks,ahead.site);
++      }
++    }
+     if (!gufo::distributed::QueueGather(
+             *tp->communicator,
+             static_cast<const char*>(own) + r * own_cols * element_bytes,
+@@ -1922,7 +1977,8 @@
+     return !tp || tp_gather(d, oa, d->oa, n,
+                             (uint64_t)DS41_N_OUT_GROUP * DS41_N_LORA_O,
+                             ds41_tp_split::kOutputARows,
+-                            half ? sizeof(uint16_t) : sizeof(float));
++                            half ? sizeof(uint16_t) : sizeof(float),
++                            {sa::output,half?nullptr:wo_b});
+   };
+   /* o_b on the full oa (FP16 rows with oa_half), into attn_out. */
+   const auto output_b = [&](bool half) {
+@@ -1939,7 +1995,9 @@
+       ok = linear(d, wo_b, d->oa, out, n);
+     }
+     return ok && (!tp || tp_gather(d, out, d->attn_out, n, kDim,
+-                                   ds41_tp_split::kDimRows, sizeof(float)));
++                                   ds41_tp_split::kDimRows, sizeof(float),
++                                   {sa::shared,half?nullptr:l->ffn_gate_shexp,
++                                    l->ffn_up_shexp}));
+   };
+   const uint64_t group_bytes = wo_a->bytes / groups;
+   const uint8_t* wo_a_dev = (const uint8_t*)dev(d, wo_a);
+@@ -2900,7 +2958,9 @@
+     return ds41_v41_slot_sum(d->down6, d->sd, DS41_N_EXPERT_USED,
+                              static_cast<float*>(tp_own(d)), dim_out, n) == 0 &&
+            tp_gather(d, tp_own(d), d->sd, n, kDim, ds41_tp_split::kDimRows,
+-                     sizeof(float));
++                     sizeof(float),
++                     il+1<DS41_N_LAYER ? ReadAhead{sa::next,
++                         w->layer[il+1].attn_q_a,w->layer[il+1].attn_kv} : ReadAhead{});
+   /* A streamed layer ran the shared expert beside its reads, a resident
+    * decode batch beside its router. */
+   if (!d->engine->expert_store && !work.shared_done &&

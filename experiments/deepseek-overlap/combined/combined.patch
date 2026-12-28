@@ -1,0 +1,53 @@
+--- a/src/models/deepseek41flash/runtime/v41_decode.cpp
++++ b/src/models/deepseek41flash/runtime/v41_decode.cpp
+@@ -40,4 +40,5 @@
+ #include "tp.h"
+ #include "v41_dspark.h"
++#include "strix_split.hpp"
+ #include "src/families/qwen/qwen4exp_engine/rocm/kernels.hpp"
+ #include "strix_ahead.hpp"
+@@ -2470,4 +2471,6 @@
+   const bool overlap = tp && !d->engine->expert_store && n >= kOverlapRows &&
+                        f16_gate && f16_down;
++  const auto selection = strix_split::active;
++  const bool split = selection.applies(n) && tp && small && !d->engine->expert_store;
+   gufo::distributed::StartedGather sm_gather;
+   const void* gate = nullptr;
+@@ -2642,5 +2645,5 @@
+         return false;
+       work.shared_done = true;
+-      if (overlap && !gufo::distributed::StartGather(
++      if ((overlap || split) && !gufo::distributed::StartGather(
+                          *tp->communicator, tp_own(d),
+                          {.offset = 0,
+@@ -2864,4 +2867,30 @@
+         return false;
+     }
++  } else if (split) {
++    // Shared activation staging began before routed gate and up. Slot zero
++    // remains live until its FinishGather, as in the multi-part prefill path.
++    namespace wire = gufo::distributed;
++    wire::StartedGather routed;
++    if (selection.order == 2)
++      wire::FinishGather(sm_gather, nullptr);
++    if (!wire::StartGather(*tp->communicator, mid,
++                           {.offset = 0,
++                            .out = d->mid6,
++                            .rows = static_cast<std::size_t>(rows),
++                            .cols0 = ds41_tp_split::kRoutedRows,
++                            .cols1 = DS41_N_FF_EXP - ds41_tp_split::kRoutedRows,
++                            .element_bytes = sizeof(float)},
++                           nullptr, &routed, &tp->error))
++      return false;
++    if (selection.order == 1)
++      wire::FinishGather(sm_gather, nullptr);
++    const bool ok = linear(d, l->ffn_down_shexp, d->sm, d->sd, n);
++    wire::FinishGather(routed, nullptr);
++    if (!ok) return false;
++    static std::atomic<unsigned> seen{0};
++    const auto bit = 1u << n;
++    if (!(seen.load(std::memory_order_relaxed) & bit) &&
++        !(seen.fetch_or(bit, std::memory_order_relaxed) & bit))
++      std::fprintf(stderr, "strix_split order=%u rows=%u\n", selection.order, n);
+   } else if (tp) {
+     const size_t mid_bytes = mid_half ? sizeof(uint16_t) : sizeof(float);

@@ -1,0 +1,63 @@
+--- a/src/models/deepseek41flash/runtime/v41_decode.cpp
++++ b/src/models/deepseek41flash/runtime/v41_decode.cpp
+@@ -43,0 +44,2 @@
++#include "src/runtime/distributed/tp_exchange_kernels.hpp"
++#include "strix_mid.hpp"
+@@ -1003,0 +1006,52 @@
++}
++
++// The fourth join sends one window containing both FFN branches. The
++// shared down projection consumes its weights first after this exchange.
++bool queue_mid(const ds41_decoder* d, const void* input,
++               std::span<const gufo::distributed::GatherBlock> blocks,
++               const ds41_tensor* down) {
++  namespace wire = gufo::distributed;
++  auto* tp = d->engine->tp;
++  auto& c = *tp->communicator;
++  auto original = [&] {
++    return wire::QueueGather(c,input,blocks,nullptr,&tp->error);
++  };
++  static const auto policy = strix_mid::decode(std::getenv("STRIX_DSPARK_MID"));
++  if (!policy.blocks || !down || blocks.size()!=2 || d->lora ||
++      std::getenv("GUFO_MS_TP_FAST_JOIN")) return original();
++  const auto n=blocks.front().rows;
++  if (!n || n>6 || blocks.back().rows!=6*n) return original();
++  std::size_t region=0;
++  for (const auto& b:blocks) {
++    region=strix_mid::end(region,c.MaxPartialBytes(),b.offset,b.rows,
++                          b.cols0,b.cols1,b.element_bytes);
++    if (!region || !b.out) return original();
++  }
++
++  if (d->engine->expert_store || !d->argmax_out) return original();
++  const auto* base=dev(d,down);
++  side::PrefetchRanges ranges{};
++  ranges.bytes[0]=strix_mid::prefix(policy,n,!d->engine->expert_store,
++                     d->argmax_out!=nullptr,down->bytes,
++                     reinterpret_cast<std::uintptr_t>(base));
++  if (!ranges.bytes[0]) return original();
++  ranges.data[0]=base;
++  ranges.count=1;
++
++  // Acquire exactly once. Once staging starts, keep the same wait,
++  // timeout and gather for both ranks, even if the hint fails.
++  wire::TpCommunicator::QueuedPartial q{};
++  if (!c.QueuePartial(region,&q,&tp->error)) return false;
++  wire::StagePartial(static_cast<const float*>(input),q.send,region/sizeof(float),
++                     q.arrivals,q.ready,q.arrived,q.value,nullptr);
++  side::PrefetchRangesKernelLaunch(ranges,policy.blocks,nullptr);
++  wire::WaitValue(q.arrived,q.value,q.wait_ticks,q.timed_out,nullptr,q.ms_wait);
++  for (const auto& b:blocks)
++    wire::GatherColumns(static_cast<const char*>(input)+b.offset,
++                        reinterpret_cast<const char*>(q.peer)+b.offset,b.out,
++                        b.rows,b.cols0,b.cols1,b.element_bytes,c.rank(),nullptr);
++  static std::atomic<bool> seen{false};
++  if (!seen.load(std::memory_order_relaxed) &&
++      !seen.exchange(true,std::memory_order_relaxed))
++    std::fprintf(stderr,"strix_mid blocks=%u bytes=%zu\n",policy.blocks,ranges.bytes[0]);
++  return hipPeekAtLastError()==hipSuccess;
+@@ -2887,2 +2941,2 @@
+-            ? gufo::distributed::QueueGather(*tp->communicator, tp_own(d),
+-                                             blocks, nullptr, &tp->error)
++            ? queue_mid(d,tp_own(d),blocks,
++                        mid_half?nullptr:l->ffn_down_shexp)

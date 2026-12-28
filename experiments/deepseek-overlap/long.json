@@ -1,0 +1,1247 @@
+{
+  "context": 1048576,
+  "temperature": 0,
+  "thinking": false,
+  "output_limit": 1024,
+  "trials": [
+    {
+      "trial": "prefetch",
+      "runs": [
+        {
+          "mode": "default",
+          "reverse": false,
+          "rows": [
+            {
+              "task": "cpp_ring",
+              "input_tokens": 45,
+              "output_tokens": 1024,
+              "first_s": 0.257069698,
+              "last_s": 16.479600137,
+              "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+            },
+            {
+              "task": "ru_lake",
+              "input_tokens": 84,
+              "output_tokens": 1024,
+              "first_s": 0.326667094,
+              "last_s": 27.171663959,
+              "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+            },
+            {
+              "task": "ts_search",
+              "input_tokens": 51,
+              "output_tokens": 1024,
+              "first_s": 0.268784,
+              "last_s": 16.661166024,
+              "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+            },
+            {
+              "task": "en_port",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.284768138,
+              "last_s": 33.004683067,
+              "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+            },
+            {
+              "task": "go_journal",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.259861797,
+              "last_s": 16.541755313,
+              "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+            },
+            {
+              "task": "en_sound",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.288682848,
+              "last_s": 28.429078545,
+              "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+            },
+            {
+              "task": "cpp_mesh",
+              "input_tokens": 50,
+              "output_tokens": 1024,
+              "first_s": 0.270739155,
+              "last_s": 16.498375243,
+              "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+            },
+            {
+              "task": "ru_city",
+              "input_tokens": 86,
+              "output_tokens": 1024,
+              "first_s": 0.332392668,
+              "last_s": 26.740384273,
+              "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+            },
+            {
+              "task": "sql_book",
+              "input_tokens": 53,
+              "output_tokens": 1024,
+              "first_s": 0.274097428,
+              "last_s": 17.43004121,
+              "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+            },
+            {
+              "task": "en_plan",
+              "input_tokens": 57,
+              "output_tokens": 1024,
+              "first_s": 0.294549406,
+              "last_s": 28.371356503,
+              "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+            },
+            {
+              "task": "js_diff",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.271323534,
+              "last_s": 17.576714713,
+              "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+            },
+            {
+              "task": "ru_garden",
+              "input_tokens": 89,
+              "output_tokens": 1024,
+              "first_s": 0.33497908,
+              "last_s": 27.774116786,
+              "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+            }
+          ]
+        },
+        {
+          "mode": "width-2-ahead-4",
+          "reverse": false,
+          "rows": [
+            {
+              "task": "cpp_ring",
+              "input_tokens": 45,
+              "output_tokens": 1024,
+              "first_s": 0.253979616,
+              "last_s": 15.397657415,
+              "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+            },
+            {
+              "task": "ru_lake",
+              "input_tokens": 84,
+              "output_tokens": 1024,
+              "first_s": 0.324151398,
+              "last_s": 25.613080591,
+              "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+            },
+            {
+              "task": "ts_search",
+              "input_tokens": 51,
+              "output_tokens": 1024,
+              "first_s": 0.271352276,
+              "last_s": 16.097224676,
+              "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+            },
+            {
+              "task": "en_port",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.284500314,
+              "last_s": 30.744996051,
+              "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+            },
+            {
+              "task": "go_journal",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.25780642,
+              "last_s": 16.0341941,
+              "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+            },
+            {
+              "task": "en_sound",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.289048615,
+              "last_s": 27.097353362,
+              "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+            },
+            {
+              "task": "cpp_mesh",
+              "input_tokens": 50,
+              "output_tokens": 1024,
+              "first_s": 0.271528487,
+              "last_s": 15.836850288,
+              "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+            },
+            {
+              "task": "ru_city",
+              "input_tokens": 86,
+              "output_tokens": 1024,
+              "first_s": 0.334756445,
+              "last_s": 26.014697883,
+              "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+            },
+            {
+              "task": "sql_book",
+              "input_tokens": 53,
+              "output_tokens": 1024,
+              "first_s": 0.274563043,
+              "last_s": 17.327002653,
+              "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+            },
+            {
+              "task": "en_plan",
+              "input_tokens": 57,
+              "output_tokens": 1024,
+              "first_s": 0.296848469,
+              "last_s": 27.510114113,
+              "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+            },
+            {
+              "task": "js_diff",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.274419904,
+              "last_s": 17.504029289,
+              "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+            },
+            {
+              "task": "ru_garden",
+              "input_tokens": 89,
+              "output_tokens": 1024,
+              "first_s": 0.344449578,
+              "last_s": 27.042523944,
+              "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+            }
+          ]
+        },
+        {
+          "mode": "width-2-ahead-4",
+          "reverse": true,
+          "rows": [
+            {
+              "task": "ru_garden",
+              "input_tokens": 89,
+              "output_tokens": 1024,
+              "first_s": 0.336934509,
+              "last_s": 26.704918392,
+              "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+            },
+            {
+              "task": "js_diff",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.265072882,
+              "last_s": 17.046754112,
+              "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+            },
+            {
+              "task": "en_plan",
+              "input_tokens": 57,
+              "output_tokens": 1024,
+              "first_s": 0.294080746,
+              "last_s": 27.810265611,
+              "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+            },
+            {
+              "task": "sql_book",
+              "input_tokens": 53,
+              "output_tokens": 1024,
+              "first_s": 0.275708436,
+              "last_s": 17.093581947,
+              "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+            },
+            {
+              "task": "ru_city",
+              "input_tokens": 86,
+              "output_tokens": 1024,
+              "first_s": 0.340964025,
+              "last_s": 26.029001623,
+              "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+            },
+            {
+              "task": "cpp_mesh",
+              "input_tokens": 50,
+              "output_tokens": 1024,
+              "first_s": 0.270466311,
+              "last_s": 15.722810195,
+              "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+            },
+            {
+              "task": "en_sound",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.290220568,
+              "last_s": 27.23818385,
+              "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+            },
+            {
+              "task": "go_journal",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.268141721,
+              "last_s": 16.415681308,
+              "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+            },
+            {
+              "task": "en_port",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.283264161,
+              "last_s": 30.896568775,
+              "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+            },
+            {
+              "task": "ts_search",
+              "input_tokens": 51,
+              "output_tokens": 1024,
+              "first_s": 0.271924132,
+              "last_s": 16.673124626,
+              "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+            },
+            {
+              "task": "ru_lake",
+              "input_tokens": 84,
+              "output_tokens": 1024,
+              "first_s": 0.34014755,
+              "last_s": 26.156079246,
+              "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+            },
+            {
+              "task": "cpp_ring",
+              "input_tokens": 45,
+              "output_tokens": 1024,
+              "first_s": 0.26057184,
+              "last_s": 16.098756837,
+              "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+            }
+          ]
+        },
+        {
+          "mode": "default",
+          "reverse": true,
+          "rows": [
+            {
+              "task": "ru_garden",
+              "input_tokens": 89,
+              "output_tokens": 1024,
+              "first_s": 0.34283921,
+              "last_s": 28.092647483,
+              "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+            },
+            {
+              "task": "js_diff",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.264787635,
+              "last_s": 17.953690182,
+              "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+            },
+            {
+              "task": "en_plan",
+              "input_tokens": 57,
+              "output_tokens": 1024,
+              "first_s": 0.291288727,
+              "last_s": 28.231148653,
+              "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+            },
+            {
+              "task": "sql_book",
+              "input_tokens": 53,
+              "output_tokens": 1024,
+              "first_s": 0.271495666,
+              "last_s": 17.949251837,
+              "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+            },
+            {
+              "task": "ru_city",
+              "input_tokens": 86,
+              "output_tokens": 1024,
+              "first_s": 0.342298944,
+              "last_s": 26.727556111,
+              "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+            },
+            {
+              "task": "cpp_mesh",
+              "input_tokens": 50,
+              "output_tokens": 1024,
+              "first_s": 0.267839753,
+              "last_s": 16.477864641,
+              "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+            },
+            {
+              "task": "en_sound",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.288415225,
+              "last_s": 29.318955767,
+              "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+            },
+            {
+              "task": "go_journal",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.268103339,
+              "last_s": 16.384084237,
+              "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+            },
+            {
+              "task": "en_port",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.283257227,
+              "last_s": 33.688467024,
+              "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+            },
+            {
+              "task": "ts_search",
+              "input_tokens": 51,
+              "output_tokens": 1024,
+              "first_s": 0.345010573,
+              "last_s": 16.971246449,
+              "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+            },
+            {
+              "task": "ru_lake",
+              "input_tokens": 84,
+              "output_tokens": 1024,
+              "first_s": 0.336090984,
+              "last_s": 27.220456974,
+              "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+            },
+            {
+              "task": "cpp_ring",
+              "input_tokens": 45,
+              "output_tokens": 1024,
+              "first_s": 0.256730057,
+              "last_s": 16.293483368,
+              "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trial": "experts",
+      "runs": [
+        {
+          "mode": "width-2",
+          "reverse": false,
+          "rows": [
+            {
+              "task": "cpp_ring",
+              "input_tokens": 45,
+              "output_tokens": 1024,
+              "first_s": 0.260562112,
+              "last_s": 16.000030529,
+              "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+            },
+            {
+              "task": "ru_lake",
+              "input_tokens": 84,
+              "output_tokens": 1024,
+              "first_s": 0.336667027,
+              "last_s": 26.609278153,
+              "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+            },
+            {
+              "task": "ts_search",
+              "input_tokens": 51,
+              "output_tokens": 1024,
+              "first_s": 0.26779633,
+              "last_s": 16.511838028,
+              "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+            },
+            {
+              "task": "en_port",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.282532659,
+              "last_s": 32.447432992,
+              "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+            },
+            {
+              "task": "go_journal",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.261206875,
+              "last_s": 16.710403102,
+              "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+            },
+            {
+              "task": "en_sound",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.288093579,
+              "last_s": 28.319534667,
+              "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+            },
+            {
+              "task": "cpp_mesh",
+              "input_tokens": 50,
+              "output_tokens": 1024,
+              "first_s": 0.269372685,
+              "last_s": 16.093536425,
+              "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+            },
+            {
+              "task": "ru_city",
+              "input_tokens": 86,
+              "output_tokens": 1024,
+              "first_s": 0.332348163,
+              "last_s": 26.715959292,
+              "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+            },
+            {
+              "task": "sql_book",
+              "input_tokens": 53,
+              "output_tokens": 1024,
+              "first_s": 0.273884402,
+              "last_s": 17.477890331,
+              "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+            },
+            {
+              "task": "en_plan",
+              "input_tokens": 57,
+              "output_tokens": 1024,
+              "first_s": 0.297918451,
+              "last_s": 28.655512298,
+              "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+            },
+            {
+              "task": "js_diff",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.26952415,
+              "last_s": 17.944250603,
+              "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+            },
+            {
+              "task": "ru_garden",
+              "input_tokens": 89,
+              "output_tokens": 1024,
+              "first_s": 0.343337514,
+              "last_s": 27.680883273,
+              "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+            }
+          ]
+        },
+        {
+          "mode": "width-2-experts-1",
+          "reverse": false,
+          "rows": [
+            {
+              "task": "cpp_ring",
+              "input_tokens": 45,
+              "output_tokens": 1024,
+              "first_s": 0.253346391,
+              "last_s": 15.97802077,
+              "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+            },
+            {
+              "task": "ru_lake",
+              "input_tokens": 84,
+              "output_tokens": 1024,
+              "first_s": 0.346910932,
+              "last_s": 26.700097198,
+              "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+            },
+            {
+              "task": "ts_search",
+              "input_tokens": 51,
+              "output_tokens": 1024,
+              "first_s": 0.273808561,
+              "last_s": 16.438939996,
+              "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+            },
+            {
+              "task": "en_port",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.284771296,
+              "last_s": 31.983892635,
+              "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+            },
+            {
+              "task": "go_journal",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.263483745,
+              "last_s": 16.671310913,
+              "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+            },
+            {
+              "task": "en_sound",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.288099065,
+              "last_s": 27.82599688,
+              "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+            },
+            {
+              "task": "cpp_mesh",
+              "input_tokens": 50,
+              "output_tokens": 1024,
+              "first_s": 0.275244982,
+              "last_s": 15.968040533,
+              "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+            },
+            {
+              "task": "ru_city",
+              "input_tokens": 86,
+              "output_tokens": 1024,
+              "first_s": 0.332566065,
+              "last_s": 26.818878828,
+              "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+            },
+            {
+              "task": "sql_book",
+              "input_tokens": 53,
+              "output_tokens": 1024,
+              "first_s": 0.276434299,
+              "last_s": 17.393115097,
+              "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+            },
+            {
+              "task": "en_plan",
+              "input_tokens": 57,
+              "output_tokens": 1024,
+              "first_s": 0.296084231,
+              "last_s": 28.419922806,
+              "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+            },
+            {
+              "task": "js_diff",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.268199884,
+              "last_s": 17.570681423,
+              "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+            },
+            {
+              "task": "ru_garden",
+              "input_tokens": 89,
+              "output_tokens": 1024,
+              "first_s": 0.334752467,
+              "last_s": 28.301809542,
+              "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+            }
+          ]
+        },
+        {
+          "mode": "width-2-experts-1",
+          "reverse": true,
+          "rows": [
+            {
+              "task": "ru_garden",
+              "input_tokens": 89,
+              "output_tokens": 1024,
+              "first_s": 0.349230263,
+              "last_s": 27.515118017,
+              "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+            },
+            {
+              "task": "js_diff",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.267507853,
+              "last_s": 17.513677487,
+              "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+            },
+            {
+              "task": "en_plan",
+              "input_tokens": 57,
+              "output_tokens": 1024,
+              "first_s": 0.296213865,
+              "last_s": 28.710845338,
+              "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+            },
+            {
+              "task": "sql_book",
+              "input_tokens": 53,
+              "output_tokens": 1024,
+              "first_s": 0.273593593,
+              "last_s": 17.584916293,
+              "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+            },
+            {
+              "task": "ru_city",
+              "input_tokens": 86,
+              "output_tokens": 1024,
+              "first_s": 0.332316245,
+              "last_s": 26.625564756,
+              "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+            },
+            {
+              "task": "cpp_mesh",
+              "input_tokens": 50,
+              "output_tokens": 1024,
+              "first_s": 0.280315216,
+              "last_s": 15.960835394,
+              "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+            },
+            {
+              "task": "en_sound",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.288552279,
+              "last_s": 27.906637479,
+              "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+            },
+            {
+              "task": "go_journal",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.257311548,
+              "last_s": 16.602323691,
+              "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+            },
+            {
+              "task": "en_port",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.284225902,
+              "last_s": 32.01993835,
+              "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+            },
+            {
+              "task": "ts_search",
+              "input_tokens": 51,
+              "output_tokens": 1024,
+              "first_s": 0.27197592,
+              "last_s": 16.833389844,
+              "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+            },
+            {
+              "task": "ru_lake",
+              "input_tokens": 84,
+              "output_tokens": 1024,
+              "first_s": 0.333998348,
+              "last_s": 27.134747379,
+              "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+            },
+            {
+              "task": "cpp_ring",
+              "input_tokens": 45,
+              "output_tokens": 1024,
+              "first_s": 0.26246397,
+              "last_s": 16.356968783,
+              "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+            }
+          ]
+        },
+        {
+          "mode": "width-2",
+          "reverse": true,
+          "rows": [
+            {
+              "task": "ru_garden",
+              "input_tokens": 89,
+              "output_tokens": 1024,
+              "first_s": 0.346811098,
+              "last_s": 27.882232996,
+              "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+            },
+            {
+              "task": "js_diff",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.264940107,
+              "last_s": 17.830811748,
+              "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+            },
+            {
+              "task": "en_plan",
+              "input_tokens": 57,
+              "output_tokens": 1024,
+              "first_s": 0.297333495,
+              "last_s": 28.807526233,
+              "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+            },
+            {
+              "task": "sql_book",
+              "input_tokens": 53,
+              "output_tokens": 1024,
+              "first_s": 0.273043428,
+              "last_s": 17.407331052,
+              "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+            },
+            {
+              "task": "ru_city",
+              "input_tokens": 86,
+              "output_tokens": 1024,
+              "first_s": 0.330740742,
+              "last_s": 27.093620745,
+              "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+            },
+            {
+              "task": "cpp_mesh",
+              "input_tokens": 50,
+              "output_tokens": 1024,
+              "first_s": 0.275424546,
+              "last_s": 16.09137705,
+              "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+            },
+            {
+              "task": "en_sound",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.291814034,
+              "last_s": 28.208146508,
+              "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+            },
+            {
+              "task": "go_journal",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.261574928,
+              "last_s": 16.597547779,
+              "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+            },
+            {
+              "task": "en_port",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.285317184,
+              "last_s": 31.897615933,
+              "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+            },
+            {
+              "task": "ts_search",
+              "input_tokens": 51,
+              "output_tokens": 1024,
+              "first_s": 0.270234284,
+              "last_s": 17.036892833,
+              "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+            },
+            {
+              "task": "ru_lake",
+              "input_tokens": 84,
+              "output_tokens": 1024,
+              "first_s": 0.339575779,
+              "last_s": 26.981998633,
+              "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+            },
+            {
+              "task": "cpp_ring",
+              "input_tokens": 45,
+              "output_tokens": 1024,
+              "first_s": 0.258896059,
+              "last_s": 16.554228379,
+              "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trial": "extension",
+      "runs": [
+        {
+          "mode": "width-2-ahead-4",
+          "reverse": false,
+          "rows": [
+            {
+              "task": "cpp_ring",
+              "input_tokens": 45,
+              "output_tokens": 1024,
+              "first_s": 0.255613754,
+              "last_s": 15.443889899,
+              "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+            },
+            {
+              "task": "ru_lake",
+              "input_tokens": 84,
+              "output_tokens": 1024,
+              "first_s": 0.325796993,
+              "last_s": 25.687476774,
+              "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+            },
+            {
+              "task": "ts_search",
+              "input_tokens": 51,
+              "output_tokens": 1024,
+              "first_s": 0.272121885,
+              "last_s": 15.897241169,
+              "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+            },
+            {
+              "task": "en_port",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.287050694,
+              "last_s": 30.600341205,
+              "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+            },
+            {
+              "task": "go_journal",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.25694566,
+              "last_s": 16.091760531,
+              "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+            },
+            {
+              "task": "en_sound",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.288724002,
+              "last_s": 27.048326249,
+              "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+            },
+            {
+              "task": "cpp_mesh",
+              "input_tokens": 50,
+              "output_tokens": 1024,
+              "first_s": 0.270959699,
+              "last_s": 15.91823684,
+              "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+            },
+            {
+              "task": "ru_city",
+              "input_tokens": 86,
+              "output_tokens": 1024,
+              "first_s": 0.332555575,
+              "last_s": 26.332384662,
+              "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+            },
+            {
+              "task": "sql_book",
+              "input_tokens": 53,
+              "output_tokens": 1024,
+              "first_s": 0.276953633,
+              "last_s": 17.247567813,
+              "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+            },
+            {
+              "task": "en_plan",
+              "input_tokens": 57,
+              "output_tokens": 1024,
+              "first_s": 0.303370321,
+              "last_s": 27.87118661,
+              "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+            },
+            {
+              "task": "js_diff",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.268201661,
+              "last_s": 17.544616132,
+              "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+            },
+            {
+              "task": "ru_garden",
+              "input_tokens": 89,
+              "output_tokens": 1024,
+              "first_s": 0.365913478,
+              "last_s": 27.141803932,
+              "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+            }
+          ]
+        },
+        {
+          "mode": "split-ahead-2",
+          "reverse": false,
+          "rows": [
+            {
+              "task": "cpp_ring",
+              "input_tokens": 45,
+              "output_tokens": 1024,
+              "first_s": 0.254678797,
+              "last_s": 15.459494861,
+              "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+            },
+            {
+              "task": "ru_lake",
+              "input_tokens": 84,
+              "output_tokens": 1024,
+              "first_s": 0.32721565,
+              "last_s": 25.288834144,
+              "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+            },
+            {
+              "task": "ts_search",
+              "input_tokens": 51,
+              "output_tokens": 1024,
+              "first_s": 0.276249789,
+              "last_s": 16.06336924,
+              "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+            },
+            {
+              "task": "en_port",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.284779563,
+              "last_s": 29.909857783,
+              "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+            },
+            {
+              "task": "go_journal",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.25925353,
+              "last_s": 16.217216625,
+              "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+            },
+            {
+              "task": "en_sound",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.2960997,
+              "last_s": 26.437996825,
+              "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+            },
+            {
+              "task": "cpp_mesh",
+              "input_tokens": 50,
+              "output_tokens": 1024,
+              "first_s": 0.271318722,
+              "last_s": 16.151463581,
+              "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+            },
+            {
+              "task": "ru_city",
+              "input_tokens": 86,
+              "output_tokens": 1024,
+              "first_s": 0.333551379,
+              "last_s": 25.465496662,
+              "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+            },
+            {
+              "task": "sql_book",
+              "input_tokens": 53,
+              "output_tokens": 1024,
+              "first_s": 0.279048661,
+              "last_s": 17.2772156,
+              "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+            },
+            {
+              "task": "en_plan",
+              "input_tokens": 57,
+              "output_tokens": 1024,
+              "first_s": 0.302488766,
+              "last_s": 27.347324356,
+              "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+            },
+            {
+              "task": "js_diff",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.26941922,
+              "last_s": 17.60172321,
+              "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+            },
+            {
+              "task": "ru_garden",
+              "input_tokens": 89,
+              "output_tokens": 1024,
+              "first_s": 0.360208194,
+              "last_s": 26.505286563,
+              "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+            }
+          ]
+        },
+        {
+          "mode": "split-ahead-2",
+          "reverse": true,
+          "rows": [
+            {
+              "task": "ru_garden",
+              "input_tokens": 89,
+              "output_tokens": 1024,
+              "first_s": 0.341639771,
+              "last_s": 26.28975769,
+              "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+            },
+            {
+              "task": "js_diff",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.265993296,
+              "last_s": 16.888212698,
+              "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+            },
+            {
+              "task": "en_plan",
+              "input_tokens": 57,
+              "output_tokens": 1024,
+              "first_s": 0.297709338,
+              "last_s": 27.002862457,
+              "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+            },
+            {
+              "task": "sql_book",
+              "input_tokens": 53,
+              "output_tokens": 1024,
+              "first_s": 0.279782481,
+              "last_s": 17.125272427,
+              "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+            },
+            {
+              "task": "ru_city",
+              "input_tokens": 86,
+              "output_tokens": 1024,
+              "first_s": 0.341429285,
+              "last_s": 25.535236497,
+              "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+            },
+            {
+              "task": "cpp_mesh",
+              "input_tokens": 50,
+              "output_tokens": 1024,
+              "first_s": 0.276764354,
+              "last_s": 15.977677447,
+              "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+            },
+            {
+              "task": "en_sound",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.291674397,
+              "last_s": 26.985768277,
+              "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+            },
+            {
+              "task": "go_journal",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.255470616,
+              "last_s": 16.150959724,
+              "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+            },
+            {
+              "task": "en_port",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.290079578,
+              "last_s": 30.407239721,
+              "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+            },
+            {
+              "task": "ts_search",
+              "input_tokens": 51,
+              "output_tokens": 1024,
+              "first_s": 0.273698288,
+              "last_s": 16.603060669,
+              "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+            },
+            {
+              "task": "ru_lake",
+              "input_tokens": 84,
+              "output_tokens": 1024,
+              "first_s": 0.342614024,
+              "last_s": 25.339404199,
+              "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+            },
+            {
+              "task": "cpp_ring",
+              "input_tokens": 45,
+              "output_tokens": 1024,
+              "first_s": 0.256410804,
+              "last_s": 15.954831319,
+              "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+            }
+          ]
+        },
+        {
+          "mode": "width-2-ahead-4",
+          "reverse": true,
+          "rows": [
+            {
+              "task": "ru_garden",
+              "input_tokens": 89,
+              "output_tokens": 1024,
+              "first_s": 0.333055977,
+              "last_s": 27.274047408,
+              "digest": "3381473a035c9e9827b9ec182c4dd841e0ee6c7101000ecd9805560ba40e2c0f"
+            },
+            {
+              "task": "js_diff",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.263525294,
+              "last_s": 17.02975006,
+              "digest": "3dc8f7e544f91cf395bf681e52a4197d973863c2fbadadde72528b2089cc3ab3"
+            },
+            {
+              "task": "en_plan",
+              "input_tokens": 57,
+              "output_tokens": 1024,
+              "first_s": 0.296407839,
+              "last_s": 27.432549516,
+              "digest": "16514fb69c41643459e0e31a4e4b41320fecd6df4c3da58566afde87bd1fefe4"
+            },
+            {
+              "task": "sql_book",
+              "input_tokens": 53,
+              "output_tokens": 1024,
+              "first_s": 0.271836276,
+              "last_s": 17.089563206,
+              "digest": "b9f6aae047ee409dc08b263f564ea31355927cabb4bf989b6b73b716910be0cc"
+            },
+            {
+              "task": "ru_city",
+              "input_tokens": 86,
+              "output_tokens": 1024,
+              "first_s": 0.337446625,
+              "last_s": 26.124121334,
+              "digest": "bdc6a95155d3d2056c2bd71d31f079b8417d713eaabdb7d18fb5c4aa2fc6f6f2"
+            },
+            {
+              "task": "cpp_mesh",
+              "input_tokens": 50,
+              "output_tokens": 1024,
+              "first_s": 0.280290537,
+              "last_s": 15.568509019,
+              "digest": "02904d00fc289294738a1be6d04913d0b0de7e51c0b950806c203e6b237ec0b9"
+            },
+            {
+              "task": "en_sound",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.291125034,
+              "last_s": 27.307618728,
+              "digest": "a8ea09274769b9b01aba84e5786c1898329fcb483ab424523d474e469b343b0c"
+            },
+            {
+              "task": "go_journal",
+              "input_tokens": 48,
+              "output_tokens": 1024,
+              "first_s": 0.261526054,
+              "last_s": 16.676306368,
+              "digest": "abbc2d92ed5b9c29c9fbb5f44649abdbdf87c4e2cfaea531cf2c95b27ca0f785"
+            },
+            {
+              "task": "en_port",
+              "input_tokens": 54,
+              "output_tokens": 1024,
+              "first_s": 0.296740495,
+              "last_s": 31.358452729,
+              "digest": "8296eb7e3d280cb4f6aee049fb4581bf6cd8e3fbfb66c68ad0e0c6ef3f958550"
+            },
+            {
+              "task": "ts_search",
+              "input_tokens": 51,
+              "output_tokens": 1024,
+              "first_s": 0.269885397,
+              "last_s": 16.161949243,
+              "digest": "ff02a28fb144fd0d43ef2a114d2ca45f5d75913d830b48a5b9e916e72eca4f4a"
+            },
+            {
+              "task": "ru_lake",
+              "input_tokens": 84,
+              "output_tokens": 1024,
+              "first_s": 0.336328913,
+              "last_s": 25.946913163,
+              "digest": "ce5d718716babf58800a1a168cf066e303a875282a561a5ab3c9d5acc3c276dc"
+            },
+            {
+              "task": "cpp_ring",
+              "input_tokens": 45,
+              "output_tokens": 1024,
+              "first_s": 0.261857468,
+              "last_s": 16.024265699,
+              "digest": "6ee3dfed83c6db91b2c0c1e9492d66b2a509938a4345acf380d747ceae33feab"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

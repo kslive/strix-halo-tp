@@ -22,7 +22,7 @@ struct Svg{
 Text compact(const List& list,bool ru){
     Svg svg(560,702,tr(ru,"Pair speeds","Скорость пары"),
         tr(ru,"Eight model medians, tokens per second.","Восемь моделей. Медиана в токенах за секунду."));
-    svg.text(24,43,27,paper,false,tr(ru,"Decode speed","Скорость генерации"));
+    svg.text(24,43,27,paper,false,tr(ru,"Median decode speed","Медианная скорость"));
     svg.text(534,43,21,grey,true,tr(ru,"tok/s","ток/с"));
     svg.rect(24,62,511,1,0,"#354057");
     double max=list.front().pair.central();auto w=[=](double x){return std::lround(510*x/max);};
@@ -83,39 +83,49 @@ Text detail(const Entry& ds,const Focus& f,bool ru,bool narrow){
     auto times=fmt(f.before,ru)+unit+(narrow?" → ":"   →   ")+fmt(f.after,ru)+unit;
     auto ratio=fmt(f.before/f.after,ru)+"×";
     constexpr View title="DeepSeek V4.1 Flash 1214",info="DSpark   /   UD-Q2_K_XL   /   1M";
+    const auto middle=fmt(ds.pair.central(),ru);
+    const auto caption=tr(ru,"Median of 20 answers","Медиана 20 ответов");
+    const auto pooled=tr(ru,"Total tokens / total decode time","Токены / общее время генерации");
     if(narrow){
-        Svg svg(560,432,"DeepSeek V4.1 Flash","DSpark / UD-Q2_K_XL");
+        Svg svg(560,534,"DeepSeek V4.1 Flash",tr(ru,"20-answer median and pooled rates","Медиана 20 ответов и скорость по общему времени"));
         svg.text(24,47,28,paper,false,title);svg.text(24,88,21,lilac,false,info);
         svg.text(534,88,21,grey,true,tr(ru,"tok/s","ток/с"));
-        int y=143;
+        svg.text(24,141,25,paper,false,caption);
+        svg.text(535,141,31,lilac,true,middle);
+        svg.rect(25,164,510,1,0,"#343b52");
+        svg.text(24,199,21,grey,false,pooled);
+        int y=245;
         for(auto& [label,x,color]:bars){
             svg.text(24,y,23,paper,false,label);svg.rect(129,y-21,283,20,7,"#232e48");
             svg.rect(129,y-21,std::lround(x*283/max),20,7,color);svg.text(535,y,27,color,true,fmt(x,ru));y+=53;
         }
-        svg.rect(25,286,510,1,0,"#343b52");
-        svg.text(25,334,22,grey,false,tr(ru,"C++ loader · separate run at 32K","Загрузчик C++ · отдельно при 32К"));
-        svg.text(24,391,29,paper,false,times);svg.text(533,391,35,orange,true,ratio);return svg.finish();
+        svg.rect(25,388,510,1,0,"#343b52");
+        svg.text(25,436,22,grey,false,tr(ru,"C++ loader · separate run at 32K","Загрузчик C++ · отдельно при 32К"));
+        svg.text(24,493,29,paper,false,times);svg.text(533,493,35,orange,true,ratio);return svg.finish();
     }
-    Svg svg(1120,366,title,tr(ru,"Pooled short answers at 1M context. Startup is a separate comparison at 32K.",
-        "Общая скорость коротких ответов при окне 1М. Загрузку замеряли отдельно при 32К."));
+    Svg svg(1120,412,title,tr(ru,"Median and pooled rates at 1M context. Startup is a separate comparison at 32K.",
+        "Медиана и общая скорость при окне 1М. Загрузку замеряли отдельно при 32К."));
     svg.text(34,49,28,paper,false,title);svg.text(1084,48,20,lilac,true,info);svg.rect(34,72,1050,1,0,"#343b52");
     auto width=[=](double v){return std::lround(v/std::max(max,50.)*320);};
-    svg.text(34,111,19,grey,false,tr(ru,"Throughput by task · tok/s","Скорость по задачам · ток/с"));
-    int y=136;
+    svg.text(34,118,24,paper,false,caption);
+    svg.text(567,118,30,lilac,true,middle+(ru?" ток/с":" tok/s"));
+    svg.text(34,157,19,grey,false,pooled);
+    svg.text(567,157,19,grey,true,tr(ru,"tok/s","ток/с"));
+    int y=182;
     for(auto& [label,v,color]:bars){
         svg.text(35,y+21,23,paper,false,label);svg.rect(143,y,320,24,7,"#232e48");
         svg.rect(143,y,width(v),24,7,color);svg.text(567,y+24,29,color,true,fmt(v,ru));y+=54;
     }
     int x=143+width(50);
-    svg.s<<"<path d=\"M"<<x<<" 124v162\" stroke=\"#f4f7ff\" stroke-width=\"2\" stroke-dasharray=\"4 5\"/>\n";
-    svg.text(x+8,302,17,grey,true,"50");
+    svg.s<<"<path d=\"M"<<x<<" 170v162\" stroke=\"#f4f7ff\" stroke-width=\"2\" stroke-dasharray=\"4 5\"/>\n";
+    svg.text(x+8,348,17,grey,true,"50");
     std::ostringstream line;line<<tr(ru,"≥50 tok/s","≥50 ток/с")<<"  "<<f.fast<<"/8 "<<tr(ru,"code","код")<<"   ·   "<<f.pass<<"/12 "<<tr(ru,"prose","текст");
-    svg.text(34,339,19,grey,false,line.str());svg.rect(619,102,1,232,0,"#333e57");
-    svg.text(665,111,20,grey,false,tr(ru,"C++ loader · separate 32K run","Загрузчик C++ · отдельно при 32К"));
-    svg.text(665,177,55,orange,false,ratio);
-    svg.text(665,215,22,paper,false,tr(ru,"Faster startup with sliced reads","Ускорение запуска при чтении по частям"));
-    svg.text(665,274,31,paper,false,times);
-    svg.text(665,339,19,grey,false,tr(ru,"Mean of two starts per build","Среднее по двум запускам каждой сборки"));
+    svg.text(34,385,19,grey,false,line.str());svg.rect(619,102,1,278,0,"#333e57");
+    svg.text(665,118,20,grey,false,tr(ru,"C++ loader · separate 32K run","Загрузчик C++ · отдельно при 32К"));
+    svg.text(665,200,55,orange,false,ratio);
+    svg.text(665,246,22,paper,false,tr(ru,"Faster startup with sliced reads","Ускорение запуска при чтении по частям"));
+    svg.text(665,323,31,paper,false,times);
+    svg.text(665,385,19,grey,false,tr(ru,"Mean of two starts per build","Среднее по двум запускам каждой сборки"));
     return svg.finish();
 }
 }

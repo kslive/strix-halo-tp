@@ -21,7 +21,7 @@ ctest --test-dir native/build --output-on-failure
 | Qwen4 35B, Flash Next Q4 | `native/build/prepare gufo-rx4 muse` | `bash tools/build.sh gufo-rx4` |
 | Flash Next Q2 | `native/build/prepare gufo-rx4 muse llama-qwen` | `bash tools/build.sh gufo-rx4` and `bash tools/build.sh llama-qwen` for the converter |
 | Qwen4 Uncensored, Qwen3.8 27B, Muse | `native/build/prepare gufo muse` | `bash tools/build.sh gufo` |
-| [DeepSeek V4.1 Flash](../models/deepseek-v41-flash/) | Use the [separate RX4 tree](../experiments/deepseek-load/#build) | Apply the receive and sliced-read patches on both hosts before building |
+| [DeepSeek V4.1 Flash](../models/deepseek-v41-flash/) | [Build the transfer patch](../experiments/deepseek-overlap/#reproduce) | Use `V=combined` and run `bash "$D/combined/apply.sh" "$G"` at the patch step on both hosts. The patch includes the sliced loader. |
 | GLM-5.3 Flash | `native/build/prepare gufo muse laguna` | Build Gufo first, then `bash tools/build.sh laguna` |
 | Qwen3.5 397B | `native/build/prepare llama-qwen` | `bash tools/build.sh llama-qwen` |
 | MiniMax M3.1 Flash | `native/build/prepare llama-minimax` | `bash tools/build.sh llama-minimax` |

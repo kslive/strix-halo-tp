@@ -4,7 +4,7 @@
 
 ## MiniMax M3.1 Flash
 
-[Model and measurements](../../models/minimax-m31-flash/) · [Engine changes](engine.patch) · [Trellis changes](../strix-trellis/engine.patch) · [Build script](../../tools/build-strix.sh)
+[Model and measurements](../../models/minimax-m31-flash/) · [Engine changes](engine.patch) · [Trellis settings](../strix-trellis/) · [Trellis patch](../strix-trellis/engine.patch) · [Build script](../../tools/build-strix.sh)
 
 The MiniMax benchmark in the archive uses the [Vulkan pair](../llama-minimax/). This experiment builds a separate HIP implementation for EXL3 on gfx1151. The checks below cover the program and interconnect. Model throughput will need a separate run with the EXL3 weights.
 

@@ -60,6 +60,30 @@ int main(){return command([]{
         auto row=suite.row(r.stream,spec,r.seconds);
         require(row.at("valid").get<bool>()&&count(row.at("reason_chars"))==3&&count(row.at("tokens"))==4,"client counters");
     }
+    // Inspect the actual HTTP request after transport defaults are applied.
+    for(unsigned mode=0;mode<6;++mode){
+        std::array<Json,1> plan{spec};
+        if(mode==0)plan[0].at("body").erase("temperature");
+        if(mode==2)sampled_plan(plan,"server",std::nullopt);
+        if(mode==3)sampled_plan(plan,"server",104729);
+        if(mode==4)sampled_plan(plan,"1",104729);
+        if(mode==5)sampled_plan(plan,"0",104729);
+        Server server(ok(bytes));
+        request(plan[0],server.port,"fixture");
+        auto input=server.exchange.get();
+        const auto body=parse_json(View(input).substr(input.find("\r\n\r\n")+4));
+        require(!body.contains("server_temperature") && body.contains("seed")==bool(mode>=3),
+                "envelope leaked or seed missing");
+        if(mode>=3)require(count(body.at("seed"))==104729,"changed seed");
+        if(mode==2||mode==3)require(!body.contains("temperature"),"transport forced a temperature");
+        else require(real(body.at("temperature"))==(mode==4?1:0),"wrong temperature");
+    }
+    auto conflicting=spec;
+    conflicting["server_temperature"]=true;
+    bool caught=false;
+    try{request(conflicting,parse_port("1"),"fixture");}
+    catch(const std::runtime_error& e){caught=View(e.what())=="ambiguous temperature";}
+    require(caught,"contradictory sampling options accepted");
     for(auto& bad:Words{"HTTP/1.1 302 Found\r\nLocation: /wrong\r\n\r\n",ok(bytes.substr(0,bytes.size()-14)),ok(bytes+"data: {}\n"),
                       "HTTP/1.1 200 OK\r\nContent-Length: 3\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n",
                       "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n4\r\nab",

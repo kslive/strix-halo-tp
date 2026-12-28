@@ -1,0 +1,59 @@
+--- a/check_moe.hip.cpp
++++ b/check_moe.hip.cpp
+@@ -11 +11 @@
+-#include "strix_moe.hpp"
++#include "strix_books.hpp"
+@@ -97,2 +97,3 @@
+-enum Mode { stock, x4, x8, x16, x1, m4, m8, m16, h4, h8, x6, h6, m6, end_mode };
+-constexpr const char* names[] = {"base","x4","x8","x16","x1","m4","m8","m16","h4","h8","x6","h6","m6"};
++enum Mode { stock, custom_book, end_mode };
++constexpr const char* names[] = {"base","selected"};
++static unsigned hits[7]{};
+@@ -107 +107,0 @@
+-    static constexpr int normal = Gate ? 2 : 3;
+@@ -144,6 +143,0 @@
+-    template<int W, bool XReg, bool Decode = false, int C = 2, int U = normal> int custom() {
+-        const dim3 grid(m / (4 * W), slots);
+-        strix_moe::project<T, Gate, W, U, C, XReg, Decode><<<grid, W * 32>>>(
+-            weights.p, up, scale, base.p, slots, x.p, y.p, 1, limit);
+-        return hipGetLastError() == hipSuccess ? 0 : 1;
+-    }
+@@ -151,12 +145,7 @@
+-        if (which == x4) return custom<4, true>();
+-        if (which == x8) return custom<8, true>();
+-        if (which == x16) return custom<16, true>();
+-        if (which == x1) return custom<8, true, false, 2, 1>();
+-        if (which == m4) return custom<4, false>();
+-        if (which == m8) return custom<8, false>();
+-        if (which == m16) return custom<16, false>();
+-        if (which == h4) return custom<4, false, true>();
+-        if (which == h8) return custom<8, false, true>();
+-        if (which == x6) return custom<8, true, false, 6, 1>();
+-        if (which == h6) return custom<8, false, true, 6, 1>();
+-        if (which == m6) return custom<8, false, false, 6, 1>();
++        if (which==custom_book) {
++            const strix_books::View view{weights.p,up,scale,drops?p2.p:base.p,
++                                        x.p,y.p,pitch,m,k,n,slots,k,stride,T,1,0,false};
++            const auto path=strix_books::select(view,3);
++            ++hits[unsigned(path)];
++            if (path!=strix_books::Path::stock)return strix_books::run(view,path);
++        }
+@@ -199 +188 @@
+-        if (pattern < 4) {
++        if (pattern < 4 && passes>0) {
+@@ -208 +197,2 @@
+-                    const int j = (r * 3 + (r % 2 ? end_mode - 1 - h : h) + T + pattern + size) % end_mode;
++                    // Every mode runs twice in each position over twelve passes.
++                    const int j = (r / 2 + (r % 2 ? end_mode - 1 - h : h) + T + pattern + size) % end_mode;
+@@ -241 +231 @@
+-    const int passes = argc > 1 ? std::atoi(argv[1]) : 7;
++    const int passes = argc > 1 ? std::atoi(argv[1]) : 12;
+@@ -244 +234 @@
+-    REQUIRE(passes >= 1 && passes <= 21 && loops >= 1 && loops <= 32);
++    REQUIRE(passes >= 0 && passes <= 21 && loops >= 1 && loops <= 32);
+@@ -255,3 +244,0 @@
+-    count += suite<21, false>(passes, loops);
+-    count += suite<22, true>(passes, loops);
+-    count += suite<39, false>(passes, loops);
+@@ -262,0 +250 @@
++    for(int i=0;i<7;++i)std::printf("path %d calls %u\n", i, hits[i]);

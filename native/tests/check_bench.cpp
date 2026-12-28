@@ -2,12 +2,50 @@
 using namespace st;
 int main(){return command([]{
     Suite suite;
+    {
+        const auto probes=suite.plan("deepseek-v41-flash","deepseek","edges",0);
+        require(probes.size()==72,"edge probes");
+        const std::array<unsigned,4> lengths{1,2,6,7},seeds{104729,1,7,87654321};
+        for(size_t i=0;i<probes.size();++i){
+            const auto& x=probes[i];
+            const auto& b=x.at("body");
+            const size_t j=i<64?(i%16)/2:i-64;
+            require(str(x.at("task"))==(j%2?"en_sky":"spot_01") &&
+                    count(b.at("max_tokens"))==lengths[j/2],"wrong edge task");
+            require((i<64 && i%2) ? real(b.at("temperature"))==1&&!x.contains("server_temperature") :
+                    !b.contains("temperature")&&x.at("server_temperature").get<bool>(),"edge temperature");
+            require(i>=64 ? !b.contains("seed") : count(b.at("seed"))==seeds[i/16],"edge seed");
+        }
+        rejects([&]{suite.plan("deepseek-v41-flash","qwen","edges",0);});
+        rejects([&]{suite.plan("deepseek-v41-flash","deepseek","edges",1);});
+    }
     for(const Text prefix:{"holdout-","short-"}) {
         const auto forward=suite.plan("deepseek-v41-flash","deepseek",prefix+"forward",0);
         const auto reverse=suite.plan("deepseek-v41-flash","deepseek",prefix+"reverse",0);
         const bool held=prefix=="holdout-";
         require(forward.size()==(held?13:11) && forward.size()==reverse.size() &&
                 forward[0]==reverse[0] && forward[0].at("task")=="warm","bad trial order");
+        auto live=forward;
+        sampled_plan(live,"server",std::nullopt);
+        for(auto& q:live){
+            auto& body=q.at("body");
+            require(!body.contains("seed")&&!body.contains("temperature"),"not using server defaults");
+        }
+        auto without=forward;
+        for(auto& q:without){q.at("body").erase("temperature");q["server_temperature"]=true;}
+        require(live==without,"modified other fields");
+        live=forward;
+        auto seeded=forward;
+        sampled_plan(seeded,"server",104729);
+        for(const auto& q:seeded){
+            const auto& body=q.at("body");
+            require(count(body.at("seed"))==104729&&!body.contains("temperature"),"wrong seed");
+        }
+        rejects([&]{ sampled_plan(seeded,"server",1); });
+        rejects([&]{ sampled_plan(live,"invalid",1); });
+        sampled_plan(live,"1",0u);
+        for(const auto& q:live)require(count(q.at("body").at("seed"))==0 &&
+                                       real(q.at("body").at("temperature"))==1,"wrong explicit temperature");
         Stream st;
         st.done=true;st.finish="stop";
         for(size_t i=1;i<forward.size();++i) {
@@ -27,6 +65,18 @@ int main(){return command([]{
                 !timed.contains("sha256") && !timed.contains("content") &&
                 timed.at("first")==*st.first && ordinary.at("first")==0.12346 &&
                 timed.dump().find(st.content)==Text::npos,"trial evidence mismatch");
+        std::vector<Json> answers(forward.size()-1,timed);
+        const u32 limit=held?1024:320;
+        answers.front()["finish"]="stop";
+        answers.front()["tokens"]=112;
+        require(count(variable_summary(answers,limit).at("tokens"))==
+                (answers.size()-1)*limit+112,"wrong sample length");
+        rejects([&]{ summary(answers,limit); });
+        answers.front()["finish"]="length";
+        rejects([&]{ variable_summary(answers,limit); });
+        answers.front()=timed;
+        answers.pop_back();
+        rejects([&]{ variable_summary(answers,limit); });
         std::array<Json,1> rows{timed};
         require(summary(rows,held?1024:320).at("count")==1,"missing trial");
         rejects([&]{summary(rows,held?320:1024);});

@@ -1,0 +1,39 @@
+--- a/src/models/deepseek41flash/runtime/v41_session.cpp
++++ b/src/models/deepseek41flash/runtime/v41_session.cpp
+@@ -26,6 +26,7 @@
+ #include "native_internal.h"
+ #include "prompt_lookup.hpp"
+ #include "strix_width.hpp"
++#include "strix_mass.hpp"
+ #include "tp.h"
+ #include "tp_dspark.h"
+ #include "v41_dspark.h"
+@@ -1049,11 +1050,23 @@
+   } else if (c.learned) {
+     c.tail = 0;
+   } else if (c.stochastic) {
+-    uint32_t confident = 0;
+-    while (confident < c.tail &&
+-           c.top[confident] >= ds41_session::kConfidentDraft)
+-      ++confident;
+-    c.tail = confident;
++    static_assert(DS41_DSPARK_BLOCK == 5);
++    const auto* sampler = c.item->sampler;
++    const bool paired_softmax =
++        s->engine->tp && c.tail && sampler && !sampler->adopt &&
++        sampler->draw_temperature && sampler->draw_temperature(sampler->ctx) > 0.0F;
++    const auto mode = paired_softmax ? strix_mass::mode() : 0u;
++    if (mode) {
++      c.tail = strix_mass::prefix(mode, c.top, c.tail, ds41_session::kConfidentDraft);
++    } else {
++      uint32_t confident = 0;
++      while (confident < c.tail &&
++             c.top[confident] >= ds41_session::kConfidentDraft)
++        ++confident;
++      c.tail = confident;
++    }
++    if (paired_softmax && std::getenv("STRIX_MASS_TRACE"))
++      std::fprintf(stderr, "strix_mass mode=%u prefix=%u\n", mode, c.tail);
+   }
+   c.m = c.tail + 1;
+ }

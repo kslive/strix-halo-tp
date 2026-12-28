@@ -1,0 +1,64 @@
+--- a/check_moe.hip.cpp
++++ b/check_moe.hip.cpp
+@@ -11 +11 @@
+-#include "strix_moe.hpp"
++#include "strix_lut.hpp"
+@@ -97,2 +97,2 @@
+-enum Mode { stock, x4, x8, x16, x1, m4, m8, m16, h4, h8, x6, h6, m6, end_mode };
+-constexpr const char* names[] = {"base","x4","x8","x16","x1","m4","m8","m16","h4","h8","x6","h6","m6"};
++enum Mode { stock, bytes_mode, half_mode, compact_mode, wide_mode, reuse_mode, end_mode };
++constexpr const char* names[] = {"base","bytes","half","compact","wide","reuse"};
+@@ -107 +106,0 @@
+-    static constexpr int normal = Gate ? 2 : 3;
+@@ -144,5 +143,8 @@
+-    template<int W, bool XReg, bool Decode = false, int C = 2, int U = normal> int custom() {
+-        const dim3 grid(m / (4 * W), slots);
+-        strix_moe::project<T, Gate, W, U, C, XReg, Decode><<<grid, W * 32>>>(
+-            weights.p, up, scale, base.p, slots, x.p, y.p, 1, limit);
+-        return hipGetLastError() == hipSuccess ? 0 : 1;
++    template<int Mode,int Cols> int custom() {
++        static_assert(T==18);
++        constexpr int U = 2;
++        const dim3 grid(m/(4*kWaves),slots);
++        strix_iq3::lane<Mode,T,U,Gate,Cols,false,(Mode==4)><<<grid,kWave*kWaves>>>(
++            weights.p,up,nullptr,nullptr,scale,limit,x.p,y.p,m,k,
++            drops ? p2.p : base.p,pitch,k,stride,1,1);
++        return hipGetLastError()==hipSuccess ? 0 : 1;
+@@ -149,0 +152,5 @@
++    template<int Mode> int launch() {
++        if (drops || n<=2) return custom<Mode,2>();
++        if (n<=4) return custom<Mode,4>();
++        return custom<Mode,6>();
++    }
+@@ -151,12 +158,5 @@
+-        if (which == x4) return custom<4, true>();
+-        if (which == x8) return custom<8, true>();
+-        if (which == x16) return custom<16, true>();
+-        if (which == x1) return custom<8, true, false, 2, 1>();
+-        if (which == m4) return custom<4, false>();
+-        if (which == m8) return custom<8, false>();
+-        if (which == m16) return custom<16, false>();
+-        if (which == h4) return custom<4, false, true>();
+-        if (which == h8) return custom<8, false, true>();
+-        if (which == x6) return custom<8, true, false, 6, 1>();
+-        if (which == h6) return custom<8, false, true, 6, 1>();
+-        if (which == m6) return custom<8, false, false, 6, 1>();
++        if (which==bytes_mode) return launch<0>();
++        if (which==half_mode) return launch<1>();
++        if (which==compact_mode) return launch<2>();
++        if (which==wide_mode) return launch<3>();
++        if (which==reuse_mode) return launch<4>();
+@@ -208 +208,2 @@
+-                    const int j = (r * 3 + (r % 2 ? end_mode - 1 - h : h) + T + pattern + size) % end_mode;
++                    // Every mode runs twice in each position over twelve passes.
++                    const int j = (r / 2 + (r % 2 ? end_mode - 1 - h : h) + T + pattern + size) % end_mode;
+@@ -241 +242 @@
+-    const int passes = argc > 1 ? std::atoi(argv[1]) : 7;
++    const int passes = argc > 1 ? std::atoi(argv[1]) : 12;
+@@ -254,6 +254,0 @@
+-    count += suite<16, true>(passes, loops);
+-    count += suite<21, false>(passes, loops);
+-    count += suite<22, true>(passes, loops);
+-    count += suite<39, false>(passes, loops);
+-    count += suite<17, true>(passes, loops);
+-    count += suite<16, false>(passes, loops);

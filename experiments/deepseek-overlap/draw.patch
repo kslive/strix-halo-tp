@@ -1,0 +1,72 @@
+--- a/src/models/deepseek41flash/runtime/v41_session.cpp
++++ b/src/models/deepseek41flash/runtime/v41_session.cpp
+@@ -26,6 +26,8 @@
+ #include "native_internal.h"
+ #include "prompt_lookup.hpp"
+ #include "strix_width.hpp"
++#include "strix_draw.hpp"
++#include <atomic>
+ #include "tp.h"
+ #include "tp_dspark.h"
+ #include "v41_dspark.h"
+@@ -865,13 +867,44 @@
+   // Device-drawn proposals retain q for exact p/q verification. On a TP2
+   // pair the drafting rank verifies a sampled block and its peer adopts the
+   // outcome (finish).
+-  c.temperature = sampler && sampler->draw_temperature && !s->engine->tp
+-                      ? sampler->draw_temperature(sampler->ctx)
+-                      : 0.0f;
++  const auto draw_policy = strix_draw::mode();
++  auto* const pair = s->engine->tp;
++  const bool random = sampler && sampler->verify && sampler->draws && sampler->retain;
++  const float temperature = sampler && sampler->draw_temperature && (!pair || draw_policy)
++                                ? sampler->draw_temperature(sampler->ctx)
++                                : 0.0f;
++  c.temperature = !pair ? temperature : 0.0f;
++  // This is an opt-in two-rank build. Both ranks must run the same policy.
++  // Exchange no draft data here. Only activate upstream keyed sampling
++  // when both samplers can consume exactly the same per-position variates.
++  if (pair && draw_policy && random) {
++    const bool ready = sampler->rng && sampler->uniform && sampler->set_rng &&
++                       sampler->accept && !s->engine->expert_store && !c.shared;
++    const auto local = strix_draw::make(draw_policy, pair->rank, temperature,
++        ready ? sampler->rng(sampler->ctx) : 0, s->tokens.size(),
++        static_cast<std::uint32_t>(item.emitted_cap), ready, sampler->adopt != nullptr);
++    strix_draw::Proposal peer{};
++    std::string why;
++    if (!pair->communicator->TransferBulk(&local, sizeof local, false, &peer,
++                                         sizeof peer, false, nullptr, &why)) {
++      set_error(error, capacity, "TP2 draw agreement failed");
++      s->valid = false;
++      return 1;
++    }
++    if (strix_draw::compatible(local, peer))
++      c.temperature = temperature;
++  }
+   c.keyed = c.temperature > 0.0f;
+   c.select = c.keyed || !sampler || sampler->try_accept_argmax;
+   c.stochastic = !c.keyed && sampler && sampler->verify && sampler->draws &&
+                  sampler->retain;
++  if (pair && std::getenv("STRIX_DRAW_TRACE")) {
++    static std::atomic<unsigned> seen{0};
++    const auto bit = c.stochastic ? 1u : c.keyed ? 2u : 4u;
++    if (!(seen.load(std::memory_order_relaxed) & bit) &&
++        !(seen.fetch_or(bit, std::memory_order_relaxed) & bit))
++      std::fprintf(stderr, "strix_draw policy=%u path=%u\n", draw_policy, bit);
++  }
+   int* out = item.emitted;
+   const auto emit = [&](int token) { out[(*item.n_emitted)++] = token; };
+   c.done = true;
+@@ -959,8 +992,11 @@
+   }
+   /* Without a copy, the drafter (if any) proposes the block: c.tail rows,
+    * drafted with the batch's other cycles (finish_draft). */
++  // Target-only control for seeded parity checks, one row at a time.
++  const bool one = pair && c.keyed && draw_policy == 2;
++  if (one) c.copied = 0;
+   c.tail = c.copied;
+-  if (c.copied == 0 && s->dspark) {
++  if (!one && c.copied == 0 && s->dspark) {
+     /* Sampled proposals keep their own width: the draws a block consumes
+      * depend on it, and seeded outputs must not depend on the batch. */
+     const uint32_t limit =

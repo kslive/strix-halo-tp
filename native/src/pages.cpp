@@ -7,6 +7,7 @@
 #include "transfers.hpp"
 #include "ds_pair.hpp"
 #include "projections.hpp"
+#include "sampling.hpp"
 namespace st::pages {
 Text region(Text doc,View tag,View body){
     auto open="<!-- "+Text(tag)+" -->",close="<!-- /"+Text(tag)+" -->";
@@ -61,32 +62,20 @@ struct Files{
     }
 };
 Text highlights(bool ru,const Entry& ds,const Focus& f){
-    auto med=fmt(ds.pair.central(),ru),code=fmt(f.code,ru),prose=fmt(f.prose,ru),all=fmt(ds.pair.pooled(),ru);
-    auto ms=std::to_string(std::lround(ds.pair.first_ms()));
-    auto pair=scan::full_comparison();
-    auto direct=fmt(pair.direct.central(),ru),scanner=fmt(pair.scanner.central(),ru);
-    auto delta=fmt(100*(pair.direct.central()/ds.pair.central()-1),ru);
-    auto routes=st::routes::published();
-    auto old=fmt(median(routes.all.samples[0].rates),ru),now=fmt(median(routes.all.samples[1].rates),ru);
-    auto wins=std::to_string(routes.all.wins),pairs=std::to_string(routes.all.changes.size());
-    if(ru)return "При окне 1М медиана по 20 коротким ответам составила **"+med+
-        " ток/с**. По суммарному времени генерации получаем **"+code+"** на коде, **"+prose+
-        "** на текстах и **"+all+" ток/с** на всём наборе. Медиана до первого токена составила "+ms+" мс.\n\n"+
-        "При [повторе через локальный API](experiments/stream-languages/#deepseek-full) на тех же заданиях получили **"+direct+
-        " ток/с** (+"+delta+"% к исходной медиане). С дополнительным разбором потока на C++ вышло **"+scanner+
-        " ток/с**. Все 20 пар ответов совпали.\n\n"+
-        "[Сравнение роутеров](experiments/stream-languages/#router-pair) на одном запущенном движке дало **"+old+
-        " ток/с** через Rust и **"+now+" ток/с** через C++. C++ выиграл "+wins+" из "+pairs+
-        " пар. Устойчивого ускорения генерации при смене роутера не обнаружили.";
-    return "At 1M context the median across 20 short answers was **"+med+
-        " tok/s**. Rates over total decode time were **"+code+"** on code, **"+prose+
-        "** on prose and **"+all+" tok/s** overall. Median time to first token was "+ms+" ms.\n\n"+
-        "A [repeat through the local API](experiments/stream-languages/#deepseek-full) on the same prompts reached **"+direct+
-        " tok/s** (+"+delta+"% over the original median). Adding a C++ stream scanner gave **"+scanner+
-        " tok/s**. All 20 pairs matched.\n\n"+
-        "A [router comparison](experiments/stream-languages/#router-pair) on the same running engine gave **"+old+
-        " tok/s** with Rust and **"+now+" tok/s** with C++. C++ won "+wins+" of "+pairs+
-        " pairs. The test found no consistent decode gain from changing routers.";
+    const auto med=fmt(ds.pair.central(),ru),code=fmt(f.code,ru),prose=fmt(f.prose,ru),all=fmt(ds.pair.pooled(),ru);
+    const auto ms=std::to_string(std::lround(ds.pair.first_ms()));
+    const auto code_hits=std::to_string(f.fast),prose_hits=std::to_string(f.pass);
+    if(ru)return "[Рабочий API](models/deepseek-v41-flash/deployed.json) · **"+med+
+        " ток/с** по медиане 20 ответов. Окно 1М, температура 0, рассуждение выключено. Первый токен за "+ms+
+        " мс по медиане.\n\nПо общему времени генерации код дал **"+code+
+        "** ток/с, обычный текст **"+prose+"**, весь набор **"+all+
+        "**. Порог 50 ток/с достигнут в "+code_hits+" из 8 ответов с кодом и "+prose_hits+
+        " из 12 текстовых ответов.";
+    return "[Deployed API](models/deepseek-v41-flash/deployed.json) · **"+med+
+        " tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was "+ms+
+        " ms.\n\nPooled throughput reached **"+code+"** tok/s on code, **"+prose+
+        "** on prose and **"+all+"** overall. The 50 tok/s threshold was reached by "+code_hits+
+        " of 8 code replies and "+prose_hits+" of 12 prose replies.";
 }
 }
 void publish(bool edit){
@@ -120,6 +109,19 @@ void publish(bool edit){
         holdout=region(holdout,"short-repeat",matrix.repeat);
         holdout=region(holdout,"short-sweep",matrix.sweep);
         files.image(holdout,ru?"ds-holdout-ru":"ds-holdout",projection.chart);
+        auto& overlap=files.page(ru?"experiments/deepseek-overlap/README.ru.md":"experiments/deepseek-overlap/README.md");
+        auto exchanges=exchange_trials(json(root()/"experiments/deepseek-overlap/streams.json"),ru);
+        require(exchanges.answers==890,"incomplete exchange trials");
+        for(const auto& [label,body]:exchanges.tables)
+            overlap=region(overlap,"trial-"+label,body);
+        files.image(overlap,ru?"ds-ahead-ru":"ds-ahead",exchanges.chart);
+        auto& sampled=files.page(ru?"experiments/deepseek-overlap/SAMPLING.ru.md":"experiments/deepseek-overlap/SAMPLING.md");
+        auto requests=sampling(json(root()/"experiments/deepseek-overlap/requests.json"),ru);
+        require(requests.answers==390 && requests.graded==520,"incomplete request suite");
+        sampled=region(region(sampled,"sample-speed",requests.speeds),"sample-grade",requests.checks);
+        auto more=long_exchanges(json(root()/"experiments/deepseek-overlap/long.json"),ru);
+        overlap=region(region(overlap,"prefetch-long",more.first),"experts-long",more.second);
+        overlap=region(overlap,"extension-long",more.extension);
         auto& pair_page=files.page(ru?"experiments/deepseek-pair/README.ru.md":"experiments/deepseek-pair/README.md");
         auto pair=pair_report(json(root()/"experiments/deepseek-pair/throughput.json"),
                               json(root()/"experiments/deepseek-pair/phases.json"),ru);
@@ -140,6 +142,17 @@ void publish(bool edit){
         current=region(current,"devices",serving::hardware(list,devices,ru));
         Text suffix=ru?"-ru":"";
         auto& doc=files.page(ru?"README.ru.md":"README.md");
+        if(!ru) {
+            auto& profile=files.page("models/deepseek-v41-flash/README.md");
+            Text lead=highlights(false,ds,f);
+            replace(lead,"models/deepseek-v41-flash/deployed.json","deployed.json");
+            profile=region(profile,"api-snapshot",lead);
+        }
+        auto& lab=files.page(ru?"LAB.ru.md":"LAB.md");
+        const auto speed=fmt(ds.pair.central(),ru);
+        const auto api=ru?"[Текущий API](models/deepseek-v41-flash/) · **"+speed+" ток/с** по медиане 20 ответов. [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) · [Выборка и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md).":
+            "[Current API](models/deepseek-v41-flash/) · **"+speed+" tok/s** median over 20 answers. [GPU transfers](experiments/deepseek-overlap/) · [Sampling and first-token latency](experiments/deepseek-overlap/SAMPLING.md).";
+        lab=region(lab,"current-api",api);
         doc=region(region(doc,"models",table(list,ru)),"deepseek",highlights(ru,ds,f));
         auto cover="strix-halo"+suffix;
         files.image(doc,cover,read_file(root()/current_asset(doc,cover)));

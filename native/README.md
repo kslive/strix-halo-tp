@@ -19,7 +19,7 @@ BIN=$PWD/native/build
 | [`routes`](cli/routes.cpp) | Compare two endpoints on one resident engine or [check the saved measurements](#compare-two-routers). |
 | `pages` | Check both front pages, active and archived results, engine digests and speed charts. Use `--write` to rebuild from measured streams. |
 | [`readers`](src/readers.cpp) | Recompute the [Qwen4 long-answer comparison](../experiments/gufo-cover/long/). Use `--ru` for the Russian table. Run `bench --suite long-forward` and `bench --suite long-reverse` with Qwen to repeat each order. |
-| [`bench`](src/bench.cpp) | Run paired, smoke, budget or quality suites with the [fixed prompts](../bench/prompts.json) and [24 checks](../bench/fixed24.json). Use `--plan` to print the public request bodies without contacting a server. |
+| [`bench`](src/bench.cpp) | Run paired, smoke, budget or quality suites with the [fixed prompts](../bench/prompts.json) and [24 checks](../bench/fixed24.json). See [DeepSeek sampling](../experiments/deepseek-overlap/SAMPLING.md) for seed, temperature and the 72 edge probes. Use `--plan` to print the public request bodies without contacting a server. |
 | [`events`](events/) | Copy an SSE stream to stdout unchanged and record output and timing flags on stderr. |
 | `measure` | Time an OpenAI-compatible stream on loopback and validate token counts and optional answer checks. |
 | [`streams`](cli/streams.cpp) | Validate [recorded reader comparisons](../experiments/stream-languages/), test fragmented events or compare two readers against an idle local endpoint. |
@@ -29,14 +29,14 @@ BIN=$PWD/native/build
 | `prepare` | Fetch the pinned engine commits and verify and apply the patch layers. Accepts an optional local Git mirror with one directory per engine. |
 | [`derive`](src/derive.cpp) | Build DBlaze, Flash Next Q2, MiniMax or standalone 397B inputs from [pinned source files](../docs/WEIGHTS.md). |
 | [`launch`](src/launch.cpp) | Preview or run any of the 22 model roles, including [GLM channel setup](src/channels.cpp) and [opt-in experiments](src/launch.cpp). |
-| `pair` | Preview or start either rank in the DeepSeek loader and Qwen4 RDMA experiments. |
+| `pair` | Preview or start either rank for [DeepSeek transfers and sampling](../experiments/deepseek-overlap/) or Qwen4 RDMA. |
 
 ~~~bash
 "$BIN/weights" plan deepseek-v41-flash "$ROOT"
 "$BIN/weights" paths deepseek-v41-flash "$ROOT"
 "$BIN/weights" verify deepseek-v41-flash "$ROOT"
 "$BIN/prepare" --out work/example gufo-rx4 muse
-"$BIN/pair" deepseek-v41-flash rank0 --root "$ROOT" --rail "$RAIL" --context 1048576 --build build/deepseek
+"$BIN/pair" deepseek-v41-flash rank0 --root "$ROOT" --rail "$RAIL" --context 1048576 --build "$PWD/build/ds-combined" --ds-width 2 --ds-ahead 4 --ds-split-ahead 2
 ~~~
 
 `plan` prints commands for the Hugging Face CLI. `verify` reads each file in full, including the Git object header for files pinned by Git blob ID. OpenSSL computes the digests. Both launch commands default to a preview. `launch` prints a shell-quoted plan and `pair` prints JSON for the two RX4 experiments. Use `--run` to check permissions, input sizes and device availability before starting the process. Run `weights verify` separately after transfer or replacement.

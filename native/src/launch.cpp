@@ -34,7 +34,7 @@ Launch::Launch(Words words,bool pair_format):
     args(std::move(words),{"--root","--build","--rocm","--rail","--nic","--local","--peer","--sockets",
         "--minimax-draft","--minimax-dspark-width","--minimax-graphs","--experimental-glm-q6","--experimental-glm-prefix",
         "--experimental-prefetch","--experimental-q8-rows","--experimental-cover","--experimental-width","--experimental-graphs",
-        "--q397-dense","--q397-draft","--q397-router","--q397-scope","--policy","--read-slice","--context","--ds-width","--ds-dense","--ds-experts","--ds-join"},
+        "--q397-dense","--q397-draft","--q397-router","--q397-scope","--policy","--read-slice","--context","--ds-width","--ds-dense","--ds-experts","--ds-ahead","--ds-overlap","--ds-split","--ds-draw","--ds-batch","--ds-mass","--ds-books","--ds-vocab","--ds-mid","--ds-split-ahead","--ds-join"},
          {"--no-draft","--ds-profile","--run"}),pair(pair_format){
     require(args.positional.size()==2,"expected model and role");
     model=args.positional[0];role=args.positional[1];
@@ -42,7 +42,7 @@ Launch::Launch(Words words,bool pair_format):
     for(auto& [key,v]:args.flags){
         if(key.starts_with("--q397-"))require(model==big&&role=="http","397B options require its HTTP process");
         if(key.starts_with("--minimax-"))require(model==mini,"wrong MiniMax model");
-        if(one_of(key,{"--read-slice","--context","--no-draft","--ds-width","--ds-dense","--ds-experts","--ds-join","--ds-profile"}))require(model==deep,"DeepSeek option");
+        if(one_of(key,{"--read-slice","--context","--no-draft","--ds-width","--ds-dense","--ds-experts","--ds-ahead","--ds-overlap","--ds-split","--ds-draw","--ds-batch","--ds-mass","--ds-books","--ds-vocab","--ds-mid","--ds-split-ahead","--ds-join","--ds-profile"}))require(model==deep,"DeepSeek option");
         if(key=="--sockets")require(model==glm,"GLM socket option");
     }
     data=absolute_path(args.need("--root"));rail=args.need("--rail");require(identifier(rail),"invalid RDMA device");
@@ -95,6 +95,40 @@ void Launch::overrides(){
             auto policy=args.need(opt);
             require(one_of(policy,{"0","1","2"}),"invalid kernel schedule");
             flag(View(opt)=="--ds-dense"?"STRIX_DSPARK_DENSE":"STRIX_DSPARK_EXPERT",policy);
+        }
+        struct Overlay { const char *option,*environment; char max; };
+        constexpr Overlay overlays[]{
+            {"--ds-ahead","STRIX_DSPARK_AHEAD",'9'},
+            {"--ds-overlap","STRIX_DSPARK_OVERLAP",'9'},
+            {"--ds-split","STRIX_DSPARK_SPLIT",'4'},
+            {"--ds-draw","STRIX_DSPARK_DRAW",'2'}
+        };
+        bool selected=false;
+        for(const auto& item:overlays)if(args.has(item.option)){
+            require(!selected,"choose a single exchange experiment");
+            selected=true;
+            for(auto key:{"--no-draft","--ds-dense","--ds-experts","--ds-profile","--ds-join"})
+                require(!args.has(key),"incompatible decoder overlays");
+            auto policy=args.need(item.option);
+            require(policy.size()==1&&policy[0]>='0'&&policy[0]<=item.max,"invalid exchange policy");
+            flag(item.environment,policy);
+        }
+        one(args,{"--ds-batch","--ds-mass","--ds-books","--ds-vocab","--ds-mid","--ds-split-ahead"});
+        struct Trial { const char* option; const char* variable; char maximum; };
+        static constexpr Trial trials[] = {
+            {"--ds-batch","STRIX_DSPARK_BATCH",'4'},
+            {"--ds-mass","STRIX_DSPARK_MASS",'7'},
+            {"--ds-books","STRIX_DSPARK_BOOKS",'3'},
+            {"--ds-vocab","STRIX_DSPARK_VOCAB",'4'},
+            {"--ds-mid","STRIX_DSPARK_MID",'5'},
+            {"--ds-split-ahead","STRIX_DSPARK_SPLIT",'4'}
+        };
+        for(const auto& trial:trials)if(args.has(trial.option)){
+            const auto n=args.need(trial.option);
+            require(args.get("--ds-ahead")=="4" && args.get("--ds-width")=="2",
+                    "these trials use --ds-ahead 4 --ds-width 2");
+            require(n.size()==1&&n[0]>='0'&&n[0]<=trial.maximum,"invalid trial mode");
+            flag(trial.variable,n);
         }
         if(args.has("--ds-join")){
             auto choice=args.need("--ds-join");

@@ -1,0 +1,102 @@
+--- a/src/models/deepseek41flash/runtime/v41_session.cpp
++++ b/src/models/deepseek41flash/runtime/v41_session.cpp
+@@ -28,0 +29 @@
++#include "strix_vocab.hpp"
+@@ -811,0 +813 @@
++  unsigned vocab_order = 0;
+@@ -1089,0 +1092,4 @@
++  static_assert(DS41_TP_BLOCK_DRAFTS == 5);
++  const auto stripe = strix_vocab::mode();
++  const bool offer = stripe && strix_vocab::offer(
++      own, stripe, strix_vocab::capable(s->decoder), c.stochastic);
+@@ -1096,0 +1103 @@
++  c.vocab_order = strix_vocab::agree(own, peer, stripe, offer);
+@@ -1132,0 +1140 @@
++  const strix_vocab::Scope stripe(c.vocab_order, c.m);
+--- a/src/models/deepseek41flash/runtime/v41_decode.cpp
++++ b/src/models/deepseek41flash/runtime/v41_decode.cpp
+@@ -43,0 +44 @@
++#include "strix_vocab.hpp"
+@@ -1201,0 +1203,51 @@
++// The contiguous prefix produced here remains live while its transfer
++// is in flight. Subsequent GEMVs and gathers target disjoint slices.
++// All gathered pieces land in tp_own, then one launch restores vocabulary
++// order before the unmodified sampler, LoRA checks or host copies run.
++bool striped_projection(ds41_decoder* d, const ds41_tensor* w,
++                        const float* x, unsigned n, unsigned mode) {
++  namespace sv = strix_vocab;
++  using namespace gufo::distributed;
++  static_assert(sv::vocabulary == DS41_N_VOCAB && sv::dim == kDim &&
++                sv::first == ds41_tp_split::kVocabRows && sizeof(float) == 4);
++  static_assert(sv::max_rows * sv::vocabulary <= kLogitRows * sv::first);
++  static_assert(sv::max_parts * 2 * sv::max_rows <= DS41_V41_COPY_LIST);
++  static_assert(DS41_DECODER_MAX_SPECULATIVE >= sv::max_rows);
++  ds41_tp* tp = d->engine->tp;
++  const auto rank = tp->rank;
++  const auto* base = static_cast<const uint8_t*>(dev(d, w));
++  auto* joined = static_cast<float*>(tp_own(d));
++  StartedGather pending{};
++  ds41_v41_copy_list list{};
++  for (unsigned i = 0; i < sv::parts(mode); ++i) {
++    const auto part = sv::piece(mode, i);
++    auto* out = d->logits + n * part.start;
++    const auto* data = base + uint64_t(part.start) * sv::row_bytes;
++    const bool ok = linear_raw(w->type, data, part.cols(rank), sv::dim, x,
++                               out, n, d->decode_rows, sv::vocabulary);
++    // Finish the one earlier window even if this launch failed.
++    if (i) FinishGather(pending, nullptr);
++    if (!ok) return false;
++    const GatherBlock block{.offset=0, .out=joined + n * 2 * part.start,
++                            .rows=n, .cols0=part.left, .cols1=part.right,
++                            .element_bytes=sizeof(float)};
++    if (!StartGather(*tp->communicator, out, block, nullptr, &pending,
++                     &tp->error))
++      return false;
++    for (unsigned row = 0; row < n; ++row)
++      for (unsigned source = 0; source < 2; ++source)
++        list.copy[list.count++] = {d->logits + part.dest(row, source),
++                                   joined + part.source(n, row, source),
++                                   part.cols(source)};
++  }
++  FinishGather(pending, nullptr);
++  if (ds41_v41_copy_many(&list)) return false;
++  static std::atomic<unsigned> seen{0};
++  const auto bit = 1u << n;
++  if (!(seen.load(std::memory_order_relaxed) & bit) &&
++      !(seen.fetch_or(bit, std::memory_order_relaxed) & bit))
++    std::fprintf(stderr, "strix_vocab order=%u rows=%u parts=%u\n",
++                 mode, n, sv::parts(mode));
++  return true;
++}
++
+@@ -4312,5 +4364,11 @@
+-      float* own = d->engine->tp ? static_cast<float*>(tp_own(d)) : d->logits;
+-      ok = linear(d, w->output, d->xn + (uint64_t)r * kDim, own, rows) &&
+-           (!d->engine->tp ||
+-            tp_gather(d, own, d->logits, rows, DS41_N_VOCAB,
+-                      ds41_tp_split::kVocabRows, sizeof(float)));
++      const auto stripe = strix_vocab::active;
++      if (stripe.applies(rows)) {
++        ok = r == 0 && rows == logit_rows && d->spec_eval && d->engine->tp &&
++             striped_projection(d, w->output, d->xn, rows, stripe.order);
++      } else {
++        float* own = d->engine->tp ? static_cast<float*>(tp_own(d)) : d->logits;
++        ok = linear(d, w->output, d->xn + (uint64_t)r * kDim, own, rows) &&
++             (!d->engine->tp ||
++              tp_gather(d, own, d->logits, rows, DS41_N_VOCAB,
++                        ds41_tp_split::kVocabRows, sizeof(float)));
++      }
+@@ -4375,0 +4434,13 @@
++bool strix_vocab::capable(const ds41_decoder* d) {
++  if (!d || !d->engine || !d->engine->weights || d->engine->expert_store ||
++      !d->engine->tp || !d->engine->tp->communicator || !d->logits || !d->tp_own)
++    return false;
++  const auto* w = d->engine->weights->output;
++  const auto* tp = d->engine->tp;
++  return w && w->type == DS41_TENSOR_Q6_K && w->ndim == 2 &&
++         w->full_rows == vocabulary && w->dim[0] == dim &&
++         w->elements == w->dim[1] * dim &&
++         fits(tp->rank, dim, w->dim[1], w->bytes,
++              tp->communicator->MaxPartialBytes()) && dev(d, w);
++}
++

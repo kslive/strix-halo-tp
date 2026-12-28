@@ -1,0 +1,106 @@
+--- a/src/models/deepseek41flash/runtime/v41_session.cpp
++++ b/src/models/deepseek41flash/runtime/v41_session.cpp
+@@ -26,6 +26,7 @@
+ #include "native_internal.h"
+ #include "prompt_lookup.hpp"
+ #include "strix_width.hpp"
++#include "strix_split.hpp"
+ #include "tp.h"
+ #include "tp_dspark.h"
+ #include "v41_dspark.h"
+@@ -809,6 +810,7 @@
+   uint32_t first = 0, copied = 0, tail = 0, m = 0;
+   size_t copy_start = 0;
+   bool plain = false;        // the drafter's policy chose a plain step
++  unsigned split_order = 0;
+   bool speculative = false;  // the block's rows wait on the device until commit
+   bool logits_deferred = false;
+   uint32_t row_downloaded = 0;  // bitmask of rows copied from device
+@@ -1087,6 +1089,10 @@
+   if (c.stochastic)
+     own.rng = sampler->rng(sampler->ctx);
+   std::string transfer_error;
++  static_assert(DS41_TP_BLOCK_DRAFTS == 5);
++  const auto split = strix_split::mode();
++  const bool offer = strix_split::offer(own, split, !s->engine->expert_store,
++                                        c.stochastic);
+   if (!ds41_tp_share_block(tp_transfer(tp), c.stochastic, own, &peer,
+                            &transfer_error)) {
+     set_error(error, capacity,
+@@ -1094,6 +1100,7 @@
+     s->valid = false;
+     return false;
+   }
++  c.split_order = strix_split::agree(own, peer, split, offer);
+   if (s->dspark)
+     return true;
+   /* Sampled blocks keep their own width (prepare). */
+@@ -1130,6 +1137,7 @@
+   }
+   if (s->before_write)
+     s->before_write(s->write_data, c.first, c.first + c.m);
++  const strix_split::Scope split(c.split_order, c.m);
+   if (ds41_decoder_eval_speculative(s->decoder, c.block, c.m, nullptr, c.argmax,
+                                     c.select ? &c.draws : nullptr) != 0) {
+     set_error(error, capacity,
+--- a/src/models/deepseek41flash/runtime/v41_decode.cpp
++++ b/src/models/deepseek41flash/runtime/v41_decode.cpp
+@@ -39,6 +39,7 @@
+ #include "tensor_types.h"
+ #include "tp.h"
+ #include "v41_dspark.h"
++#include "strix_split.hpp"
+ 
+ namespace {
+ 
+@@ -2411,6 +2412,8 @@
+    * and up run, and the routed rows while the shared down projection runs. */
+   const bool overlap = tp && !d->engine->expert_store && n >= kOverlapRows &&
+                        f16_gate && f16_down;
++  const auto selection = strix_split::active;
++  const bool split = selection.applies(n) && tp && small && !d->engine->expert_store;
+   gufo::distributed::StartedGather sm_gather;
+   const void* gate = nullptr;
+   const void* up = nullptr;
+@@ -2583,7 +2586,7 @@
+       if (!shared_moe(d, l, n, shared_x16, true))
+         return false;
+       work.shared_done = true;
+-      if (overlap && !gufo::distributed::StartGather(
++      if ((overlap || split) && !gufo::distributed::StartGather(
+                          *tp->communicator, tp_own(d),
+                          {.offset = 0,
+                           .out = d->sm,
+@@ -2805,6 +2808,32 @@
+               (int32_t)bound[i], (int32_t)bound[i + 1], 1))
+         return false;
+     }
++  } else if (split) {
++    // Shared activation staging began before routed gate and up. Slot zero
++    // remains live until its FinishGather, as in the multi-part prefill path.
++    namespace wire = gufo::distributed;
++    wire::StartedGather routed;
++    if (selection.order == 2)
++      wire::FinishGather(sm_gather, nullptr);
++    if (!wire::StartGather(*tp->communicator, mid,
++                           {.offset = 0,
++                            .out = d->mid6,
++                            .rows = static_cast<std::size_t>(rows),
++                            .cols0 = ds41_tp_split::kRoutedRows,
++                            .cols1 = DS41_N_FF_EXP - ds41_tp_split::kRoutedRows,
++                            .element_bytes = sizeof(float)},
++                           nullptr, &routed, &tp->error))
++      return false;
++    if (selection.order == 1)
++      wire::FinishGather(sm_gather, nullptr);
++    const bool ok = linear(d, l->ffn_down_shexp, d->sm, d->sd, n);
++    wire::FinishGather(routed, nullptr);
++    if (!ok) return false;
++    static std::atomic<unsigned> seen{0};
++    const auto bit = 1u << n;
++    if (!(seen.load(std::memory_order_relaxed) & bit) &&
++        !(seen.fetch_or(bit, std::memory_order_relaxed) & bit))
++      std::fprintf(stderr, "strix_split order=%u rows=%u\n", selection.order, n);
+   } else if (tp) {
+     const size_t mid_bytes = mid_half ? sizeof(uint16_t) : sizeof(float);
+     void* mid_out = mid_half ? (void*)mid16 : (void*)d->mid6;

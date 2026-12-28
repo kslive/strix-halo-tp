@@ -13,7 +13,7 @@
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5893) | Написали обработку экспертов в Q2_0 и перепаковали только вспомогательные тензоры |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5697) | Совместили часть вычислений на двух узлах и отбор кандидатов |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) | [Gufo + Muse · HIP](engines/muse/engine.patch#L231) | Изменили размещение ключей и значений для attention, разделили выходной слой |
-| [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | [RX4](engines/gufo/rx4.patch) + [C++](experiments/deepseek-load/) | DSpark предлагает токены для проверки. При загрузке каждый узел читает свою часть весов. |
+| [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | [RX4](engines/gufo/rx4.patch) + [Загрузчик C++](experiments/deepseek-load/) + [DSpark](experiments/deepseek-overlap/README.ru.md) | Каждая GPU читает свою часть весов и подгружает следующие данные во время обмена. При нулевой температуре движок подбирает длину черновика. |
 | [GLM-5.3 Flash](models/glm53-flash/) | [Laguna · HIP](engines/laguna/engine.patch#L842) | Разделили экспертов по узлам, совместили передачу результатов с работой общей ветви, добавили HIP-ядра для Q4_K |
 | [Qwen3.8 27B](models/qwen38-27b/) | [Gufo · HIP](engines/gufo/engine.patch#L635) | Добавили ядро WMMA и транспонированный буфер значений под контекст 262 144 |
 

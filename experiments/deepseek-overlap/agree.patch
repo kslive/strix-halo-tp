@@ -1,0 +1,37 @@
+--- a/src/models/deepseek41flash/runner.cpp
++++ b/src/models/deepseek41flash/runner.cpp
+@@ -22,6 +22,8 @@
+ #include <map>
+ #include <memory>
+ #include <mutex>
++#include <cstdio>
++#include <cstdlib>
+ #include <optional>
+ #include <span>
+ #include <sstream>
+@@ -1051,12 +1053,25 @@
+     if (deepseek.position() >= max_context_)
+       return TextDecodeSelection{.stop = true, .piece = {}};
+     std::string error;
++    // A one-token TP2 request can use SelectNext on the device. A DSpark
++    // cycle can instead sample the same logits on the host. Preview only
++    // their common selection. Keep the original scheduler check intact.
++    std::optional<sampling::SamplerState> host;
++    if (tp() && use_dspark_ && DsparkSamplerBridge::DrawsFromSoftmax(sampler))
++      host.emplace(sampler);
+     const int drawn = deepseek.session().DeviceSample(sampler);
+     const auto logits = deepseek.session().CopyLogits(&error);
+     if (logits.empty())
+       throw std::runtime_error("DeepSeek token preview failed: " + error);
+     const auto token = drawn >= 0 ? static_cast<sampling::TokenId>(drawn)
+                                   : sampler.Sample(logits);
++    if (host) {
++      const bool same = drawn >= 0 && host->Sample(logits) == token;
++      if (std::getenv("STRIX_PREVIEW_TRACE"))
++        std::fprintf(stderr, "strix_preview agree=%u\n", same ? 1u : 0u);
++      if (!same)
++        return std::nullopt;
++    }
+     return TextDecodeSelection{
+         .stop = deepseek.stop_at_eos() &&
+                 model_->IsStopToken(static_cast<int>(token)),

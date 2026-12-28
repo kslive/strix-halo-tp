@@ -29,6 +29,20 @@ Suite::Suite():prompts(json(root()/"bench/prompts.json")),checks(json(root()/"be
     require(keys(prompts.at("fixed")).size()==10&&keys(prompts.at("test")).size()==4&&keys(checks)==expected,"unexpected suite version");
 }
 std::vector<Json> Suite::plan(View model,View family,View suite,u32 budget)const{
+    if(suite=="edges"){
+        require(family=="deepseek" && !budget,"edge probes require DeepSeek and a zero budget");
+        std::vector<Json> probes;
+        probes.reserve(72);
+        for(u32 seed:{104729u,1u,7u,87654321u,0u})for(auto n:{1,2,6,7})for(auto name:{"spot_01","en_sky"}){
+            for(auto temperature:{"server","1"}){
+                if(!seed && View(temperature)=="1")continue;
+                auto& req=probes.emplace_back(spec(model,family,name,0));
+                req.at("body").at("max_tokens")=n;
+                sampled_plan(std::span<Json>(&req,1),temperature,seed?std::optional<u32>(seed):std::nullopt);
+            }
+        }
+        return probes;
+    }
     const bool extended=one_of(suite,{"long-forward","long-reverse"});
     require(!extended||(family=="qwen"&&!budget),"long responses use Qwen without a reasoning budget");
     const bool held=one_of(suite,{"holdout-forward","holdout-reverse"});
@@ -154,21 +168,42 @@ Json Suite::row(const Stream& s,const Json& spec,double seconds,bool compare)con
     if(auto valid=grade(task,s))result["valid"]=*valid;
     return result;
 }
-Json long_summary(std::span<const Json> rows){
-    require(rows.size()==10,"expected ten measured answers");
+void sampled_plan(std::span<Json> requests,View temperature,std::optional<u32> seed){
+    require(!requests.empty() && one_of(temperature,{"server","0","1"}),"choose server temperature, 0 or 1");
+    for(const auto& req:requests){
+        const auto& body=req.at("body");
+        require(!req.contains("server_temperature") && !body.contains("seed") && body.at("temperature").is_number() &&
+                real(body.at("temperature"))==0,"sampling was already set");
+    }
+    for(auto& req:requests){
+        auto& body=req.at("body");
+        if(seed)body["seed"]=*seed;
+        if(temperature=="server"){
+            body.erase("temperature");
+            // Inserting an envelope field can invalidate references into ordered_json.
+            req["server_temperature"]=true;
+        }else body.at("temperature")=temperature=="1"?1:0;
+    }
+}
+Json variable_summary(std::span<const Json> rows,u32 limit){
+    require(limit==320||limit==1024||limit==2048,"unknown response limit");
+    require(rows.size()==(limit==1024?12:10),"unexpected number of measured answers");
     std::uint64_t total=0;double time=0;
     std::vector<double> rates;
     for(const auto& row:rows){
         auto n=count(row.at("tokens"));
         double first=real(row.at("first")),last=real(row.at("last"));
         auto reason=str(row.at("finish"));
-        require(n>=2&&n<=2048&&count(row.at("limit"))==2048&&first>=0&&last>first&&
+        require(n>=2&&n<=limit&&count(row.at("limit"))==limit&&first>=0&&last>first&&
                 count(row.at("chars"))&&!count(row.at("reason_chars"))&&real(row.at("visible"))==first&&
-                (reason=="stop"||(n==2048&&reason=="length")),"incomplete long answer");
+                (reason=="stop"||(n==limit&&reason=="length")),"incomplete answer");
         total+=n-1;time+=last-first;
         rates.push_back((n-1)/(last-first));
     }
     return {{"count",rows.size()},{"median",median(rates)},{"tokens",total+rows.size()},{"pooled",total/time}};
+}
+Json long_summary(std::span<const Json> rows){
+    return variable_summary(rows,2048);
 }
 Json summary(std::span<const Json> rows,u32 limit){
     require(limit==320||limit==1024,"unknown speed length");

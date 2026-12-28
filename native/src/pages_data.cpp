@@ -7,7 +7,7 @@ constexpr std::array<Label,8> labels={{
     {fast,"Qwen3.8 Flash Next Q2","RX4","engines/gufo/rx4.patch"},
     {"qwen38-flash-next-q4","Qwen3.8 Flash Next Q4","RX4","engines/gufo/rx4.patch"},
     {muse,"Muse Glimmer 1.5 30B","Muse","engines/muse/engine.patch"},
-    {deep,"DeepSeek V4.1 Flash","DSpark","experiments/deepseek-load/"},
+    {deep,"DeepSeek V4.1 Flash","DSpark","experiments/deepseek-overlap/"},
     {glm,"GLM-5.3 Flash","Laguna","engines/laguna/engine.patch"},
     {"qwen38-27b","Qwen3.8 27B","Gufo","engines/gufo/engine.patch"}
 }};
@@ -46,6 +46,43 @@ Measurements decode(const Json& rows,bool reverse){
     for(size_t i=0;i<order.size();++i)require(result.samples[i].task==order[i],"wrong task order");
     return result;
 }
+Measurements deployment(const Json& data) {
+    // The main chart follows the deployed 20-stream API run. Keep the 1M
+    // loader baseline intact for comparisons with the historical scanner.
+    const auto& rows=data.at("speed");
+    require(data.size()==9 && count(data.at("context"))==1048576 && str(data.at("spec"))=="dspark" &&
+            data.at("thinking").is_boolean() && !data.at("thinking").get<bool>() &&
+            count(data.at("temperature"))==0 && count(data.at("width"))==2 &&
+            count(data.at("ahead"))==4 && str(data.at("preview"))=="agree" &&
+            str(data.at("selector"))=="split-ahead-2","unexpected deployment recipe");
+    const auto result=decode(rows);
+    const auto proof=json(root()/"experiments/deepseek-overlap/requests.json").at("groups").at(0);
+    require(str(proof.at("group"))=="greedy","missing original responses");
+    const auto& base=proof.at("runs").at(0);
+    require(str(base.at("variant"))=="base" && count(base.at("width"))==0 && count(base.at("ahead"))==0 &&
+            count(base.at("temperature"))==0 && base.at("streams").size()==10,"missing baseline");
+    constexpr u64 inputs[]{39,37,39,42,55,41,40,45,40,57};
+    require(rows.size()==20 && result.samples.size()==20,"incomplete deployment run");
+    std::set<Text> distinct;
+    for(size_t i=0;i<rows.size();++i) {
+        const auto& row=rows[i];
+        const auto key=i<10?i:19-i;
+        require(row.size()==12 && count(row.at("prompt"))==inputs[key] &&
+                str(row.at("finish"))=="length" && row.at("same").get<bool>() &&
+                is_hash(str(row.at("digest")),64),"invalid deployment row");
+        require(str(row.at("digest"))==str(rows[key].at("digest")) &&
+                count(row.at("chars"))==count(rows[key].at("chars")),"inconsistent API repeat");
+        distinct.insert(str(row.at("digest")));
+        const auto& reference=base.at("streams").at(key);
+        require(str(reference.at(0))==str(row.at("task")) && str(reference.at(5))==str(row.at("digest")) &&
+                count(reference.at(2))==320 && real(row.at("seconds"))<600 &&
+                std::abs(real(row.at("rate"))-319./(real(row.at("last"))-real(row.at("first"))))<1e-8,
+                "deployment differs from the baseline");
+        result.samples[i].check(320);
+    }
+    require(distinct.size()==10,"missing independent replies");
+    return result;
+}
 List models(){
     std::set<Text> known={Text(big),Text(mini)},dirs;
     for(auto& m:labels)require(known.insert(Text(m.id)).second,"duplicate model");
@@ -55,10 +92,9 @@ List models(){
     for(auto& tag:labels){
         Entry m{tag,0,{},{}};
         if(m.id==deep){
-            auto d=json(model_dir(m.id)/"speed-1m.json");
+            const auto d=json(model_dir(m.id)/"deployed.json");
             m.context=count(d.at("context"));
-            require(!d.at("thinking").get<bool>()&&m.context==1048576&&getstr(d,"spec")=="dspark","DeepSeek preset mismatch");
-            m.pair=decode(d.at("speed"));
+            m.pair=deployment(d);
         }else{
             auto d=json(model_dir(m.id)/"measurements.json");auto& p=d.at("passes");
             bool rev=getstr(d,"engine")=="muse";m.context=count(d.at("context"));

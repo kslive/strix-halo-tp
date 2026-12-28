@@ -7,7 +7,7 @@ Start with the [build](BUILD.md) and [input files](WEIGHTS.md) on **each** host.
 | Engine | Host A | Host B | Model examples |
 | :-- | :-- | :-- | :-- |
 | Gufo RX4 + HIP | rank0 | rank1 | [Qwen4 35B](../models/qwen4-35b-a3b/), [Flash Next Q2](../models/qwen38-flash-next-q2/), [Flash Next Q4](../models/qwen38-flash-next-q4/) |
-| Gufo RX4 + sliced reads | rank0 | rank1 | [DeepSeek V4.1 Flash](../models/deepseek-v41-flash/#run-it) · port 19561 |
+| Gufo RX4 + DSpark | rank0 | rank1 | [DeepSeek V4.1 Flash](../models/deepseek-v41-flash/#run-it) · port 19561 |
 | Gufo + HIP | rank0 | rank1 | [Qwen4 Uncensored](../models/qwen4-35b-a3b-uncensored/), [Qwen3.8 27B](../models/qwen38-27b/), [Muse](../models/muse-glimmer-15-30b/) |
 | Laguna + HIP | rank0 | rank1 | [GLM-5.3 Flash](../models/glm53-flash/) |
 | llama.cpp + Vulkan | rpc0 and http | rpc1 | [Qwen3.5 397B](../models/qwen35-397b-a17b/), [MiniMax M3.1 Flash](../models/minimax-m31-flash/) |
@@ -36,7 +36,7 @@ Every command below can be inspected first by **omitting** `--run`. Dry runs req
 
 ## 2a. Gufo and Muse
 
-For **DeepSeek**, follow the private token setup below, then use the [DeepSeek launch arguments](../models/deepseek-v41-flash/#run-it) with the dedicated build directory. The generic launch lines below use the default build tree.
+For **DeepSeek**, follow the private token setup below, then use the [DeepSeek launch arguments](../models/deepseek-v41-flash/#run-it) with the dedicated `build/ds-combined` directory. See the [transfer patch](../experiments/deepseek-overlap/#reproduce) for other configurations. The generic launch lines below use the default build tree.
 
 Choose the [matching build](BUILD.md#two-gufo-transports) for both hosts. The two ranks use the same private 64-byte token. Use a fresh path in a private directory on each host. Generate the token only on A, transfer it over authenticated SSH, then check on B that it is owned by the calling user and mode 600. Use the SSH alias for B in place of NODE_B. The example assumes the default data directory on both hosts.
 
@@ -143,7 +143,10 @@ Qwen uses local port 51322 and peer ports 51323 and 52323. MiniMax uses 51372, 5
 ```bash
 # Both hosts, in each terminal, with LOCAL and PEER reversed on B
 export MODEL=qwen35-397b-a17b           # or minimax-m31-flash
-export NIC=link0 LOCAL=fe80::1 PEER=fe80::2
+# Use the link-local addresses of the chosen interface on each host.
+read -r -p "Local network interface > " NIC
+read -r -p "Local link-local IPv6 address > " LOCAL
+read -r -p "Peer link-local IPv6 address > " PEER
 pair=(--root "$ROOT" --rail "$RAIL" --nic "$NIC" --local "$LOCAL" --peer "$PEER")
 # B
 native/build/launch "$MODEL" rpc1 "${pair[@]}" --run

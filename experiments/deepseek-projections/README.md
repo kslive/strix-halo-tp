@@ -84,6 +84,8 @@ All switches default to 0. The [projection schedule](strix_schedule.hpp) checks 
 
 ### Independent checks
 
+[Decoding IQ2 and IQ3 signs](signs/) covers four more ways to access the tables. Each GPU result was checked bit for bit against the original Gufo kernel.
+
 | Test | Compared 32-bit outputs | Differences |
 |:--|--:|--:|
 | [Q8_0](check_q8.hip.cpp) | 164,505,600 | 0 |

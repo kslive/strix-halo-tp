@@ -4,13 +4,17 @@
 
 [Long answers and kernel tests](../../experiments/deepseek-projections/) · Changing draft width raised pooled throughput from **44.88 to 45.72 tok/s** on 24 pairs of 1,024-token answers. Every pair matched.
 
-[Latest deployment check and HIP profile](../../experiments/deepseek-pair/) · **39.54 tok/s median** at 1M on 20 short answers. The GPU profile breaks down 131 verification cycles per rank.
+[GPU transfers](../../experiments/deepseek-overlap/) · [First token and sampling](../../experiments/deepseek-overlap/SAMPLING.md) · [Earlier API and HIP trace](../../experiments/deepseek-pair/)
 
-![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214-v0362c2512506.svg)
+![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214-v29dbaa6d9e58.svg)
 
-**Code sustained 57.75 tok/s.** Seven of eight code responses broke 50 tok/s. All twelve prose responses stayed below that mark. Averaging the three bars would give a misleading number, so each overall rate uses the measured decode time for every prompt.
+<!-- api-snapshot -->
+[Deployed API](deployed.json) · **42.95 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 249 ms.
 
-The [full API repeat](../../experiments/stream-languages/#deepseek-full) reached **39.87 tok/s median**. With the extra C++ stream reader it reached **39.75**. Both use the same ten prompts in forward and reverse order. The original 1M result remains in the cross-model table.
+Pooled throughput reached **60.79** tok/s on code, **39.38** on prose and **45.84** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
+<!-- /api-snapshot -->
+
+An earlier [API repeat](../../experiments/stream-languages/#deepseek-full) reached **39.87 tok/s median**. With the extra C++ stream reader it reached **39.75**. Both use the same ten prompts in forward and reverse order. The original 1M result remains in the cross-model table.
 
 ## Does the model return a working patch?
 
@@ -18,18 +22,18 @@ The [full API repeat](../../experiments/stream-languages/#deepseek-full) reached
 
 The [repair experiment](../../experiments/repair/) graded 35 responses in isolated JavaScript runtimes. Off and Low each solved 7/8. Max stopped at the token limit in three cases even with 8,192 tokens. Repeating just those three cases at 16,384 tokens produced no complete patch. This small, local test covers one quantization and eight short functions. There is no matched cloud score.
 
-## The 1M window
+## Window comparison on the original engine
 
 | Allocated context | Code, tok/s | Prose, tok/s | Overall | Median | Median first token | Responses ≥50 |
 | :-- | --: | --: | --: | --: | --: | --: |
 | [131,072](speed.json) | 57.75 | 35.12 | **41.65** | 38.98 | 258 ms | 7/20 |
 | [1,048,576](speed-1m.json) | **58.11** | 34.90 | **41.54** | 38.35 | 252 ms | 8/20 |
 
-At 1M all eight code responses exceeded 50 tok/s. Prose ranged from 30.66 to 38.73. The 20 timed outputs matched the smaller window. All 76 checks including warm-ups and quality cases matched. These are short prompts in a large allocation.
+In this baseline run at 1M all eight code responses exceeded 50 tok/s. Prose ranged from 30.66 to 38.73. The 20 timed outputs matched the smaller window. All 76 checks including warm-ups and quality cases matched. These are short prompts in a large allocation.
 
 With a [real long input](retrieval.json) of **1,045,271 tokens**, the model returned all three requested synthetic records in order. The first token took **15 min 39 s**. At 121,286 input tokens the same kind of check took 66.66 s to start. One success at each length measures retrieval on that sample. Plan for prefill separately from the decode figures above.
 
-## One user, two GPUs
+## Baseline at 131,072 tokens
 
 Two 128 GB Ryzen AI Max+ 395 hosts, one Radeon 8060S per host, Gufo HIP tensor parallelism, RDMA and a DSpark draft. Both ranks had the same seven model shards. The [manifest](weights.json) pins the separate draft and optional vision projection. All nine local files were verified on each host, 340,688,805,085 bytes per copy. The text test made no vision requests. There is no single-host speed baseline for this checkpoint.
 
@@ -68,7 +72,7 @@ The [questions and grader](../../bench/fixed24.json) cover short, verifiable tas
 
 ## Run it
 
-Build the [two experimental overlays](../../experiments/deepseek-load/#build) on top of the pinned Gufo RX4 tree. Follow [RUN](../../docs/RUN.md) for private control links, permissions and the shared 64-byte session file. Pick the actual RDMA rail on each machine. Use a private, absolute path for `ROOT`.
+Build the [GPU transfer patch](../../experiments/deepseek-overlap/#reproduce) on the pinned Gufo RX4 tree. Use `V=combined` and run `bash "$D/combined/apply.sh" "$G"` at the patch step on both hosts. See the [variant and tests](../../experiments/deepseek-overlap/combined/). This includes the sliced loader. Follow [RUN](../../docs/RUN.md) for private control links, permissions and the shared 64-byte session file. Pick the actual RDMA rail on each machine. Use a private, absolute path for `ROOT`.
 
 ~~~bash
 cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -80,11 +84,12 @@ MODEL=deepseek-v41-flash
 # After fetching the pinned files on both machines
 "$BIN/weights" verify "$MODEL" "$ROOT"
 "$BIN/pair" "$MODEL" "$RANK" --root "$ROOT" --rail "$RAIL" \
-  --build "$PWD/build/deepseek" --context 1048576 --read-slice 1 --run
+  --build "$PWD/build/ds-combined" --context 1048576 --read-slice 1 \
+  --ds-width 2 --ds-ahead 4 --ds-split-ahead 2 --run
 ~~~
 
 Set `RANK=rank0` on A and `RANK=rank1` on B. Launch A first. Omit `--run` to print the command without starting an engine. The public alias is `deepseek-v41-flash` and the API listener is on loopback port 19561. The internal alias used for the measurements was normalized. The transport is explicitly RDMA. Check device windows on both ranks and the draft placement in the startup log.
 
-Use `--context 131072` for the smaller full run, `--context 32768` for the pilot, add `--no-draft` on both ranks for the target-only control, and keep the draft enabled for the loader comparison. For the speed series use the ten fixed [prompts](../../bench/prompts.json) in the order stored in [speed.json](speed.json) after one warm-up. Send the task as a user message with `stream=true`, usage enabled, temperature 0 and `max_tokens=320`. Request `chat_template_kwargs.enable_thinking=true` and `reasoning_effort=low` for the thinking checks.
+To reproduce the earlier controls, build the [loader variant](../../experiments/deepseek-load/#build) and omit the `--ds-*` options. Use `--context 131072` for the smaller full run, `--context 32768` for the pilot, add `--no-draft` on both ranks for the target-only control, and keep the draft enabled for the loader comparison. For the speed series use the ten fixed [prompts](../../bench/prompts.json) in the order stored in [speed.json](speed.json) after one warm-up. Send the task as a user message with `stream=true`, usage enabled, temperature 0 and `max_tokens=320`. Request `chat_template_kwargs.enable_thinking=true` and `reasoning_effort=low` for the thinking checks.
 
-Run `native/build/scores` to recompute the pooled and median speeds offline.
+Run `native/build/pages` to recompute the current API results offline. The original runs are available through `native/build/scores`.

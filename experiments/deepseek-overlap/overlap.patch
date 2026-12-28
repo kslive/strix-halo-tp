@@ -1,0 +1,170 @@
+--- a/src/models/deepseek41flash/runtime/v41_decode.cpp
++++ b/src/models/deepseek41flash/runtime/v41_decode.cpp
+@@ -39,6 +39,14 @@
+ #include "tensor_types.h"
+ #include "tp.h"
+ #include "v41_dspark.h"
++#include "src/runtime/distributed/tp_exchange_kernels.hpp"
++#include "strix_overlap.hpp"
++namespace strix_overlap {
++bool enqueue(const Read&, Policy, const std::uint64_t*, std::uint64_t);
++}
++#include <atomic>
++#include <cstdio>
++#include <cstdlib>
+ 
+ namespace {
+ 
+@@ -967,6 +975,75 @@
+  * (make_activations sizes it); null on one GPU. */
+ void* tp_own(const ds41_decoder* d) {
+   return d->tp_own;
++}
++
++namespace so = strix_overlap;
++namespace wire = gufo::distributed;
++struct ReadAhead {
++  so::Site site{};
++  const ds41_tensor* a{};
++  const ds41_tensor* b{};
++};
++bool queue_overlap(const ds41_decoder* d, const void* input,
++                   std::span<const wire::GatherBlock> blocks, ReadAhead hint) {
++  auto* tp = d->engine->tp;
++  auto& c = *tp->communicator;
++  auto original = [&] {
++    return wire::QueueGather(c,input,blocks,nullptr,&tp->error);
++  };
++  if (!hint.a || blocks.empty() || blocks.size()>2 || d->lora ||
++      std::getenv("GUFO_MS_TP_FAST_JOIN")) return original();
++  static const auto policy = so::decode(std::getenv("STRIX_DSPARK_OVERLAP"));
++  const auto n=blocks.front().rows;
++  const auto bytes=so::budget(policy,hint.site,n,!d->engine->expert_store,
++                              d->argmax_out!=nullptr);
++  if (!bytes) return original();
++  if (blocks.size()==2 && (hint.site!=so::routed || blocks.back().rows!=6*n))
++    return original();
++  const auto room=c.MaxPartialBytes();
++  std::size_t region=0;
++  // Only the equal, contiguous TP2 halves used by these four call sites.
++  // Leave unsupported shapes and validation errors to the original routine.
++  for (const auto& b:blocks) {
++    if (b.element_bytes!=sizeof(float) || b.cols0!=b.cols1 || b.offset%16 ||
++        !b.rows || b.rows>36 || !b.cols0 || b.cols0>4096 ||
++        b.offset<region || b.offset>room) return original();
++    const auto part=wire::GatherBlockBytes(b.rows,b.cols0,b.cols1,b.element_bytes);
++    if (!part || part>room-b.offset || part%sizeof(float)) return original();
++    region=b.offset+part;
++  }
++  so::Read r{};
++  const bool routed=hint.site==so::routed;
++  r.a=so::prefix(dev(d,hint.a),hint.a->bytes,(hint.b&&!routed)?bytes/2:bytes);
++  if (hint.b && !routed)
++    r.b=so::prefix(dev(d,hint.b),hint.b->bytes,bytes-r.a.bytes);
++  if (hint.b && routed && policy.experts && DS41_N_EXPERT_USED==6) {
++    const auto count=d->engine->weights->n_expert;
++    if (hint.b->dim[2]==count)
++      so::extend(r,dev(d,hint.b),hint.b->bytes,d->route_ids,count,
++                 static_cast<std::uint32_t>(n*6),bytes);
++  }
++  if (!r.total()) return original();
++
++  // Queue once. No alternative path or retry after acquiring a window.
++  wire::TpCommunicator::QueuedPartial q{};
++  if (!c.QueuePartial(region,&q,&tp->error)) return false;
++  wire::StagePartial(static_cast<const float*>(input),q.send,region/sizeof(float),
++                     q.arrivals,q.ready,q.arrived,q.value,nullptr);
++  const bool ok=so::enqueue(r,policy,q.arrived,q.value);
++  wire::WaitValue(q.arrived,q.value,q.wait_ticks,q.timed_out,nullptr,q.ms_wait);
++  for (const auto& b:blocks) {
++    wire::GatherColumns(static_cast<const char*>(input)+b.offset,
++                        reinterpret_cast<const char*>(q.peer)+b.offset,b.out,
++                        b.rows,b.cols0,b.cols1,b.element_bytes,c.rank(),nullptr);
++  }
++  static std::atomic<unsigned> seen{0};
++  const unsigned bit=unsigned(hint.site)|(r.tail?16u:0u);
++  if ((seen.load(std::memory_order_relaxed)&bit)!=bit &&
++      (seen.fetch_or(bit,std::memory_order_relaxed)&bit)!=bit)
++    std::fprintf(stderr,"strix_overlap site=%u step=%u bytes=%u routed=%u\n",
++                 unsigned(hint.site),policy.step,r.total(),unsigned(r.tail!=0));
++  return ok;
+ }
+ 
+ /* Joins this rank's `own` block of a split output, rows x its columns of
+@@ -974,7 +1051,8 @@
+  * peer's into the full rows of `out`, queued on the stream in chunks that fit
+  * one exchange. Staging reads the wider rank's block size from `own`. */
+ bool tp_gather(const ds41_decoder* d, const void* own, void* out, uint64_t rows,
+-               uint64_t full, uint64_t rank0, size_t element_bytes) {
++               uint64_t full, uint64_t rank0, size_t element_bytes,
++               ReadAhead ahead = {}) {
+   ds41_tp* tp = d->engine->tp;
+   const uint64_t cols0 = rank0, cols1 = full - rank0;
+   const uint64_t own_cols = tp->rank == 0 ? cols0 : cols1;
+@@ -990,10 +1068,8 @@
+         .cols0 = cols0,
+         .cols1 = cols1,
+         .element_bytes = element_bytes};
+-    if (!gufo::distributed::QueueGather(
+-            *tp->communicator,
+-            static_cast<const char*>(own) + r * own_cols * element_bytes,
+-            {&block, 1}, nullptr, &tp->error))
++    const auto* part=static_cast<const char*>(own)+r*own_cols*element_bytes;
++    if (!queue_overlap(d,part,{&block,1},rows==m?ahead:ReadAhead{}))
+       return false;
+   }
+   return true;
+@@ -1922,7 +1998,8 @@
+     return !tp || tp_gather(d, oa, d->oa, n,
+                             (uint64_t)DS41_N_OUT_GROUP * DS41_N_LORA_O,
+                             ds41_tp_split::kOutputARows,
+-                            half ? sizeof(uint16_t) : sizeof(float));
++                            half ? sizeof(uint16_t) : sizeof(float),
++                            {so::output,half?nullptr:wo_b});
+   };
+   /* o_b on the full oa (FP16 rows with oa_half), into attn_out. */
+   const auto output_b = [&](bool half) {
+@@ -1939,7 +2016,9 @@
+       ok = linear(d, wo_b, d->oa, out, n);
+     }
+     return ok && (!tp || tp_gather(d, out, d->attn_out, n, kDim,
+-                                   ds41_tp_split::kDimRows, sizeof(float)));
++                                   ds41_tp_split::kDimRows, sizeof(float),
++                                   {so::shared,half?nullptr:l->ffn_gate_shexp,
++                                    l->ffn_up_shexp}));
+   };
+   const uint64_t group_bytes = wo_a->bytes / groups;
+   const uint8_t* wo_a_dev = (const uint8_t*)dev(d, wo_a);
+@@ -2826,8 +2905,9 @@
+                          rows, blocks[1].cols0, blocks[1].cols1, mid_bytes);
+     const bool gathered =
+         region <= tp->communicator->MaxPartialBytes()
+-            ? gufo::distributed::QueueGather(*tp->communicator, tp_own(d),
+-                                             blocks, nullptr, &tp->error)
++            ? queue_overlap(d,tp_own(d),blocks,
++                            {so::routed,mid_half?nullptr:l->ffn_down_shexp,
++                             l->ffn_down_exps})
+             : tp_gather(d, tp_own(d), d->sm, n, DS41_N_FF_EXP,
+                         ds41_tp_split::kSharedRows, sizeof(float)) &&
+                   tp_gather(d, mid, mid_out, rows, DS41_N_FF_EXP,
+@@ -2900,7 +2980,9 @@
+     return ds41_v41_slot_sum(d->down6, d->sd, DS41_N_EXPERT_USED,
+                              static_cast<float*>(tp_own(d)), dim_out, n) == 0 &&
+            tp_gather(d, tp_own(d), d->sd, n, kDim, ds41_tp_split::kDimRows,
+-                     sizeof(float));
++                     sizeof(float),
++                     il+1<DS41_N_LAYER ? ReadAhead{so::next,
++                         w->layer[il+1].attn_q_a,w->layer[il+1].attn_kv} : ReadAhead{});
+   /* A streamed layer ran the shared expert beside its reads, a resident
+    * decode batch beside its router. */
+   if (!d->engine->expert_store && !work.shared_done &&
+--- a/src/models/deepseek41flash/extension.cmake
++++ b/src/models/deepseek41flash/extension.cmake
+@@ -92,6 +92,7 @@
+       kernels/rocm/backend.hip.cpp
+       kernels/rocm/ds41_expert_gemv.hip.cpp
+       kernels/rocm/ds41_gemv.hip.cpp
++      kernels/rocm/strix_overlap.hip.cpp
+       kernels/rocm/ds41_head_screen.hip.cpp
+       kernels/rocm/ds41_v41.hip.cpp
+       vision/encoder.hip
