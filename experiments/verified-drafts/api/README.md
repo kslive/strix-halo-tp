@@ -6,7 +6,13 @@ The [main chart](../../../README.md#models) uses the median of the per-answer ra
 
 Run the installed engine on an isolated loopback port with the same weights, two-station split, prompt template, context size and read-ahead profile. Use one client at a time. Start a fresh engine for each model, warm it up once, then run the speed, smoke and quality suites in order. The API stream excludes OMP startup, routing and the client network. Cache hits remain in the data.
 
-Each speed request uses temperature zero, reasoning off and a 320-token output. The ten prompts also run in reverse order except on Muse, which uses only the reverse pass. Decode speed is 319 divided by the time between the first and last token events. The four smoke checks and 48 quality checks include failures. The acceptance check compares the output hash, length, finish reason, reasoning length and verdict to the previous [read-ahead snapshot](../../read-ahead/runs.json). It does not imply correctness on untested prompts.
+Each speed request uses temperature zero, reasoning off and a 320-token output. The ten prompts also run in reverse order except on Muse, which uses only the reverse pass. Decode speed is 319 divided by the time between the first and last token events. The four smoke checks and 48 quality checks include failures. The acceptance check compares the output hash, length, finish reason, reasoning length and verdict to the previous [read-ahead snapshot](../../read-ahead/runs.json) or to a complete, paired control in the same environment. It does not imply correctness on untested prompts.
+
+### Muse
+
+The fresh 10-answer API median is **40.93 tok/s**. The earlier published value was 43.25 tok/s. All ten text hashes differ from that archive, so this is a change across runs, with no causal attribution. We reran the original binary on the current system with the same requests. It measured **41.14 tok/s**. All **62/62** response and reasoning hashes match between the two fresh builds. Both passed 3/4 smoke checks and 36/48 quality checks. There was no speed gain on this small text suite. The tool-call gain on the [mixed benchmark](../) is workload-specific.
+
+The optional `control` object records all three series from an unmodified build. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
 
 ## Replay
 

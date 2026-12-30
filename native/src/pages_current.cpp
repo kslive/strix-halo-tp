@@ -36,7 +36,8 @@ Json refreshed(Json history,const Json& snapshots){
         const auto id=str(run.at("model")),name=str(run.at("suite"));
         if(!snapshots.contains(id))continue;
         const auto& file=snapshots.at(id);
-        require(aliases.contains(id) && file.size()==4 && str(file.at("model"))==id &&
+        const bool paired=file.contains("control");
+        require(aliases.contains(id) && file.size()==(paired?5U:4U) && str(file.at("model"))==id &&
                 file.at("profile")==run.at("profile") && str(file.at("alias"))==aliases.at(id) &&
                 file.at("sets").size()==3 && one_of(name,{"speed","smoke","quality"}) &&
                 seen[id].insert(name).second,"API model, profile or suite mismatch");
@@ -47,11 +48,23 @@ Json refreshed(Json history,const Json& snapshots){
                 plan.size()==rows.size()+1 && plan.front().at("task")=="warm","partial API series");
         for(auto key:{"cached","requests","reason"})
             require(data.at(key).is_array() && data.at(key).size()==rows.size(),"incomplete request metadata");
+        // A historical response can differ after a deployment change. Require a
+        // full contemporary reference on the same requests, including reasoning.
+        auto& control=history.at("runs").at(str(pair.at("before").at(0)));
+        if(paired){
+            const auto& ref=file.at("control").at(name);
+            require(file.at("control").size()==3 && ref.size()==4 &&
+                    ref.at("rows").is_array() && ref.at("rows").size()==rows.size() &&
+                    ref.at("requests")==data.at("requests") && ref.at("reason")==data.at("reason") &&
+                    ref.at("cached")==data.at("cached"),"incomplete or different current control");
+            control["rows"]=ref.at("rows");
+            control["cached"]=ref.at("cached");
+        }
         for(size_t i=0;i<rows.size();++i){
             const auto& row=rows.at(i);
-            const auto& ref=run.at("rows").at(i);
+            const auto& ref=(paired?control:run).at("rows").at(i);
             const auto& req=plan.at(i+1);
-            require(row.size()==9 && row.at(0)==req.at("task") &&
+            require(row.size()==9 && row.at(0)==req.at("task") && row.at(1)==run.at("rows").at(i).at(1) &&
                     sha256(req.at("body").dump())==str(data.at("requests").at(i)) &&
                     is_hash(str(data.at("reason").at(i)),64) &&
                     count(data.at("cached").at(i))<=count(row.at(1)),"changed serving request");

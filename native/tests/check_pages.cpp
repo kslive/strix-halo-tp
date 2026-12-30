@@ -128,6 +128,13 @@ int main(){return command([]{
         else series.erase(series.begin());
         rejects([&]{refreshed(historic,bad);});
     }
+    for(auto key:{"reason","rows","cached","requests"}){
+        auto bad=snapshots;
+        auto& series=bad.at(Text(muse)).at("control").at("quality").at(key);
+        if(Text(key)=="rows")series.at(1).at(7)=!series.at(1).at(7).get<bool>();
+        else series.at(0)=nullptr;
+        rejects([&]{refreshed(historic,bad);});
+    }
     const auto& run=snapshots.at(Text(q4)).at("sets").at("speed").at("rows");
     std::vector<double> rates;
     for(const auto& row:run)rates.push_back(319./(real(row.at(4))-real(row.at(3))));

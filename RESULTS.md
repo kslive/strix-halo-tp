@@ -4,7 +4,7 @@
 
 ## One stream on two machines
 
-[![API medians and mixed-task throughput by model](assets/throughput-v5e2cd0dad12b.svg)](README.md#models)
+[![API medians and mixed-task throughput by model](assets/throughput-vbad8764d193c.svg)](README.md#models)
 
 The table uses the API medians in the left column of the chart. The right column reports [pooled engine rates on 56 requests](experiments/verified-drafts/) before and after each patch on two hosts. A dash means no comparable single-host result. The **Gain** column uses the full precision of both medians before rounding. See the [matched engine tests](experiments/read-ahead/) for comparisons with both hosts active on each side.
 
@@ -15,8 +15,8 @@ The table uses the API medians in the left column of the chart. The right column
 | [Qwen4-35B-A3B Uncensored](models/qwen4-35b-a3b-uncensored/) | UD-Q4_K_XL | 1M | 104.66 | **122.85** | +17.38% | 67 ms |
 | [Qwen3.8 Flash Next](models/qwen38-flash-next-q2/) | GSQ-RCO Q2_0 | 256K | 65.87 | **92.99** | +41.18% | 181 ms |
 | [Qwen3.8 Flash Next](models/qwen38-flash-next-q4/) | UD-Q4_K_XL | 256K | 56.83 | **76.96** | +35.41% | 177 ms |
-| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) | INT4 | 1M | 31.33 | **43.25** | +38.04% | 384 ms |
 | [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | UD-Q2_K_XL | 1M | — | **42.95** | — | 249 ms |
+| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) | INT4 | 1M | 31.33 | **40.93** | +30.63% | 347 ms |
 | [GLM-5.3 Flash](models/glm53-flash/) | AJ-IQ2_XXS | 1M | 20.34 | **35.23** | +73.24% | 659 ms |
 | [Qwen3.8-27B](models/qwen38-27b/) | UD-Q4_K_XL | 256K | 26.14 | **33.67** | +28.82% | 324 ms |
 <!-- /results -->
@@ -34,8 +34,8 @@ A separate run measures decode after a near-limit prompt. Standard and thinking 
 | [Qwen4-35B-A3B Uncensored](models/qwen4-35b-a3b-uncensored/) · UD-Q4_K_XL | 1,045,294 | 84.55 | 8/24 | 22/24 |
 | [Qwen3.8 Flash Next](models/qwen38-flash-next-q2/) · GSQ-RCO Q2_0 | 260,842 | 72.94 | 11/24 | 24/24 |
 | [Qwen3.8 Flash Next](models/qwen38-flash-next-q4/) · UD-Q4_K_XL | 260,842 | 70.02 | 15/24 | 23/24 |
-| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · INT4 | 1,045,426 | 12.12 | 11/24 | 24/24 |
 | [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) · UD-Q2_K_XL | 1,045,271 | — | 15/24 | 24/24 |
+| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · INT4 | 1,045,426 | 12.12 | 12/24 | 24/24 |
 | [GLM-5.3 Flash](models/glm53-flash/) · AJ-IQ2_XXS | 1,045,294 | 15.84 | 11/24 | 21/24 |
 | [Qwen3.8-27B](models/qwen38-27b/) · UD-Q4_K_XL | 260,842 | 16.72 | 11/24 | 24/24 |
 <!-- /quality -->

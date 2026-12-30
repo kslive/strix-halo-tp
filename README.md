@@ -8,17 +8,19 @@
 
 Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split the work between two Radeon 8060S GPUs over direct USB4 links. Each result below measures one stream.
 
+**C++ patches** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek](experiments/deepseek-overlap/combined/) · [GLM 5.3](experiments/glm-q6/) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
+
 ## Models
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-v5caf5dc821a3.svg">
-    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-v5e2cd0dad12b.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-v65d2c83564dd.svg">
+    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-vbad8764d193c.svg">
   </picture>
 </a>
 
 <!-- current-api -->
-**[Latest API retest](experiments/verified-drafts/api/) on the installed builds** — Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4.
+**[Latest API retest](experiments/verified-drafts/api/) on the installed builds** — Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, Muse Glimmer 1.5 30B.
 <!-- /current-api -->
 
 **API median** compares one host with two on the same 320-token replies. **Gain** is the change relative to one host.
@@ -32,8 +34,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 | [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104.66 | **122.85** | +17.38% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | — |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65.87 | **92.99** | +41.18% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139.58 → **154.79** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56.83 | **76.96** | +35.41% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118.61 → **131.68** |
-| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31.33 | **43.25** | +38.04% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43.09 → **89.24** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42.95** | — | [DSpark](experiments/deepseek-overlap/) | — |
+| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31.33 | **40.93** | +30.63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43.09 → **89.24** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20.34 | **35.23** | +73.24% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | — |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.67** | +28.82% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | — |
 <!-- /models -->
@@ -74,8 +76,8 @@ The rates and gains come from the same API calls as the [model table](#models). 
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-vbae02d8478a0.svg">
-    <img alt="API speed, gain over one host and response times on two hosts for all eight models." src="assets/api-latency-vdda8f5f0db12.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-v23b94dd5aefb.svg">
+    <img alt="API speed, gain over one host and response times on two hosts for all eight models." src="assets/api-latency-v1998e4509d3a.svg">
   </picture>
 </a>
 
