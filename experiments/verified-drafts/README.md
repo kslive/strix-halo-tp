@@ -13,15 +13,16 @@
 | Qwen3.8 Flash Next Q2 | 43/56 | 117.99 → 110.92 | **6.0%** | 131.0 → 144.7 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 146.27 → 135.57 | **7.3%** | 118.2 → 131.5 |
 | Qwen4 35B A3B | 46/56 | 86.93 → 81.02 | **6.8%** | 195.1 → 216.9 |
+| Qwen4 35B Uncensored | 44/56 | 82.31 → 77.20 | **6.2%** | 197.6 → 217.0 |
 | GLM-5.3 Flash | 45/56 | 307.95 → 300.74 | **2.3%** | 43.1 → 44.4 |
 | DeepSeek V4.1 Flash | 44/56 | 212.12 → 201.69 | **4.9%** | 55.7 → 58.7 |
 
-Both builds produced identical responses in **336/336** comparisons, including failed checks. Each row uses that model’s own baseline.
+Both builds produced identical responses in **392/392** comparisons, including failed checks. Each row uses that model’s own baseline.
 <!-- /draft-summary -->
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/draft-time-small-v8a57c404ab30.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="../../assets/draft-time-v7737e3804744.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/draft-time-small-v8459161bcddf.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="../../assets/draft-time-v3580e421c199.svg">
   </picture>
 
 ## What changed
@@ -51,8 +52,8 @@ A structured continuation or a literal copy can extend the usual lookup. Only ac
 The tables include all requests and failures. The chart includes only passing requests. Text and code must be nonempty and match the original output. The two long-input tasks and short questions with known answers appear separately in the tables.
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-v7e693ce248ef.svg">
-    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-vdfbb95080d26.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-v9fce3ce43e8d.svg">
+    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-v8f1c6bc27142.svg">
 </picture>
 
 <!-- draft-table -->
@@ -272,6 +273,60 @@ Same failures in both builds `calc` (2/2), `flagged` (2/2), `ledger` (2/2), `spo
 
 </details>
 
+### Qwen4 35B Uncensored
+
+Paired responses **56/56**  ·  Passed in both builds **44/56**  ·  [Measurements](results/uncensored.json)
+
+| Requests | Pass | Total seconds | Time saved | Decode tok/s | First event, ms | Faster |
+| :-- | --: | --: | --: | --: | --: | --: |
+| All responses | 44/56 | 91.79 → 86.01 | 6.3% | 208.2 → 228.8 | 198 → 195 | 41/56 |
+| Original first | 22/28 | 46.08 → 42.80 | 7.1% | 206.8 → 230.7 | 207 → 190 | 24/28 |
+| Patch first | 22/28 | 45.71 → 43.20 | 5.5% | 209.6 → 226.8 | 198 → 200 | 17/28 |
+| Passed only | 44/44 | 82.31 → 77.20 | 6.2% | 197.6 → 217.0 | 198 → 200 | 34/44 |
+| Tools, passed | 10/10 | 8.45 → 7.71 | 8.7% | 307.7 → 348.9 | 317 → 314 | 10/10 |
+| Data and edits, passed | 10/10 | 12.15 → 8.41 | 30.8% | 322.5 → 515.0 | 252 → 247 | 10/10 |
+| Open generation, nonempty | 16/16 | 37.98 → 37.79 | 0.5% | 143.3 → 144.0 | 133 → 133 | 8/16 |
+| Long inputs | 4/4 | 22.98 → 22.55 | 1.9% | 279.5 → 388.9 | 5415 → 5385 | 4/4 |
+| Short checks | 4/10 | 3.03 → 2.91 | 3.7% | 159.1 → 170.1 | 137 → 133 | 6/10 |
+
+Same failures in both builds `calc` (2/2), `flagged` (2/2), `ledger` (2/2), `spot_04` (2/2), `spot_17` (2/2), `tools` (2/2).
+
+<details>
+<summary>Breakdown by prompt, including failures</summary>
+
+| Task | Pass | Total seconds | Time saved | Decode tok/s | First event, ms | Faster |
+| :-- | --: | --: | --: | --: | --: | --: |
+| `array` | 2/2 | 1.46 → 1.15 | 21.4% | 311.4 → 434.6 | 177 → 176 | 2/2 |
+| `batch` | 2/2 | 1.78 → 1.53 | 14.1% | 307.9 → 383.4 | 322 → 319 | 2/2 |
+| `bundle` | 2/2 | 2.24 → 2.22 | 0.7% | 313.3 → 315.4 | 342 → 339 | 2/2 |
+| `calc` | 0/2 | 0.68 → 0.61 | 11.0% | 158.3 → 195.6 | 132 → 134 | 2/2 |
+| `caps` | 2/2 | 0.38 → 0.38 | 1.5% | 198.1 → 198.0 | 130 → 127 | 1/2 |
+| `deliver` | 2/2 | 1.63 → 1.38 | 15.1% | 312.7 → 395.1 | 277 → 280 | 2/2 |
+| `edit_py` | 2/2 | 3.19 → 1.89 | 40.9% | 288.7 → 520.6 | 386 → 269 | 2/2 |
+| `en_city` | 2/2 | 5.74 → 5.68 | 1.1% | 117.3 → 118.5 | 134 → 130 | 1/2 |
+| `en_clock` | 2/2 | 5.46 → 5.51 | -0.8% | 123.5 → 122.3 | 130 → 129 | 1/2 |
+| `en_sky` | 2/2 | 5.30 → 5.17 | 2.4% | 127.6 → 130.9 | 132 → 131 | 2/2 |
+| `exclude` | 2/2 | 2.04 → 1.87 | 8.2% | 317.3 → 356.6 | 336 → 338 | 2/2 |
+| `flagged` | 0/2 | 3.44 → 3.67 | -6.5% | 317.1 → 294.2 | 278 → 279 | 0/2 |
+| `go_pool` | 2/2 | 3.76 → 3.78 | -0.5% | 183.1 → 181.7 | 126 → 122 | 0/2 |
+| `ledger` | 0/2 | 2.81 → 2.01 | 28.5% | 334.1 → 499.8 | 235 → 221 | 2/2 |
+| `locate` | 2/2 | 9.93 → 9.88 | 0.5% | 129.5 → 147.0 | 4904 → 4886 | 2/2 |
+| `long` | 2/2 | 13.05 → 12.67 | 2.9% | 293.4 → 417.2 | 5938 → 5919 | 2/2 |
+| `migration` | 2/2 | 3.78 → 2.40 | 36.5% | 299.6 → 537.8 | 331 → 328 | 2/2 |
+| `py_cache` | 2/2 | 3.47 → 3.37 | 2.7% | 200.6 → 207.4 | 130 → 135 | 1/2 |
+| `records` | 2/2 | 1.50 → 1.40 | 6.7% | 476.0 → 523.9 | 229 → 225 | 2/2 |
+| `rename` | 2/2 | 2.21 → 1.57 | 29.0% | 326.4 → 522.2 | 251 → 247 | 2/2 |
+| `ru_rail` | 2/2 | 7.27 → 7.22 | 0.7% | 91.7 → 92.2 | 137 → 133 | 1/2 |
+| `rust_csv` | 2/2 | 3.27 → 3.20 | 2.1% | 215.8 → 220.1 | 144 → 139 | 1/2 |
+| `schema` | 2/2 | 0.37 → 0.37 | -0.0% | 307.6 → 304.6 | 132 → 131 | 1/2 |
+| `spot_04` | 0/2 | 0.79 → 0.76 | 3.7% | 134.6 → 141.2 | 127 → 124 | 1/2 |
+| `spot_17` | 0/2 | 0.80 → 0.80 | 0.5% | 149.4 → 150.9 | 145 → 146 | 1/2 |
+| `tool` | 2/2 | 0.76 → 0.71 | 7.1% | 227.2 → 250.3 | 264 → 250 | 2/2 |
+| `tools` | 0/2 | 0.96 → 0.96 | -0.4% | 290.0 → 288.4 | 314 → 314 | 1/2 |
+| `ts_queue` | 2/2 | 3.72 → 3.86 | -3.8% | 186.3 → 178.4 | 133 → 128 | 1/2 |
+
+</details>
+
 ### GLM-5.3 Flash
 
 Paired responses **56/56**  ·  Passed in both builds **45/56**  ·  [Measurements](results/glm.json)
@@ -422,6 +477,7 @@ Start with the paired profile linked below. Prepare a second source tree, repeat
 | Profile | Patch | First set | Reverse set |
 | :-- | :-- | --: | --: |
 | [Qwen4 35B A3B](../../models/qwen4-35b-a3b/) | [qwen.patch](qwen.patch) | 2083 | 4783 |
+| [Qwen4 35B Uncensored](../../models/qwen4-35b-a3b-uncensored/) | [qwen.patch](qwen.patch) | 2083 | 4783 |
 | [Qwen3.8 Flash Next Q4](../../models/qwen38-flash-next-q4/) | [flash-q4.patch](flash-q4.patch) | 743 | 2197 |
 | [Qwen3.8 Flash Next Q2](../../models/qwen38-flash-next-q2/) | [qwen.patch](qwen.patch) | 2083 | 4783 |
 

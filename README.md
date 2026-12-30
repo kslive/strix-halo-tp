@@ -14,8 +14,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-vacc882698706.svg">
-    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-v864bf0389158.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-v6db40429b26f.svg">
+    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-v9b45b9c0e506.svg">
   </picture>
 </a>
 
@@ -31,7 +31,7 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 | Model · context | Single | Pair | Gain | Source | 56 tasks · before → after |
 | :-- | --: | --: | --: | :-- | --: |
 | [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101.32 | **123.52** | +21.91% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 204.45 → **227.11** |
-| [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104.66 | **122.85** | +17.38% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | — |
+| [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104.66 | **122.85** | +17.38% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | 208.20 → **228.76** |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65.87 | **92.99** | +41.18% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139.58 → **154.79** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56.83 | **76.96** | +35.41% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118.61 → **131.68** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **43.20** | — | [DSpark](experiments/deepseek-overlap/) | 56.12 → **59.03** |
@@ -55,16 +55,17 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 | Qwen3.8 Flash Next Q2 | 43/56 | 117.99 → 110.92 | **6.0%** | 131.0 → 144.7 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 146.27 → 135.57 | **7.3%** | 118.2 → 131.5 |
 | Qwen4 35B A3B | 46/56 | 86.93 → 81.02 | **6.8%** | 195.1 → 216.9 |
+| Qwen4 35B Uncensored | 44/56 | 82.31 → 77.20 | **6.2%** | 197.6 → 217.0 |
 | GLM-5.3 Flash | 45/56 | 307.95 → 300.74 | **2.3%** | 43.1 → 44.4 |
 | DeepSeek V4.1 Flash | 44/56 | 212.12 → 201.69 | **4.9%** | 55.7 → 58.7 |
 
-Both builds produced identical responses in **336/336** comparisons, including failed checks. Each row uses that model’s own baseline.
+Both builds produced identical responses in **392/392** comparisons, including failed checks. Each row uses that model’s own baseline.
 <!-- /draft-summary -->
 
 <a href="experiments/verified-drafts/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/draft-time-small-v8a57c404ab30.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-v7737e3804744.svg">
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-v8459161bcddf.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-v3580e421c199.svg">
   </picture>
 </a>
 

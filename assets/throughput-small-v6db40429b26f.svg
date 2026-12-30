@@ -23,8 +23,8 @@
 <text x="338" y="280" text-anchor="start" font-size="33" font-weight="700" fill="#bca7ff">227.11</text>
 <text x="614" y="277" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+11.09%</text>
 <rect x="338" y="292" width="276" height="9" rx="4" fill="#26324C"/>
-<rect x="338" y="292" width="276" height="9" rx="4" fill="url(#mix)"/>
-<rect x="338" y="306" width="248" height="4" rx="2" fill="#8698BB"/>
+<rect x="338" y="292" width="274" height="9" rx="4" fill="url(#mix)"/>
+<rect x="338" y="306" width="247" height="4" rx="2" fill="#8698BB"/>
 <text x="338" y="340" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">Before  204.45</text>
 <rect x="24" y="359" width="592" height="2" rx="0" fill="#26324C"/>
 <text x="24" y="398" text-anchor="start" font-size="26" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>
@@ -34,8 +34,12 @@
 <rect x="24" y="453" width="274" height="9" rx="4" fill="url(#api)"/>
 <rect x="24" y="467" width="234" height="4" rx="2" fill="#8698BB"/>
 <text x="24" y="501" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">Single  104.66</text>
-<text x="338" y="441" text-anchor="start" font-size="28" font-weight="700" fill="#b4c1d9">—</text>
-<text x="338" y="501" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">No paired study</text>
+<text x="338" y="441" text-anchor="start" font-size="33" font-weight="700" fill="#bca7ff">228.76</text>
+<text x="614" y="438" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+9.88%</text>
+<rect x="338" y="453" width="276" height="9" rx="4" fill="#26324C"/>
+<rect x="338" y="453" width="276" height="9" rx="4" fill="url(#mix)"/>
+<rect x="338" y="467" width="251" height="4" rx="2" fill="#8698BB"/>
+<text x="338" y="501" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">Before  208.20</text>
 <rect x="24" y="520" width="592" height="2" rx="0" fill="#26324C"/>
 <text x="24" y="559" text-anchor="start" font-size="26" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q2</text>
 <text x="24" y="602" text-anchor="start" font-size="33" font-weight="700" fill="#53e3d3">92.99</text>
@@ -47,8 +51,8 @@
 <text x="338" y="602" text-anchor="start" font-size="33" font-weight="700" fill="#bca7ff">154.79</text>
 <text x="614" y="599" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+10.90%</text>
 <rect x="338" y="614" width="276" height="9" rx="4" fill="#26324C"/>
-<rect x="338" y="614" width="188" height="9" rx="4" fill="url(#mix)"/>
-<rect x="338" y="628" width="170" height="4" rx="2" fill="#8698BB"/>
+<rect x="338" y="614" width="187" height="9" rx="4" fill="url(#mix)"/>
+<rect x="338" y="628" width="168" height="4" rx="2" fill="#8698BB"/>
 <text x="338" y="662" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">Before  139.58</text>
 <rect x="24" y="681" width="592" height="2" rx="0" fill="#26324C"/>
 <text x="24" y="720" text-anchor="start" font-size="26" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q4</text>
@@ -61,8 +65,8 @@
 <text x="338" y="763" text-anchor="start" font-size="33" font-weight="700" fill="#bca7ff">131.68</text>
 <text x="614" y="760" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+11.02%</text>
 <rect x="338" y="775" width="276" height="9" rx="4" fill="#26324C"/>
-<rect x="338" y="775" width="160" height="9" rx="4" fill="url(#mix)"/>
-<rect x="338" y="789" width="144" height="4" rx="2" fill="#8698BB"/>
+<rect x="338" y="775" width="159" height="9" rx="4" fill="url(#mix)"/>
+<rect x="338" y="789" width="143" height="4" rx="2" fill="#8698BB"/>
 <text x="338" y="823" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">Before  118.61</text>
 <rect x="24" y="842" width="592" height="2" rx="0" fill="#26324C"/>
 <text x="24" y="881" text-anchor="start" font-size="26" font-weight="700" fill="#f4f7ff">DeepSeek V4.1 Flash</text>
@@ -74,7 +78,7 @@
 <text x="338" y="924" text-anchor="start" font-size="33" font-weight="700" fill="#bca7ff">59.03</text>
 <text x="614" y="921" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+5.18%</text>
 <rect x="338" y="936" width="276" height="9" rx="4" fill="#26324C"/>
-<rect x="338" y="936" width="72" height="9" rx="4" fill="url(#mix)"/>
+<rect x="338" y="936" width="71" height="9" rx="4" fill="url(#mix)"/>
 <rect x="338" y="950" width="68" height="4" rx="2" fill="#8698BB"/>
 <text x="338" y="984" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">Before  56.12</text>
 <rect x="24" y="1003" width="592" height="2" rx="0" fill="#26324C"/>
@@ -103,7 +107,7 @@
 <text x="614" y="1243" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+4.79%</text>
 <rect x="338" y="1258" width="276" height="9" rx="4" fill="#26324C"/>
 <rect x="338" y="1258" width="56" height="9" rx="4" fill="url(#mix)"/>
-<rect x="338" y="1272" width="54" height="4" rx="2" fill="#8698BB"/>
+<rect x="338" y="1272" width="53" height="4" rx="2" fill="#8698BB"/>
 <text x="338" y="1306" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">Before  44.30</text>
 <rect x="24" y="1325" width="592" height="2" rx="0" fill="#26324C"/>
 <text x="24" y="1364" text-anchor="start" font-size="26" font-weight="700" fill="#f4f7ff">Qwen3.8 27B</text>

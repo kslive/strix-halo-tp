@@ -14,8 +14,8 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-vadae301e6179.svg">
-    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v084e61045d37.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v9901e6b2527a.svg">
+    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-vb56d50d103c1.svg">
   </picture>
 </a>
 
@@ -31,7 +31,7 @@
 | Модель · окно | Одна | Пара | Прирост | Код | 56 задач · до → после |
 | :-- | --: | --: | --: | :-- | --: |
 | [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101,32 | **123,52** | +21,91% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 204,45 → **227,11** |
-| [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104,66 | **122,85** | +17,38% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | — |
+| [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104,66 | **122,85** | +17,38% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | 208,20 → **228,76** |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65,87 | **92,99** | +41,18% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139,58 → **154,79** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56,83 | **76,96** | +35,41% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118,61 → **131,68** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **43,20** | — | [DSpark](experiments/deepseek-overlap/) | 56,12 → **59,03** |
@@ -55,16 +55,17 @@
 | Qwen3.8 Flash Next Q2 | 43/56 | 117,99 → 110,92 | **6,0%** | 131,0 → 144,7 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 146,27 → 135,57 | **7,3%** | 118,2 → 131,5 |
 | Qwen4 35B A3B | 46/56 | 86,93 → 81,02 | **6,8%** | 195,1 → 216,9 |
+| Qwen4 35B Uncensored | 44/56 | 82,31 → 77,20 | **6,2%** | 197,6 → 217,0 |
 | GLM-5.3 Flash | 45/56 | 307,95 → 300,74 | **2,3%** | 43,1 → 44,4 |
 | DeepSeek V4.1 Flash | 44/56 | 212,12 → 201,69 | **4,9%** | 55,7 → 58,7 |
 
-Обе сборки дали одинаковые ответы в **336/336** сравнениях, включая ошибки. Каждая модель сравнивается со своей исходной сборкой.
+Обе сборки дали одинаковые ответы в **392/392** сравнениях, включая ошибки. Каждая модель сравнивается со своей исходной сборкой.
 <!-- /draft-summary -->
 
 <a href="experiments/verified-drafts/README.ru.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/draft-time-small-ru-v0d21c103949a.svg">
-    <img alt="Время вызовов инструментов на Muse и средняя длительность успешного запроса каждой модели до и после патчей C++." src="assets/draft-time-ru-v6dd7f0cfeb4d.svg">
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-ru-v176183d84b58.svg">
+    <img alt="Время вызовов инструментов на Muse и средняя длительность успешного запроса каждой модели до и после патчей C++." src="assets/draft-time-ru-vf496624744df.svg">
   </picture>
 </a>
 

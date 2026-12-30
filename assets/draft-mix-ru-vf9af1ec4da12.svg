@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="986" viewBox="0 0 1280 986" role="img" aria-labelledby="t d" font-family="Inter,Arial,sans-serif"><title id="t">Экономия времени по задачам</title><desc id="d">Только успешные запросы. Учтено время чтения входа. Положительное значение означает ускорение. В ячейках указано суммарное время в секундах до и после патча.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1094" viewBox="0 0 1280 1094" role="img" aria-labelledby="t d" font-family="Inter,Arial,sans-serif"><title id="t">Экономия времени по задачам</title><desc id="d">Только успешные запросы. Учтено время чтения входа. Положительное значение означает ускорение. В ячейках указано суммарное время в секундах до и после патча.</desc>
 <defs>
 <linearGradient id="frame" x2="1" y2=".6"><stop stop-color="#161931"/><stop offset="1" stop-color="#0C1120"/></linearGradient>
 <linearGradient id="win" x2="1" y2="0"><stop stop-color="#124447"/><stop offset="1" stop-color="#15333F"/></linearGradient>
-<linearGradient id="loss" x2="1" y2="0"><stop stop-color="#543136"/><stop offset="1" stop-color="#372331"/></linearGradient></defs><rect x="0" y="0" width="1280" height="986" rx="22" fill="url(#frame)"/>
+<linearGradient id="loss" x2="1" y2="0"><stop stop-color="#543136"/><stop offset="1" stop-color="#372331"/></linearGradient></defs><rect x="0" y="0" width="1280" height="1094" rx="22" fill="url(#frame)"/>
 <rect x="48" y="34" width="13" height="13" rx="3" fill="#B8AAFF"/>
 <rect x="68" y="34" width="13" height="13" rx="3" fill="#FF9667"/>
 <text x="96" y="48" font-size="21" fill="#B8AAFF" font-weight="600" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">ДВА ПОРЯДКА  /  TP2  /  T=0</text>
@@ -10,7 +10,7 @@
 <text x="48" y="153" font-size="25" fill="#B6C1D9" font-weight="500" text-anchor="start">Только успешные запросы. Учтено время чтения входа.</text>
 <rect x="1003" y="51" width="221" height="90" rx="12" fill="#242C47"/>
 <text x="1113" y="87" font-size="24" fill="#B8AAFF" font-weight="600" text-anchor="middle">МОДЕЛИ</text>
-<text x="1113" y="124" font-size="32" fill="#F3F4FF" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">6</text>
+<text x="1113" y="124" font-size="32" fill="#F3F4FF" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">7</text>
 <text x="48" y="215" font-size="22" fill="#B6C1D9" font-weight="600" text-anchor="start">МОДЕЛЬ</text>
 <text x="526" y="215" font-size="24" fill="#F3F4FF" font-weight="650" text-anchor="middle">Вызовы</text>
 <text x="811" y="215" font-size="24" fill="#F3F4FF" font-weight="650" text-anchor="middle">Данные и правки</text>
@@ -60,28 +60,39 @@
 <text x="1096" y="607" font-size="30" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+1,4%</text>
 <text x="1096" y="640" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">39,9 → 39,4</text>
 <rect x="48" y="667" width="1184" height="1" rx="0" fill="#303751"/>
-<text x="48" y="726" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">GLM-5.3 Flash</text>
+<text x="48" y="726" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 Uncensored</text>
 <rect x="392" y="679" width="269" height="84" rx="11" fill="url(#win)"/>
-<text x="526" y="715" font-size="30" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+5,3%</text>
-<text x="526" y="748" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">42,5 → 40,3</text>
+<text x="526" y="715" font-size="30" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+8,7%</text>
+<text x="526" y="748" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">8,4 → 7,7</text>
 <rect x="677" y="679" width="269" height="84" rx="11" fill="url(#win)"/>
-<text x="811" y="715" font-size="30" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+6,4%</text>
-<text x="811" y="748" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">53,0 → 49,6</text>
+<text x="811" y="715" font-size="30" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+30,8%</text>
+<text x="811" y="748" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">12,1 → 8,4</text>
 <rect x="962" y="679" width="269" height="84" rx="11" fill="#22293C"/>
-<text x="1096" y="715" font-size="30" fill="#B6C1D9" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">-0,1%</text>
-<text x="1096" y="748" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">146,9 → 147,0</text>
+<text x="1096" y="715" font-size="30" fill="#B6C1D9" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+0,5%</text>
+<text x="1096" y="748" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">38,0 → 37,8</text>
 <rect x="48" y="775" width="1184" height="1" rx="0" fill="#303751"/>
-<text x="48" y="834" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">DeepSeek V4.1 Flash</text>
-<rect x="392" y="787" width="269" height="84" rx="11" fill="#22293C"/>
-<text x="526" y="823" font-size="30" fill="#B6C1D9" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+0,9%</text>
-<text x="526" y="856" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">17,3 → 17,1</text>
+<text x="48" y="834" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">GLM-5.3 Flash</text>
+<rect x="392" y="787" width="269" height="84" rx="11" fill="url(#win)"/>
+<text x="526" y="823" font-size="30" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+5,3%</text>
+<text x="526" y="856" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">42,5 → 40,3</text>
 <rect x="677" y="787" width="269" height="84" rx="11" fill="url(#win)"/>
-<text x="811" y="823" font-size="30" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+11,9%</text>
-<text x="811" y="856" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">58,4 → 51,4</text>
-<rect x="962" y="787" width="269" height="84" rx="11" fill="url(#win)"/>
-<text x="1096" y="823" font-size="30" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+2,3%</text>
-<text x="1096" y="856" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">113,2 → 110,5</text>
+<text x="811" y="823" font-size="30" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+6,4%</text>
+<text x="811" y="856" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">53,0 → 49,6</text>
+<rect x="962" y="787" width="269" height="84" rx="11" fill="#22293C"/>
+<text x="1096" y="823" font-size="30" fill="#B6C1D9" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">-0,1%</text>
+<text x="1096" y="856" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">146,9 → 147,0</text>
 <rect x="48" y="883" width="1184" height="1" rx="0" fill="#303751"/>
-<text x="48" y="927" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="start">Всего секунд  ·  до → после</text>
-<text x="1232" y="927" font-size="22" fill="#B6C1D9" font-weight="500" text-anchor="end">+ быстрее    − медленнее    ±1% без выделения</text>
+<text x="48" y="942" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">DeepSeek V4.1 Flash</text>
+<rect x="392" y="895" width="269" height="84" rx="11" fill="#22293C"/>
+<text x="526" y="931" font-size="30" fill="#B6C1D9" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+0,9%</text>
+<text x="526" y="964" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">17,3 → 17,1</text>
+<rect x="677" y="895" width="269" height="84" rx="11" fill="url(#win)"/>
+<text x="811" y="931" font-size="30" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+11,9%</text>
+<text x="811" y="964" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">58,4 → 51,4</text>
+<rect x="962" y="895" width="269" height="84" rx="11" fill="url(#win)"/>
+<text x="1096" y="931" font-size="30" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+2,3%</text>
+<text x="1096" y="964" font-size="22" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">113,2 → 110,5</text>
+<rect x="48" y="991" width="1184" height="1" rx="0" fill="#303751"/>
+<text x="48" y="1035" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="start">Всего секунд  ·  до → после</text>
+<text x="1232" y="1035" font-size="22" fill="#B6C1D9" font-weight="500" text-anchor="end">+ быстрее    − медленнее    ±1% без выделения</text>
 </svg>
