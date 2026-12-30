@@ -10,8 +10,9 @@ int main(){return command([]{
         require(summary.n==56 && item.at("AB").n==28 && item.at("BA").n==28 &&
                 summary.ok==item.at("passed").n,"paired coverage");
         size_t rows=0;
-        for(auto name:{"open","data","tools","checks"})rows+=item.at(name).n;
-        require(rows==summary.n,"draft categories");
+        for(auto name:{"open","data","tools","checks","long"})rows+=item.at(name).n;
+        require(rows==summary.n && item.at("long").n==4 && item.at("data").n==14 &&
+                item.at("open").n==16 && item.at("tools").n==12,"draft categories");
         require(summary.base.tokens==summary.patch.tokens,"token counts");
         auto& cases=data.at("runs");
         cases[1]["order"]="AB";
@@ -40,6 +41,9 @@ int main(){return command([]{
         auto doc=drafts::table(all,ru);
         for(auto& row:all)require(doc.find(row.model)!=Text::npos,"missing table entry");
         for(bool narrow:{false,true}){
+            const auto matrix=drafts::by_task(all,ru,narrow);
+            require(matrix.starts_with("<svg") && matrix.ends_with("</svg>\n") &&
+                    matrix.find(ru?"Экономия":"Time saved")!=Text::npos,"missing task matrix");
             const auto body=drafts::chart(all,ru,narrow);
             require(body.starts_with("<svg") && body.find(all.front().model)!=Text::npos &&
                     body.ends_with("</svg>\n"),"incomplete draft image");

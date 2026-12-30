@@ -399,6 +399,8 @@ void publish(bool edit){
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"draft-time-small":"draft-time")+suffix;
                 files.image(doc,stem,drafts::chart(draft_runs,ru,phone),Words{location});
+                auto grid=Text(phone?"draft-mix-small":"draft-mix")+suffix;
+                files.image(report_doc,grid,drafts::by_task(draft_runs,ru,phone));
             }
         }
         if(!ru) {

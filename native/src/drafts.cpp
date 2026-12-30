@@ -105,7 +105,8 @@ Study verify(const Json& data){
             for(auto* obs:{&a,&b})response(*obs,count(body.at("max_tokens")));
             for(auto key:{"sha256","finish","reason","reason_chars","calls","tokens","ok"})
                 require(a.at(key)==b.at(key),"mismatch in "+Text(key)+" for "+task);
-            auto group=fixture.group=="free"?"open":body.contains("tools")?"tools":
+            auto group=one_of(task,{"locate","long"})?"long":
+                       fixture.group=="free"?"open":body.contains("tools")?"tools":
                        fixture.group=="quality"?"checks":"data";
             auto add_pair=[&](Text key){result.parts[key].append(a,b);};
             add_pair("all");add_pair(order);add_pair(group);add_pair(task+"-task");

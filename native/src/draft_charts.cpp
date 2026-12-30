@@ -57,6 +57,25 @@ Text summary(const List& list,bool ru){
      <<label(ru," responses fell by **"," запросов время сократилось на **")<<num(all.saved(),ru,1)<<"%**. "
      <<label(ru,"Every output matched the original, including ","Все ответы совпали с исходными, включая ")
      <<all.n-all.ok<<label(ru," failed checks."," ошибок.");
+    if(list.size()>1){
+        s<<"\n\n"<<label(ru,
+            "| Model | Passed | Total seconds on passing requests | Time saved | Decode tok/s |\n",
+            "| Модель | Пройдено | Время успешных запросов, с | Экономия | Генерация, т/с |\n")
+         <<"| :-- | --: | --: | --: | --: |\n";
+        size_t rows=0;
+        for(const auto& item:list){
+            const auto& g=item.at("passed");
+            const auto& total=item.at("all");
+            s<<"| "<<item.model<<" | "<<g.n<<"/"<<total.n<<" | "
+             <<num(g.base.seconds,ru)<<" → "<<num(g.patch.seconds,ru)<<" | **"
+             <<num(g.saved(),ru,1)<<"%** | "<<num(g.base.rate(),ru,1)<<" → "
+             <<num(g.patch.rate(),ru,1)<<" |\n";
+            rows+=total.n;
+        }
+        s<<"\n"<<label(ru,"Both builds produced identical responses in **","Обе сборки дали одинаковые ответы в **")
+         <<rows<<"/"<<rows<<label(ru,"** comparisons, including failed checks. Each row uses that model’s own baseline.",
+                 "** сравнениях, включая ошибки. Каждая модель сравнивается со своей исходной сборкой.");
+    }
     return s.str();
 }
 Text table(const List& list,bool ru){
@@ -87,6 +106,7 @@ Text table(const List& list,bool ru){
         row("tools-passed",label(ru,"Tools, passed","Инструменты, успешные"));
         row("data-passed",label(ru,"Data and edits, passed","Данные и правки, успешные"));
         row("open-passed",label(ru,"Open generation, nonempty","Свободный текст и код"));
+        row("long",label(ru,"Long inputs","Длинные входные данные"));
         row("checks",label(ru,"Short checks","Короткие проверки"));
         out<<"\n"<<label(ru,"Same failures in both builds","Общие ошибки двух сборок")<<" ";
         int failures=0;
@@ -97,6 +117,17 @@ Text table(const List& list,bool ru){
         }
         if(!failures)out<<label(ru,"none","нет");
         out<<".\n\n";
+        out<<"<details>\n<summary>"<<label(ru,"Breakdown by prompt, including failures","По каждому заданию, включая ошибки")
+           <<"</summary>\n\n"
+           <<label(ru,"| Task | Pass | Total seconds | Time saved | Decode tok/s | First event, ms | Faster |\n",
+                   "| Задание | Пройдено | Всего, с | Экономия | Генерация, т/с | Первое событие, мс | Быстрее |\n")
+           <<"| :-- | --: | --: | --: | --: | --: | --: |\n";
+        for(const auto& [key,group]:item.parts){
+            if(!key.ends_with("-task"))continue;
+            require(group.n==2,"each task must have both orders");
+            row(key,"`"+key.substr(0,key.size()-5)+"`");
+        }
+        out<<"\n</details>\n\n";
     }
     return out.str();
 }
@@ -112,7 +143,14 @@ Text chart(const List& list,bool ru,bool narrow){
                 {label(ru,"Text and code","Текст и код"),&hero.at("open-passed")},
                 {label(ru,"All passing requests","Все успешные"),&hero.at("passed")}};
     }else{
-        for(auto& m:list)groups.emplace_back(m.model,&m.at("passed"));
+        for(auto& m:list){
+            Text name=m.model;
+            if(m.id=="flash-q4")name="Qwen3.8 Flash Q4";
+            if(m.id=="flash-q2")name="Qwen3.8 Flash Q2";
+            if(m.id=="uncensored")name="Qwen4 Uncensored";
+            if(m.id=="muse")name="Muse Glimmer 1.5";
+            groups.emplace_back(name,&m.at("passed"));
+        }
     }
     const int width=narrow?680:1280,margin=narrow?33:51;
     const int first=narrow?380:336,pitch=narrow?144:99;
@@ -143,7 +181,8 @@ Text chart(const List& list,bool ru,bool narrow){
     c.text(narrow?331:397,narrow?190:199,narrow?29:34,sec(lead.base.seconds)+" → "+sec(lead.patch.seconds),chalk,700);
     c.text(margin,narrow?245:250,narrow?25:24,tr("Successful tool requests","Успешные запросы с вызовами")+" · "+std::to_string(lead.n)+"/"+std::to_string(hero.at("tools").n),muted);
     c.rect(margin,273,width-2*margin,1,"#394460");
-    c.text(margin,narrow?315:314,narrow?25:24,tr("Mean time per passing request","Среднее время успешного запроса"),chalk,700);
+    const auto category=tr("Mean time per passing request","Среднее время успешного запроса");
+    c.text(margin,narrow?315:314,narrow?25:24,category,chalk,700);
     int legendY=narrow?353:314;
     for(int i=0;i<2;++i){
         const int x=(narrow?margin:765)+i*(narrow?288:250);
@@ -157,7 +196,8 @@ Text chart(const List& list,bool ru,bool narrow){
         const auto& [name,pointer]=groups[k];
         const auto& g=*pointer;
         if(k)c.rect(margin,y-2,width-2*margin,1,"#27314A");
-        c.text(margin,y+(narrow?34:45),narrow?29:25,name,chalk,700);
+        const Text label_text=(narrow&&!solo)?name+" · "+std::to_string(g.n):name;
+        c.text(margin,y+(narrow?34:45),narrow?29:25,label_text,chalk,700);
         if(!narrow)c.text(margin,y+74,19,tr("Requests · ","Запросы · ")+std::to_string(g.n),muted);
         const int x=narrow?margin:388,track=narrow?461:559,top=y+(narrow?55:23);
         double change=100.0*(g.patch.seconds/g.base.seconds-1.0);
@@ -177,6 +217,83 @@ Text chart(const List& list,bool ru,bool narrow){
     c.text(narrow?margin:width-margin,foot+(narrow?81:52),narrow?21:22,
       tr("Both orders  ·  Zero cached input tokens","Оба порядка  ·  0 токенов из кэша"),
       muted,500,narrow?"start":"end");
+    o<<"</svg>\n";
+    return o.str();
+}
+Text by_task(const List& list,bool ru,bool narrow){
+    require(!list.empty(),"missing task chart data");
+    auto tr=[&](View en,View local){return label(ru,en,local);};
+    constexpr View plum="#B8AAFF",gold="#FFBC93",white="#F3F4FF";
+    const auto heading=tr("Time saved by task","Экономия времени по задачам");
+    const auto subtitle=tr("Only requests passing both builds. Seconds include prefill.",
+                           "Только успешные запросы. Учтено время чтения входа.");
+    const int width=narrow?680:1280,margin=narrow?31:48,top=narrow?192:243;
+    const int pitch=narrow?196:108;
+    const int stop=top+pitch*static_cast<int>(list.size()),height=stop+(narrow?113:95);
+    Canvas c;auto& o=c.s;
+    o<<"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\""<<width<<"\" height=\""<<height
+     <<"\" viewBox=\"0 0 "<<width<<" "<<height<<"\" role=\"img\" aria-labelledby=\"t d\" font-family=\"Inter,Arial,sans-serif\">"
+     <<"<title id=\"t\">"<<heading<<"</title><desc id=\"d\">"<<subtitle<<" "
+     <<tr("Positive values indicate shorter response times. Each cell also shows total seconds before and after the patch.",
+           "Положительное значение означает ускорение. В ячейках указано суммарное время в секундах до и после патча.")
+     <<"</desc>\n"
+     <<R"(<defs>
+<linearGradient id="frame" x2="1" y2=".6"><stop stop-color="#161931"/><stop offset="1" stop-color="#0C1120"/></linearGradient>
+<linearGradient id="win" x2="1" y2="0"><stop stop-color="#124447"/><stop offset="1" stop-color="#15333F"/></linearGradient>
+<linearGradient id="loss" x2="1" y2="0"><stop stop-color="#543136"/><stop offset="1" stop-color="#372331"/></linearGradient></defs>)";
+    c.rect(0,0,width,height,"url(#frame)",22);
+    c.rect(margin,34,13,13,plum,3);c.rect(margin+20,34,13,13,coral,3);
+    c.text(margin+48,48,narrow?22:21,tr("TWO ORDERS   /   TP2","ДВА ПОРЯДКА   /   TP2"),plum,600,"start",true);
+    c.text(margin,106,narrow?37:46,heading,white,700);
+    c.text(margin,narrow?151:153,narrow?22:25,subtitle,muted,500);
+    if(!narrow){
+        const int x=width-margin-229;
+        c.rect(x,51,221,90,"#242C47",12);
+        c.text(x+110,87,24,tr("MODELS","МОДЕЛИ"),plum,600,"middle");
+        c.text(x+110,124,32,std::to_string(list.size()),white,700,"middle",true);
+    }
+    const std::array<Text,3> titles={tr("Tool calls","Вызовы"),tr("Data & edits","Данные и правки"),tr("Text & code","Текст и код")};
+    const std::array<Text,3> keys={"tools-passed","data-passed","open-passed"};
+    const int start=narrow?margin:392,space=narrow?8:16;
+    const int w=(width-margin-start-2*space)/3;
+    if(!narrow){
+        c.text(margin,215,22,tr("MODEL","МОДЕЛЬ"),muted,600);
+        for(int j=0;j<3;++j)c.text(start+j*(w+space)+w/2,215,24,titles[j],white,650,"middle");
+    }
+    int row=0;
+    for(const auto& item:list){
+        const int y=top+pitch*row;
+        c.rect(margin,y-8,width-2*margin,1,"#303751");
+        Text name=item.model;
+        if(!narrow && item.id=="uncensored")name="Qwen4 Uncensored";
+        if(!narrow && item.id=="flash-q4")name="Qwen3.8 Flash Q4";
+        if(!narrow && item.id=="flash-q2")name="Qwen3.8 Flash Q2";
+        c.text(margin,y+(narrow?29:51),narrow?28:25,name,chalk,700);
+        for(int j=0;j<3;++j){
+            int x=start+j*(w+space),mid=x+w/2;
+            if(narrow)c.text(mid,y+67,20,titles[j],muted,600,"middle");
+            const int a=y+(narrow?80:4);
+            const auto part=item.parts.find(keys[j]);
+            if(part==item.parts.end()){
+                c.rect(x,a,w,84,"#22293C",11);
+                c.text(mid,a+53,24,"—",muted,600,"middle");
+                continue;
+            }
+            const auto& g=part->second;
+            auto v=g.saved();
+            const auto bright=v>1?mint:v<-1?gold:muted;
+            c.rect(x,a,w,narrow?90:84,v>1?"url(#win)":v<-1?"url(#loss)":"#22293C",11);
+            c.text(mid,a+36,narrow?27:30,delta(v,ru),bright,700,"middle",true);
+            auto seconds=[&](double value){return num(value,ru,narrow&&value>=100?0:1);};
+            c.text(mid,a+69,narrow?21:22,seconds(g.base.seconds)+" → "+seconds(g.patch.seconds),white,550,"middle",true);
+        }
+        ++row;
+    }
+    c.rect(margin,stop-8,width-2*margin,1,"#303751");
+    c.text(margin,stop+36,23,tr("Total seconds  ·  before → after","Всего секунд  ·  до → после"),chalk,600);
+    c.text(narrow?margin:width-margin,stop+(narrow?76:36),22,
+           tr("+ faster    − slower    ±1% neutral","+ быстрее    − медленнее    ±1% без выделения"),
+           muted,500,narrow?"start":"end");
     o<<"</svg>\n";
     return o.str();
 }

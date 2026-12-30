@@ -28,4 +28,5 @@ List published();
 Text summary(const List& list,bool ru);
 Text table(const List& list,bool ru);
 Text chart(const List& list,bool ru,bool narrow);
+Text by_task(const List& list,bool ru,bool narrow);
 } // namespace st::drafts
