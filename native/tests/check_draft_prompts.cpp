@@ -2,8 +2,8 @@
 #include <sstream>
 int main(){
     size_t n=0;
-    for(unsigned seed:{1u,37u,4892u,99999u,100000u}){
-      for(auto key:{"deliver","exclude","bundle","edit_py","migration","ledger","flagged","locate","archive"}){
+    for(unsigned seed:{1u,37u,4892u,4289u,99999u,100000u}){
+      for(auto key:{"deliver","exclude","bundle","edit_py","migration","ledger","flagged","locate","archive","warehouse"}){
         std::string name=key;
         auto t=external_case("bench-pair","qwen",name,seed);
         const auto prompt=str(t.spec.at("body").at("messages")[0].at("content"));
@@ -36,7 +36,15 @@ int main(){
               rows.push_back({{"amount",amount},{"active",flag=="on"},{"ref",code}});
           require(rows.size()>=10,"rows");s.content=rows.dump();
         }else{
-           auto index=prompt.substr(prompt.find("invoice ")+8,4);
+           auto start=prompt.find("invoice ");
+           require(start!=Text::npos,"missing invoice");
+           start+=8;
+           const auto index=prompt.substr(start,prompt.find('.',start)-start);
+           require(index.size()==4 || index.size()==5,"invoice length");
+           if(name=="warehouse"){
+               require(std::count(prompt.begin(),prompt.end(),'\n')==11201,"warehouse size");
+               if(seed==4289u)require(index=="11942","five digit invoice");
+           }
            auto token=prompt.find("\ninvoice "+index+" ref ");
            require(token!=Text::npos,"missing reference");
            token=prompt.find("ref ",token)+4;

@@ -14,13 +14,14 @@
 | Qwen3.8 Flash Next Q4 | 47/56 | 146.27 → 135.57 | **7.3%** | 118.2 → 131.5 |
 | Qwen4 35B A3B | 46/56 | 86.93 → 81.02 | **6.8%** | 195.1 → 216.9 |
 | GLM-5.3 Flash | 45/56 | 307.95 → 300.74 | **2.3%** | 43.1 → 44.4 |
+| DeepSeek V4.1 Flash | 44/56 | 212.12 → 201.69 | **4.9%** | 55.7 → 58.7 |
 
-Both builds produced identical responses in **280/280** comparisons, including failed checks. Each row uses that model’s own baseline.
+Both builds produced identical responses in **336/336** comparisons, including failed checks. Each row uses that model’s own baseline.
 <!-- /draft-summary -->
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/draft-time-small-vc57ef00d0e26.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="../../assets/draft-time-v4391e8e7a6d9.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/draft-time-small-v8a57c404ab30.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="../../assets/draft-time-v7737e3804744.svg">
   </picture>
 
 ## What changed
@@ -41,13 +42,17 @@ This fast path requires a single active sequence at zero temperature. It skips l
 
 A recent assistant boundary limits where the field predictor searches. GLM compares its proposed sequence with the ordinary history match and verifies the selected sequence with the target model.
 
+### DeepSeek V4.1 Flash
+
+A structured continuation or a literal copy can extend the usual lookup. Only actual copies have a source cursor. For projected text the engine leaves that cursor alone, then uses the existing block verification and stop-token checks.
+
 ## Results
 
 The tables include all requests and failures. The chart includes only passing requests. Text and code must be nonempty and match the original output. The two long-input tasks and short questions with known answers appear separately in the tables.
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-v668dc0ab0e6b.svg">
-    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-v1d93d6db7273.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-v7e693ce248ef.svg">
+    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-vdfbb95080d26.svg">
 </picture>
 
 <!-- draft-table -->
@@ -320,6 +325,60 @@ Same failures in both builds `calc` (2/2), `caps` (2/2), `exclude` (1/2), `flagg
 | `ts_queue` | 2/2 | 16.39 → 16.27 | 0.7% | 41.7 → 42.0 | 633 → 630 | 2/2 |
 
 </details>
+
+### DeepSeek V4.1 Flash
+
+Paired responses **56/56**  ·  Passed in both builds **44/56**  ·  [Measurements](results/deepseek.json)
+
+| Requests | Pass | Total seconds | Time saved | Decode tok/s | First event, ms | Faster |
+| :-- | --: | --: | --: | --: | --: | --: |
+| All responses | 44/56 | 224.39 → 214.02 | 4.6% | 56.1 → 59.0 | 463 → 442 | 38/56 |
+| Original first | 22/28 | 114.60 → 107.73 | 6.0% | 55.3 → 58.2 | 510 → 440 | 18/28 |
+| Patch first | 22/28 | 109.80 → 106.29 | 3.2% | 57.0 → 59.9 | 430 → 442 | 20/28 |
+| Passed only | 44/44 | 212.12 → 201.69 | 4.9% | 55.7 → 58.7 | 463 → 442 | 30/44 |
+| Tools, passed | 6/6 | 17.28 → 17.13 | 0.9% | 71.3 → 72.3 | 903 → 890 | 3/6 |
+| Data and edits, passed | 14/14 | 58.38 → 51.42 | 11.9% | 69.4 → 78.6 | 532 → 506 | 11/14 |
+| Open generation, nonempty | 16/16 | 113.16 → 110.52 | 2.3% | 47.0 → 48.1 | 247 → 244 | 9/16 |
+| Long inputs | 4/4 | 21.64 → 20.99 | 3.0% | 65.8 → 81.5 | 4306 → 4432 | 3/4 |
+| Short checks | 4/10 | 4.24 → 4.19 | 1.2% | 42.8 → 42.9 | 228 → 226 | 9/10 |
+
+Same failures in both builds `calc` (2/2), `deliver` (2/2), `exclude` (2/2), `spot_04` (2/2), `spot_17` (2/2), `tools` (2/2).
+
+<details>
+<summary>Breakdown by prompt, including failures</summary>
+
+| Task | Pass | Total seconds | Time saved | Decode tok/s | First event, ms | Faster |
+| :-- | --: | --: | --: | --: | --: | --: |
+| `array` | 2/2 | 4.89 → 4.02 | 17.6% | 71.9 → 92.3 | 412 → 429 | 2/2 |
+| `batch` | 2/2 | 6.19 → 6.05 | 2.3% | 71.6 → 73.3 | 903 → 890 | 2/2 |
+| `bundle` | 2/2 | 8.35 → 8.28 | 0.8% | 70.9 → 71.6 | 929 → 928 | 1/2 |
+| `calc` | 0/2 | 1.36 → 1.34 | 1.2% | 39.8 → 39.9 | 252 → 244 | 2/2 |
+| `caps` | 2/2 | 0.73 → 0.72 | 1.8% | 73.0 → 74.5 | 216 → 212 | 2/2 |
+| `deliver` | 0/2 | 2.92 → 2.90 | 0.7% | 72.9 → 73.0 | 867 → 860 | 2/2 |
+| `edit_py` | 2/2 | 10.92 → 7.41 | 32.1% | 55.2 → 85.6 | 578 → 556 | 2/2 |
+| `en_city` | 2/2 | 18.86 → 18.40 | 2.5% | 34.9 → 35.8 | 252 → 248 | 2/2 |
+| `en_clock` | 2/2 | 16.84 → 16.50 | 2.0% | 39.2 → 40.0 | 251 → 243 | 1/2 |
+| `en_sky` | 2/2 | 15.49 → 15.81 | -2.1% | 42.6 → 41.7 | 239 → 231 | 0/2 |
+| `exclude` | 0/2 | 3.03 → 3.11 | -2.5% | 68.9 → 66.2 | 881 → 884 | 1/2 |
+| `flagged` | 2/2 | 8.50 → 8.69 | -2.2% | 67.8 → 66.2 | 503 → 506 | 1/2 |
+| `go_pool` | 2/2 | 11.80 → 11.58 | 1.9% | 56.6 → 57.7 | 250 → 241 | 2/2 |
+| `ledger` | 2/2 | 8.85 → 5.42 | 38.7% | 61.3 → 95.7 | 897 → 453 | 2/2 |
+| `locate` | 2/2 | 8.45 → 8.49 | -0.5% | 23.4 → 29.8 | 4051 → 4110 | 1/2 |
+| `long` | 2/2 | 13.20 → 12.50 | 5.3% | 69.3 → 85.5 | 4489 → 4541 | 2/2 |
+| `migration` | 2/2 | 12.05 → 13.60 | -12.9% | 69.2 → 60.5 | 643 → 638 | 0/2 |
+| `py_cache` | 2/2 | 9.33 → 9.51 | -1.9% | 72.3 → 71.4 | 238 → 271 | 0/2 |
+| `records` | 2/2 | 5.19 → 5.11 | 1.5% | 99.7 → 101.1 | 498 → 487 | 2/2 |
+| `rename` | 2/2 | 7.99 → 7.17 | 10.3% | 80.3 → 88.8 | 623 → 532 | 2/2 |
+| `ru_rail` | 2/2 | 17.91 → 15.71 | 12.3% | 37.5 → 42.1 | 426 → 256 | 2/2 |
+| `rust_csv` | 2/2 | 10.15 → 10.12 | 0.4% | 66.4 → 66.6 | 260 → 253 | 1/2 |
+| `schema` | 2/2 | 0.93 → 0.92 | 0.3% | 42.8 → 42.6 | 228 → 226 | 2/2 |
+| `spot_04` | 0/2 | 0.55 → 0.55 | 1.0% | 17.6 → 16.9 | 219 → 214 | 1/2 |
+| `spot_17` | 0/2 | 0.67 → 0.66 | 1.8% | 14.9 → 15.2 | 266 → 262 | 2/2 |
+| `tool` | 2/2 | 2.74 → 2.80 | -2.0% | 72.1 → 72.3 | 820 → 851 | 0/2 |
+| `tools` | 0/2 | 3.74 → 3.77 | -0.9% | 75.3 → 74.3 | 857 → 861 | 0/2 |
+| `ts_queue` | 2/2 | 12.77 → 12.90 | -1.0% | 52.1 → 51.5 | 237 → 230 | 1/2 |
+
+</details>
 <!-- /draft-table -->
 
 Time includes the prompt, generation and loopback HTTP completion. Each row totals the same requests on both builds. A negative saving means a slowdown. The chart uses mean time per passing request. The table shows both orders including failures and breaks out requests passing in both builds. The first event is the median wait for the first streamed delta. A tool call can arrive as one buffered event.
@@ -334,6 +393,24 @@ For Flash Q4 we reused the first set while tuning. An earlier prototype made ove
 - [The C++ client](../../native/cli/draft-probe.cpp) uses the [same test definitions](requests.hpp) for both builds. It verifies tool names, argument values and order. The suite also covers structured output, edits, retrieval, ordinary code and prose, and short graded questions. Open generation checks for a nonempty answer without tool calls. The comparison also verifies exact equality to the original. It does not evaluate the correctness of free-form code.
 - [The verifier](../../native/src/drafts.cpp) rebuilds the request hash from the data seed and service alias. It requires identical text and tool digests, reasoning digests and lengths, finish reasons, token counts, call counts and grades. Two matching failures still count as failures. Results include all timeouts at the token limit. Two runs per task cannot establish a universal speed or quality guarantee.
 - The [published data](results/) contains timing and equality evidence for synthetic requests. The local service name is part of the request hash. A different alias produces a different input hash.
+
+## DeepSeek beyond 100k input tokens
+
+A separate two-host check for the [DeepSeek patch](deepseek.patch). Each request asks for the exact parcel reference of one invoice among 11,200. The first pair ran control first. The second pair ran the patch first. No prompt tokens were cached. The OS page cache was left intact.
+
+| Seed | Input tokens | First token before → after, s | Total before → after, s | Both correct |
+|---:|---:|---:|---:|:---:|
+| 1199 | 113633 | 63.42 → 63.27 | 63.66 → 63.42 | Yes |
+| 4289 | 113633 | 62.46 → 62.14 | 62.62 → 62.30 | Yes |
+
+Both builds returned the same answers and each passed 2 of 2 lookups. Two examples cannot establish a speedup. They are separate from the 56 tasks and the API median. Timings cover complete responses with a loaded model.
+
+Use the same order within each run on both builds. Restart the server between runs.
+
+~~~sh
+native/build/draft-probe 8080 deepseek41-q2-pair deepseek 1199 warm warehouse tool
+native/build/draft-probe 8080 deepseek41-q2-pair deepseek 4289 warm tool warehouse
+~~~
 
 ## Reproduce the test
 
@@ -366,6 +443,35 @@ bash tools/build.sh gufo-rx4
 
 Launch with the same profile on both hosts. In the client example below, substitute the served model name, `qwen` for the family and the two set numbers in this table.
 <!-- /qwen-build -->
+
+### DeepSeek V4.1 Flash
+
+<!-- build-deepseek -->
+[DeepSeek V4.1 Flash](../../models/deepseek-v41-flash/) · [deepseek.patch](deepseek.patch)
+
+Run from the repository root with the native tools built. The commands apply this patch after the combined overlap patch. Continue the profile build with both nodes on the same revision.
+
+~~~bash
+set -eu
+export SRC_DIR="$PWD/work/verified-deepseek"
+export BUILD_DIR="$PWD/build/verified-deepseek"
+suite="$PWD/experiments/verified-drafts"
+g="$SRC_DIR/gufo-rx4"
+native/build/prepare --out "$SRC_DIR" gufo-rx4 muse
+bash experiments/deepseek-overlap/combined/apply.sh "$g"
+git -C "$g" apply --whitespace=error --check "$suite/deepseek.patch"
+git -C "$g" apply --whitespace=error "$suite/deepseek.patch"
+for test in sequences fields maps; do
+    c++ -std=c++20 -Wall -Wextra -Werror -O2 -pthread -I"$g/src/models/deepseek41flash/runtime" \
+        "$suite/check_$test.cpp" -o "$SRC_DIR/check_$test"
+    "$SRC_DIR/check_$test"
+done
+bash tools/build.sh gufo-rx4
+~~~
+
+For the control, use two other fresh directories, with the same preparation and build lines. Skip the patch and its tests. For both builds select the same settings on the model page and pass the corresponding directory in `--build`.
+
+For the runs below use the served model name, family `deepseek` and sets 2083 then 4783.
 
 ### GLM-5.3 Flash
 

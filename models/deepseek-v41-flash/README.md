@@ -1,5 +1,7 @@
 # DeepSeek V4.1 Flash 1214 · UD-Q2_K_XL
 
+[Optional verified drafts](../../experiments/verified-drafts/) · Apply [deepseek.patch](../../experiments/verified-drafts/deepseek.patch) before compilation, after the combined overlap patch. Use a separate source tree.
+
 [Results](../../README.md) · [Weights](weights.json) · [Settings](preset.json) · [C++ loader](../../experiments/deepseek-load/) · [API measurements](deployed.json) · [Original 131K run](speed.json) · [Quality checks](checks.json)
 
 [Long answers and kernel tests](../../experiments/deepseek-projections/) · Changing draft width raised pooled throughput from **44.88 to 45.72 tok/s** on 24 pairs of 1,024-token answers. Every pair matched.

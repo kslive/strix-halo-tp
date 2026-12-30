@@ -178,9 +178,9 @@ Test external_case(View model, View family, Text task,unsigned seed) {
             if(!filter||value>=400)rows.push_back({{"ref",id},{"amount",value},{"active",on}});
         }
         validator=[rows](const Stream&s){return s.finish=="stop"&&s.calls.empty()&&strict_json(trim(s.content),rows);};
-    }else if(task=="locate"||task=="archive"){
+    }else if(task=="locate"||task=="archive"||task=="warehouse"){
         kind="long";budget=48;
-        const unsigned size=task=="locate"?670:2400;
+        const unsigned size=task=="locate"?670:task=="archive"?2400:11200;
         const unsigned target=(seed*1237+99)%(size-100)+50;
         prompt="Return the parcel ref for invoice "+std::to_string(1000+target)+". Just its value, no punctuation around it.\n";
         for(unsigned j=0;j<size;++j)prompt+="invoice "+std::to_string(1000+j)+" ref "+parcel(seed+1,j)+"\n";
@@ -195,7 +195,7 @@ Test external_case(View model, View family, Text task,unsigned seed) {
 }
 
 [[maybe_unused]] Test fixed_task(const Suite& suite, View model,View family,Text task,unsigned seed){
-    if(one_of(task,{"deliver","exclude","bundle","edit_py","migration","ledger","flagged","locate","archive"}))
+    if(one_of(task,{"deliver","exclude","bundle","edit_py","migration","ledger","flagged","locate","archive","warehouse"}))
         return external_case(model,family,task,seed);
     if(task.starts_with("extended_")){
         Text base=task.substr(9);
