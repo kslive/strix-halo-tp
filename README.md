@@ -20,14 +20,15 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 | Muse Glimmer 1.5 30B | 48/56 | 304.46 → 194.88 | **36.0%** | 47.7 → 85.8 |
 | Qwen3.8 Flash Next Q2 | 43/56 | 117.99 → 110.92 | **6.0%** | 131.0 → 144.7 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 146.27 → 135.57 | **7.3%** | 118.2 → 131.5 |
+| Qwen4 35B A3B | 46/56 | 86.93 → 81.02 | **6.8%** | 195.1 → 216.9 |
 
-Both builds produced identical responses in **168/168** comparisons, including failed checks. Each row uses that model’s own baseline.
+Both builds produced identical responses in **224/224** comparisons, including failed checks. Each row uses that model’s own baseline.
 <!-- /draft-summary -->
 
 <a href="experiments/verified-drafts/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/draft-time-small-v1f11936f5504.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-vf72ea2c9c194.svg">
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-v49b1a84b5dfd.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-v0eda6bebf6f6.svg">
   </picture>
 </a>
 

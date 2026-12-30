@@ -12,13 +12,14 @@
 | Muse Glimmer 1.5 30B | 48/56 | 304.46 → 194.88 | **36.0%** | 47.7 → 85.8 |
 | Qwen3.8 Flash Next Q2 | 43/56 | 117.99 → 110.92 | **6.0%** | 131.0 → 144.7 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 146.27 → 135.57 | **7.3%** | 118.2 → 131.5 |
+| Qwen4 35B A3B | 46/56 | 86.93 → 81.02 | **6.8%** | 195.1 → 216.9 |
 
-Both builds produced identical responses in **168/168** comparisons, including failed checks. Each row uses that model’s own baseline.
+Both builds produced identical responses in **224/224** comparisons, including failed checks. Each row uses that model’s own baseline.
 <!-- /draft-summary -->
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/draft-time-small-v1f11936f5504.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="../../assets/draft-time-vf72ea2c9c194.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/draft-time-small-v49b1a84b5dfd.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="../../assets/draft-time-v0eda6bebf6f6.svg">
   </picture>
 
 ## What changed
@@ -40,8 +41,8 @@ This fast path requires a single active sequence at zero temperature. It skips l
 The tables include all requests and failures. The chart includes only passing requests. Text and code must be nonempty and match the original output. The two long-input tasks and short questions with known answers appear separately in the tables.
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-v47a0042500c4.svg">
-    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-v26c9d9fe75f2.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-v3682f5040eec.svg">
+    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-v506f0636c929.svg">
 </picture>
 
 <!-- draft-table -->
@@ -206,6 +207,60 @@ Same failures in both builds `calc` (2/2), `deliver` (1/2), `exclude` (2/2), `sp
 | `ts_queue` | 2/2 | 6.05 → 6.00 | 0.8% | 112.0 → 112.9 | 168 → 164 | 2/2 |
 
 </details>
+
+### Qwen4 35B A3B
+
+Paired responses **56/56**  ·  Passed in both builds **46/56**  ·  [Measurements](results/a3b.json)
+
+| Requests | Pass | Total seconds | Time saved | Decode tok/s | First event, ms | Faster |
+| :-- | --: | --: | --: | --: | --: | --: |
+| All responses | 46/56 | 95.28 → 88.72 | 6.9% | 204.4 → 227.1 | 200 → 195 | 40/56 |
+| Original first | 23/28 | 47.92 → 44.30 | 7.6% | 203.5 → 227.6 | 210 → 189 | 21/28 |
+| Patch first | 23/28 | 47.36 → 44.42 | 6.2% | 205.4 → 226.6 | 200 → 195 | 19/28 |
+| Passed only | 46/46 | 86.93 → 81.02 | 6.8% | 195.1 → 216.9 | 228 → 217 | 35/46 |
+| Tools, passed | 12/12 | 11.29 → 9.83 | 12.9% | 307.1 → 368.3 | 319 → 315 | 12/12 |
+| Data and edits, passed | 10/10 | 12.07 → 8.44 | 30.1% | 318.4 → 510.5 | 255 → 245 | 10/10 |
+| Open generation, nonempty | 16/16 | 39.94 → 39.39 | 1.4% | 135.8 → 137.8 | 131 → 129 | 8/16 |
+| Long inputs | 4/4 | 22.87 → 22.60 | 1.2% | 306.3 → 383.7 | 5392 → 5410 | 3/4 |
+| Short checks | 4/10 | 2.74 → 2.69 | 1.8% | 156.1 → 161.1 | 135 → 135 | 5/10 |
+
+Same failures in both builds `calc` (2/2), `flagged` (2/2), `ledger` (2/2), `spot_04` (2/2), `spot_17` (2/2).
+
+<details>
+<summary>Breakdown by prompt, including failures</summary>
+
+| Task | Pass | Total seconds | Time saved | Decode tok/s | First event, ms | Faster |
+| :-- | --: | --: | --: | --: | --: | --: |
+| `array` | 2/2 | 1.53 → 1.16 | 24.6% | 293.5 → 428.9 | 179 → 174 | 2/2 |
+| `batch` | 2/2 | 1.78 → 1.53 | 14.3% | 308.4 → 385.0 | 326 → 320 | 2/2 |
+| `bundle` | 2/2 | 2.26 → 2.24 | 0.9% | 311.4 → 315.2 | 338 → 340 | 2/2 |
+| `calc` | 0/2 | 0.33 → 0.33 | -1.5% | 92.3 → 83.2 | 134 → 134 | 1/2 |
+| `caps` | 2/2 | 0.39 → 0.39 | -0.8% | 192.7 → 188.8 | 129 → 130 | 0/2 |
+| `deliver` | 2/2 | 1.87 → 1.37 | 26.7% | 263.6 → 396.3 | 283 → 275 | 2/2 |
+| `edit_py` | 2/2 | 2.88 → 1.90 | 34.3% | 300.4 → 518.5 | 277 → 270 | 2/2 |
+| `en_city` | 2/2 | 6.23 → 5.99 | 3.9% | 107.6 → 112.0 | 133 → 130 | 2/2 |
+| `en_clock` | 2/2 | 5.63 → 5.63 | 0.1% | 119.5 → 119.6 | 130 → 129 | 1/2 |
+| `en_sky` | 2/2 | 5.53 → 5.55 | -0.4% | 121.9 → 121.6 | 130 → 135 | 0/2 |
+| `exclude` | 2/2 | 2.03 → 1.86 | 8.1% | 319.6 → 359.9 | 337 → 338 | 2/2 |
+| `flagged` | 0/2 | 3.35 → 3.75 | -11.9% | 328.1 → 286.4 | 280 → 278 | 0/2 |
+| `go_pool` | 2/2 | 3.75 → 3.67 | 2.1% | 183.6 → 187.7 | 123 → 121 | 2/2 |
+| `ledger` | 0/2 | 3.02 → 2.01 | 33.3% | 307.8 → 500.2 | 240 → 222 | 2/2 |
+| `locate` | 2/2 | 9.95 → 9.93 | 0.2% | 126.3 → 139.8 | 4913 → 4909 | 1/2 |
+| `long` | 2/2 | 12.92 → 12.67 | 1.9% | 325.4 → 413.4 | 5930 → 5916 | 2/2 |
+| `migration` | 2/2 | 3.85 → 2.43 | 36.8% | 293.8 → 527.7 | 334 → 328 | 2/2 |
+| `py_cache` | 2/2 | 4.04 → 3.82 | 5.6% | 169.6 → 180.7 | 126 → 129 | 2/2 |
+| `records` | 2/2 | 1.49 → 1.39 | 6.5% | 482.4 → 523.8 | 231 → 222 | 2/2 |
+| `rename` | 2/2 | 2.32 → 1.56 | 32.6% | 308.4 → 520.9 | 253 → 241 | 2/2 |
+| `ru_rail` | 2/2 | 7.71 → 7.43 | 3.7% | 86.2 → 89.6 | 136 → 135 | 1/2 |
+| `rust_csv` | 2/2 | 3.36 → 3.50 | -4.4% | 209.7 → 199.4 | 145 → 140 | 0/2 |
+| `schema` | 2/2 | 0.37 → 0.37 | 1.1% | 304.9 → 311.8 | 133 → 131 | 2/2 |
+| `spot_04` | 0/2 | 0.85 → 0.72 | 15.1% | 128.3 → 160.7 | 131 → 124 | 2/2 |
+| `spot_17` | 0/2 | 0.80 → 0.88 | -9.4% | 158.1 → 138.3 | 149 → 152 | 0/2 |
+| `tool` | 2/2 | 0.86 → 0.72 | 15.3% | 189.0 → 242.1 | 273 → 257 | 2/2 |
+| `tools` | 2/2 | 2.50 → 2.11 | 15.5% | 350.4 → 428.7 | 315 → 307 | 2/2 |
+| `ts_queue` | 2/2 | 3.69 → 3.81 | -3.2% | 187.5 → 181.2 | 129 → 130 | 0/2 |
+
+</details>
 <!-- /draft-table -->
 
 Time includes the prompt, generation and loopback HTTP completion. Each row totals the same requests on both builds. A negative saving means a slowdown. The chart uses mean time per passing request. The table shows both orders including failures and breaks out requests passing in both builds. The first event is the median wait for the first streamed delta. A tool call can arrive as one buffered event.
@@ -230,6 +285,7 @@ Start with the paired profile linked below. Prepare a second source tree, repeat
 
 | Profile | Patch | First set | Reverse set |
 | :-- | :-- | --: | --: |
+| [Qwen4 35B A3B](../../models/qwen4-35b-a3b/) | [qwen.patch](qwen.patch) | 2083 | 4783 |
 | [Qwen3.8 Flash Next Q4](../../models/qwen38-flash-next-q4/) | [flash-q4.patch](flash-q4.patch) | 743 | 2197 |
 | [Qwen3.8 Flash Next Q2](../../models/qwen38-flash-next-q2/) | [qwen.patch](qwen.patch) | 2083 | 4783 |
 

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="893" viewBox="0 0 680 893" role="img" aria-labelledby="t d" font-family="Inter,Arial,sans-serif"><title id="t">Time saved by task</title><desc id="d">Only requests passing both builds. Seconds include prefill. Positive values indicate shorter response times. Each cell also shows total seconds before and after the patch.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="1089" viewBox="0 0 680 1089" role="img" aria-labelledby="t d" font-family="Inter,Arial,sans-serif"><title id="t">Time saved by task</title><desc id="d">Only requests passing both builds. Seconds include prefill. Positive values indicate shorter response times. Each cell also shows total seconds before and after the patch.</desc>
 <defs>
 <linearGradient id="frame" x2="1" y2=".6"><stop stop-color="#161931"/><stop offset="1" stop-color="#0C1120"/></linearGradient>
 <linearGradient id="win" x2="1" y2="0"><stop stop-color="#124447"/><stop offset="1" stop-color="#15333F"/></linearGradient>
-<linearGradient id="loss" x2="1" y2="0"><stop stop-color="#543136"/><stop offset="1" stop-color="#372331"/></linearGradient></defs><rect x="0" y="0" width="680" height="893" rx="22" fill="url(#frame)"/>
+<linearGradient id="loss" x2="1" y2="0"><stop stop-color="#543136"/><stop offset="1" stop-color="#372331"/></linearGradient></defs><rect x="0" y="0" width="680" height="1089" rx="22" fill="url(#frame)"/>
 <rect x="31" y="34" width="13" height="13" rx="3" fill="#B8AAFF"/>
 <rect x="51" y="34" width="13" height="13" rx="3" fill="#FF9667"/>
 <text x="79" y="48" font-size="22" fill="#B8AAFF" font-weight="600" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">TWO ORDERS  /  TP2  /  T=0</text>
@@ -51,6 +51,20 @@
 <text x="547" y="700" font-size="27" fill="#B6C1D9" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+0.6%</text>
 <text x="547" y="733" font-size="21" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">62.8 → 62.4</text>
 <rect x="31" y="772" width="618" height="1" rx="0" fill="#303751"/>
-<text x="31" y="816" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="start">Total seconds  ·  before → after</text>
-<text x="31" y="856" font-size="22" fill="#B6C1D9" font-weight="500" text-anchor="start">+ faster    − slower    ±1% neutral</text>
+<text x="31" y="809" font-size="28" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 35B A3B</text>
+<text x="131" y="847" font-size="20" fill="#B6C1D9" font-weight="600" text-anchor="middle">Tool calls</text>
+<rect x="31" y="860" width="200" height="90" rx="11" fill="url(#win)"/>
+<text x="131" y="896" font-size="27" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+12.9%</text>
+<text x="131" y="929" font-size="21" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">11.3 → 9.8</text>
+<text x="339" y="847" font-size="20" fill="#B6C1D9" font-weight="600" text-anchor="middle">Data & edits</text>
+<rect x="239" y="860" width="200" height="90" rx="11" fill="url(#win)"/>
+<text x="339" y="896" font-size="27" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+30.1%</text>
+<text x="339" y="929" font-size="21" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">12.1 → 8.4</text>
+<text x="547" y="847" font-size="20" fill="#B6C1D9" font-weight="600" text-anchor="middle">Text & code</text>
+<rect x="447" y="860" width="200" height="90" rx="11" fill="url(#win)"/>
+<text x="547" y="896" font-size="27" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+1.4%</text>
+<text x="547" y="929" font-size="21" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">39.9 → 39.4</text>
+<rect x="31" y="968" width="618" height="1" rx="0" fill="#303751"/>
+<text x="31" y="1012" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="start">Total seconds  ·  before → after</text>
+<text x="31" y="1052" font-size="22" fill="#B6C1D9" font-weight="500" text-anchor="start">+ faster    − slower    ±1% neutral</text>
 </svg>
