@@ -155,13 +155,13 @@ Text highlights(bool ru,const Entry& ds,const Focus& f){
     const auto med=fmt(ds.pair.central(),ru),code=fmt(f.code,ru),prose=fmt(f.prose,ru),all=fmt(ds.pair.pooled(),ru);
     const auto ms=std::to_string(std::lround(ds.pair.first_ms()));
     const auto code_hits=std::to_string(f.fast),prose_hits=std::to_string(f.pass);
-    if(ru)return "[Рабочий API](models/deepseek-v41-flash/deployed.json) · **"+med+
+    if(ru)return "[Рабочий API](experiments/verified-drafts/api/deepseek-v41-flash.json) · **"+med+
         " ток/с** по медиане 20 ответов. Окно 1М, температура 0, рассуждение выключено. Первый токен за "+ms+
         " мс по медиане.\n\nПо общему времени генерации код дал **"+code+
         "** ток/с, обычный текст **"+prose+"**, весь набор **"+all+
         "**. Порог 50 ток/с достигнут в "+code_hits+" из 8 ответов с кодом и "+prose_hits+
         " из 12 текстовых ответов.";
-    return "[Deployed API](models/deepseek-v41-flash/deployed.json) · **"+med+
+    return "[Deployed API](experiments/verified-drafts/api/deepseek-v41-flash.json) · **"+med+
         " tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was "+ms+
         " ms.\n\nPooled throughput reached **"+code+"** tok/s on code, **"+prose+
         "** on prose and **"+all+"** overall. The 50 tok/s threshold was reached by "+code_hits+
@@ -206,7 +206,7 @@ void publish(bool edit){
     const auto reference=models();
     const auto runs=json(root()/"experiments/read-ahead/runs.json");
     const auto snapshots=api_snapshots();
-    auto list=current(reference,refreshed(runs,snapshots));
+    auto list=serving(reference,runs,snapshots);
     const auto report=ahead_report(runs);
     require(report==json(root()/"experiments/read-ahead/summary.json"),"stale read-ahead summary");
     const Json short_profiles={{"qwen38-27b","both-full"},{"qwen4-35b-a3b","line8"},
@@ -421,7 +421,7 @@ void publish(bool edit){
         if(!ru) {
             auto& profile=files.page("models/deepseek-v41-flash/README.md");
             Text lead=highlights(false,ds,f);
-            replace(lead,"models/deepseek-v41-flash/deployed.json","deployed.json");
+            replace(lead,"experiments/verified-drafts/api/deepseek-v41-flash.json","../../experiments/verified-drafts/api/deepseek-v41-flash.json");
             profile=region(profile,"api-snapshot",lead);
         }
         auto& index=files.page(ru?"MODELS.ru.md":"MODELS.md");

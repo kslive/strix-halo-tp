@@ -22,6 +22,80 @@ Json api_snapshots(){
     return data;
 }
 
+// DeepSeek has a separate baseline and no read-ahead comparison group.
+// Require a contemporary pair on all three suites before replacing the
+// serving rate. The old 1M result remains validated by deployment().
+Measurements deep_retest(const Json& file){
+    const Text alias="deepseek41-q2-pair";
+    require(file.is_object() && file.size()==5 && str(file.at("model"))==deep &&
+        str(file.at("profile"))=="split-ahead-2" && str(file.at("alias"))==alias &&
+        file.at("sets").size()==3 && file.at("control").size()==3,
+        "expected the DeepSeek TP control and retest");
+    const Suite suite;
+    Measurements m;
+    const auto order=ordered_tasks(false);
+    for(const Text name:{"speed","smoke","quality"}){
+        const auto plan=suite.plan(alias,"deepseek",name,0);
+        const auto& original=file.at("control").at(name);
+        const auto& live=file.at("sets").at(name);
+        const bool speed=name=="speed";
+        require(plan.size()==(speed?21U:name=="smoke"?5U:49U) &&
+                str(plan.front().at("task"))=="warm","invalid DeepSeek retest plan");
+        for(auto pack:{&live,&original}){
+            require(pack->size()==4,"unexpected DeepSeek evidence");
+            for(auto key:{"rows","cached","requests","reason"}){
+                const auto& v=pack->at(key);
+                require(v.is_array() && v.size()+1==plan.size(),"partial DeepSeek retest");
+                if(Text(key)!="rows")require(v==live.at(key),"DeepSeek comparison metadata changed");
+            }
+        }
+        for(size_t j=0;j+1<plan.size();++j){
+            const auto& req=plan.at(j+1);
+            const auto& row=live.at("rows").at(j);
+            const auto& ref=original.at("rows").at(j);
+            require(row.is_array() && ref.is_array() && row.size()==9 && ref.size()==9 &&
+                    req.at("task")==row.at(0) && count(row.at(1))>0 && count(row.at(2))>0 &&
+                    count(row.at(2))<=count(req.at("body").at("max_tokens")) &&
+                    count(row.at(1))+count(row.at(2))<=1048576 &&
+                    one_of(str(row.at(5)),{"stop","length","tool_calls"}) &&
+                    is_hash(str(row.at(6)),64) && count(live.at("cached").at(j))<=count(row.at(1)) &&
+                    is_hash(str(live.at("reason").at(j)),64) &&
+                    sha256(req.at("body").dump())==str(live.at("requests").at(j)),
+                    "wrong DeepSeek request or response");
+            for(auto field:{0,1,2,5,6,7,8})
+                require(row.at(field)==ref.at(field),"DeepSeek control mismatch");
+            for(auto p:{&row,&ref}){
+                const auto t=real(p->at(3)),end=real(p->at(4));
+                require(t>0 && end>=t && end<600,"DeepSeek timings outside bounds");
+                if(!speed){
+                    require(p->at(7).is_boolean(),"missing DeepSeek grade");
+                    continue;
+                }
+                require(order.at(j)==str(p->at(0)) && count(p->at(2))==320 &&
+                        count(p->at(8))==0 && p->at(7).is_null() &&
+                        str(p->at(5))=="length" && end>t,"invalid DeepSeek sample");
+                Sample s(Json{{"task",p->at(0)},{"tokens",320},{"first",t},{"last",end},
+                              {"rate",319.0/(end-t)},{"same",true}});
+                s.check(320);
+                if(p==&row)m.samples.push_back(std::move(s));
+            }
+        }
+    }
+    require(m.samples.size()==20,"incomplete DeepSeek API retest");
+    return m;
+}
+
+List serving(List list,const Json& history,const Json& snapshots) {
+    auto readers=snapshots;
+    if(readers.contains(deep)){
+        auto entry=std::find_if(list.begin(),list.end(),[](const auto& m){return m.id==deep;});
+        require(entry!=list.end(),"DeepSeek API retest without model");
+        entry->pair=deep_retest(readers.at(Text(deep)));
+        readers.erase(Text(deep));
+    }
+    return current(std::move(list),refreshed(history,readers));
+}
+
 Json refreshed(Json history,const Json& snapshots){
     const std::map<Text,Text> aliases={
         {Text(q4),"qwen4-gufo-pair"},{Text(uncensored),"qwen4-uncensored-pair"},

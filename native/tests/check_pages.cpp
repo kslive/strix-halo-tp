@@ -119,21 +119,39 @@ int main(){return command([]{
     std::swap(rows[1],rows[2]);rows[0]["last"]=rows[0]["first"];rejects([&]{decode(rows);});
     const auto historic=json(root()/"experiments/read-ahead/runs.json");
     const auto snapshots=api_snapshots();
-    auto list=current(models(),refreshed(historic,snapshots));
+    auto list=serving(models(),historic,snapshots);
+    for(auto suite:{"speed","smoke","quality"}){
+        for(auto key:{"requests","cached","rows","reason"}){
+            auto bad=snapshots;
+            auto& target=bad.at(Text(deep)).at("control").at(suite).at(key);
+            if(Text(key)=="rows")target.at(2).at(6)=Text(64,'x');
+            else target.erase(target.begin());
+            rejects([&]{serving(models(),historic,bad);});
+        }
+    }
+    {
+        auto bad=snapshots;
+        auto& row=bad.at(Text(deep)).at("sets").at("speed").at("rows").at(4);
+        row.at(4)=row.at(3);
+        rejects([&]{serving(models(),historic,bad);});
+        bad=snapshots;
+        bad.at(Text(deep)).erase("control");
+        rejects([&]{serving(models(),historic,bad);});
+    }
     for(auto key:{"requests","reason","rows","cached"}){
         auto bad=snapshots;
         auto& series=bad.at(Text(q4)).at("sets").at("speed").at(key);
         if(Text(key)=="rows")series.at(1).at(6)=Text(64,'f');
         else if(Text(key)=="requests")series.at(0)=Text(64,'0');
         else series.erase(series.begin());
-        rejects([&]{refreshed(historic,bad);});
+        rejects([&]{serving(models(),historic,bad);});
     }
     for(auto key:{"reason","rows","cached","requests"}){
         auto bad=snapshots;
         auto& series=bad.at(Text(muse)).at("control").at("quality").at(key);
         if(Text(key)=="rows")series.at(1).at(7)=!series.at(1).at(7).get<bool>();
         else series.at(0)=nullptr;
-        rejects([&]{refreshed(historic,bad);});
+        rejects([&]{serving(models(),historic,bad);});
     }
     const auto& run=snapshots.at(Text(q4)).at("sets").at("speed").at("rows");
     std::vector<double> rates;
@@ -294,9 +312,9 @@ int main(){return command([]{
         require(block.find(rate)!=Text::npos,"model page has a different API median");
         if(model.id==deep){
             auto deep_summary=block;
-            const auto asset=deep_summary.find("(deployed.json)");
+            const auto asset=deep_summary.find("(../../experiments/verified-drafts/api/deepseek-v41-flash.json)");
             require(asset!=Text::npos,"missing current deployment link");
-            deep_summary.insert(asset+1,"models/"+Text(model.id)+"/");
+            deep_summary.erase(asset+1,6);
             require(results_page.find(deep_summary)!=Text::npos,"different DeepSeek deployment summaries");
         }
         for(bool ru:{false,true}){

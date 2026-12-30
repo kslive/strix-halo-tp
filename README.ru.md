@@ -14,13 +14,13 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-vc1f378916618.svg">
-    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v83f55c0af4ac.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-vadae301e6179.svg">
+    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v084e61045d37.svg">
   </picture>
 </a>
 
 <!-- current-api -->
-**[Повторный тест API](experiments/verified-drafts/api/) на установленных сборках** — Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, Muse Glimmer 1.5 30B, GLM-5.3 Flash.
+**[Повторный тест API](experiments/verified-drafts/api/) на установленных сборках** — Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, DeepSeek V4.1 Flash, Muse Glimmer 1.5 30B, GLM-5.3 Flash.
 <!-- /current-api -->
 
 **Медиана API** сравнивает одну и две станции на одинаковых заданиях с ответами по 320 токенов. **Прирост** показывает разницу с одной станцией.
@@ -34,7 +34,7 @@
 | [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104,66 | **122,85** | +17,38% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | — |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65,87 | **92,99** | +41,18% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139,58 → **154,79** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56,83 | **76,96** | +35,41% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118,61 → **131,68** |
-| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42,95** | — | [DSpark](experiments/deepseek-overlap/) | 56,12 → **59,03** |
+| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **43,20** | — | [DSpark](experiments/deepseek-overlap/) | 56,12 → **59,03** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **40,93** | +30,63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43,09 → **89,24** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,69** | +75,50% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 44,30 → **46,43** |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,67** | +28,82% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | — |
@@ -78,8 +78,8 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-v14fa8d125232.svg">
-    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех восьми моделей." src="assets/api-latency-ru-v51fcb00e173f.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-v214ab5494e6d.svg">
+    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех восьми моделей." src="assets/api-latency-ru-ve5b507c9c0f1.svg">
   </picture>
 </a>
 
@@ -95,15 +95,15 @@
 
 <a href="models/deepseek-v41-flash/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small-ru-v84e585994e61.svg">
-    <img alt="Скорость DeepSeek с окном 1М на коде и текстах, отдельный замер загрузчика C++." src="assets/deepseek-1214-ru-v8590f0e89779.svg">
+    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small-ru-v06f94afffc74.svg">
+    <img alt="Скорость DeepSeek с окном 1М на коде и текстах, отдельный замер загрузчика C++." src="assets/deepseek-1214-ru-v7028601961bd.svg">
   </picture>
 </a>
 
 <!-- deepseek -->
-[Рабочий API](models/deepseek-v41-flash/deployed.json) · **42,95 ток/с** по медиане 20 ответов. Окно 1М, температура 0, рассуждение выключено. Первый токен за 249 мс по медиане.
+[Рабочий API](experiments/verified-drafts/api/deepseek-v41-flash.json) · **43,20 ток/с** по медиане 20 ответов. Окно 1М, температура 0, рассуждение выключено. Первый токен за 245 мс по медиане.
 
-По общему времени генерации код дал **60,79** ток/с, обычный текст **39,38**, весь набор **45,84**. Порог 50 ток/с достигнут в 8 из 8 ответов с кодом и 0 из 12 текстовых ответов.
+По общему времени генерации код дал **61,40** ток/с, обычный текст **39,35**, весь набор **45,95**. Порог 50 ток/с достигнут в 8 из 8 ответов с кодом и 0 из 12 текстовых ответов.
 <!-- /deepseek -->
 
 [Патчи и замеры](experiments/deepseek-overlap/README.ru.md) · [Параметры чата и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md) · [Длинные ответы](experiments/deepseek-projections/README.ru.md) · [Роутеры](experiments/stream-languages/#router-pair)

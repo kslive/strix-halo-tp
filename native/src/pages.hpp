@@ -32,6 +32,7 @@ Measurements decode(const Json& rows,bool reverse=false);
 Measurements deployment(const Json& data);
 List models();
 Json api_snapshots();
+List serving(List list,const Json& history,const Json& snapshots);
 Json refreshed(Json history,const Json& snapshots);
 List current(List list,const Json& evidence);
 Focus focus(const Entry& ds);

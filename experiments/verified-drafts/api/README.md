@@ -14,15 +14,22 @@ The fresh 10-answer API median is **40.93 tok/s**. The earlier published value w
 
 The optional `control` object records all three series from an unmodified build. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
 
+### DeepSeek V4.1 Flash
+
+The two-host run uses the 1M DSpark profile. The [earlier run](../../../models/deepseek-v41-flash/deployed.json) remains available. The [latest snapshot](deepseek-v41-flash.json) includes a contemporary control on all 72 requests. Speed, smoke checks and quality checks have separate rows. Every case must preserve the response, reasoning hash, token counts, cache use, finish reason and grade. The client calls the same alias on both builds. The measurements cover time after loading.
+
+An earlier run of the patched build stopped after 57 of the 72 requests. It overlapped with compilation on the test hardware. The cause of the stop is unresolved. Its 20 speed samples had a median of 41.96 tok/s. The chart uses the full pair of runs repeated without concurrent compilation. Both complete runs used the same request order. The decode medians are effectively tied on this workload. See the [mixed workloads](../README.md) for a separate test of structured output and tool calls.
+
 ## Replay
 
-From the repository root, build the [native tools](../../../docs/BUILD.md). Replace the port and use the exact model alias in its snapshot. The family is `qwen`, `glm` or `muse`. The set number identifies a run and does not change these fixed prompts.
+From the repository root, build the [native tools](../../../docs/BUILD.md). Replace the port and use the exact model alias in its snapshot. The family is `qwen`, `glm`, `deepseek` or `muse`. The set number identifies a run and does not change these fixed prompts.
 
 ```sh
 dir=experiments/verified-drafts/api
 native/build/draft-probe 8080 qwen4-gufo-pair qwen 78 $(cat "$dir/current.txt")
 native/build/draft-probe 8080 glm-pair glm 78 $(cat "$dir/current.txt")
 native/build/draft-probe 8080 glimmer-pair muse 78 $(cat "$dir/muse.txt")
+native/build/draft-probe 8080 deepseek41-q2-pair deepseek 78 $(cat "$dir/current.txt")
 native/build/pages --check
 ```
 

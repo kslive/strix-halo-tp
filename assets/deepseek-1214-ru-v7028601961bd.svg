@@ -6,23 +6,23 @@
 <text x="1084" y="48" text-anchor="end" font-size="20" font-weight="500" fill="#bca7ff">DSpark   /   UD-Q2_K_XL   /   1M</text>
 <rect x="34" y="72" width="1050" height="1" rx="0" fill="#343b52"/>
 <text x="34" y="118" text-anchor="start" font-size="24" font-weight="700" fill="#f4f7ff">Медиана 20 ответов</text>
-<text x="567" y="118" text-anchor="end" font-size="30" font-weight="700" fill="#bca7ff">42,95 ток/с</text>
+<text x="567" y="118" text-anchor="end" font-size="30" font-weight="700" fill="#bca7ff">43,20 ток/с</text>
 <text x="34" y="157" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Токены / общее время генерации</text>
 <text x="567" y="157" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">ток/с</text>
 <text x="35" y="203" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Код</text>
 <rect x="143" y="182" width="320" height="24" rx="7" fill="#232e48"/>
 <rect x="143" y="182" width="320" height="24" rx="7" fill="#53e3d3"/>
-<text x="567" y="206" text-anchor="end" font-size="29" font-weight="700" fill="#53e3d3">60,79</text>
+<text x="567" y="206" text-anchor="end" font-size="29" font-weight="700" fill="#53e3d3">61,40</text>
 <text x="35" y="257" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Текст</text>
 <rect x="143" y="236" width="320" height="24" rx="7" fill="#232e48"/>
-<rect x="143" y="236" width="207" height="24" rx="7" fill="#91acf8"/>
-<text x="567" y="260" text-anchor="end" font-size="29" font-weight="700" fill="#91acf8">39,38</text>
+<rect x="143" y="236" width="205" height="24" rx="7" fill="#91acf8"/>
+<text x="567" y="260" text-anchor="end" font-size="29" font-weight="700" fill="#91acf8">39,35</text>
 <text x="35" y="311" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Все 20</text>
 <rect x="143" y="290" width="320" height="24" rx="7" fill="#232e48"/>
-<rect x="143" y="290" width="241" height="24" rx="7" fill="#bca7ff"/>
-<text x="567" y="314" text-anchor="end" font-size="29" font-weight="700" fill="#bca7ff">45,84</text>
-<path d="M406 170v162" stroke="#f4f7ff" stroke-width="2" stroke-dasharray="4 5"/>
-<text x="414" y="348" text-anchor="end" font-size="17" font-weight="500" fill="#b4c1d9">50</text>
+<rect x="143" y="290" width="239" height="24" rx="7" fill="#bca7ff"/>
+<text x="567" y="314" text-anchor="end" font-size="29" font-weight="700" fill="#bca7ff">45,95</text>
+<path d="M404 170v162" stroke="#f4f7ff" stroke-width="2" stroke-dasharray="4 5"/>
+<text x="412" y="348" text-anchor="end" font-size="17" font-weight="500" fill="#b4c1d9">50</text>
 <text x="34" y="385" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">≥50 ток/с  8/8 код   ·   0/12 текст</text>
 <rect x="619" y="102" width="1" height="278" rx="0" fill="#333e57"/>
 <text x="665" y="118" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">Загрузчик C++ · отдельно при 32К</text>

@@ -2,21 +2,21 @@
 
 [Optional verified drafts](../../experiments/verified-drafts/) · Apply [deepseek.patch](../../experiments/verified-drafts/deepseek.patch) before compilation, after the combined overlap patch. Use a separate source tree.
 
-[Results](../../README.md) · [Weights](weights.json) · [Settings](preset.json) · [C++ loader](../../experiments/deepseek-load/) · [API measurements](deployed.json) · [Original 131K run](speed.json) · [Quality checks](checks.json)
+[Results](../../README.md) · [Weights](weights.json) · [Settings](preset.json) · [C++ loader](../../experiments/deepseek-load/) · [Current API measurements](../../experiments/verified-drafts/api/deepseek-v41-flash.json) · [Prior 1M run](deployed.json) · [Original 131K run](speed.json) · [Quality checks](checks.json)
 
 [Long answers and kernel tests](../../experiments/deepseek-projections/) · Changing draft width raised pooled throughput from **44.88 to 45.72 tok/s** on 24 pairs of 1,024-token answers. Every pair matched.
 
 [GPU transfers](../../experiments/deepseek-overlap/) · [First token and sampling](../../experiments/deepseek-overlap/SAMPLING.md) · [Earlier API and HIP trace](../../experiments/deepseek-pair/)
 
-![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214-v29dbaa6d9e58.svg)
+![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214-v19dbdec68c9b.svg)
 
 <!-- api-snapshot -->
-[Deployed API](deployed.json) · **42.95 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 249 ms.
+[Deployed API](../../experiments/verified-drafts/api/deepseek-v41-flash.json) · **43.20 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 245 ms.
 
-Pooled throughput reached **60.79** tok/s on code, **39.38** on prose and **45.84** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
+Pooled throughput reached **61.40** tok/s on code, **39.35** on prose and **45.95** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
 <!-- /api-snapshot -->
 
-An earlier [API repeat](../../experiments/stream-languages/#deepseek-full) reached **39.87 tok/s median**. With the extra C++ stream reader it reached **39.75**. Both use the same ten prompts in forward and reverse order. The [model table](../../README.md#models) uses the [deployed 1M API run](deployed.json).
+An earlier [API repeat](../../experiments/stream-languages/#deepseek-full) reached **39.87 tok/s median**. With the extra C++ stream reader it reached **39.75**. Both use the same ten prompts in forward and reverse order. The [model table](../../README.md#models) uses the [deployed 1M API run](../../experiments/verified-drafts/api/deepseek-v41-flash.json).
 
 ## Does the model return a working patch?
 
