@@ -8,7 +8,22 @@
 
 Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split the work between two Radeon 8060S GPUs over direct USB4 links. Each result below measures one stream.
 
-**[New C++/HIP measurements](experiments/read-ahead/)** · How weight reads and draft length affect speed on two hosts. See long replies and held-out prompts separately.
+## Verified tool calls on two GPUs
+
+<!-- draft-summary -->
+**Muse Glimmer** completed 10 successful tool requests in **27.38 s** instead of 137.12 s (5.01×). Over the entire suite, the time for 56 responses fell by **42.7%**. Every output matched the original, including 8 failed checks.
+<!-- /draft-summary -->
+
+<a href="experiments/verified-drafts/">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-v24055e887e8a.svg">
+    <img alt="Muse tool call time and mean elapsed time per passing request, before and after the C++ patch." src="assets/draft-time-v482b39585a98.svg">
+  </picture>
+</a>
+
+**[C++ patch, measurements and reproduction](experiments/verified-drafts/)**
+
+**[C++/HIP baseline measurements](experiments/read-ahead/)** · How weight reads and draft length affect speed on two hosts. See long replies and held-out prompts separately.
 
 ## Models
 

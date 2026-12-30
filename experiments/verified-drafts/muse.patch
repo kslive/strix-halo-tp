@@ -1,0 +1,49 @@
+diff --git a/runner.cpp b/runner.cpp
+index 9feab9992d320a665ca63032f792b69ee60987fc..ca80f7ca4217a8bfa3f3ec71ee019470373ac4a2 100644
+--- a/runner.cpp
++++ b/runner.cpp
+@@ -1,3 +1,4 @@
++#include "mirrored.hpp"
+ #include "runner.hpp"
+ 
+ #include <hip/hip_runtime.h>
+@@ -185,10 +186,20 @@
+   std::uint32_t TpDecodeRows() const override { return Engine::kMaxVerifyRows; }
+   std::optional<std::uint32_t> PlanDecodeStep(
+       ext::TextRunnerState&, std::size_t count,
+-      const sampling::SamplerState& sampler, std::size_t) const override {
++      const sampling::SamplerState& sampler, std::size_t occupancy) const override {
+     if (!engine_->Pair() || count < 2 || !engine_->has_drafter() ||
+-        sampler.config().reasoning_budget || sampler.HasConstraint())
++        sampler.config().reasoning_budget)
+       return std::nullopt;
++    // The pair wrapper calls PlanDecodeStep for a grammar only when the
++    // worker mirrored its source. Speculate through the full CPU logits
++    // route. Both ranks verify each row using the original grammar state.
++    if (sampler.HasConstraint()) {
++      if (!allow_mirrored(sampler.config(), occupancy))
++        return std::nullopt;
++      if (std::getenv("STRIX_REPEAT_STATS"))
++        std::fprintf(stderr,"verified-plan constrained capacity=%zu\n",
++                     static_cast<std::size_t>(Engine::kMaxDrafts));
++    }
+     return static_cast<std::uint32_t>(
+         std::min<std::size_t>(Engine::kMaxDrafts, count - 1));
+   }
+diff --git a/mirrored.hpp b/mirrored.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa996af2949b1d55eaebe46b7eaf4b1eba0119e1
+--- /dev/null
++++ b/mirrored.hpp
+@@ -0,0 +1,11 @@
++#pragma once
++#include <cstddef>
++#include <cstdlib>
++#include <cstdio>
++namespace {
++template<class Config>
++inline bool allow_mirrored(const Config& cfg, std::size_t occupancy) {
++    return occupancy==1 && cfg.temperature == 0.0F && !cfg.penalties_enabled()
++        && !cfg.uses_random_sampling() && !cfg.logprobs && !cfg.reasoning_budget;
++}
++}

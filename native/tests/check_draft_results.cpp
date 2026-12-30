@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: MIT
+#include "drafts.hpp"
+using namespace st;
+int main(){return command([]{
+    auto all=drafts::published();
+    for(const auto& item:all){
+        auto path=root()/"experiments/verified-drafts/results"/(item.id+".json");
+        auto data=json(path);
+        auto& summary=item.at("all");
+        require(summary.n==56 && item.at("AB").n==28 && item.at("BA").n==28 &&
+                summary.ok==item.at("passed").n,"paired coverage");
+        size_t rows=0;
+        for(auto name:{"open","data","tools","checks"})rows+=item.at(name).n;
+        require(rows==summary.n,"draft categories");
+        require(summary.base.tokens==summary.patch.tokens,"token counts");
+        auto& cases=data.at("runs");
+        cases[1]["order"]="AB";
+        rejects([&]{drafts::verify(data);});
+        cases[1]["order"]="BA";
+        auto& sample=cases[0]["samples"][0];
+        auto copy=sample;
+        for(auto key:{"request","group","task"}){
+            sample[key]="modified";rejects([&]{drafts::verify(data);});sample=copy;
+        }
+        for(auto key:{"sha256","finish","reason","reason_chars","calls","tokens","ok","first",
+                      "cached","seconds","decode_ms","prefill_ms"}){
+            auto& field=sample["patch"][key];
+            if(field.is_string())field=key==View("finish")?(field=="stop"?"length":"stop"):Text(64,'f');
+            else if(field.is_boolean())field=!field.get<bool>();
+            else if(one_of(key,{"tokens","calls","reason_chars","cached"}))field=count(field)+1;
+            else field=-1.0;
+            require(field!=copy.at("patch").at(key),"mutation was a no-op");
+            rejects([&]{drafts::verify(data);});
+            sample=copy;
+        }
+        cases[0]["samples"].erase(1);
+        rejects([&]{drafts::verify(data);});
+    }
+    for(bool ru:{false,true}){
+        auto doc=drafts::table(all,ru);
+        for(auto& row:all)require(doc.find(row.model)!=Text::npos,"missing table entry");
+        for(bool narrow:{false,true}){
+            const auto body=drafts::chart(all,ru,narrow);
+            require(body.starts_with("<svg") && body.find(all.front().model)!=Text::npos &&
+                    body.ends_with("</svg>\n"),"incomplete draft image");
+        }
+    }
+});}

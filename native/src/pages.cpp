@@ -9,6 +9,7 @@
 #include "projections.hpp"
 #include "sampling.hpp"
 #include "ahead_report.hpp"
+#include "drafts.hpp"
 namespace st::pages {
 Text region(Text doc,View tag,View body){
     auto open="<!-- "+Text(tag)+" -->",close="<!-- /"+Text(tag)+" -->";
@@ -342,6 +343,7 @@ void publish(bool edit){
     auto& history=files.page("ARCHIVE.md");history=region(history,"archive",archive());
     auto devices=json(root()/"experiments/serving/devices.json");
     auto serving_data=json(root()/"experiments/serving/streams.json");
+    const auto draft_runs=drafts::published();
     for(bool ru:{false,true}){
         auto check=serving::render(reference,serving_data,ru);
         require(check.answers==150&&check.comparisons==70,"incomplete service run");
@@ -387,6 +389,18 @@ void publish(bool edit){
         current=region(current,"devices",serving::hardware(reference,devices,ru));
         Text suffix=ru?"-ru":"";
         auto& doc=files.page(ru?"README.ru.md":"README.md");
+        {
+            Text location=ru?"experiments/verified-drafts/README.ru.md":"experiments/verified-drafts/README.md";
+            auto& report_doc=files.page(location);
+            const auto summary=drafts::summary(draft_runs,ru);
+            doc=region(doc,"draft-summary",summary);
+            report_doc=region(region(report_doc,"draft-table",drafts::table(draft_runs,ru)),
+                              "draft-summary",summary);
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"draft-time-small":"draft-time")+suffix;
+                files.image(doc,stem,drafts::chart(draft_runs,ru,phone),Words{location});
+            }
+        }
         if(!ru) {
             auto& profile=files.page("models/deepseek-v41-flash/README.md");
             Text lead=highlights(false,ds,f);

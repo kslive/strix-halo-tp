@@ -1,5 +1,7 @@
 # Muse Glimmer 1.5 30B · INT4
 
+[Optional C++ patch for tool calls](../../experiments/verified-drafts/) · Parallel verification under mirrored decoding constraints.
+
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/muse/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
 <!-- profile -->
