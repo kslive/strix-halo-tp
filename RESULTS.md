@@ -4,9 +4,9 @@
 
 ## One stream on two machines
 
-[![Median decode by model](assets/throughput-v8d973a4f3020.svg)](README.md#models)
+[![API medians and mixed-task throughput by model](assets/throughput-v33d3dcc958d1.svg)](README.md#models)
 
-The chart and table use the same per-request medians. A dash means no comparable single-host result. The **Gain** column uses the full precision of both medians before rounding. See the [matched engine tests](experiments/read-ahead/) for comparisons with both hosts active on each side.
+The table uses the API medians in the left column of the chart. The right column reports [pooled engine rates on 56 requests](experiments/verified-drafts/) before and after each patch on two hosts. A dash means no comparable single-host result. The **Gain** column uses the full precision of both medians before rounding. See the [matched engine tests](experiments/read-ahead/) for comparisons with both hosts active on each side.
 
 <!-- results -->
 | Model | Quant | Window | One | Two | Gain | Pair TTFT |

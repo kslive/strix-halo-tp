@@ -19,36 +19,7 @@ struct Svg{
     }
     Text finish(){return s.str()+"</g>\n</svg>\n";}
 };
-Text compact(const List& list,bool ru){
-    Svg svg(560,893,tr(ru,"Pair speeds","Скорость пары"),
-        tr(ru,"Median output tokens per second on one station and on two.",
-              "Медиана в токенах за секунду на одной станции и на двух."));
-    svg.text(24,43,27,paper,false,tr(ru,"Decode speed","Скорость генерации"));
-    svg.text(534,43,21,mint,true,tr(ru,"Pair, tok/s","Пара, ток/с"));
-    svg.text(24,76,20,grey,false,tr(ru,"API median  ·  320 tokens per answer","Медиана API  ·  320 токенов в ответе"));
-    double max_rate=0,best=0;
-    for(const auto& m:list){
-        max_rate=std::max({max_rate,m.pair.central(),m.single.value_or(0)});
-        best=std::max(best,m.gain().value_or(0));
-    }
-    require(max_rate>0,"invalid scale");
-    auto w=[=](double x){return std::lround(510*x/max_rate);};
-    int y=126;
-    for(const auto& m:list){
-        const auto color=m.id==deep?lilac:mint;
-        if(m.id==deep)svg.rect(13,y-31,534,90,9,"#27213f");
-        svg.text(24,y,24,m.id==deep?color:paper,false,m.name);
-        svg.text(534,y,25,color,true,fmt(m.pair.central(),ru));
-        svg.rect(25,y+12,510,9,4,"#29334d");svg.rect(25,y+12,w(m.pair.central()),9,4,color);
-        if(m.single)svg.rect(25,y+24,w(*m.single),4,2,"#8e9dc1");
-        const auto one=Text(tr(ru,"Single  ","Одна станция  "))+(m.single?fmt(*m.single,ru):"—");
-        svg.text(24,y+51,19,grey,false,one);
-        svg.text(534,y+51,20,!m.single?grey:m.gain()==best?orange:paper,true,gain(m,ru));
-        y+=94;
-    }
-    svg.text(24,870,18,grey,false,tr(ru,"—   No matched single-station measurement","—   Нет сопоставимого замера на одной станции"));
-    return svg.finish();
-}
+
 }
 Text grades(const List& list,const Json& report,const Json& picks,bool ru) {
     std::ostringstream s;
@@ -337,40 +308,77 @@ Text response_chart(const List& list,bool ru,bool narrow){
     return svg.finish();
 }
 Text overview(const List& list,bool ru,bool narrow){
-    require(list.size()==8,"adjust chart height for new model count");
-    if(narrow)return compact(list,ru);
-    Svg svg(1120,614,tr(ru,"Median decode speed","Медианная скорость генерации"),
-        tr(ru,"Eight active models, one request at a time. DeepSeek uses a one million token window.",
-           "Восемь моделей, по одному запросу. Окно DeepSeek составляет миллион токенов."));
-    svg.text(32,50,31,paper,false,tr(ru,"Decode speed","Скорость генерации"));
-    svg.text(1086,49,21,grey,true,tr(ru,"API median, tok/s  ·  320 tokens per answer","Медиана API, ток/с  ·  320 токенов в ответе"));
-    svg.text(34,99,19,grey,false,tr(ru,"Model","Модель"));svg.text(391,99,19,grey,true,tr(ru,"Single","Одна"));
-    svg.text(500,99,19,mint,true,tr(ru,"Pair","Пара"));svg.text(1085,99,19,grey,true,tr(ru,"Gain","Прирост"));
-    double fastest=0;
-    for(const auto& m:list)fastest=std::max({fastest,m.pair.central(),m.single.value_or(0)});
-    auto ceiling=std::ceil(fastest/25)*25;
-    require(ceiling>0&&ceiling<=500,"adjust chart scale");
-    auto scale=[=](double x){return std::lround(x*403/ceiling);};
-    for(int t=0;t<=ceiling;t+=25){
-        int x=536+scale(t);svg.text(x+7,99,16,grey,true,std::to_string(t));svg.rect(x,113,1,438,0,"#29334e");
+    require(list.size()==8,"unexpected model count");
+    const auto& mixed=task_speeds();
+    auto label=[&](View en,View local){return Text(tr(ru,en,local));};
+    const int w=narrow?640:1280,left=narrow?24:40,right=w-left;
+    const int top=narrow?198:205,step=narrow?161:104;
+    const int h=top+step*static_cast<int>(list.size())+(narrow?119:96);
+    Svg s(w,h,label("Decode speed","Скорость генерации"),
+        label("Single versus paired API medians on 320-token answers. Separately, pooled server rates before and after the patch on 56 mixed requests.",
+              "Медиана API на одной и двух станциях для ответов по 320 токенов. Отдельно показана скорость движка до и после патча на 56 разных запросах."));
+    s.s<<"<defs><linearGradient id=\"api\"><stop stop-color=\"#268DA9\"/><stop offset=\"1\" stop-color=\"#59F4CF\"/></linearGradient>"
+          "<linearGradient id=\"mix\"><stop stop-color=\"#7973E4\"/><stop offset=\"1\" stop-color=\"#C3ABFF\"/></linearGradient></defs>\n";
+    s.text(left,narrow?50:64,narrow?36:48,paper,false,label("Decode speed","Скорость генерации"));
+    s.text(right,narrow?49:61,narrow?23:27,grey,true,label("tok/s  ·  T=0","ток/с  ·  T=0"));
+    s.text(left,narrow?92:111,narrow?21:24,grey,false,label(
+        "One response at a time on two GPUs","Один ответ за раз на двух GPU"));
+    const int a=narrow?left:453,b=narrow?338:876,span=narrow?276:364;
+    auto header=[&](int x,View text,View sub,View color){
+        s.rect(x,narrow?120:140,14,14,4,color);
+        s.text(x+24,narrow?135:155,narrow?24:25,color,false,text);
+        s.text(x,narrow?169:187,narrow?21:22,grey,false,sub);
+    };
+    header(a,label("API median","Медиана API"),label("320 tokens per answer","По 320 токенов"),mint);
+    header(b,label("56 tasks","56 задач"),label("Pooled engine rate","Скорость движка"),lilac);
+    if(!narrow)s.text(left,187,23,grey,false,label("Model","Модель"));
+    double cap=0,mix_cap=0;
+    for(const auto& m:list){
+        cap=std::max({cap,m.pair.central(),m.single.value_or(0)});
+        if(auto it=mixed.find(m.name);it!=mixed.end())
+            mix_cap=std::max({mix_cap,it->second.before,it->second.after});
     }
-    double best=0;
-    for(auto& m:list)best=std::max(best,m.gain().value_or(0));
-    int y=113;
-    for(auto& m:list){
-        auto color=m.id==deep?lilac:mint;
-        if(m.id==deep)svg.rect(17,y+2,1086,51,9,"#27213f");
-        svg.text(32,y+35,23,m.id==deep?color:paper,false,m.name);
-        svg.text(391,y+35,22,grey,true,m.single?fmt(*m.single,ru):"—");
-        svg.text(500,y+35,24,color,true,fmt(m.pair.central(),ru));
-        svg.rect(536,y+18,scale(m.pair.central()),15,5,color);
-        if(m.single)svg.rect(536,y+37,scale(*m.single),4,2,"#8d9cbf");
-        svg.text(1085,y+35,22,!m.single?grey:m.gain()==best?orange:paper,true,gain(m,ru));
-        svg.rect(31,y+54,1056,1,0,"#28314c");y+=55;
+    const auto palette=View("#26324C");
+    int y=top;
+    for(const auto& m:list){
+        auto it=mixed.find(m.name);
+        s.rect(left,y,w-2*left,2,0,palette);
+        s.text(left,y+(narrow?39:45),narrow?26:27,paper,false,m.name);
+        if(!narrow)s.text(left,y+78,20,grey,false,Text(m.window())+label(" context"," контекст"));
+        const int base=y+(narrow?82:40);
+        auto series=[&](int x,double value,double prior,double ceiling,View color,View fill,View old,View delta){
+            int width=static_cast<int>(std::lround(double(span)*value/ceiling));
+            s.text(x,base,narrow?33:34,color,false,fmt(value,ru));
+            s.text(x+span,base-3,narrow?22:24,paper,true,delta);
+            s.rect(x,base+12,span,9,4,palette);
+            s.rect(x,base+12,width,9,4,fill);
+            if(prior>0)s.rect(x,base+26,static_cast<int>(std::lround(double(span)*prior/ceiling)),4,2,"#8698BB");
+            s.text(x,base+(narrow?60:55),narrow?21:19,grey,false,old);
+        };
+        auto old=label("Single  ","Одна  ")+(m.single?fmt(*m.single,ru):"—");
+        series(a,m.pair.central(),m.single.value_or(0),cap,mint,"url(#api)",old,gain(m,ru));
+        if(it!=mixed.end()){
+            const auto& pair=it->second;
+            auto change=100.0*(pair.after/pair.before-1);
+            auto text=Text(change>=0?"+":"")+fmt(change,ru)+"%";
+            series(b,pair.after,pair.before,mix_cap,lilac,"url(#mix)",
+                   label("Before  ","До патча  ")+fmt(pair.before,ru),text);
+        }else{
+            s.text(b,base,narrow?28:32,grey,false,"—");
+            s.text(b,base+(narrow?60:55),narrow?21:19,grey,false,label("No paired study","Нет сравнения"));
+        }
+        y+=step;
     }
-    svg.text(32,590,19,grey,false,tr(ru,"—   No matched single-station measurement","—   Нет сопоставимого замера на одной станции"));
-    svg.text(1085,590,19,grey,true,tr(ru,"One stream · two Radeon 8060S","Один поток · две Radeon 8060S"));
-    return svg.finish();
+    s.rect(left,y,w-2*left,2,0,palette);
+    auto line1=label("API compares two hosts with one.","API сравнивает две станции с одной.");
+    auto line2=label("56 tasks compare two builds on the same pair.","56 задач сравнивают две сборки на паре.");
+    if(narrow){
+        s.text(left,y+44,22,grey,false,line1);
+        s.text(left,y+82,22,grey,false,line2);
+    }else{
+        s.text(left,y+53,22,grey,false,line1+"  "+line2);
+    }
+    return s.finish();
 }
 Text detail(const Entry& ds,const Focus& f,bool ru,bool narrow){
     struct Bar{View label;double rate;View fill;};

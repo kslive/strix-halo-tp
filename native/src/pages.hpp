@@ -34,6 +34,9 @@ List models();
 List current(List list,const Json& evidence);
 Focus focus(const Entry& ds);
 Text table(const List& list,bool ru);
+struct TaskSpeed{double before,after;};
+using TaskRates=std::map<Text,TaskSpeed,std::less<>>;
+const TaskRates& task_speeds();
 Text overview(const List& list,bool ru,bool narrow);
 Text response_chart(const List& list,bool ru,bool narrow);
 struct Trial {

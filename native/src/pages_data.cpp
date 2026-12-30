@@ -1,4 +1,5 @@
 #include "pages.hpp"
+#include "drafts.hpp"
 namespace st::pages {
 namespace {
 constexpr std::array<Label,8> labels={{
@@ -123,10 +124,28 @@ Focus focus(const Entry& ds){
     };
     return {code.pooled(),prose.pooled(),avg(false),avg(true),hits(code),hits(prose)};
 }
+// Source for both main SVG layouts and both model tables. The API median
+// and pooled model-side rate intentionally have independent denominators.
+const TaskRates& task_speeds(){
+    static const auto rates=[]{
+        TaskRates rows;
+        for(const auto& record:drafts::published()){
+            const auto& v=record.at("all");
+            require(v.n==56 && v.base.tokens==v.patch.tokens &&
+                    std::count_if(labels.begin(),labels.end(),[&](const auto& m){
+                        return m.name==record.model;
+                    })==1,"unmatched workload in main chart");
+            require(rows.emplace(record.model,TaskSpeed{v.base.rate(),v.patch.rate()}).second,
+                    "duplicate workload in main chart");
+        }
+        return rows;
+    }();
+    return rates;
+}
 Text table(const List& list,bool ru){
     std::ostringstream s;
-    s<<tr(ru,"| Model · context | Single | Pair | Gain | Source |","| Модель · окно | Одна | Пара | Прирост | Код |")
-     <<"\n| :-- | --: | --: | --: | :-- |\n";
+    s<<tr(ru,"| Model · context | Single | Pair | Gain | Source | 56 tasks · before → after |","| Модель · окно | Одна | Пара | Прирост | Код | 56 задач · до → после |")
+     <<"\n| :-- | --: | --: | --: | :-- | --: |\n";
     for(auto& m:list) {
         s<<"| "<<label(m.name,m.id)<<" · "<<m.window()<<" | "<<(m.single?fmt(*m.single,ru):"—")
          <<" | **"<<fmt(m.pair.central(),ru)<<"** | "<<gain(m,ru)<<" | ["
@@ -134,6 +153,10 @@ Text table(const List& list,bool ru){
         if(!m.profile.empty())
             s<<" · ["<<m.profile<<"](models/"<<m.id
              <<(m.profile=="base"?"/#current-two-gpu-api)":"/#matched-engine-tests)");
+        auto it=task_speeds().find(m.name);
+        s<<" | ";
+        if(it==task_speeds().end())s<<"—";
+        else s<<fmt(it->second.before,ru)<<" → **"<<fmt(it->second.after,ru)<<"**";
         s<<" |\n";
     }
     return s.str();

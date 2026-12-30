@@ -304,6 +304,12 @@ int main(){return command([]{
                 auto one=m.single?fmt(*m.single,ru):Text("—");
                 require(row.find(">"+pair+"</text>")!=Text::npos&&row.find(one+"</text>")!=Text::npos&&
                         row.find(">"+gain(m,ru)+"</text>")!=Text::npos,"incomplete model row");
+                if(auto k=task_speeds().find(m.name);k!=task_speeds().end()){
+                    const auto old=fmt(k->second.before,ru),now=fmt(k->second.after,ru);
+                    require(row.find(">"+now+"</text>")!=Text::npos && row.find(old+"</text>")!=Text::npos &&
+                            page.find(old+" → **"+now+"**")!=Text::npos,"missing mixed throughput");
+                }else require(row.find(ru?"Нет сравнения":"No paired study")!=Text::npos,
+                               "unmeasured mixed throughput");
                 auto line="["+Text(m.name)+"](models/"+Text(m.id)+"/) · "+m.window()+" | "+one+
                           " | **"+pair+"** | "+gain(m,ru)+" |";
                 require(page.find(line)!=Text::npos,"main table does not match the chart row");
