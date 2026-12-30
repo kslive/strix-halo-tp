@@ -5,22 +5,22 @@
 <text x="24" y="43" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">Время ответа на двух станциях</text>
 <text x="24" y="77" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">Медиана API  ·  320 токенов в ответе</text>
 <text x="534" y="77" text-anchor="end" font-size="20" font-weight="500" fill="#53e3d3">Пара, ток/с</text>
-<text x="24" y="124" text-anchor="start" font-size="24" font-weight="700" fill="#f4f7ff">Qwen4 35B A3B</text>
-<text x="534" y="124" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">123,52</text>
-<text x="24" y="150" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна станция  101,32</text>
-<text x="534" y="150" text-anchor="end" font-size="20" font-weight="500" fill="#f4f7ff">+21,91%</text>
+<text x="24" y="124" text-anchor="start" font-size="24" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>
+<text x="534" y="124" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">128,57</text>
+<text x="24" y="150" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна станция  104,66</text>
+<text x="534" y="150" text-anchor="end" font-size="20" font-weight="500" fill="#f4f7ff">+22,85%</text>
 <rect x="25" y="160" width="510" height="8" rx="4" fill="#29334d"/>
-<rect x="25" y="160" width="134" height="8" rx="4" fill="#53e3d3"/>
-<text x="24" y="193" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Первый токен  68 мс</text>
-<text x="534" y="193" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 токенов  2,63 с</text>
-<text x="24" y="238" text-anchor="start" font-size="24" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>
-<text x="534" y="238" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">122,85</text>
-<text x="24" y="264" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна станция  104,66</text>
-<text x="534" y="264" text-anchor="end" font-size="20" font-weight="500" fill="#f4f7ff">+17,38%</text>
+<rect x="25" y="160" width="130" height="8" rx="4" fill="#53e3d3"/>
+<text x="24" y="193" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Первый токен  69 мс</text>
+<text x="534" y="193" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 токенов  2,55 с</text>
+<text x="24" y="238" text-anchor="start" font-size="24" font-weight="700" fill="#f4f7ff">Qwen4 35B A3B</text>
+<text x="534" y="238" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">123,52</text>
+<text x="24" y="264" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна станция  101,32</text>
+<text x="534" y="264" text-anchor="end" font-size="20" font-weight="500" fill="#f4f7ff">+21,91%</text>
 <rect x="25" y="274" width="510" height="8" rx="4" fill="#29334d"/>
 <rect x="25" y="274" width="134" height="8" rx="4" fill="#53e3d3"/>
-<text x="24" y="307" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Первый токен  67 мс</text>
-<text x="534" y="307" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 токенов  2,62 с</text>
+<text x="24" y="307" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Первый токен  68 мс</text>
+<text x="534" y="307" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 токенов  2,63 с</text>
 <text x="24" y="352" text-anchor="start" font-size="24" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q2</text>
 <text x="534" y="352" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">92,99</text>
 <text x="24" y="378" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна станция  65,87</text>

@@ -14,43 +14,43 @@
 <text x="876" y="187" text-anchor="start" font-size="22" font-weight="500" fill="#b4c1d9">Скорость движка</text>
 <text x="40" y="187" text-anchor="start" font-size="23" font-weight="700" fill="#b4c1d9">Модель</text>
 <rect x="40" y="205" width="1200" height="2" rx="0" fill="#26324C"/>
-<text x="40" y="250" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">Qwen4 35B A3B</text>
+<text x="40" y="250" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>
 <text x="40" y="283" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">1M контекст</text>
-<text x="453" y="245" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">123,52</text>
-<text x="817" y="242" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+21,91%</text>
+<text x="453" y="245" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">128,57</text>
+<text x="817" y="242" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+22,85%</text>
 <rect x="453" y="257" width="364" height="9" rx="4" fill="#26324C"/>
 <rect x="453" y="257" width="364" height="9" rx="4" fill="url(#api)"/>
-<rect x="453" y="271" width="299" height="4" rx="2" fill="#8698BB"/>
-<text x="453" y="300" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна  101,32</text>
-<text x="876" y="245" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">227,11</text>
-<text x="1240" y="242" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+11,09%</text>
+<rect x="453" y="271" width="296" height="4" rx="2" fill="#8698BB"/>
+<text x="453" y="300" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна  104,66</text>
+<text x="876" y="245" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">228,76</text>
+<text x="1240" y="242" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+9,88%</text>
 <rect x="876" y="257" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="876" y="257" width="361" height="9" rx="4" fill="url(#mix)"/>
-<rect x="876" y="271" width="325" height="4" rx="2" fill="#8698BB"/>
-<text x="876" y="300" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">До патча  204,45</text>
+<rect x="876" y="257" width="364" height="9" rx="4" fill="url(#mix)"/>
+<rect x="876" y="271" width="331" height="4" rx="2" fill="#8698BB"/>
+<text x="876" y="300" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">До патча  208,20</text>
 <rect x="40" y="309" width="1200" height="2" rx="0" fill="#26324C"/>
-<text x="40" y="354" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>
+<text x="40" y="354" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">Qwen4 35B A3B</text>
 <text x="40" y="387" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">1M контекст</text>
-<text x="453" y="349" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">122,85</text>
-<text x="817" y="346" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+17,38%</text>
+<text x="453" y="349" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">123,52</text>
+<text x="817" y="346" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+21,91%</text>
 <rect x="453" y="361" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="453" y="361" width="362" height="9" rx="4" fill="url(#api)"/>
-<rect x="453" y="375" width="308" height="4" rx="2" fill="#8698BB"/>
-<text x="453" y="404" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна  104,66</text>
-<text x="876" y="349" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">228,76</text>
-<text x="1240" y="346" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+9,88%</text>
+<rect x="453" y="361" width="350" height="9" rx="4" fill="url(#api)"/>
+<rect x="453" y="375" width="287" height="4" rx="2" fill="#8698BB"/>
+<text x="453" y="404" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна  101,32</text>
+<text x="876" y="349" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">227,11</text>
+<text x="1240" y="346" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+11,09%</text>
 <rect x="876" y="361" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="876" y="361" width="364" height="9" rx="4" fill="url(#mix)"/>
-<rect x="876" y="375" width="331" height="4" rx="2" fill="#8698BB"/>
-<text x="876" y="404" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">До патча  208,20</text>
+<rect x="876" y="361" width="361" height="9" rx="4" fill="url(#mix)"/>
+<rect x="876" y="375" width="325" height="4" rx="2" fill="#8698BB"/>
+<text x="876" y="404" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">До патча  204,45</text>
 <rect x="40" y="413" width="1200" height="2" rx="0" fill="#26324C"/>
 <text x="40" y="458" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q2</text>
 <text x="40" y="491" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">256K контекст</text>
 <text x="453" y="453" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">92,99</text>
 <text x="817" y="450" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+41,18%</text>
 <rect x="453" y="465" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="453" y="465" width="274" height="9" rx="4" fill="url(#api)"/>
-<rect x="453" y="479" width="194" height="4" rx="2" fill="#8698BB"/>
+<rect x="453" y="465" width="263" height="9" rx="4" fill="url(#api)"/>
+<rect x="453" y="479" width="186" height="4" rx="2" fill="#8698BB"/>
 <text x="453" y="508" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна  65,87</text>
 <text x="876" y="453" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">154,79</text>
 <text x="1240" y="450" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+10,90%</text>
@@ -64,8 +64,8 @@
 <text x="453" y="557" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">76,96</text>
 <text x="817" y="554" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+35,41%</text>
 <rect x="453" y="569" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="453" y="569" width="227" height="9" rx="4" fill="url(#api)"/>
-<rect x="453" y="583" width="167" height="4" rx="2" fill="#8698BB"/>
+<rect x="453" y="569" width="218" height="9" rx="4" fill="url(#api)"/>
+<rect x="453" y="583" width="161" height="4" rx="2" fill="#8698BB"/>
 <text x="453" y="612" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна  56,83</text>
 <text x="876" y="557" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">131,68</text>
 <text x="1240" y="554" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+11,02%</text>
@@ -79,7 +79,7 @@
 <text x="453" y="661" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">43,20</text>
 <text x="817" y="658" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">—</text>
 <rect x="453" y="673" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="453" y="673" width="127" height="9" rx="4" fill="url(#api)"/>
+<rect x="453" y="673" width="122" height="9" rx="4" fill="url(#api)"/>
 <text x="453" y="716" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна  —</text>
 <text x="876" y="661" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">59,03</text>
 <text x="1240" y="658" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+5,18%</text>
@@ -93,8 +93,8 @@
 <text x="453" y="765" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">40,93</text>
 <text x="817" y="762" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+30,63%</text>
 <rect x="453" y="777" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="453" y="777" width="121" height="9" rx="4" fill="url(#api)"/>
-<rect x="453" y="791" width="92" height="4" rx="2" fill="#8698BB"/>
+<rect x="453" y="777" width="116" height="9" rx="4" fill="url(#api)"/>
+<rect x="453" y="791" width="89" height="4" rx="2" fill="#8698BB"/>
 <text x="453" y="820" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна  31,33</text>
 <text x="876" y="765" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">89,24</text>
 <text x="1240" y="762" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+107,11%</text>
@@ -108,8 +108,8 @@
 <text x="453" y="869" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">35,69</text>
 <text x="817" y="866" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+75,50%</text>
 <rect x="453" y="881" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="453" y="881" width="105" height="9" rx="4" fill="url(#api)"/>
-<rect x="453" y="895" width="60" height="4" rx="2" fill="#8698BB"/>
+<rect x="453" y="881" width="101" height="9" rx="4" fill="url(#api)"/>
+<rect x="453" y="895" width="58" height="4" rx="2" fill="#8698BB"/>
 <text x="453" y="924" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна  20,34</text>
 <text x="876" y="869" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">46,43</text>
 <text x="1240" y="866" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+4,79%</text>
@@ -123,8 +123,8 @@
 <text x="453" y="973" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">33,67</text>
 <text x="817" y="970" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+28,82%</text>
 <rect x="453" y="985" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="453" y="985" width="99" height="9" rx="4" fill="url(#api)"/>
-<rect x="453" y="999" width="77" height="4" rx="2" fill="#8698BB"/>
+<rect x="453" y="985" width="95" height="9" rx="4" fill="url(#api)"/>
+<rect x="453" y="999" width="74" height="4" rx="2" fill="#8698BB"/>
 <text x="453" y="1028" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна  26,14</text>
 <text x="876" y="973" text-anchor="start" font-size="32" font-weight="700" fill="#b4c1d9">—</text>
 <text x="876" y="1028" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Нет сравнения</text>

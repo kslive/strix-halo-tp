@@ -10,23 +10,23 @@
 <text x="632" y="99" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">Прирост</text>
 <text x="782" y="99" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">Первый токен</text>
 <text x="1085" y="99" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">До 320-го токена</text>
-<text x="32" y="148" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B A3B</text>
-<text x="391" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">101,32</text>
-<text x="500" y="148" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">123,52</text>
-<text x="632" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+21,91%</text>
-<text x="782" y="148" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">68 мс</text>
+<text x="32" y="148" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>
+<text x="391" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">104,66</text>
+<text x="500" y="148" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">128,57</text>
+<text x="632" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+22,85%</text>
+<text x="782" y="148" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">69 мс</text>
 <rect x="805" y="134" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="134" width="48" height="12" rx="5" fill="#53e3d3"/>
-<text x="1085" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">2,63 с</text>
+<rect x="805" y="134" width="47" height="12" rx="5" fill="#53e3d3"/>
+<text x="1085" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">2,55 с</text>
 <rect x="31" y="167" width="1056" height="1" rx="0" fill="#28314c"/>
-<text x="32" y="203" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>
-<text x="391" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">104,66</text>
-<text x="500" y="203" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">122,85</text>
-<text x="632" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+17,38%</text>
-<text x="782" y="203" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">67 мс</text>
+<text x="32" y="203" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B A3B</text>
+<text x="391" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">101,32</text>
+<text x="500" y="203" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">123,52</text>
+<text x="632" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+21,91%</text>
+<text x="782" y="203" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">68 мс</text>
 <rect x="805" y="189" width="183" height="12" rx="5" fill="#29334d"/>
 <rect x="805" y="189" width="48" height="12" rx="5" fill="#53e3d3"/>
-<text x="1085" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">2,62 с</text>
+<text x="1085" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">2,63 с</text>
 <rect x="31" y="222" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="258" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q2</text>
 <text x="391" y="258" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">65,87</text>
