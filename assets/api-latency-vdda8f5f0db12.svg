@@ -10,41 +10,41 @@
 <text x="632" y="99" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">Gain</text>
 <text x="782" y="99" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">First token</text>
 <text x="1085" y="99" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">Time to token 320</text>
-<text x="32" y="148" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>
-<text x="391" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">104.66</text>
-<text x="500" y="148" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">122.85</text>
-<text x="632" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+17.38%</text>
-<text x="782" y="148" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">67 ms</text>
+<text x="32" y="148" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B A3B</text>
+<text x="391" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">101.32</text>
+<text x="500" y="148" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">123.52</text>
+<text x="632" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+21.91%</text>
+<text x="782" y="148" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">68 ms</text>
 <rect x="805" y="134" width="183" height="12" rx="5" fill="#29334d"/>
 <rect x="805" y="134" width="48" height="12" rx="5" fill="#53e3d3"/>
-<text x="1085" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">2.62 s</text>
+<text x="1085" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">2.63 s</text>
 <rect x="31" y="167" width="1056" height="1" rx="0" fill="#28314c"/>
-<text x="32" y="203" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B A3B</text>
-<text x="391" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">101.32</text>
-<text x="500" y="203" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">120.18</text>
-<text x="632" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+18.61%</text>
-<text x="782" y="203" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">68 ms</text>
+<text x="32" y="203" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>
+<text x="391" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">104.66</text>
+<text x="500" y="203" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">122.85</text>
+<text x="632" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+17.38%</text>
+<text x="782" y="203" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">67 ms</text>
 <rect x="805" y="189" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="189" width="50" height="12" rx="5" fill="#53e3d3"/>
-<text x="1085" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">2.73 s</text>
+<rect x="805" y="189" width="48" height="12" rx="5" fill="#53e3d3"/>
+<text x="1085" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">2.62 s</text>
 <rect x="31" y="222" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="258" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q2</text>
 <text x="391" y="258" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">65.87</text>
-<text x="500" y="258" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">91.36</text>
-<text x="632" y="258" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+38.70%</text>
-<text x="782" y="258" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">186 ms</text>
+<text x="500" y="258" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">92.99</text>
+<text x="632" y="258" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+41.18%</text>
+<text x="782" y="258" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">181 ms</text>
 <rect x="805" y="244" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="244" width="67" height="12" rx="5" fill="#53e3d3"/>
-<text x="1085" y="258" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">3.68 s</text>
+<rect x="805" y="244" width="66" height="12" rx="5" fill="#53e3d3"/>
+<text x="1085" y="258" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">3.62 s</text>
 <rect x="31" y="277" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="313" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q4</text>
 <text x="391" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">56.83</text>
-<text x="500" y="313" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">76.17</text>
-<text x="632" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+34.01%</text>
-<text x="782" y="313" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">179 ms</text>
+<text x="500" y="313" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">76.96</text>
+<text x="632" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+35.41%</text>
+<text x="782" y="313" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">177 ms</text>
 <rect x="805" y="299" width="183" height="12" rx="5" fill="#29334d"/>
 <rect x="805" y="299" width="80" height="12" rx="5" fill="#53e3d3"/>
-<text x="1085" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">4.39 s</text>
+<text x="1085" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">4.35 s</text>
 <rect x="31" y="332" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="368" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Muse Glimmer 1.5 30B</text>
 <text x="391" y="368" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">31.33</text>

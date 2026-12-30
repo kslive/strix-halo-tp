@@ -11,10 +11,10 @@ The API column shows the serving median. The last column compares two profiles o
 <!-- model-index -->
 | Model · window | API, tok/s | Serving settings | Controlled test |
 | :-- | --: | :-- | :-- |
+| [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | **123.52** | [`line8`](models/qwen4-35b-a3b/#matched-engine-tests) | [`line8` · +3.26%](models/qwen4-35b-a3b/#matched-engine-tests) |
 | [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | **122.85** | [`size3`](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | [`size3` · +7.62%](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) |
-| [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | **120.18** | [`line8`](models/qwen4-35b-a3b/#matched-engine-tests) | [`line8` · +3.26%](models/qwen4-35b-a3b/#matched-engine-tests) |
-| [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | **91.36** | [`line6`](models/qwen38-flash-next-q2/#matched-engine-tests) | [`line6` · +1.73%](models/qwen38-flash-next-q2/#matched-engine-tests) |
-| [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | **76.17** | [`width-fixed`](models/qwen38-flash-next-q4/#matched-engine-tests) | [`width-fixed` · +2.87%](models/qwen38-flash-next-q4/#matched-engine-tests) |
+| [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | **92.99** | [`line6`](models/qwen38-flash-next-q2/#matched-engine-tests) | [`line6` · +1.73%](models/qwen38-flash-next-q2/#matched-engine-tests) |
+| [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | **76.96** | [`width-fixed`](models/qwen38-flash-next-q4/#matched-engine-tests) | [`width-fixed` · +2.87%](models/qwen38-flash-next-q4/#matched-engine-tests) |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | **43.25** | [`stride-draft`](models/muse-glimmer-15-30b/#matched-engine-tests) | [`stride-draft` · +1.15%](models/muse-glimmer-15-30b/#matched-engine-tests) |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | **42.95** | [DSpark](models/deepseek-v41-flash/#run-it) | [Transfers](experiments/deepseek-overlap/) |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | **35.23** | [`read8`](models/glm53-flash/#matched-engine-tests) | [`read8` · +0.88%](models/glm53-flash/#matched-engine-tests) |

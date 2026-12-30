@@ -31,6 +31,8 @@ inline Text gain(const Entry& m,bool ru){
 Measurements decode(const Json& rows,bool reverse=false);
 Measurements deployment(const Json& data);
 List models();
+Json api_snapshots();
+Json refreshed(Json history,const Json& snapshots);
 List current(List list,const Json& evidence);
 Focus focus(const Entry& ds);
 Text table(const List& list,bool ru);

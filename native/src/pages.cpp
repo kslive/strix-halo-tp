@@ -128,6 +128,12 @@ void update_profiles(Files& files,const List& reference,const List& entries,cons
              <<"![Current API decode rates by prompt](../../assets/"<<id<<".svg)\n\n"
              <<"The original preset remains active. The test below runs in isolation.\n\n";
         }
+        if(fs::exists(root()/"experiments/verified-drafts/api"/(id+".json"))){
+            s<<"[Current API measurements](../../experiments/verified-drafts/api/"<<id<<".json) · "
+             <<"[Procedure and patch](../../experiments/verified-drafts/api/). "
+             <<"The same model ran on the installed binaries through a loopback endpoint. "
+             <<"The engine experiments below retain their original timings.\n\n";
+        }
         if(retested){
             s<<"**The original `base` profile is still serving requests.** We measured it again. "
              <<"The earlier and current API results use the same settings. The candidate below was tested separately.\n\n";
@@ -199,7 +205,8 @@ void publish(bool edit){
     }
     const auto reference=models();
     const auto runs=json(root()/"experiments/read-ahead/runs.json");
-    auto list=current(reference,runs);
+    const auto snapshots=api_snapshots();
+    auto list=current(reference,refreshed(runs,snapshots));
     const auto report=ahead_report(runs);
     require(report==json(root()/"experiments/read-ahead/summary.json"),"stale read-ahead summary");
     const Json short_profiles={{"qwen38-27b","both-full"},{"qwen4-35b-a3b","line8"},
@@ -389,6 +396,14 @@ void publish(bool edit){
         current=region(current,"devices",serving::hardware(reference,devices,ru));
         Text suffix=ru?"-ru":"";
         auto& doc=files.page(ru?"README.ru.md":"README.md");
+        Text names;
+        for(const auto& item:list)if(snapshots.contains(item.id)){
+            if(!names.empty())names+=", ";
+            names+=item.name;
+        }
+        doc=region(doc,"current-api",Text(tr(ru,
+            "**[Latest API retest](experiments/verified-drafts/api/) on the installed builds** — ",
+            "**[Повторный тест API](experiments/verified-drafts/api/) на установленных сборках** — "))+names+".");
         {
             Text location=ru?"experiments/verified-drafts/README.ru.md":"experiments/verified-drafts/README.md";
             auto& report_doc=files.page(location);

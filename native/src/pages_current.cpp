@@ -3,10 +3,69 @@
 // The earlier single-host measurements and the original API report stay intact.
 #include "ahead_report.hpp"
 #include "pages.hpp"
+#include "bench.hpp"
 #include <map>
 #include <set>
 
 namespace st::pages {
+// Keep the read-ahead experiment immutable. Apply the latest API measurements
+// only to the serving snapshots, after checking every prompt and verdict.
+Json api_snapshots(){
+    const auto dir=root()/"experiments/verified-drafts/api";
+    Json data=Json::object();
+    for(const auto& item:fs::directory_iterator(dir)){
+        if(item.path().extension()!=".json")continue;
+        auto id=item.path().stem().string();
+        require(!data.contains(id),"duplicate serving snapshot");
+        data[id]=json(item.path());
+    }
+    return data;
+}
+
+Json refreshed(Json history,const Json& snapshots){
+    const std::map<Text,Text> aliases={
+        {Text(q4),"qwen4-gufo-pair"},{Text(uncensored),"qwen4-uncensored-pair"},
+        {Text(fast),"qwen-fast-pair"},{"qwen38-flash-next-q4","qwen-quality-pair"},
+        {"qwen38-27b","qwen-27b-pair"},{Text(glm),"glm-pair"},{Text(muse),"glimmer-pair"}};
+    std::map<Text,std::set<Text>> seen;
+    const Suite suite;
+    require(snapshots.is_object(),"expected snapshots keyed by model");
+    for(const auto& pair:history.at("comparisons")){
+        if(str(pair.at("stage"))!="api")continue;
+        auto& run=history.at("runs").at(str(pair.at("after").at(0)));
+        const auto id=str(run.at("model")),name=str(run.at("suite"));
+        if(!snapshots.contains(id))continue;
+        const auto& file=snapshots.at(id);
+        require(aliases.contains(id) && file.size()==4 && str(file.at("model"))==id &&
+                file.at("profile")==run.at("profile") && str(file.at("alias"))==aliases.at(id) &&
+                file.at("sets").size()==3 && one_of(name,{"speed","smoke","quality"}) &&
+                seen[id].insert(name).second,"API model, profile or suite mismatch");
+        const auto& data=file.at("sets").at(name);
+        const auto& rows=data.at("rows");
+        const auto plan=suite.plan(aliases.at(id),id==muse?"muse":id==glm?"glm":"qwen",name,0);
+        require(data.size()==4 && rows.is_array() && rows.size()==run.at("rows").size() &&
+                plan.size()==rows.size()+1 && plan.front().at("task")=="warm","partial API series");
+        for(auto key:{"cached","requests","reason"})
+            require(data.at(key).is_array() && data.at(key).size()==rows.size(),"incomplete request metadata");
+        for(size_t i=0;i<rows.size();++i){
+            const auto& row=rows.at(i);
+            const auto& ref=run.at("rows").at(i);
+            const auto& req=plan.at(i+1);
+            require(row.size()==9 && row.at(0)==req.at("task") &&
+                    sha256(req.at("body").dump())==str(data.at("requests").at(i)) &&
+                    is_hash(str(data.at("reason").at(i)),64) &&
+                    count(data.at("cached").at(i))<=count(row.at(1)),"changed serving request");
+            for(auto key:{0,1,2,5,6,7,8})
+                require(row.at(key)==ref.at(key),"changed serving response");
+        }
+        run["rows"]=rows;
+        run["cached"]=data.at("cached");
+    }
+    require(seen.size()==snapshots.size(),"orphan serving snapshot");
+    for(const auto& entry:seen)require(entry.second.size()==3,"all three API series required");
+    return history;
+}
+
 List current(List list, const Json& evidence) {
     // Rebuild the comparison table before selecting any API runs. This also
     // validates workloads, order, row schema, lengths and timing intervals.

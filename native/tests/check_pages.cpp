@@ -117,7 +117,24 @@ int main(){return command([]{
     auto data=json(model_dir(deep)/"speed-1m.json");auto& rows=data.at("speed");
     decode(rows);std::swap(rows[1],rows[2]);rejects([&]{decode(rows);});
     std::swap(rows[1],rows[2]);rows[0]["last"]=rows[0]["first"];rejects([&]{decode(rows);});
-    auto list=current(models(),json(root()/"experiments/read-ahead/runs.json"));
+    const auto historic=json(root()/"experiments/read-ahead/runs.json");
+    const auto snapshots=api_snapshots();
+    auto list=current(models(),refreshed(historic,snapshots));
+    for(auto key:{"requests","reason","rows","cached"}){
+        auto bad=snapshots;
+        auto& series=bad.at(Text(q4)).at("sets").at("speed").at(key);
+        if(Text(key)=="rows")series.at(1).at(6)=Text(64,'f');
+        else if(Text(key)=="requests")series.at(0)=Text(64,'0');
+        else series.erase(series.begin());
+        rejects([&]{refreshed(historic,bad);});
+    }
+    const auto& run=snapshots.at(Text(q4)).at("sets").at("speed").at("rows");
+    std::vector<double> rates;
+    for(const auto& row:run)rates.push_back(319./(real(row.at(4))-real(row.at(3))));
+    std::sort(rates.begin(),rates.end());
+    const auto a3b=std::find_if(list.begin(),list.end(),[](auto& m){return m.id==q4;});
+    require(a3b!=list.end() && rates.size()==20 &&
+            fmt(a3b->pair.central())==fmt((rates[9]+rates[10])/2),"stale API median");
     auto i=std::find_if(list.begin(),list.end(),[](auto& m){return m.id==deep;});
     require(i!=list.end(),"missing DeepSeek");
     auto evidence=json(root()/"experiments/read-ahead/summary.json");
