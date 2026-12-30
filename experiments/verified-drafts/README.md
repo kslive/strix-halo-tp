@@ -13,13 +13,14 @@
 | Qwen3.8 Flash Next Q2 | 43/56 | 117.99 → 110.92 | **6.0%** | 131.0 → 144.7 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 146.27 → 135.57 | **7.3%** | 118.2 → 131.5 |
 | Qwen4 35B A3B | 46/56 | 86.93 → 81.02 | **6.8%** | 195.1 → 216.9 |
+| GLM-5.3 Flash | 45/56 | 307.95 → 300.74 | **2.3%** | 43.1 → 44.4 |
 
-Both builds produced identical responses in **224/224** comparisons, including failed checks. Each row uses that model’s own baseline.
+Both builds produced identical responses in **280/280** comparisons, including failed checks. Each row uses that model’s own baseline.
 <!-- /draft-summary -->
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/draft-time-small-v49b1a84b5dfd.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="../../assets/draft-time-v0eda6bebf6f6.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/draft-time-small-vc57ef00d0e26.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="../../assets/draft-time-v4391e8e7a6d9.svg">
   </picture>
 
 ## What changed
@@ -36,13 +37,17 @@ The model shows how it wants to write a record. The patch looks for the same tra
 
 This fast path requires a single active sequence at zero temperature. It skips log probabilities and explicit reasoning budgets. Tool arguments are ordinary draft tokens. The test client validates them without executing any tools.
 
+### GLM-5.3 Flash
+
+A recent assistant boundary limits where the field predictor searches. GLM compares its proposed sequence with the ordinary history match and verifies the selected sequence with the target model.
+
 ## Results
 
 The tables include all requests and failures. The chart includes only passing requests. Text and code must be nonempty and match the original output. The two long-input tasks and short questions with known answers appear separately in the tables.
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-v3682f5040eec.svg">
-    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-v506f0636c929.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-v668dc0ab0e6b.svg">
+    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-v1d93d6db7273.svg">
 </picture>
 
 <!-- draft-table -->
@@ -261,6 +266,60 @@ Same failures in both builds `calc` (2/2), `flagged` (2/2), `ledger` (2/2), `spo
 | `ts_queue` | 2/2 | 3.69 → 3.81 | -3.2% | 187.5 → 181.2 | 129 → 130 | 0/2 |
 
 </details>
+
+### GLM-5.3 Flash
+
+Paired responses **56/56**  ·  Passed in both builds **45/56**  ·  [Measurements](results/glm.json)
+
+| Requests | Pass | Total seconds | Time saved | Decode tok/s | First event, ms | Faster |
+| :-- | --: | --: | --: | --: | --: | --: |
+| All responses | 45/56 | 347.25 → 335.12 | 3.5% | 44.3 → 46.4 | 1069 → 1055 | 44/56 |
+| Original first | 22/28 | 174.10 → 167.63 | 3.7% | 44.5 → 46.6 | 1046 → 1022 | 24/28 |
+| Patch first | 23/28 | 173.15 → 167.48 | 3.3% | 44.2 → 46.2 | 1080 → 1085 | 20/28 |
+| Passed only | 45/45 | 307.95 → 300.74 | 2.3% | 43.1 → 44.4 | 1169 → 1169 | 35/45 |
+| Tools, passed | 11/11 | 42.53 → 40.26 | 5.3% | 43.3 → 46.7 | 4432 → 3440 | 8/11 |
+| Data and edits, passed | 10/10 | 52.95 → 49.57 | 6.4% | 62.1 → 67.2 | 1214 → 1204 | 7/10 |
+| Open generation, nonempty | 16/16 | 146.93 → 147.03 | -0.1% | 37.1 → 37.0 | 666 → 648 | 12/16 |
+| Long inputs | 4/4 | 62.75 → 61.10 | 2.6% | 47.6 → 60.4 | 14006 → 13956 | 4/4 |
+| Short checks | 4/10 | 7.50 → 7.48 | 0.3% | 28.9 → 28.7 | 609 → 605 | 8/10 |
+
+Same failures in both builds `calc` (2/2), `caps` (2/2), `exclude` (1/2), `flagged` (2/2), `ledger` (2/2), `spot_04` (2/2).
+
+<details>
+<summary>Breakdown by prompt, including failures</summary>
+
+| Task | Pass | Total seconds | Time saved | Decode tok/s | First event, ms | Faster |
+| :-- | --: | --: | --: | --: | --: | --: |
+| `array` | 2/2 | 7.95 → 6.24 | 21.4% | 51.5 → 71.0 | 990 → 990 | 2/2 |
+| `batch` | 2/2 | 8.88 → 6.84 | 23.1% | 38.9 → 56.7 | 4442 → 3418 | 2/2 |
+| `bundle` | 2/2 | 9.97 → 9.94 | 0.3% | 44.6 → 44.6 | 4983 → 4967 | 2/2 |
+| `calc` | 0/2 | 1.32 → 1.32 | -0.0% | 16.4 → 16.4 | 661 → 662 | 1/2 |
+| `caps` | 0/2 | 2.17 → 2.17 | -0.0% | 20.2 → 20.1 | 584 → 583 | 1/2 |
+| `deliver` | 2/2 | 6.61 → 6.51 | 1.5% | 44.5 → 45.3 | 3305 → 3256 | 1/2 |
+| `edit_py` | 2/2 | 11.56 → 11.61 | -0.4% | 59.6 → 59.0 | 1263 → 1243 | 0/2 |
+| `en_city` | 2/2 | 20.85 → 20.83 | 0.1% | 32.4 → 32.4 | 667 → 655 | 1/2 |
+| `en_clock` | 2/2 | 20.40 → 20.34 | 0.3% | 33.3 → 33.3 | 650 → 610 | 2/2 |
+| `en_sky` | 2/2 | 18.02 → 18.58 | -3.1% | 37.7 → 36.5 | 584 → 578 | 1/2 |
+| `exclude` | 1/2 | 9.20 → 9.13 | 0.7% | 42.4 → 42.9 | 4599 → 4566 | 1/2 |
+| `flagged` | 0/2 | 16.01 → 14.65 | 8.5% | 55.9 → 62.0 | 1210 → 1204 | 2/2 |
+| `go_pool` | 2/2 | 18.42 → 18.16 | 1.4% | 36.9 → 37.5 | 705 → 708 | 2/2 |
+| `ledger` | 0/2 | 13.62 → 10.16 | 25.5% | 56.2 → 79.8 | 1135 → 1117 | 2/2 |
+| `locate` | 2/2 | 25.67 → 25.67 | 0.0% | 23.0 → 23.0 | 12665 → 12664 | 2/2 |
+| `long` | 2/2 | 37.08 → 35.43 | 4.5% | 49.7 → 64.4 | 15484 → 15371 | 2/2 |
+| `migration` | 2/2 | 17.31 → 15.63 | 9.7% | 54.3 → 60.9 | 1509 → 1460 | 2/2 |
+| `py_cache` | 2/2 | 14.47 → 14.47 | -0.0% | 47.7 → 47.7 | 655 → 654 | 1/2 |
+| `records` | 2/2 | 7.31 → 7.37 | -0.8% | 82.2 → 81.0 | 1191 → 1183 | 1/2 |
+| `rename` | 2/2 | 8.83 → 8.72 | 1.2% | 76.6 → 77.7 | 1208 → 1203 | 2/2 |
+| `ru_rail` | 2/2 | 22.76 → 22.85 | -0.4% | 29.5 → 29.4 | 656 → 648 | 1/2 |
+| `rust_csv` | 2/2 | 15.63 → 15.53 | 0.6% | 44.4 → 44.4 | 739 → 695 | 2/2 |
+| `schema` | 2/2 | 1.51 → 1.50 | 0.7% | 60.6 → 59.5 | 596 → 587 | 2/2 |
+| `spot_04` | 0/2 | 1.22 → 1.21 | 0.7% | 18.2 → 18.3 | 609 → 605 | 2/2 |
+| `spot_17` | 2/2 | 1.28 → 1.27 | 0.5% | 38.0 → 38.2 | 640 → 636 | 2/2 |
+| `tool` | 2/2 | 3.60 → 3.54 | 1.6% | 29.2 → 29.5 | 1798 → 1770 | 2/2 |
+| `tools` | 2/2 | 9.22 → 9.18 | 0.4% | 50.3 → 50.6 | 4609 → 4590 | 1/2 |
+| `ts_queue` | 2/2 | 16.39 → 16.27 | 0.7% | 41.7 → 42.0 | 633 → 630 | 2/2 |
+
+</details>
 <!-- /draft-table -->
 
 Time includes the prompt, generation and loopback HTTP completion. Each row totals the same requests on both builds. A negative saving means a slowdown. The chart uses mean time per passing request. The table shows both orders including failures and breaks out requests passing in both builds. The first event is the median wait for the first streamed delta. A tool call can arrive as one buffered event.
@@ -307,6 +366,36 @@ bash tools/build.sh gufo-rx4
 
 Launch with the same profile on both hosts. In the client example below, substitute the served model name, `qwen` for the family and the two set numbers in this table.
 <!-- /qwen-build -->
+
+### GLM-5.3 Flash
+
+<!-- build-glm -->
+[GLM-5.3 Flash](../../models/glm53-flash/) · [glm.patch](glm.patch)
+
+Run from the repository root with the native tools built. The commands apply this patch after the Laguna read-ahead patch (includes Q6_K kernels). Continue the profile build with both nodes on the same revision.
+
+~~~bash
+set -eu
+export SRC_DIR="$PWD/work/verified-glm"
+export BUILD_DIR="$PWD/build/verified-glm"
+suite="$PWD/experiments/verified-drafts"
+g="$SRC_DIR/laguna"
+native/build/prepare --out "$SRC_DIR" gufo muse laguna
+bash experiments/read-ahead/apply.sh "$g" laguna
+git -C "$g" apply --whitespace=error --check "$suite/glm.patch"
+git -C "$g" apply --whitespace=error "$suite/glm.patch"
+for test in sequences fields maps; do
+    c++ -std=c++20 -Wall -Wextra -Werror -O2 -pthread -I"$g/src/models/glm53_flash" \
+        "$suite/check_$test.cpp" -o "$SRC_DIR/check_$test"
+    "$SRC_DIR/check_$test"
+done
+bash tools/build.sh gufo
+bash tools/build.sh laguna
+~~~
+
+For the control, use two other fresh directories, with the same preparation and build lines. Skip the patch and its tests. For both builds select the same settings on the model page and pass the corresponding directory in `--build`.
+
+For the runs below use the served model name, family `glm` and sets 2083 then 4783.
 
 ### Muse Glimmer
 

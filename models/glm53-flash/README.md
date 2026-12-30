@@ -1,5 +1,7 @@
 # GLM-5.3 Flash · AJ-IQ2_XXS
 
+[Optional verified drafts](../../experiments/verified-drafts/) · Apply [glm.patch](../../experiments/verified-drafts/glm.patch) before compilation, after the Laguna read-ahead patch (includes Q6_K kernels). Use a separate source tree.
+
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/laguna/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
 <!-- profile -->
