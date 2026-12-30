@@ -3,19 +3,22 @@
 [Русский](README.ru.md) · [Overview](../../README.md) · [Muse build](../../models/muse-glimmer-15-30b/)
 
 <!-- draft-summary -->
+**Temperature 0** · One active request. Timings exclude loading and warm-up. These gains depend on decoding settings and the kind of request.
+
 **Muse Glimmer** completed 10 successful tool requests in **27.38 s** instead of 137.12 s (5.01×). Over the entire suite, the time for 56 responses fell by **42.7%**. Every output matched the original, including 8 failed checks.
 
 | Model | Passed | Total seconds on passing requests | Time saved | Decode tok/s |
 | :-- | --: | --: | --: | --: |
 | Muse Glimmer 1.5 30B | 48/56 | 304.46 → 194.88 | **36.0%** | 47.7 → 85.8 |
+| Qwen3.8 Flash Next Q2 | 43/56 | 117.99 → 110.92 | **6.0%** | 131.0 → 144.7 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 146.27 → 135.57 | **7.3%** | 118.2 → 131.5 |
 
-Both builds produced identical responses in **112/112** comparisons, including failed checks. Each row uses that model’s own baseline.
+Both builds produced identical responses in **168/168** comparisons, including failed checks. Each row uses that model’s own baseline.
 <!-- /draft-summary -->
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/draft-time-small-v6a7f2f041194.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="../../assets/draft-time-v6ad3d9e5841a.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/draft-time-small-v1f11936f5504.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="../../assets/draft-time-vf72ea2c9c194.svg">
   </picture>
 
 ## What changed
@@ -37,8 +40,8 @@ This fast path requires a single active sequence at zero temperature. It skips l
 The tables include all requests and failures. The chart includes only passing requests. Text and code must be nonempty and match the original output. The two long-input tasks and short questions with known answers appear separately in the tables.
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-vc7c2308305de.svg">
-    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-v2954a3b2fdc4.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-v47a0042500c4.svg">
+    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-v26c9d9fe75f2.svg">
 </picture>
 
 <!-- draft-table -->
@@ -93,6 +96,60 @@ Same failures in both builds `calc` (2/2), `spot_04` (2/2), `spot_17` (2/2), `to
 | `tool` | 2/2 | 11.65 → 3.59 | 69.2% | 20.2 → 140.0 | 1403 → 1286 | 2/2 |
 | `tools` | 0/2 | 51.83 → 8.05 | 84.5% | 20.6 → 176.4 | 1392 → 1362 | 2/2 |
 | `ts_queue` | 2/2 | 9.25 → 9.21 | 0.4% | 75.5 → 76.3 | 384 → 409 | 2/2 |
+
+</details>
+
+### Qwen3.8 Flash Next Q2
+
+Paired responses **56/56**  ·  Passed in both builds **43/56**  ·  [Measurements](results/flash-q2.json)
+
+| Requests | Pass | Total seconds | Time saved | Decode tok/s | First event, ms | Faster |
+| :-- | --: | --: | --: | --: | --: | --: |
+| All responses | 43/56 | 135.93 → 127.37 | 6.3% | 139.6 → 154.8 | 357 → 349 | 45/56 |
+| Original first | 22/28 | 67.88 → 63.59 | 6.3% | 139.8 → 155.5 | 365 → 348 | 26/28 |
+| Patch first | 21/28 | 68.06 → 63.77 | 6.3% | 139.4 → 154.1 | 350 → 350 | 19/28 |
+| Passed only | 43/43 | 117.99 → 110.92 | 6.0% | 131.0 → 144.7 | 207 → 199 | 36/43 |
+| Tools, passed | 7/7 | 9.72 → 9.12 | 6.2% | 187.3 → 205.2 | 574 → 566 | 5/7 |
+| Data and edits, passed | 10/10 | 19.36 → 13.89 | 28.3% | 197.2 → 311.3 | 394 → 386 | 10/10 |
+| Open generation, nonempty | 16/16 | 53.33 → 52.80 | 1.0% | 101.6 → 102.6 | 181 → 180 | 13/16 |
+| Long inputs | 4/4 | 34.13 → 33.60 | 1.6% | 184.3 → 238.3 | 8058 → 8026 | 4/4 |
+| Short checks | 6/10 | 2.63 → 2.67 | -1.8% | 118.9 → 109.5 | 175 → 173 | 8/10 |
+
+Same failures in both builds `calc` (2/2), `deliver` (2/2), `exclude` (1/2), `flagged` (2/2), `ledger` (2/2), `spot_04` (2/2), `tools` (2/2).
+
+<details>
+<summary>Breakdown by prompt, including failures</summary>
+
+| Task | Pass | Total seconds | Time saved | Decode tok/s | First event, ms | Faster |
+| :-- | --: | --: | --: | --: | --: | --: |
+| `array` | 2/2 | 2.54 → 2.07 | 18.6% | 193.8 → 262.2 | 394 → 386 | 2/2 |
+| `batch` | 2/2 | 2.98 → 2.52 | 15.3% | 187.6 → 241.2 | 576 → 574 | 2/2 |
+| `bundle` | 2/2 | 3.64 → 3.63 | 0.2% | 197.3 → 197.7 | 600 → 600 | 1/2 |
+| `calc` | 0/2 | 0.73 → 0.72 | 1.0% | 133.8 → 135.5 | 184 → 182 | 2/2 |
+| `caps` | 2/2 | 0.47 → 0.46 | 0.9% | 162.8 → 162.6 | 165 → 163 | 2/2 |
+| `deliver` | 0/2 | 1.73 → 1.58 | 8.5% | 168.9 → 184.7 | 528 → 492 | 2/2 |
+| `edit_py` | 2/2 | 4.56 → 3.08 | 32.6% | 188.1 → 311.5 | 433 → 422 | 2/2 |
+| `en_city` | 2/2 | 9.13 → 9.00 | 1.4% | 73.1 → 74.1 | 183 → 181 | 2/2 |
+| `en_clock` | 2/2 | 7.64 → 7.60 | 0.6% | 88.0 → 88.5 | 185 → 182 | 2/2 |
+| `en_sky` | 2/2 | 6.95 → 6.89 | 0.9% | 97.1 → 98.0 | 178 → 178 | 1/2 |
+| `exclude` | 1/2 | 2.55 → 2.44 | 4.0% | 174.4 → 186.3 | 544 → 546 | 1/2 |
+| `flagged` | 0/2 | 6.19 → 6.59 | -6.4% | 196.0 → 182.9 | 383 → 387 | 0/2 |
+| `go_pool` | 2/2 | 5.27 → 5.16 | 2.1% | 130.5 → 133.4 | 181 → 178 | 2/2 |
+| `ledger` | 0/2 | 6.45 → 4.73 | 26.7% | 192.1 → 299.1 | 549 → 644 | 2/2 |
+| `locate` | 2/2 | 14.75 → 14.69 | 0.4% | 108.6 → 104.1 | 7310 → 7276 | 2/2 |
+| `long` | 2/2 | 19.38 → 18.91 | 2.4% | 189.8 → 251.7 | 8793 → 8780 | 2/2 |
+| `migration` | 2/2 | 6.36 → 4.07 | 36.0% | 173.9 → 324.2 | 505 → 601 | 2/2 |
+| `py_cache` | 2/2 | 4.94 → 4.86 | 1.6% | 139.3 → 141.7 | 174 → 172 | 2/2 |
+| `records` | 2/2 | 2.37 → 2.21 | 6.7% | 292.6 → 319.6 | 345 → 336 | 2/2 |
+| `rename` | 2/2 | 3.53 → 2.46 | 30.2% | 199.0 → 319.2 | 370 → 362 | 2/2 |
+| `ru_rail` | 2/2 | 9.98 → 9.92 | 0.6% | 66.8 → 67.2 | 202 → 199 | 1/2 |
+| `rust_csv` | 2/2 | 4.35 → 4.36 | -0.2% | 161.1 → 160.6 | 187 → 185 | 1/2 |
+| `schema` | 2/2 | 0.54 → 0.61 | -13.5% | 120.5 → 84.7 | 175 → 173 | 0/2 |
+| `spot_04` | 0/2 | 0.46 → 0.45 | 2.1% | 51.9 → 52.0 | 169 → 164 | 2/2 |
+| `spot_17` | 2/2 | 0.44 → 0.43 | 0.9% | 40.6 → 41.0 | 193 → 192 | 2/2 |
+| `tool` | 2/2 | 1.31 → 1.28 | 2.5% | 157.4 → 159.8 | 465 → 451 | 1/2 |
+| `tools` | 0/2 | 1.64 → 1.63 | 0.7% | 180.7 → 181.4 | 542 → 539 | 1/2 |
+| `ts_queue` | 2/2 | 5.06 → 5.01 | 1.0% | 135.8 → 137.0 | 173 → 170 | 2/2 |
 
 </details>
 
@@ -174,6 +231,7 @@ Start with the paired profile linked below. Prepare a second source tree, repeat
 | Profile | Patch | First set | Reverse set |
 | :-- | :-- | --: | --: |
 | [Qwen3.8 Flash Next Q4](../../models/qwen38-flash-next-q4/) | [flash-q4.patch](flash-q4.patch) | 743 | 2197 |
+| [Qwen3.8 Flash Next Q2](../../models/qwen38-flash-next-q2/) | [qwen.patch](qwen.patch) | 2083 | 4783 |
 
 Set `PATCH` to the file in the table. These commands start from the repository root with `SRC_DIR` exported by the selected profile.
 

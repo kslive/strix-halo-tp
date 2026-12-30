@@ -11,20 +11,23 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 ## Verified drafts on two GPUs
 
 <!-- draft-summary -->
+**Temperature 0** · One active request. Timings exclude loading and warm-up. These gains depend on decoding settings and the kind of request.
+
 **Muse Glimmer** completed 10 successful tool requests in **27.38 s** instead of 137.12 s (5.01×). Over the entire suite, the time for 56 responses fell by **42.7%**. Every output matched the original, including 8 failed checks.
 
 | Model | Passed | Total seconds on passing requests | Time saved | Decode tok/s |
 | :-- | --: | --: | --: | --: |
 | Muse Glimmer 1.5 30B | 48/56 | 304.46 → 194.88 | **36.0%** | 47.7 → 85.8 |
+| Qwen3.8 Flash Next Q2 | 43/56 | 117.99 → 110.92 | **6.0%** | 131.0 → 144.7 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 146.27 → 135.57 | **7.3%** | 118.2 → 131.5 |
 
-Both builds produced identical responses in **112/112** comparisons, including failed checks. Each row uses that model’s own baseline.
+Both builds produced identical responses in **168/168** comparisons, including failed checks. Each row uses that model’s own baseline.
 <!-- /draft-summary -->
 
 <a href="experiments/verified-drafts/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/draft-time-small-v6a7f2f041194.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-v6ad3d9e5841a.svg">
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-v1f11936f5504.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-vf72ea2c9c194.svg">
   </picture>
 </a>
 

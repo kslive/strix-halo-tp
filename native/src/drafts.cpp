@@ -98,6 +98,7 @@ Study verify(const Json& data){
             const auto& task=tasks.at(i);
             auto fixture=fixed_task(suite,alias,family,task,static_cast<unsigned>(seed));
             auto& body=fixture.spec.at("body");
+            require(body.at("temperature")==0,"draft study requires zero temperature");
             require(r.size()==6&&r.at("task")==task&&r.at("group")==fixture.group&&
                     r.at("request")==sha256(body.dump())&&count(r.at("prompt"))>0,
                     "changed draft request "+task);

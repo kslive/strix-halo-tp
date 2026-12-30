@@ -1,5 +1,7 @@
 # Qwen3.8 Flash Next · GSQ-RCO Q2_0
 
+[Optional C++ patch for structured edits and tool calls](../../experiments/verified-drafts/) · Apply [qwen.patch](../../experiments/verified-drafts/qwen.patch) just before building the paired engine. Use a separate source tree for each build.
+
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
 <!-- profile -->

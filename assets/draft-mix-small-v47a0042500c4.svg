@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="893" viewBox="0 0 680 893" role="img" aria-labelledby="t d" font-family="Inter,Arial,sans-serif"><title id="t">Time saved by task</title><desc id="d">Only requests passing both builds. Seconds include prefill. Positive values indicate shorter response times. Each cell also shows total seconds before and after the patch.</desc>
+<defs>
+<linearGradient id="frame" x2="1" y2=".6"><stop stop-color="#161931"/><stop offset="1" stop-color="#0C1120"/></linearGradient>
+<linearGradient id="win" x2="1" y2="0"><stop stop-color="#124447"/><stop offset="1" stop-color="#15333F"/></linearGradient>
+<linearGradient id="loss" x2="1" y2="0"><stop stop-color="#543136"/><stop offset="1" stop-color="#372331"/></linearGradient></defs><rect x="0" y="0" width="680" height="893" rx="22" fill="url(#frame)"/>
+<rect x="31" y="34" width="13" height="13" rx="3" fill="#B8AAFF"/>
+<rect x="51" y="34" width="13" height="13" rx="3" fill="#FF9667"/>
+<text x="79" y="48" font-size="22" fill="#B8AAFF" font-weight="600" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">TWO ORDERS  /  TP2  /  T=0</text>
+<text x="31" y="106" font-size="37" fill="#F3F4FF" font-weight="700" text-anchor="start">Time saved by task</text>
+<text x="31" y="151" font-size="22" fill="#B6C1D9" font-weight="500" text-anchor="start">Only requests passing both builds. Seconds include prefill.</text>
+<rect x="31" y="184" width="618" height="1" rx="0" fill="#303751"/>
+<text x="31" y="221" font-size="28" fill="#F6F7FF" font-weight="700" text-anchor="start">Muse Glimmer 1.5 30B</text>
+<text x="131" y="259" font-size="20" fill="#B6C1D9" font-weight="600" text-anchor="middle">Tool calls</text>
+<rect x="31" y="272" width="200" height="90" rx="11" fill="url(#win)"/>
+<text x="131" y="308" font-size="27" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+80.0%</text>
+<text x="131" y="341" font-size="21" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">137 → 27.4</text>
+<text x="339" y="259" font-size="20" fill="#B6C1D9" font-weight="600" text-anchor="middle">Data & edits</text>
+<rect x="239" y="272" width="200" height="90" rx="11" fill="#22293C"/>
+<text x="339" y="308" font-size="27" fill="#B6C1D9" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">-0.5%</text>
+<text x="339" y="341" font-size="21" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">26.7 → 26.8</text>
+<text x="547" y="259" font-size="20" fill="#B6C1D9" font-weight="600" text-anchor="middle">Text & code</text>
+<rect x="447" y="272" width="200" height="90" rx="11" fill="#22293C"/>
+<text x="547" y="308" font-size="27" fill="#B6C1D9" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">-0.1%</text>
+<text x="547" y="341" font-size="21" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">109 → 109</text>
+<rect x="31" y="380" width="618" height="1" rx="0" fill="#303751"/>
+<text x="31" y="417" font-size="28" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 Flash Next Q2</text>
+<text x="131" y="455" font-size="20" fill="#B6C1D9" font-weight="600" text-anchor="middle">Tool calls</text>
+<rect x="31" y="468" width="200" height="90" rx="11" fill="url(#win)"/>
+<text x="131" y="504" font-size="27" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+6.2%</text>
+<text x="131" y="537" font-size="21" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">9.7 → 9.1</text>
+<text x="339" y="455" font-size="20" fill="#B6C1D9" font-weight="600" text-anchor="middle">Data & edits</text>
+<rect x="239" y="468" width="200" height="90" rx="11" fill="url(#win)"/>
+<text x="339" y="504" font-size="27" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+28.3%</text>
+<text x="339" y="537" font-size="21" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">19.4 → 13.9</text>
+<text x="547" y="455" font-size="20" fill="#B6C1D9" font-weight="600" text-anchor="middle">Text & code</text>
+<rect x="447" y="468" width="200" height="90" rx="11" fill="#22293C"/>
+<text x="547" y="504" font-size="27" fill="#B6C1D9" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+1.0%</text>
+<text x="547" y="537" font-size="21" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">53.3 → 52.8</text>
+<rect x="31" y="576" width="618" height="1" rx="0" fill="#303751"/>
+<text x="31" y="613" font-size="28" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 Flash Next Q4</text>
+<text x="131" y="651" font-size="20" fill="#B6C1D9" font-weight="600" text-anchor="middle">Tool calls</text>
+<rect x="31" y="664" width="200" height="90" rx="11" fill="url(#win)"/>
+<text x="131" y="700" font-size="27" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+10.2%</text>
+<text x="131" y="733" font-size="21" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">10.8 → 9.7</text>
+<text x="339" y="651" font-size="20" fill="#B6C1D9" font-weight="600" text-anchor="middle">Data & edits</text>
+<rect x="239" y="664" width="200" height="90" rx="11" fill="url(#win)"/>
+<text x="339" y="700" font-size="27" fill="#54E8D0" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+23.0%</text>
+<text x="339" y="733" font-size="21" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">36.3 → 27.9</text>
+<text x="547" y="651" font-size="20" fill="#B6C1D9" font-weight="600" text-anchor="middle">Text & code</text>
+<rect x="447" y="664" width="200" height="90" rx="11" fill="#22293C"/>
+<text x="547" y="700" font-size="27" fill="#B6C1D9" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">+0.6%</text>
+<text x="547" y="733" font-size="21" fill="#F3F4FF" font-weight="550" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">62.8 → 62.4</text>
+<rect x="31" y="772" width="618" height="1" rx="0" fill="#303751"/>
+<text x="31" y="816" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="start">Total seconds  ·  before → after</text>
+<text x="31" y="856" font-size="22" fill="#B6C1D9" font-weight="500" text-anchor="start">+ faster    − slower    ±1% neutral</text>
+</svg>

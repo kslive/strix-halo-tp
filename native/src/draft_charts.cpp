@@ -49,7 +49,9 @@ Text summary(const List& list,bool ru){
     const auto& all=m.at("all");
     auto sec=[&](double v){return num(v,ru)+label(ru," s"," с");};
     std::ostringstream s;
-    s<<label(ru,"**Muse Glimmer** completed ","**Muse Glimmer** выполнила ")
+    s<<label(ru,"**Temperature 0** · One active request. Timings exclude loading and warm-up. These gains depend on decoding settings and the kind of request.\n\n",
+                  "**Температура 0** · По одному активному запросу. Загрузка и прогрев исключены. Ускорение зависит от режима генерации и типа задачи.\n\n")
+     <<label(ru,"**Muse Glimmer** completed ","**Muse Glimmer** выполнила ")
      <<t.n<<label(ru," successful tool requests in "," успешных запросов с инструментами за ")
      <<"**"<<sec(t.patch.seconds)<<"**"<<label(ru," instead of "," вместо ")<<sec(t.base.seconds)
      <<" ("<<num(t.speedup(),ru)<<"×). "
@@ -173,7 +175,7 @@ Text chart(const List& list,bool ru,bool narrow){
 </defs>)";
     c.rect(0,0,width,height,"url(#bg)",24);
     c.rect(margin,34,13,13,coral,3);c.rect(margin+20,34,13,13,mint,3);
-    c.text(margin+48,48,narrow?22:21,tr("VERIFIED DRAFTS   /   TP2","ПРОВЕРКА ЧЕРНОВИКА   /   TP2"),muted,600,"start",true);
+    c.text(margin+48,48,narrow?22:21,tr("VERIFIED DRAFTS  /  TP2  /  T=0","ПРОВЕРКА ЧЕРНОВИКА  /  TP2  /  T=0"),muted,600,"start",true);
     if(!narrow)c.tiles(858,39);
     c.text(margin,104,narrow?31:39,heading,chalk,700);
     c.text(margin,narrow?195:200,narrow?85:94,num(lead.speedup(),ru)+"×",mint,800);
@@ -243,7 +245,7 @@ Text by_task(const List& list,bool ru,bool narrow){
 <linearGradient id="loss" x2="1" y2="0"><stop stop-color="#543136"/><stop offset="1" stop-color="#372331"/></linearGradient></defs>)";
     c.rect(0,0,width,height,"url(#frame)",22);
     c.rect(margin,34,13,13,plum,3);c.rect(margin+20,34,13,13,coral,3);
-    c.text(margin+48,48,narrow?22:21,tr("TWO ORDERS   /   TP2","ДВА ПОРЯДКА   /   TP2"),plum,600,"start",true);
+    c.text(margin+48,48,narrow?22:21,tr("TWO ORDERS  /  TP2  /  T=0","ДВА ПОРЯДКА  /  TP2  /  T=0"),plum,600,"start",true);
     c.text(margin,106,narrow?37:46,heading,white,700);
     c.text(margin,narrow?151:153,narrow?22:25,subtitle,muted,500);
     if(!narrow){
