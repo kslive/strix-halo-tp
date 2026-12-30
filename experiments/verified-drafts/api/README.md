@@ -21,6 +21,7 @@ From the repository root, build the [native tools](../../../docs/BUILD.md). Repl
 ```sh
 dir=experiments/verified-drafts/api
 native/build/draft-probe 8080 qwen4-gufo-pair qwen 78 $(cat "$dir/current.txt")
+native/build/draft-probe 8080 glm-pair glm 78 $(cat "$dir/current.txt")
 native/build/draft-probe 8080 glimmer-pair muse 78 $(cat "$dir/muse.txt")
 native/build/pages --check
 ```

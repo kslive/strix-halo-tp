@@ -4,7 +4,7 @@
 
 ## One stream on two machines
 
-[![API medians and mixed-task throughput by model](assets/throughput-v8ae9e7e8fd3a.svg)](README.md#models)
+[![API medians and mixed-task throughput by model](assets/throughput-vebbfe34acc93.svg)](README.md#models)
 
 The table uses the API medians in the left column of the chart. The right column reports [pooled engine rates on 56 requests](experiments/verified-drafts/) before and after each patch on two hosts. A dash means no comparable single-host result. The **Gain** column uses the full precision of both medians before rounding. See the [matched engine tests](experiments/read-ahead/) for comparisons with both hosts active on each side.
 
@@ -17,7 +17,7 @@ The table uses the API medians in the left column of the chart. The right column
 | [Qwen3.8 Flash Next](models/qwen38-flash-next-q4/) | UD-Q4_K_XL | 256K | 56.83 | **76.96** | +35.41% | 177 ms |
 | [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | UD-Q2_K_XL | 1M | — | **42.95** | — | 249 ms |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) | INT4 | 1M | 31.33 | **40.93** | +30.63% | 347 ms |
-| [GLM-5.3 Flash](models/glm53-flash/) | AJ-IQ2_XXS | 1M | 20.34 | **35.23** | +73.24% | 659 ms |
+| [GLM-5.3 Flash](models/glm53-flash/) | AJ-IQ2_XXS | 1M | 20.34 | **35.69** | +75.50% | 646 ms |
 | [Qwen3.8-27B](models/qwen38-27b/) | UD-Q4_K_XL | 256K | 26.14 | **33.67** | +28.82% | 324 ms |
 <!-- /results -->
 
