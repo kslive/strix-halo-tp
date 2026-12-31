@@ -15,6 +15,8 @@
     "experiments/fast-start/expert-rows.patch": "a98d2940f360a7481bcba32a8c64927e7bd7679c5669e2c40b307e01ff1a0590",
     "experiments/glm-q6/portable.patch": "4e1e9e0f81069610945deceea056a8bd860ffa16c3038a0396600d84b1705c02",
     "experiments/glm-q6/rows.patch": "b29167759d87c272949f984340c1058a8e00f8fbf88957f6aef7c7b4daefac8b",
+    "experiments/prompt-partition/interval.patch": "ecc4df7f932267f8a78ab7c9ba55d69eedd3103d39b14b8b8436fe780fc83e8a",
+    "experiments/prompt-partition/row_interval.hpp": "9534e73605ae3c4ccbd388cfd8d09b48a3d29fed0805c4f543a9454ce0beea92",
     "experiments/rdma-ready/policy.patch": "38bc3043e152f1bf44ca552ffa024a389387b93fe3a9ff723b3d6a5d27dd3327",
     "experiments/rdma-ready/strix_ready.hpp": "ad2d15ed9e710934ae3f7306753c7346cb8fba6811ca30596381cc5627ec5886",
     "experiments/read-ahead/gufo/hint.patch": "f27418742088ffe7ca526c6052392760f69c12930d5ba8fe5e28df03e817ec59",
@@ -215,6 +217,13 @@
           },
           {
             "file": "experiments/verified-drafts/glm.patch"
+          },
+          {
+            "file": "experiments/prompt-partition/interval.patch"
+          },
+          {
+            "file": "experiments/prompt-partition/row_interval.hpp",
+            "copy": "src/models/glm53_flash/kernels/rocm/row_interval.hpp"
           }
         ],
         "outputs": {
@@ -222,12 +231,13 @@
           "src/models/deepseek_v4_flash/kernels/rocm/mmq/mmvq.hip.cpp": "874c490a1201201b8cf09cc043072697be851205bf73b48833c2704a024a24cf",
           "src/models/glm53_flash/engine.cpp": "62352e63936223c73fad4ab38597eee5d066807e83fbc8dcf609573f5be8fde8",
           "src/models/glm53_flash/field_draft.hpp": "76d0879d54ff4defde230898a82f71dfb2043d4fdcb5709214bfd18bec90a1b4",
-          "src/models/glm53_flash/kernels/rocm/executor.cpp": "c857e8f513a8260943cc1560e442d3147c75cee35f556e656f54a064dbc887bd",
+          "src/models/glm53_flash/kernels/rocm/executor.cpp": "39903933800dc29394273915ef2f92820a2d73b4519045bc2236217980330065",
           "src/models/glm53_flash/kernels/rocm/kda.hip.cpp": "abca33c787562f31c94ebb677147cdd5968e5dc38bc9c386efcb059cc1c1bdec",
-          "src/models/glm53_flash/kernels/rocm/ms_lag_session.inc": "e4705cc275405e86649791539623ad88080161442e343d68a7c0617cf99ff996",
+          "src/models/glm53_flash/kernels/rocm/ms_lag_session.inc": "b57838e8e2ce55608bde5760500158f4af629588b02bed154d6fceef35bbbed3",
           "src/models/glm53_flash/kernels/rocm/strix_kda.hpp": "338c3835c7eef72b7902e2ba73a74e127880acb0ba2c21def1899e9d83ded192",
           "src/models/glm53_flash/mapped_draft.hpp": "8e0b6b564506e1c6e4f43a163609a24e7b0b238869d01277bc98406128d248e2",
-          "src/models/glm53_flash/sequence_draft.hpp": "2b87facb6b975df2953982dd040d045d7959207fe67a95240436bfbb6d2c9567"
+          "src/models/glm53_flash/sequence_draft.hpp": "2b87facb6b975df2953982dd040d045d7959207fe67a95240436bfbb6d2c9567",
+          "src/models/glm53_flash/kernels/rocm/row_interval.hpp": "9534e73605ae3c4ccbd388cfd8d09b48a3d29fed0805c4f543a9454ce0beea92"
         }
       }
     },

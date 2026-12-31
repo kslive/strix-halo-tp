@@ -82,6 +82,19 @@ Both builds produced identical responses in **448/448** comparisons, including f
 
 **[C++/HIP baseline measurements](experiments/read-ahead/)** · How weight reads and draft length affect speed on two hosts. See long replies and held-out prompts separately.
 
+## GLM-5.3 Flash · splitting the last prompt block
+
+Each GPU processes a different set of expert rows on partial blocks. Both builds use the same weights and draft verification. Decode speed is measured separately.
+
+<a href="experiments/prompt-partition/">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/prompt-time-small-va8b1619430c2.svg">
+  <img alt="Prompt processing, time to first stream event and total elapsed time before and after the C++ change." src="assets/prompt-time-vefcdb0ec5c9e.svg">
+</picture>
+</a>
+
+**[C++ code, timing and answer checks](experiments/prompt-partition/)**
+
 ## Reading each GPU’s share of the weights
 
 Both hosts keep the original files. The loader skips the other GPU’s part of large expert matrices.

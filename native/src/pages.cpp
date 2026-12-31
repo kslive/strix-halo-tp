@@ -11,6 +11,8 @@
 #include "ahead_report.hpp"
 #include "drafts.hpp"
 #include "startup.hpp"
+#include "prompt_partition.hpp"
+#include "../../experiments/prompt-partition/row_interval.hpp"
 #include "schedule.hpp"
 #include "settings.hpp"
 #include "loop_history.hpp"
@@ -356,6 +358,12 @@ void publish(bool edit){
     auto serving_data=json(root()/"experiments/serving/streams.json");
     const auto draft_runs=drafts::published();
     const auto starts=startup::published();
+    const auto prompts=root()/"experiments/prompt-partition";
+    const auto measured_input=partition::compare(json(prompts/"results/glm.json"),
+        json(prompts/"depth/glm.json"),strix_interval::threshold);
+    partition::validate(measured_input);
+    const auto prompt_modes=paired_settings::verify(json(prompts/"sampling/glm.json"));
+    require(prompt_modes.id=="glm","wrong sampling data for GLM");
     const auto block_runs=schedule::results();
     const auto current_runs=schedule::current(draft_runs,block_runs);
     drafts::List compared_settings;
@@ -468,6 +476,18 @@ void publish(bool edit){
                 files.image(report_doc,stem,drafts::chart(draft_runs,ru,phone));
                 auto grid=Text(phone?"draft-mix-small":"draft-mix")+suffix;
                 files.image(report_doc,grid,drafts::by_task(draft_runs,ru,phone));
+            }
+        }
+        {
+            Text location=ru?"experiments/prompt-partition/README.ru.md":"experiments/prompt-partition/README.md";
+            auto& report=files.page(location);
+            report=region(report,"prompt-times",partition::table(measured_input,ru));
+            report=region(report,"prompt-tail",partition::tail_table(json(prompts/"depth/glm.json"),
+                json(prompts/"tails/glm.json"),ru));
+            report=region(report,"prompt-modes",paired_settings::summary({prompt_modes},ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"prompt-time-small":"prompt-time")+suffix;
+                files.image(doc,stem,partition::chart(measured_input,ru,phone),Words{location});
             }
         }
         {

@@ -1,0 +1,94 @@
+diff --git a/src/models/glm53_flash/kernels/rocm/executor.cpp b/src/models/glm53_flash/kernels/rocm/executor.cpp
+--- a/src/models/glm53_flash/kernels/rocm/executor.cpp
++++ b/src/models/glm53_flash/kernels/rocm/executor.cpp
+@@ -5,6 +5,7 @@
+ #include "src/models/qwen/hip/ms_gl_draft.hpp"
+ #include "ms_lag_link.hpp"
+ #include "strix_kda.hpp"
++#include "row_interval.hpp"
+ #include "ms_upload17.hpp"
+ #include "ms_lag_slice.hpp"
+ #include <cerrno>
+@@ -1605,13 +1606,17 @@
+     // own interval. Exchange one FP32 vector per row, retaining the original
+     // order of the eight contributions. All four residual streams stay local.
+     const bool paired_ffn=ms_ && ms_->ff15 && ms_->mode>=5 && res_half_ &&
+-         !npu_ && !w.dense && !first && T==ffn_rows && T>=512 && T<=4096 &&
+-         T%512==0;
++         !npu_ && !w.dense && !first && T==ffn_rows &&
++         ((T>=512 && T<=4096 && T%512==0) || strix_interval::irregular(T));
+     if (paired_ffn) {
+       constexpr int h=kHidden;
+       static_assert(kStreams==4 && kMlaQ>=4*h && kDsaHeads*kDsaLatent>=2*h);
+-      const int n=T/2;
+-      const auto offset=std::size_t(ms_->rank)*n*h;
++      static_assert(strix_interval::threshold/2 >= kWideBatch);
++      constexpr int both=2;
++      static_assert(kMlaQ>=both*kHidden);
++      const auto span=strix_interval::plan(T);
++      const int n=span.count;
++      const auto offset=std::size_t(span.start(ms_->rank))*h;
+       // Only the two input views move. Tiles, destinations, and expert slot
+       // numbers are relative to the start of this batch on each device.
+       {
+@@ -1629,7 +1634,10 @@
+                                   stream_,n),"prefill weighted experts");
+       // q and qabs are dead after the attention sublayer. The stripe staging
+       // buffer needs 2*256*h floats even when n==256.
+-      ms_->GatherInterval(b.ffn_out,b.block,b.q,n,stream_);
++      if(strix_interval::irregular(T))
++        ms_->GatherRows(b.ffn_out,b.block,b.q,span,stream_);
++      else
++        ms_->GatherInterval(b.ffn_out,b.block,b.q,n,stream_);
+       auto* old=static_cast<const std::uint16_t*>(ResidualAt(b.x[cur],0));
+       auto* next=static_cast<std::uint16_t*>(ResidualAt(b.x[1-cur],0));
+       HcPostStep(old,b.block,next,T);
+@@ -1646,7 +1654,7 @@
+       ++ms_->ffn_blocks;
+       if(ms_->ffn_blocks<=2 || ms_->ffn_blocks%256==0 || ms_->v15)
+         std::fprintf(stderr,"MS_GL_F15 %d %u %u %u %d %d %d\n",ms_->rank,
+-          ms_->ffn_blocks,layer,session.position,ms_->rank*n,n,int(ms_->v15));
++          ms_->ffn_blocks,layer,session.position,span.start(ms_->rank),n,int(ms_->v15));
+       Mark(4);
+     } else {
+     FfnBlock(layer, ffn_rows);
+diff --git a/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc b/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc
+--- a/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc
++++ b/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc
+@@ -122,7 +122,8 @@
+     Require(opt21>=0&&(!opt21||(mode==7&&draft&&options19==2&&opt20==7)),
+             "incompatible route21 options");
+     const Command hello{.op=kHello,.ordinal=std::uint32_t(rank),.position=opt.max_context,
+-      .count=opt.prefill_chunk,.lines=opt.logit_rows,.record=std::uint32_t(mode),.check=std::uint32_t(verify)+std::uint32_t(draft)*2+std::uint32_t(options18)*4+std::uint32_t(options19)*32+std::uint32_t(opt20)*128+std::uint32_t(opt21)*2048+std::uint32_t(opt22)*8192};
++      .count=opt.prefill_chunk,.lines=opt.logit_rows,.record=std::uint32_t(mode),.check=std::uint32_t(verify)+std::uint32_t(draft)*2+std::uint32_t(options18)*4+std::uint32_t(options19)*32+std::uint32_t(opt20)*128+std::uint32_t(opt21)*2048+std::uint32_t(opt22)*8192+
++      strix_interval::policy(ff15,v15)};
+     Command peer{};
+     Io(true,&hello,sizeof(hello));Io(false,&peer,sizeof(peer));
+     Require(peer.ordinal==std::uint32_t(1-rank),"unexpected peer");
+@@ -543,6 +544,26 @@
+     Require(!MsKdaPrime(next->data,cap,stream),"KDA prime");
+     Wait(stream);
+   }
++  // Match the fixed, equal-size transport without padding or truncating
++  // any token. Rank 1 repeats the middle input for odd-sized batches. Its
++  // first output is discarded on both GPUs, keeping the original row order.
++  void GatherRows(const float* local,float* out,float* stage,
++                  strix_interval::Interval p,hipStream_t stream) {
++    static_assert(kHidden==4096 && strix_interval::stripe*kHidden<=1048576);
++    Require(strix_interval::irregular(p.total) && p.count==(p.total+1)/2,
++            "invalid paired FFN interval");
++    for(int pos=0; pos<p.count; pos+=strix_interval::stripe) {
++      const auto n=p.amount(pos);
++      Gather(local+std::size_t(pos)*kHidden,stage,1,n*kHidden,stream);
++      for(int owner=0;owner<2;owner++) {
++        const auto skip=p.omit(owner,pos);
++        float* dst=out+std::size_t(p.start(owner)+pos+skip)*kHidden;
++        const float* src=stage+std::size_t(owner*n+skip)*kHidden;
++        Require(hipMemcpyAsync(dst,src,std::size_t(n-skip)*kHidden*sizeof(float),
++                              hipMemcpyDeviceToDevice,stream)==hipSuccess,"FFN rows");
++      }
++    }
++  }
+   void GatherInterval(const float* local,float* out,float* stage,int n,
+                       hipStream_t stream) {
+     constexpr int stripe=256*kHidden;

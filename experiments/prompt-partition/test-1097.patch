@@ -1,0 +1,17 @@
+--- a/src/core/sampling.cpp
++++ b/src/core/sampling.cpp
+@@ -151,13 +151,11 @@
+ 
+ [[nodiscard]] std::uint64_t InitialRngState(std::int64_t seed) {
+   if (seed >= 0) {
+     return static_cast<std::uint64_t>(seed);
+   }
+-  std::random_device random_device;
+-  return (static_cast<std::uint64_t>(random_device()) << 32U) ^
+-         static_cast<std::uint64_t>(random_device());
++  return std::uint64_t{1097};
+ }
+ 
+ constexpr std::size_t kSkipBlock = 64;
+ 
+ /// Largest value in a block, ignoring NaN; +inf is returned as is.

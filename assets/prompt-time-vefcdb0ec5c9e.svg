@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1216" height="518" viewBox="0 0 1216 518" aria-labelledby="head desc"><title id="head">GLM-5.3 Flash · prompt processing</title><desc id="desc">Total elapsed seconds per group, before and after splitting remaining rows between GPUs.</desc>
+<rect x="0" y="0" width="1216" height="518" rx="24" fill="#101426"/>
+<g font-family="Inter,Arial,Helvetica,sans-serif">
+<text x="40" y="55" fill="#f3f6ff" text-anchor="start" font-size="39" font-weight="700">GLM-5.3 Flash · prompt processing</text>
+<text x="40" y="94" fill="#b6c4df" text-anchor="start" font-size="24" font-weight="600">56 requests  ·  Two hosts  ·  Seconds</text>
+<text x="40" y="154" fill="#f3f6ff" text-anchor="start" font-size="24" font-weight="700">Prefill</text>
+<text x="588" y="154" fill="#54e2ce" text-anchor="end" font-size="26" font-weight="700">-5.28%</text>
+<text x="40" y="200" fill="#b6c4df" text-anchor="start" font-size="20" font-weight="600">Before</text>
+<rect x="138" y="184" width="334" height="15" rx="7" fill="#2d3956"/>
+<rect x="138" y="184" width="334" height="15" rx="7" fill="#b6c4df"/>
+<text x="588" y="200" fill="#b6c4df" text-anchor="end" font-size="22" font-weight="650">98.25</text>
+<text x="40" y="237" fill="#54e2ce" text-anchor="start" font-size="20" font-weight="600">After</text>
+<rect x="138" y="221" width="334" height="15" rx="7" fill="#2d3956"/>
+<rect x="138" y="221" width="316.36" height="15" rx="7" fill="#54e2ce"/>
+<text x="588" y="237" fill="#54e2ce" text-anchor="end" font-size="22" font-weight="650">93.06</text>
+<text x="628" y="154" fill="#f3f6ff" text-anchor="start" font-size="24" font-weight="700">To first event</text>
+<text x="1176" y="154" fill="#54e2ce" text-anchor="end" font-size="26" font-weight="700">-3.90%</text>
+<text x="628" y="200" fill="#b6c4df" text-anchor="start" font-size="20" font-weight="600">Before</text>
+<rect x="726" y="184" width="334" height="15" rx="7" fill="#2d3956"/>
+<rect x="726" y="184" width="334" height="15" rx="7" fill="#b6c4df"/>
+<text x="1176" y="200" fill="#b6c4df" text-anchor="end" font-size="22" font-weight="650">133.75</text>
+<text x="628" y="237" fill="#54e2ce" text-anchor="start" font-size="20" font-weight="600">After</text>
+<rect x="726" y="221" width="334" height="15" rx="7" fill="#2d3956"/>
+<rect x="726" y="221" width="320.973" height="15" rx="7" fill="#54e2ce"/>
+<text x="1176" y="237" fill="#54e2ce" text-anchor="end" font-size="22" font-weight="650">128.54</text>
+<text x="40" y="306" fill="#f3f6ff" text-anchor="start" font-size="24" font-weight="700">End to end</text>
+<text x="588" y="306" fill="#54e2ce" text-anchor="end" font-size="26" font-weight="700">-1.90%</text>
+<text x="40" y="352" fill="#b6c4df" text-anchor="start" font-size="20" font-weight="600">Before</text>
+<rect x="138" y="336" width="334" height="15" rx="7" fill="#2d3956"/>
+<rect x="138" y="336" width="334" height="15" rx="7" fill="#b6c4df"/>
+<text x="588" y="352" fill="#b6c4df" text-anchor="end" font-size="22" font-weight="650">333.54</text>
+<text x="40" y="389" fill="#54e2ce" text-anchor="start" font-size="20" font-weight="600">After</text>
+<rect x="138" y="373" width="334" height="15" rx="7" fill="#2d3956"/>
+<rect x="138" y="373" width="327.656" height="15" rx="7" fill="#54e2ce"/>
+<text x="588" y="389" fill="#54e2ce" text-anchor="end" font-size="22" font-weight="650">327.20</text>
+<text x="628" y="306" fill="#f3f6ff" text-anchor="start" font-size="24" font-weight="700">Prefill on split requests</text>
+<text x="1176" y="306" fill="#54e2ce" text-anchor="end" font-size="26" font-weight="700">-6.01%</text>
+<text x="628" y="352" fill="#b6c4df" text-anchor="start" font-size="20" font-weight="600">Before</text>
+<rect x="726" y="336" width="334" height="15" rx="7" fill="#2d3956"/>
+<rect x="726" y="336" width="334" height="15" rx="7" fill="#b6c4df"/>
+<text x="1176" y="352" fill="#b6c4df" text-anchor="end" font-size="22" font-weight="650">84.52</text>
+<text x="628" y="389" fill="#54e2ce" text-anchor="start" font-size="20" font-weight="600">After</text>
+<rect x="726" y="373" width="334" height="15" rx="7" fill="#2d3956"/>
+<rect x="726" y="373" width="313.915" height="15" rx="7" fill="#54e2ce"/>
+<text x="1176" y="389" fill="#54e2ce" text-anchor="end" font-size="22" font-weight="650">79.44</text>
+<rect x="40" y="432" width="1136" height="60" rx="16" fill="#20213f"/>
+<text x="59" y="470" fill="#bdacff" text-anchor="start" font-size="21" font-weight="650">Faster prefill on split requests   30/30</text>
+<text x="1158" y="470" fill="#b6c4df" text-anchor="end" font-size="20" font-weight="500">Each bar pair has its own scale</text>
+</g>
+</svg>

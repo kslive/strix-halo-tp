@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="600" height="856" viewBox="0 0 600 856" aria-labelledby="head desc"><title id="head">GLM-5.3 Flash · обработка запроса</title><desc id="desc">Сумма секунд по группам до и после разделения последних строк между GPU.</desc>
+<rect x="0" y="0" width="600" height="856" rx="24" fill="#101426"/>
+<g font-family="Inter,Arial,Helvetica,sans-serif">
+<text x="28" y="55" fill="#f3f6ff" text-anchor="start" font-size="33" font-weight="700">GLM-5.3 Flash</text>
+<text x="572" y="52" fill="#54e2ce" text-anchor="end" font-size="22" font-weight="650">Время ввода</text>
+<text x="28" y="95" fill="#b6c4df" text-anchor="start" font-size="23" font-weight="600">56 запросов  ·  Два узла  ·  Секунды</text>
+<text x="28" y="154" fill="#f3f6ff" text-anchor="start" font-size="26" font-weight="700">Обработка ввода</text>
+<text x="572" y="154" fill="#54e2ce" text-anchor="end" font-size="29" font-weight="700">-5,28%</text>
+<text x="28" y="200" fill="#b6c4df" text-anchor="start" font-size="23" font-weight="600">До</text>
+<rect x="126" y="184" width="326" height="15" rx="7" fill="#2d3956"/>
+<rect x="126" y="184" width="326" height="15" rx="7" fill="#b6c4df"/>
+<text x="572" y="200" fill="#b6c4df" text-anchor="end" font-size="25" font-weight="650">98,25</text>
+<text x="28" y="237" fill="#54e2ce" text-anchor="start" font-size="23" font-weight="600">После</text>
+<rect x="126" y="221" width="326" height="15" rx="7" fill="#2d3956"/>
+<rect x="126" y="221" width="308.783" height="15" rx="7" fill="#54e2ce"/>
+<text x="572" y="237" fill="#54e2ce" text-anchor="end" font-size="25" font-weight="650">93,06</text>
+<text x="28" y="310" fill="#f3f6ff" text-anchor="start" font-size="26" font-weight="700">До первого события</text>
+<text x="572" y="310" fill="#54e2ce" text-anchor="end" font-size="29" font-weight="700">-3,90%</text>
+<text x="28" y="356" fill="#b6c4df" text-anchor="start" font-size="23" font-weight="600">До</text>
+<rect x="126" y="340" width="326" height="15" rx="7" fill="#2d3956"/>
+<rect x="126" y="340" width="326" height="15" rx="7" fill="#b6c4df"/>
+<text x="572" y="356" fill="#b6c4df" text-anchor="end" font-size="25" font-weight="650">133,75</text>
+<text x="28" y="393" fill="#54e2ce" text-anchor="start" font-size="23" font-weight="600">После</text>
+<rect x="126" y="377" width="326" height="15" rx="7" fill="#2d3956"/>
+<rect x="126" y="377" width="313.285" height="15" rx="7" fill="#54e2ce"/>
+<text x="572" y="393" fill="#54e2ce" text-anchor="end" font-size="25" font-weight="650">128,54</text>
+<text x="28" y="466" fill="#f3f6ff" text-anchor="start" font-size="26" font-weight="700">Полный ответ</text>
+<text x="572" y="466" fill="#54e2ce" text-anchor="end" font-size="29" font-weight="700">-1,90%</text>
+<text x="28" y="512" fill="#b6c4df" text-anchor="start" font-size="23" font-weight="600">До</text>
+<rect x="126" y="496" width="326" height="15" rx="7" fill="#2d3956"/>
+<rect x="126" y="496" width="326" height="15" rx="7" fill="#b6c4df"/>
+<text x="572" y="512" fill="#b6c4df" text-anchor="end" font-size="25" font-weight="650">333,54</text>
+<text x="28" y="549" fill="#54e2ce" text-anchor="start" font-size="23" font-weight="600">После</text>
+<rect x="126" y="533" width="326" height="15" rx="7" fill="#2d3956"/>
+<rect x="126" y="533" width="319.807" height="15" rx="7" fill="#54e2ce"/>
+<text x="572" y="549" fill="#54e2ce" text-anchor="end" font-size="25" font-weight="650">327,20</text>
+<text x="28" y="622" fill="#f3f6ff" text-anchor="start" font-size="26" font-weight="700">Ввод с разделением</text>
+<text x="572" y="622" fill="#54e2ce" text-anchor="end" font-size="29" font-weight="700">-6,01%</text>
+<text x="28" y="668" fill="#b6c4df" text-anchor="start" font-size="23" font-weight="600">До</text>
+<rect x="126" y="652" width="326" height="15" rx="7" fill="#2d3956"/>
+<rect x="126" y="652" width="326" height="15" rx="7" fill="#b6c4df"/>
+<text x="572" y="668" fill="#b6c4df" text-anchor="end" font-size="25" font-weight="650">84,52</text>
+<text x="28" y="705" fill="#54e2ce" text-anchor="start" font-size="23" font-weight="600">После</text>
+<rect x="126" y="689" width="326" height="15" rx="7" fill="#2d3956"/>
+<rect x="126" y="689" width="306.396" height="15" rx="7" fill="#54e2ce"/>
+<text x="572" y="705" fill="#54e2ce" text-anchor="end" font-size="25" font-weight="650">79,44</text>
+<rect x="28" y="746" width="544" height="90" rx="16" fill="#20213f"/>
+<text x="47" y="782" fill="#bdacff" text-anchor="start" font-size="22" font-weight="650">Ввод быстрее при разделении   30/30</text>
+<text x="47" y="815" fill="#b6c4df" text-anchor="start" font-size="21" font-weight="500">У каждой пары своя шкала</text>
+</g>
+</svg>
