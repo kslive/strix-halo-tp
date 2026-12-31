@@ -41,6 +41,8 @@ Reduction in mean time to readiness after leaving out any one pair **25.51% … 
 The calculation uses 100 × (1 − sum B / sum A). Each resample keeps four AB and four BA pairs. It enumerates all 65,536 choices with replacement, keeping both times in a pair together. This describes sensitivity to these starts. It cannot remove changes in disk speed over time.
 <!-- /launch-table -->
 
+The [API retest](../verified-drafts/api/deepseek-v41-flash.json) uses 20 outputs of 320 tokens and 52 checks. It compares the transfer schedule with local reads to the same build with shared reads. [Summary](../block-schedule/#api-retest).
+
 The API timer starts just before the checks and process launch. It stops after the loopback models endpoint returns the expected model and the process checks pass. Poll interval about one second. Load is the larger of the two engine load timers. Process read counters come from `read_bytes` in Linux `/proc/PID/io` before warm-up. They include other engine data. Startup times vary with SSD performance. Eight pairs cannot predict other hardware. The first pair showed a large improvement and the second tied, so we added six more pairs before evaluating the loader.
 
 The first launch pair contains 28 tasks followed by seven additional checks. The reverse order repeats the 28 in reverse. Six short pairs exercise five requests each. A warm-up per process and the diagnostic launch are excluded. [The validator](../../native/src/transfer_load.cpp) rebuilds the requests, checks request hashes, finish states, tool counts, output and reasoning hashes, token counts, pass flags and zero cache hits. Identical failures still count as failures.

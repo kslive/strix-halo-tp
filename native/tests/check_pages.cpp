@@ -122,7 +122,15 @@ int main(){return command([]{
     auto list=serving(models(),historic,snapshots);
     {
         const auto first=json(root()/"experiments/block-schedule/previous/deepseek-v41-flash.json");
-        const auto& second=snapshots.at(Text(deep));
+        const auto second=json(root()/"experiments/paired-load/previous/deepseek-v41-flash.json");
+        const auto& third=snapshots.at(Text(deep));
+        for(bool ru:{false,true}){
+            const auto data=deep_pairs(first,second,ru,&third);
+            require(data.find(ru?"B → новый загрузчик":"B → shared reads")!=Text::npos,"missing third comparison");
+        }
+        auto mismatch=third;
+        mismatch["control"]["smoke"]["rows"][0][6]=Text(64,'a');
+        rejects([&]{(void)deep_pairs(first,second,false,&mismatch);});
         {
             auto back=json(root()/"experiments/block-schedule/previous/deepseek-reverse.json");
             for(bool local:{true,false}) {

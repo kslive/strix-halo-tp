@@ -23,7 +23,7 @@ Each speed request uses temperature zero, reasoning off and a 320-token output. 
 
 The fresh 10-answer API median is **40.93 tok/s**. The earlier published value was 43.25 tok/s. All ten text hashes differ from that archive, so this is a change across runs, with no causal attribution. We reran the original binary on the current system with the same requests. It measured **41.14 tok/s**. All **62/62** response and reasoning hashes match between the two fresh builds. Both passed 3/4 smoke checks and 36/48 quality checks. There was no speed gain on this small text suite. The tool-call gain on the [mixed benchmark](../) is workload-specific.
 
-The optional `control` object records all three series from the paired baseline. For DeepSeek and GLM-5.3 Flash the control is the previous verified-draft build. Other controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
+The optional `control` object records all three series from the paired baseline. For DeepSeek the control is the build with [overlapping transfers](../../block-schedule/) and local reads. For GLM-5.3 Flash it is the previous verified-draft build. Other controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
 
 ### GLM-5.3 Flash
 
@@ -38,6 +38,8 @@ All 72 output digests match. The total is the sum of 20 independent request time
 
 ### DeepSeek V4.1 Flash
 
+The main chart now uses the [latest launch pair](deepseek-v41-flash.json) after the [shared SSD change](../../paired-load/). A fresh control on B ran first. All 72 pairs matched, including failed checks. Startup is measured separately. The [previous A and B pair](../../paired-load/previous/deepseek-v41-flash.json) and both of its launch orders stay available.
+
 The [new transfer order](../../block-schedule/span.patch) was retested on the pair after deployment. A fresh copy of the previous C++ build ran first. The [first-round API pair](../../block-schedule/previous/deepseek-v41-flash.json) remains available separately.
 
 The two-host run uses the 1M DSpark profile. The [earlier run](../../../models/deepseek-v41-flash/deployed.json) remains available. The [latest snapshot](deepseek-v41-flash.json) includes a contemporary control on all 72 requests. Speed, smoke checks and quality checks have separate rows. Every case must preserve the response, reasoning hash, token counts, cache use, finish reason and grade. The client calls the same alias on both builds. The measurements cover time after loading.
@@ -49,11 +51,12 @@ An earlier run of the patched build stopped after 57 of the 72 requests. It over
 |---|---:|---:|---:|---:|---:|
 | Original → A | 43.15 → 43.20 | +0.13% | 244.4 → 245.1 | 3/4 | 39/48 |
 | A → B | 43.18 → 42.84 | -0.78% | 250.2 → 244.4 | 3/4 | 39/48 |
+| B → shared reads | 42.85 → 42.82 | -0.07% | 245.3 → 247.3 | 3/4 | 39/48 |
 <!-- /schedule-api -->
 
 ### Checking both launch orders
 
-In [the second round](../../block-schedule/previous/deepseek-reverse.json) B started first. All 72 requests matched across all four runs. Each cell below shows A → B regardless of run order. The main chart keeps the original 20-answer protocol from AB. The last row uses all 40 replies per build. Each sum includes first-token latency and ends at the last token. The pooled rate uses 319 intervals per reply and excludes first-token latency.
+In [the second round](../../block-schedule/previous/deepseek-reverse.json) B started first. All 72 requests matched across all four runs. Each cell below shows A → B regardless of run order. The AB values here come from the original 20-answer transfer test. The last row uses all 40 replies per build. Each sum includes first-token latency and ends at the last token. The pooled rate uses 319 intervals per reply and excludes first-token latency.
 
 <!-- api-orders -->
 | Run order | Responses per build | Median API, tok/s | Sum to token 320, s |

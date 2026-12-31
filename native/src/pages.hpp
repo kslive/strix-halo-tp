@@ -33,7 +33,7 @@ Measurements deployment(const Json& data);
 List models();
 Json api_snapshots();
 Text deep_orders(const Json& ab,const Json& ba,bool ru);
-Text deep_pairs(const Json& previous,const Json& current,bool ru);
+Text deep_pairs(const Json& previous,const Json& current,bool ru,const Json* loader=nullptr);
 List serving(List list,const Json& history,const Json& snapshots);
 Json refreshed(Json history,const Json& snapshots);
 List current(List list,const Json& evidence);

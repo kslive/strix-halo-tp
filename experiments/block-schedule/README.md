@@ -108,18 +108,21 @@ Two isolated test builds control the initial random state for requests that omit
 
 ## API retest
 
-All 72 results matched within each pair. The rates and first-token latencies are medians over 20 responses of 320 tokens. In the first comparison of A and B, A ran first. Four smoke requests and 48 checks were scored separately. Compare the builds within each row. [Original and A](previous/deepseek-v41-flash.json) and [A and B](../verified-drafts/api/deepseek-v41-flash.json) ran at different times.
+All 72 results matched within each pair. The rates and first-token latencies are medians over 20 responses of 320 tokens. In the first comparison of A and B, A ran first. Four smoke requests and 48 checks were scored separately. Compare the builds within each row. [Original and A](previous/deepseek-v41-flash.json) and [A and B](../paired-load/previous/deepseek-v41-flash.json) ran at different times.
+
+The third row retests B against [B with shared SSD reads](../verified-drafts/api/deepseek-v41-flash.json). Startup is measured separately. The order comparison below refers to A and B before that change.
 
 <!-- schedule-api -->
 | Build pair | API, tok/s | Change | First token, ms | Smoke | Checks |
 |---|---:|---:|---:|---:|---:|
 | Original → A | 43.15 → 43.20 | +0.13% | 244.4 → 245.1 | 3/4 | 39/48 |
 | A → B | 43.18 → 42.84 | -0.78% | 250.2 → 244.4 | 3/4 | 39/48 |
+| B → shared reads | 42.85 → 42.82 | -0.07% | 245.3 → 247.3 | 3/4 | 39/48 |
 <!-- /schedule-api -->
 
 ### Checking both launch orders
 
-In [the second round](previous/deepseek-reverse.json) B started first. All 72 requests matched across all four runs. Each cell below shows A → B regardless of run order. The main chart keeps the original 20-answer protocol from AB. The last row uses all 40 replies per build. Each sum includes first-token latency and ends at the last token. The pooled rate uses 319 intervals per reply and excludes first-token latency.
+In [the second round](previous/deepseek-reverse.json) B started first. All 72 requests matched across all four runs. Each cell below shows A → B regardless of run order. The AB values here come from the original 20-answer transfer test. The last row uses all 40 replies per build. Each sum includes first-token latency and ends at the last token. The pooled rate uses 319 intervals per reply and excludes first-token latency.
 
 <!-- api-orders -->
 | Run order | Responses per build | Median API, tok/s | Sum to token 320, s |
