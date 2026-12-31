@@ -6,6 +6,8 @@
 #include "bench.hpp"
 #include <map>
 #include <set>
+#include <random>
+#include <sstream>
 
 namespace st::pages {
 // Keep the read-ahead experiment immutable. Apply the latest API measurements
@@ -116,6 +118,100 @@ Text deep_pairs(const Json& previous,const Json& current,bool ru){
     table+=show(ru?"Исходная → A":"Original → A",previous);
     table+=show("A → B",current);
     return table;
+}
+
+// Compare A with B after both launch orders. Every entry in "control" is A.
+// Resample whole prompts so that the repeated observations stay together.
+Text deep_orders(const Json& ab,const Json& ba,bool ru){
+    struct Cost {
+        std::array<double,2> seconds{}, decode{};
+        void add(const Cost& other) {
+            for(int i:{0,1}){
+                seconds[i]+=other.seconds[i];
+                decode[i]+=other.decode[i];
+            }
+        }
+        double saved() const { return 100*(1-seconds[1]/seconds[0]); }
+        double gain() const { return 100*(decode[0]/decode[1]-1); }
+    };
+    (void)deep_retest(ab);
+    (void)deep_retest(ba);
+    for(const auto name:{"speed","smoke","quality"}) {
+        const auto& original=ab.at("control").at(name);
+        const auto& new_order=ba.at("control").at(name);
+        for(auto key:{"requests","reason","cached"})
+            require(original.at(key)==new_order.at(key),"order changed the inputs, reasoning or cache");
+        const auto& rows=original.at("rows");
+        for(size_t j=0;j<rows.size();++j) {
+            for(int field:{0,1,2,5,6,7,8})
+                require(rows.at(j).at(field)==new_order.at("rows").at(j).at(field),
+                        "changed answer after swapping order");
+        }
+    }
+    auto num=[ru](double x){
+        auto v=fixed(x,2);
+        if(ru)std::replace(v.begin(),v.end(),'.',',');
+        return v;
+    };
+    auto pair=[&](double a,double b){return num(a)+" → "+num(b);};
+    std::map<Text,Cost> tasks;
+    std::map<Text,size_t> repeats;
+    std::array<std::vector<double>,2> all;
+    std::ostringstream s;
+    s << (ru ? "| Порядок | Ответов на сборку | Медиана API, ток/с | Сумма до токена 320, с |"
+             : "| Run order | Responses per build | Median API, tok/s | Sum to token 320, s |")
+      << "\n|---|---:|---:|---:|\n";
+    for(auto* test:{&ab,&ba}) {
+        Cost totals;
+        std::array<std::vector<double>,2> rates;
+        for(int i:{0,1}) {
+            const auto& data=test->at(i ? "sets" : "control").at("speed");
+            for(size_t j=0;j<20;++j) {
+                const auto& r=data.at("rows").at(j);
+                const auto request=str(data.at("requests").at(j));
+                const auto end=real(r.at(4)), first=real(r.at(3));
+                Cost row;
+                row.seconds[i]=end;
+                row.decode[i]=end-first;
+                totals.add(row);
+                tasks[request].add(row);
+                ++repeats[request];
+                const auto rate=319/(end-first);
+                rates[i].push_back(rate);
+                all[i].push_back(rate);
+            }
+        }
+        s<<"| "<<(test==&ab?"AB":"BA")<<" | 20 | "<<pair(median(rates[0]),median(rates[1]))
+         <<" | "<<pair(totals.seconds[0],totals.seconds[1])<<" |\n";
+    }
+    require(tasks.size()==10,"expected ten distinct DeepSeek API requests");
+    std::vector<Cost> blocks;
+    Cost total;
+    for(const auto& [key,v]:tasks) {
+        require(repeats.at(key)==8,"missing repeated request");
+        total.add(v); blocks.push_back(v);
+    }
+    s<<"| "<<(ru?"Вместе":"Both")<<" | 40 | "<<pair(median(all[0]),median(all[1]))
+     <<" | "<<pair(total.seconds[0],total.seconds[1])<<" |\n";
+    std::mt19937 rng(17023);
+    constexpr size_t n=10000;
+    std::vector<double> saved, rate;
+    for(size_t k=0;k<n;++k) {
+        Cost sample;
+        for(size_t i=0;i<blocks.size();++i) {
+            unsigned idx;
+            do idx=static_cast<unsigned>(rng()&15u);while(idx>=blocks.size());
+            sample.add(blocks[idx]);
+        }
+        rate.push_back(sample.gain());saved.push_back(sample.saved());
+    }
+    auto report=[&](double point,auto& values){
+        std::sort(values.begin(),values.end());
+        return num(point)+"% ["+num(values[n/40])+"% … "+num(values[n-1-n/40])+"%]";
+    };
+    s<<"\n"<<(ru?"Изменение общей скорости генерации ":"Pooled decode rate change ")<<report(total.gain(),rate)
+     <<(ru?". Сокращение суммарного времени ":". Time saved ")<<report(total.saved(),saved)<<".\n";
+    return s.str();
 }
 
 List serving(List list,const Json& history,const Json& snapshots) {

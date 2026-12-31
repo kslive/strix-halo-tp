@@ -123,6 +123,18 @@ int main(){return command([]{
     {
         const auto first=json(root()/"experiments/block-schedule/previous/deepseek-v41-flash.json");
         const auto& second=snapshots.at(Text(deep));
+        {
+            auto back=json(root()/"experiments/block-schedule/previous/deepseek-reverse.json");
+            for(bool local:{true,false}) {
+                auto table=deep_orders(second,back,local);
+                require(table.find("| BA | 20 |")!=Text::npos && table.find("| 40 |")!=Text::npos,
+                        "missing paired results");
+            }
+            // Both builds in the second round still agree. Cross-round parity must also hold.
+            for(auto build:{"sets","control"})
+                back.at(build).at("speed").at("rows").at(0).at(6)=Text(64,'a');
+            rejects([&]{(void)deep_orders(second,back,false);});
+        }
         for(auto ru:{false,true}){
             const auto table=deep_pairs(first,second,ru);
             require(table.find("A → B")!=Text::npos && table.find("/48")!=Text::npos,"missing serving pair");

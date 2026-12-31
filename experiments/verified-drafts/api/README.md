@@ -29,6 +29,22 @@ An earlier run of the patched build stopped after 57 of the 72 requests. It over
 | A → B | 43.18 → 42.84 | -0.78% | 250.2 → 244.4 | 3/4 | 39/48 |
 <!-- /schedule-api -->
 
+### Checking both launch orders
+
+In [the second round](../../block-schedule/previous/deepseek-reverse.json) B started first. All 72 requests matched across all four runs. Each cell below shows A → B regardless of run order. The main chart keeps the original 20-answer protocol from AB. The last row uses all 40 replies per build. Each sum includes first-token latency and ends at the last token. The pooled rate uses 319 intervals per reply and excludes first-token latency.
+
+<!-- api-orders -->
+| Run order | Responses per build | Median API, tok/s | Sum to token 320, s |
+|---|---:|---:|---:|
+| AB | 20 | 43.18 → 42.84 | 144.82 → 143.23 |
+| BA | 20 | 42.82 → 43.06 | 143.74 → 143.01 |
+| Both | 40 | 42.84 → 42.97 | 288.55 → 286.24 |
+
+Pooled decode rate change 0.76% [0.02% … 1.70%]. Time saved 0.80% [0.08% … 1.70%].
+<!-- /api-orders -->
+
+The 95% intervals use 10,000 resamples of the ten distinct prompts. All repeats of a prompt stay together. This describes this set of prompts and two launch orders. It cannot establish the effect on every workload.
+
 ## Replay
 
 From the repository root, build the [native tools](../../../docs/BUILD.md). Replace the port and use the exact model alias in its snapshot. The family is `qwen`, `glm`, `deepseek` or `muse`. The set number identifies a run and does not change these fixed prompts.

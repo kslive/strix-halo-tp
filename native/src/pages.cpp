@@ -442,9 +442,13 @@ void publish(bool edit){
             const auto prior=json(root()/"experiments/block-schedule/previous/deepseek-v41-flash.json");
             const auto rates=deep_pairs(prior,snapshots.at(Text(deep)),ru);
             block_doc=region(block_doc,"schedule-api",rates);
+            const auto back=json(root()/"experiments/block-schedule/previous/deepseek-reverse.json");
+            const auto orders=deep_orders(snapshots.at(Text(deep)),back,ru);
+            block_doc=region(block_doc,"api-orders",orders);
             if(!ru) {
                 auto& detail=files.page("experiments/verified-drafts/api/README.md");
                 detail=region(detail,"schedule-api",rates);
+                detail=region(detail,"api-orders",orders);
             }
             for (bool phone:{false,true}) {
                 auto stem=Text(phone?"block-speed-small":"block-speed")+suffix;
