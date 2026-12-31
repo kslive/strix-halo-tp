@@ -8,6 +8,10 @@
 
 Две **MS-S1 MAX по 128 ГБ** вместе генерируют один ответ. Движок распределяет вычисления между двумя Radeon 8060S. Станции обмениваются данными по прямым соединениям USB4.
 
+<!-- verified-preparation -->
+**[Применить все патчи по имени модели](experiments/verified-drafts/README.ru.md#подготовка-ускоренных-движков)** · `native/build/prepare --profile glm-pair --out work/glm`
+<!-- /verified-preparation -->
+
 **Патчи C++** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek](experiments/verified-drafts/deepseek.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3](experiments/verified-drafts/glm.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
 
 ## Модели

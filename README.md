@@ -8,6 +8,10 @@
 
 Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split the work between two Radeon 8060S GPUs over direct USB4 links. Each result below measures one stream.
 
+<!-- verified-preparation -->
+**[Apply the full patch set by model](experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `native/build/prepare --profile glm-pair --out work/glm`
+<!-- /verified-preparation -->
+
 **C++ patches** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek](experiments/verified-drafts/deepseek.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3](experiments/verified-drafts/glm.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
 
 ## Models

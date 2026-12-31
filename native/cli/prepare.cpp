@@ -1,5 +1,6 @@
 // Check the source pin and every overlay before fetching. Never reuse an output tree.
 #include "weights.hpp"
+#include "verified_profile.hpp"
 #include <sys/wait.h>
 using namespace st;
 namespace {
@@ -81,11 +82,39 @@ void prepare(const Json& db,const Text& name,const fs::path& parent,const Text& 
     move_new(tmp.path,out);tmp.path.clear();
     std::cout<<name<<"  "<<commit<<"  patched\n";
 }
+void profile(const Json& db,const Args& args){
+    const auto& id=args.need("--profile");
+    require(args.positional.empty(),"choose one profile or supply engine names");
+    auto index=json(root()/"experiments/verified-drafts/profiles.json");
+    auto recipe=verified_profile::parse(index,id,root());
+    size_t steps=0,files=0;
+    for(auto& tree:recipe){
+        layers(db,tree.engine);
+        steps+=tree.steps.size();
+        files+=tree.outputs.size();
+    }
+    if(args.has("--check")){
+        std::cout<<id<<"  "<<steps<<" inputs verified, "<<files<<" expected outputs\n";
+        return;
+    }
+    auto dest=absolute_path(args.need("--out"));
+    require(fs::symlink_status(dest).type()==fs::file_type::not_found,"choose a new output directory");
+    fs::create_directories(dest.parent_path());
+    TempDir tmp(dest.parent_path(),".profile-");
+    for(auto& tree:recipe){
+        prepare(db,tree.engine,tmp.path,args.get("--mirror"),false);
+        auto dir=tmp.path/tree.engine;
+        verified_profile::apply(tree,dir,[&](const Words& op){git(dir,op);});
+    }
+    move_new(tmp.path,dest);tmp.path.clear();
+    std::cout<<id<<"  "<<files<<" verified outputs\n";
+}
 }
 int main(int argc,char** argv){return command([&]{
-    Args a({argv+1,argv+argc},{"--out","--mirror"},{"--help","--check"});
-    if(a.has("--help")){std::cout<<"prepare [--out DIR] [--mirror DIR] [--check] ENGINE ...\n";return;}
+    Args a({argv+1,argv+argc},{"--out","--mirror","--profile"},{"--help","--check"});
+    if(a.has("--help")){std::cout<<"prepare [--out DIR] [--mirror DIR] [--check] ENGINE ...\nprepare --profile ID [--mirror DIR] (--out NEW_DIR | --check)\n";return;}
     auto db=json(root()/"engines/lock.json");
+    if(a.has("--profile")){profile(db,a);return;}
     if(a.has("--check")&&a.positional.empty())a.positional=keys(db);
     require(!a.positional.empty(),"supply engine names");
     auto out=a.has("--out")?absolute_path(a.need("--out")):root()/"work";

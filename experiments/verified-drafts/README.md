@@ -469,6 +469,42 @@ native/build/draft-probe 8080 deepseek41-q2-pair deepseek 4289 warm tool warehou
 
 ## Reproduce the test
 
+<!-- verified-preparation -->
+## Prepare the accelerated engines
+
+Build the [native tools](../../docs/BUILD.md) first. Run this from the repository root on each Linux host. Pick a fresh source directory. Use the same profile on both machines.
+
+~~~bash
+set -eu
+profile=deepseek41-q2-pair
+export SRC_DIR="$PWD/work/$profile"
+export BUILD_DIR="$PWD/build/$profile"
+native/build/prepare --profile "$profile" --out "$SRC_DIR"
+if [ "$profile" = glm-pair ]; then
+    bash tools/build.sh gufo
+    bash tools/build.sh laguna
+else
+    bash tools/build.sh gufo-rx4
+fi
+~~~
+
+Set `profile` to an ID from the table. The right column links to the C++ changes on top of the engine and its prerequisite patches.
+
+| Model | Profile | Final patch |
+| :-- | :-- | :-- |
+| DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) |
+| GLM-5.3 Flash | `glm-pair` | [glm.patch](glm.patch) |
+| Muse Glimmer 1.5 30B | `glimmer-pair` | [muse.patch](muse.patch) |
+| Qwen3.8 Flash Next Q2 | `qwen-fast-pair` | [qwen.patch](qwen.patch) |
+| Qwen3.8 Flash Next Q4 | `qwen-quality-pair` | [flash-q4.patch](flash-q4.patch) |
+| Qwen4 35B A3B | `qwen4-gufo-pair` | [qwen.patch](qwen.patch) |
+| Qwen4 35B Uncensored | `qwen4-uncensored-pair` | [qwen.patch](qwen.patch) |
+
+The [C++ command](../../native/cli/prepare.cpp) fetches pinned source revisions, applies dependencies in order and checks the [file hashes](profiles.json). It writes the requested directory only after every check passes. The steps in the manual recipes below are already included. Reapplying them would duplicate patches.
+
+For an offline check of the local patches, run `native/build/prepare --profile glm-pair --check`. The output hashes are checked during preparation. Download weights and launch the selected model separately using its model page and the new build directory. Use the manual instructions below to build a control.
+<!-- /verified-preparation -->
+
 <!-- qwen-build -->
 ### Qwen
 

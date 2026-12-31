@@ -469,6 +469,42 @@ native/build/draft-probe 8080 deepseek41-q2-pair deepseek 4289 warm tool warehou
 
 ## Как повторить
 
+<!-- verified-preparation -->
+## Подготовка ускоренных движков
+
+Сначала соберите [утилиты](../../docs/BUILD.md). В корне репозитория на каждой Linux-станции выполните команды ниже. Выберите новый каталог для исходников и одинаковый профиль для обеих машин.
+
+~~~bash
+set -eu
+profile=deepseek41-q2-pair
+export SRC_DIR="$PWD/work/$profile"
+export BUILD_DIR="$PWD/build/$profile"
+native/build/prepare --profile "$profile" --out "$SRC_DIR"
+if [ "$profile" = glm-pair ]; then
+    bash tools/build.sh gufo
+    bash tools/build.sh laguna
+else
+    bash tools/build.sh gufo-rx4
+fi
+~~~
+
+Подставьте в `profile` идентификатор из таблицы. В правой колонке лежит последний патч C++ поверх движка и его обязательных изменений.
+
+| Модель | Профиль | Последний патч |
+| :-- | :-- | :-- |
+| DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) |
+| GLM-5.3 Flash | `glm-pair` | [glm.patch](glm.patch) |
+| Muse Glimmer 1.5 30B | `glimmer-pair` | [muse.patch](muse.patch) |
+| Qwen3.8 Flash Next Q2 | `qwen-fast-pair` | [qwen.patch](qwen.patch) |
+| Qwen3.8 Flash Next Q4 | `qwen-quality-pair` | [flash-q4.patch](flash-q4.patch) |
+| Qwen4 35B A3B | `qwen4-gufo-pair` | [qwen.patch](qwen.patch) |
+| Qwen4 35B Uncensored | `qwen4-uncensored-pair` | [qwen.patch](qwen.patch) |
+
+Команда [на C++](../../native/cli/prepare.cpp) загружает зафиксированные ревизии исходников, применяет изменения по порядку и сверяет [хеши файлов](profiles.json). Указанный каталог появляется после всех проверок. Патчи из пошаговой инструкции ниже уже включены, повторно накладывать их не нужно.
+
+Для проверки локальных патчей без сети выполните `native/build/prepare --profile glm-pair --check`. Хеши выходных файлов проверяются при подготовке исходников. Веса и запуск описаны на странице каждой модели. При запуске укажите новый каталог сборки. Контрольную версию можно собрать вручную по инструкциям ниже.
+<!-- /verified-preparation -->
+
 <!-- qwen-build -->
 ### Qwen
 

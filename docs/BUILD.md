@@ -31,6 +31,10 @@ ctest --test-dir native/build --output-on-failure
 
 Run preparation once per tree. A nonempty destination stops the checkout. Use `--out` with the preparation tool and set `SRC_DIR` on the build command for an alternate location. Set `JOBS` for parallel compilation and `BUILD_DIR` for an alternate build root. Additional arguments after the engine go to CMake.
 
+<!-- verified-preparation -->
+**[Prepare the accelerated engines](../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** with `native/build/prepare --profile ID --out NEW_DIR`. This includes the dependencies and final C++ patch for the measured two-host profile. Use the commands below for the base engines.
+<!-- /verified-preparation -->
+
 ## Two Gufo transports
 
 The standard build uses three receive windows. The [RX4 overlay](../engines/gufo/rx4.patch) makes the next receive eligible one step earlier. It changes the wire version. Keep the two binaries together in separate build directories and always use the same one on both ranks. A mixed pair will fail the handshake. `native/build/launch` selects the binary from each preset.
