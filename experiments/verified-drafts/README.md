@@ -739,3 +739,24 @@ native/build/draft-probe 8080 muse-glimmer-15-30b muse 915 $(cat "$suite/mirror.
 ~~~
 
 For an offline check, run `ctest --test-dir native/build --output-on-failure`, then `native/build/pages --check`. The latter regenerates the comparisons and SVG charts in memory and rejects a stale number or image.
+
+## Compare two builds
+
+Use the same weights and settings. A is the baseline and B is the build under test. The example uses Muse. Substitute your serving alias, family and port. Restart the corresponding engine on both hosts before **each** `draft-probe` command. The experimenter controls run order. The logs alone cannot establish binary identity or launch order.
+
+~~~bash
+suite=experiments/verified-drafts
+model=muse-glimmer-15-30b
+family=muse
+native/build/draft-probe 8080 "$model" "$family" 743 $(cat "$suite/study.txt") > a1.jsonl
+native/build/draft-probe 8080 "$model" "$family" 743 $(cat "$suite/study.txt") > b1.jsonl
+native/build/draft-probe 8080 "$model" "$family" 915 $(cat "$suite/mirror.txt") > b2.jsonl
+native/build/draft-probe 8080 "$model" "$family" 915 $(cat "$suite/mirror.txt") > a2.jsonl
+native/build/compare-runs "$model" 743 915 a1.jsonl b1.jsonl b2.jsonl a2.jsonl --svg pair.svg
+~~~
+
+The [C++ comparison tool](../../native/cli/compare-runs.cpp) checks the request list, order and hashes. It excludes one warm-up per run. Its JSON covers 28 tasks in both orders, including wrong answers. The match count checks response and reasoning hashes, finish reason, token and tool call counts, and the grade. Correctness is listed separately.
+
+Decode speed divides total generated tokens by total generation time. Request time includes prompt processing. A positive change means faster decode or longer elapsed time, depending on the row. The 95% interval uses 10,000 bootstrap samples of tasks with replacement. Each task keeps its two orders together. This interval does not measure variance across days or hardware.
+
+If responses or cached token counts differ, the tool lists the differences in JSON, exits with code 3 and skips the chart. Invalid input returns code 2. Add `--phone` for a narrow layout or `--ru` for Russian. Choose a new file path for the SVG. [Checks](compare.hpp) · [Rendering](compare_svg.hpp)
