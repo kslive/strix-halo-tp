@@ -1,0 +1,126 @@
+--- a/src/runtime/hip/weight_upload.cpp
++++ b/src/runtime/hip/weight_upload.cpp
+@@ -4,6 +4,10 @@
+ 
+ #include <algorithm>
+ #include <array>
++#include <atomic>
++#include <cstdio>
++#include <cstdlib>
++#include "strix_rows.hpp"
+ #include <condition_variable>
+ #include <cstring>
+ #include <deque>
+@@ -109,6 +113,14 @@
+     std::uint32_t peer_range_count{0};
+   };
+ 
++  // Built for tensor-parallel expert matrices. Keep generic, multi-range and
++  // two-destination transfers on the original code path.
++  const bool sliced = [] {
++    const char* v = std::getenv("STRIX_READ_SLICE");
++    return !v || std::strcmp(v, "1") == 0;
++  }();
++  std::atomic<std::uint64_t> layouts{0}, src_bytes{0}, read_bytes{0}, fallbacks{0};
++  std::atomic<std::uint64_t> checked_bytes{0};
+   std::size_t chunk_bytes{kLargeChunkBytes};
+   std::vector<Shard> shards;
+   HostAllocations host_allocations;
+@@ -132,6 +144,17 @@
+     // Workers finish queued and in-flight copies before their buffers or the
+     // caller's destinations can be freed, even on a failed upload.
+     readers.clear();
++    if (sliced && (layouts.load() || fallbacks.load())) {
++      std::fprintf(stderr, "STRIX_SLICED %llu %llu %llu %llu\n",
++                   static_cast<unsigned long long>(layouts.load()),
++                   static_cast<unsigned long long>(src_bytes.load()),
++                   static_cast<unsigned long long>(read_bytes.load()),
++                   static_cast<unsigned long long>(fallbacks.load()));
++#ifdef STRIX_AUDIT_SLICES
++      std::fprintf(stderr, "STRIX_AUDITED %llu\n",
++                   static_cast<unsigned long long>(checked_bytes.load()));
++#endif
++    }
+     for (auto& slot : slots) {
+       platform::CloseFile(slot.direct);
+     }
+@@ -217,6 +240,9 @@
+     const void* payload = slot.buffer;
+     std::error_code ec;
+     bool read = false;
++#ifdef STRIX_AUDIT_SLICES
++    bool compare = false;
++#endif
+     // Each reader keeps an unbuffered description of the shard it reads, so
+     // concurrent readers never queue on one synchronous handle: Windows
+     // serializes synchronous I/O per file object, not per process.
+@@ -227,6 +253,47 @@
+     }
+     if (!platform::FileValid(slot.direct)) {
+       slot.direct = platform::ReopenUnbuffered(shard.fd);
++    }
++    if (sliced && platform::FileValid(slot.direct) &&
++        task.range_count == 1 && task.peer_range_count == 0 &&
++        task.destination && !task.peer_destination && task.rows &&
++        task.dst_row_bytes >= 128 * 1024 &&
++        task.dst_row_bytes == task.ranges[0].bytes &&
++        task.dst_row_bytes <= task.src_row_bytes / 2 &&
++        EnsurePackBuffer(slot)) {
++      const strix_rows::Span span{task.offset, task.rows, task.src_row_bytes,
++                                   task.ranges[0].src_offset, task.dst_row_bytes};
++      strix_rows::Stats stats;
++      const auto load = [&](std::uint64_t start, void* buffer, std::size_t n,
++                            std::size_t required) {
++        std::error_code slice_error;
++        return ReadFully(slot.direct, buffer, start, n, required, slice_error);
++      };
++      if (strix_rows::Pack(span, shard.size, kAlignment, slot.buffer,
++                           chunk_bytes + kAlignment, slot.pack_buffer,
++                           chunk_bytes, load, stats)) {
++#ifdef STRIX_AUDIT_SLICES
++        compare = true;
++#else
++        auto result = hipMemcpyAsync(task.destination, slot.pack_buffer,
++                                     task.rows * task.dst_row_bytes,
++                                     hipMemcpyHostToDevice, slot.stream);
++        if (result == hipSuccess) result = hipStreamSynchronize(slot.stream);
++        if (result != hipSuccess)
++          return "sliced weight upload failed: " +
++                 std::string(hipGetErrorString(result));
++#endif
++        layouts.fetch_add(stats.reads, std::memory_order_relaxed);
++        src_bytes.fetch_add(task.size, std::memory_order_relaxed);
++        read_bytes.fetch_add(stats.requested, std::memory_order_relaxed);
++#ifndef STRIX_AUDIT_SLICES
++        return {};
++#endif
++      } else {
++        // No device copy was submitted. Re-read the complete block and pack
++        // from scratch, including any rows already read successfully.
++        fallbacks.fetch_add(1, std::memory_order_relaxed);
++      }
+     }
+     if (platform::FileValid(slot.direct)) {
+       const auto begin = task.offset & ~(kAlignment - 1);
+@@ -251,6 +318,21 @@
+       platform::Advise(shard.fd, platform::AdviseHint::kDontNeed, task.offset,
+                        task.size);
+     }
++#ifdef STRIX_AUDIT_SLICES
++    // Compare every byte, then upload through the unmodified packer.
++    if (compare) {
++      const auto* expected = static_cast<const char*>(payload) +
++                             task.ranges[0].src_offset;
++      const auto* packed = static_cast<const char*>(slot.pack_buffer);
++      for (std::size_t r = 0; r < task.rows; ++r) {
++        if (std::memcmp(expected + r * task.src_row_bytes,
++                        packed + r * task.dst_row_bytes, task.dst_row_bytes))
++          return "sliced weight audit failed";
++      }
++      checked_bytes.fetch_add(task.rows * task.dst_row_bytes,
++                              std::memory_order_relaxed);
++    }
++#endif
+     if (task.range_count == 0 && task.peer_range_count == 0) {
+       hipError_t status = hipSuccess;
+       if (task.destination != nullptr) {

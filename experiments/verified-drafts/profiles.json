@@ -12,6 +12,7 @@
     "experiments/deepseek-overlap/strix_split.hpp": "d0f410beef87b49f168bd09538ac6345a3ad637c78ee1ffb5ca3ccef5c7ad3fa",
     "experiments/deepseek-pair/strix_width.hpp": "939223f3bcaefe84b5bc09326cb1723fd88358e2b8328d32c117658211d71f72",
     "experiments/deepseek-pair/width.patch": "229024b14de4f0843616b20529d8160a01ea284ba5ca637b89bf882fb70eb534",
+    "experiments/fast-start/expert-rows.patch": "a98d2940f360a7481bcba32a8c64927e7bd7679c5669e2c40b307e01ff1a0590",
     "experiments/glm-q6/portable.patch": "4e1e9e0f81069610945deceea056a8bd860ffa16c3038a0396600d84b1705c02",
     "experiments/glm-q6/rows.patch": "b29167759d87c272949f984340c1058a8e00f8fbf88957f6aef7c7b4daefac8b",
     "experiments/rdma-ready/policy.patch": "38bc3043e152f1bf44ca552ffa024a389387b93fe3a9ff723b3d6a5d27dd3327",
@@ -102,6 +103,13 @@
           },
           {
             "file": "experiments/verified-drafts/flash-q4.patch"
+          },
+          {
+            "file": "experiments/fast-start/expert-rows.patch"
+          },
+          {
+            "file": "experiments/deepseek-load/strix_rows.hpp",
+            "copy": "src/runtime/hip/strix_rows.hpp"
           }
         ],
         "outputs": {
@@ -114,7 +122,9 @@
           "src/families/qwen/qwen4exp_engine/strix_dflash.hpp": "a92003d49e703f4b75bab768fc3c8616f75f0fbdf1e6b46ca3b86a263728feb9",
           "src/runtime/distributed/strix_hint.hpp": "f3f2ab890ef7eb586768339780d6958e100479aea1c4fd106b8d00559fd48380",
           "src/runtime/distributed/strix_payload.hpp": "1c44c1f10e376d1751f70d33ab69845ca6c2556c313d0b5ad8cf4b5c95a74199",
-          "src/runtime/distributed/tp_exchange_kernels.hip.cpp": "9af16781dc0febe65252c31118236d8d2292363571d1976f554291d291c7d5d9"
+          "src/runtime/distributed/tp_exchange_kernels.hip.cpp": "9af16781dc0febe65252c31118236d8d2292363571d1976f554291d291c7d5d9",
+          "src/runtime/hip/weight_upload.cpp": "f240594a21b53a1e61df838b778f0f3c6527316527a6ed9b441663d957c623c7",
+          "src/runtime/hip/strix_rows.hpp": "1ca379e4756423df062fd624b5532494313c490d90463e77a3689d758c2e8c77"
         }
       },
       "muse": {

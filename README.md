@@ -82,6 +82,19 @@ Both builds produced identical responses in **448/448** comparisons, including f
 
 **[C++/HIP baseline measurements](experiments/read-ahead/)** · How weight reads and draft length affect speed on two hosts. See long replies and held-out prompts separately.
 
+## Reading each GPU’s share of the weights
+
+Both hosts keep the original files. The loader skips the other GPU’s part of large expert matrices.
+
+<a href="experiments/fast-start/">
+  <picture>
+      <source media="(max-width: 600px)" srcset="assets/load-time-small-vbf63f4459a8d.svg">
+      <img alt="Mean time to load the model and bytes read by the two engine processes, before and after splitting reads." src="assets/load-time-v4ff1361904af.svg">
+  </picture>
+</a>
+
+**[Every start, byte-level audit and build instructions](experiments/fast-start/)**
+
 ## Response time
 
 The rates and gains come from the same API calls as the [model table](#models). The timing columns show the median wait for the first and 320th tokens on two hosts.

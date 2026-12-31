@@ -10,6 +10,7 @@
 #include "sampling.hpp"
 #include "ahead_report.hpp"
 #include "drafts.hpp"
+#include "startup.hpp"
 #include "schedule.hpp"
 #include "settings.hpp"
 #include "loop_history.hpp"
@@ -354,6 +355,7 @@ void publish(bool edit){
     auto devices=json(root()/"experiments/serving/devices.json");
     auto serving_data=json(root()/"experiments/serving/streams.json");
     const auto draft_runs=drafts::published();
+    const auto starts=startup::published();
     const auto block_runs=schedule::results();
     const auto current_runs=schedule::current(draft_runs,block_runs);
     drafts::List compared_settings;
@@ -466,6 +468,15 @@ void publish(bool edit){
                 files.image(report_doc,stem,drafts::chart(draft_runs,ru,phone));
                 auto grid=Text(phone?"draft-mix-small":"draft-mix")+suffix;
                 files.image(report_doc,grid,drafts::by_task(draft_runs,ru,phone));
+            }
+        }
+        {
+            Text location=ru?"experiments/fast-start/README.ru.md":"experiments/fast-start/README.md";
+            auto& timing=files.page(location);
+            timing=region(timing,"start-table",startup::table(starts,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"load-time-small":"load-time")+suffix;
+                files.image(doc,stem,startup::chart(starts,ru,phone),Words{location});
             }
         }
         if(!ru) {

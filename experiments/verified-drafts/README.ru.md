@@ -579,7 +579,7 @@ fi
 | Muse Glimmer 1.5 30B | `glimmer-pair` | [muse.patch](muse.patch) |
 | Qwen3.8 27B | `qwen-27b-pair` | [dense.patch](dense.patch) |
 | Qwen3.8 Flash Next Q2 | `qwen-fast-pair` | [qwen.patch](qwen.patch) |
-| Qwen3.8 Flash Next Q4 | `qwen-quality-pair` | [flash-q4.patch](flash-q4.patch) |
+| Qwen3.8 Flash Next Q4 | `qwen-quality-pair` | [flash-q4.patch](flash-q4.patch) → [expert-rows.patch](../fast-start/expert-rows.patch) |
 | Qwen4 35B A3B | `qwen4-gufo-pair` | [qwen.patch](qwen.patch) |
 | Qwen4 35B Uncensored | `qwen4-uncensored-pair` | [qwen.patch](qwen.patch) |
 
