@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="685" viewBox="0 0 1160 685" role="img" font-family="Arial, sans-serif">
+<title>Verified field predictions</title>
+<defs><linearGradient id="shade" x2="0.8" y2="1"><stop stop-color="#0F172B"/><stop offset="1" stop-color="#181C34"/></linearGradient><linearGradient id="flow"><stop stop-color="#40B5C9"/><stop offset="1" stop-color="#63E8CF"/></linearGradient></defs>
+<rect x="0" y="0" width="1160" height="685" rx="28" fill="url(#shade)"/>
+<text x="45" y="58" font-size="40" font-weight="740" fill="#F2F6FC" text-anchor="start">Verified field predictions</text>
+<text x="1115" y="57" font-size="24" font-weight="600" fill="#B3C5E0" text-anchor="end">Strix Halo  ×  2</text>
+<text x="45" y="106" font-size="25" font-weight="550" fill="#B3C5E0" text-anchor="start">Total response time, seconds</text>
+<rect x="554" y="92" width="17" height="17" rx="5" fill="#91A4CA"/>
+<text x="579" y="107" font-size="23" font-weight="550" fill="#F2F6FC" text-anchor="start">A   Baseline</text>
+<rect x="810" y="92" width="17" height="17" rx="5" fill="#5CE6CE"/>
+<text x="835" y="107" font-size="23" font-weight="550" fill="#F2F6FC" text-anchor="start">B   Field prediction</text>
+<rect x="45" y="151" width="1070" height="1" rx="0" fill="#425273"/>
+<text x="45" y="201" font-size="32" font-weight="740" fill="#F2F6FC" text-anchor="start">DeepSeek V4.1 Flash</text>
+<text x="1115" y="200" font-size="23" font-weight="640" fill="#5CE6CE" text-anchor="end">107/107 exact</text>
+<text x="45" y="254" font-size="26" font-weight="610" fill="#F2F6FC" text-anchor="start">Original formats  ·  12</text>
+<text x="948" y="254" font-size="26" font-weight="570" fill="#B3C5E0" text-anchor="end">129.24 → 108.83</text>
+<text x="1115" y="254" font-size="28" font-weight="720" fill="#5CE6CE" text-anchor="end">−15.79%</text>
+<rect x="45" y="273" width="1070" height="8" rx="4" fill="#91A4CA"/>
+<rect x="45" y="287" width="901.067" height="12" rx="6" fill="url(#flow)"/>
+<text x="45" y="345" font-size="26" font-weight="610" fill="#F2F6FC" text-anchor="start">New formats  ·  12</text>
+<text x="948" y="345" font-size="26" font-weight="570" fill="#B3C5E0" text-anchor="end">69.31 → 60.54</text>
+<text x="1115" y="345" font-size="28" font-weight="720" fill="#5CE6CE" text-anchor="end">−12.66%</text>
+<rect x="45" y="364" width="1070" height="8" rx="4" fill="#91A4CA"/>
+<rect x="45" y="378" width="934.548" height="12" rx="6" fill="url(#flow)"/>
+<text x="45" y="436" font-size="26" font-weight="610" fill="#F2F6FC" text-anchor="start">Other prompts  ·  20</text>
+<text x="948" y="436" font-size="26" font-weight="570" fill="#B3C5E0" text-anchor="end">87.46 → 88.41</text>
+<text x="1115" y="436" font-size="28" font-weight="720" fill="#FFAD83" text-anchor="end">+1.08%</text>
+<rect x="45" y="455" width="1058.52" height="8" rx="4" fill="#91A4CA"/>
+<rect x="45" y="469" width="1070" height="12" rx="6" fill="#FFAD83"/>
+<text x="45" y="527" font-size="26" font-weight="610" fill="#F2F6FC" text-anchor="start">Mixed workloads  ·  63</text>
+<text x="948" y="527" font-size="26" font-weight="570" fill="#B3C5E0" text-anchor="end">295.00 → 290.83</text>
+<text x="1115" y="527" font-size="28" font-weight="720" fill="#5CE6CE" text-anchor="end">−1.41%</text>
+<rect x="45" y="546" width="1070" height="8" rx="4" fill="#91A4CA"/>
+<rect x="45" y="560" width="1054.88" height="12" rx="6" fill="url(#flow)"/>
+<text x="45" y="640" font-size="23" font-weight="550" fill="#B3C5E0" text-anchor="start">Each row has its own scale.</text>
+<text x="1115" y="640" font-size="23" font-weight="540" fill="#B3C5E0" text-anchor="end">Lower is faster. Load time excluded.</text>
+</svg>

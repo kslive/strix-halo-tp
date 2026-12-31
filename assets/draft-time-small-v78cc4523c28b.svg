@@ -83,13 +83,13 @@
 <text x="632" y="1353" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6.68 s</text>
 <rect x="33" y="1386" width="614" height="1" rx="0" fill="#27314A"/>
 <text x="33" y="1422" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">DeepSeek V4.1 Flash · 44</text>
-<text x="647" y="1422" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-3.8%</text>
+<text x="647" y="1422" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-2.1%</text>
 <rect x="33" y="1443" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="1443" width="318.857" height="18" rx="5" fill="url(#original)"/>
-<text x="632" y="1461" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4.73 s</text>
+<rect x="33" y="1443" width="309.853" height="18" rx="5" fill="url(#original)"/>
+<text x="632" y="1461" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4.60 s</text>
 <rect x="33" y="1479" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="1479" width="306.676" height="18" rx="5" fill="url(#fast)"/>
-<text x="632" y="1497" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4.55 s</text>
+<rect x="33" y="1479" width="303.262" height="18" rx="5" fill="url(#fast)"/>
+<text x="632" y="1497" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4.50 s</text>
 <rect x="33" y="1534" width="614" height="1" rx="0" fill="#394460"/>
 <text x="33" y="1576" font-size="25" fill="#F6F7FF" font-weight="600" text-anchor="start">Matched responses · 448/448</text>
 <text x="33" y="1615" font-size="21" fill="#B6C1D9" font-weight="500" text-anchor="start">Both orders  ·  Zero cached input tokens</text>

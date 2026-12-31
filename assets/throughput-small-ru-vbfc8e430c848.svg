@@ -75,12 +75,12 @@
 <rect x="24" y="936" width="276" height="9" rx="4" fill="#26324C"/>
 <rect x="24" y="936" width="92" height="9" rx="4" fill="url(#api)"/>
 <text x="24" y="984" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">Одна  —</text>
-<text x="338" y="924" text-anchor="start" font-size="33" font-weight="700" fill="#bca7ff">59,60</text>
-<text x="614" y="921" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+2,16%</text>
+<text x="338" y="924" text-anchor="start" font-size="33" font-weight="700" fill="#bca7ff">60,72</text>
+<text x="614" y="921" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+2,24%</text>
 <rect x="338" y="936" width="276" height="9" rx="4" fill="#26324C"/>
-<rect x="338" y="936" width="72" height="9" rx="4" fill="url(#mix)"/>
-<rect x="338" y="950" width="70" height="4" rx="2" fill="#8698BB"/>
-<text x="338" y="984" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">До патча  58,34</text>
+<rect x="338" y="936" width="73" height="9" rx="4" fill="url(#mix)"/>
+<rect x="338" y="950" width="72" height="4" rx="2" fill="#8698BB"/>
+<text x="338" y="984" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">До патча  59,40</text>
 <rect x="24" y="1003" width="592" height="2" rx="0" fill="#26324C"/>
 <text x="24" y="1042" text-anchor="start" font-size="26" font-weight="700" fill="#f4f7ff">Muse Glimmer 1.5 30B</text>
 <text x="24" y="1085" text-anchor="start" font-size="33" font-weight="700" fill="#53e3d3">40,93</text>

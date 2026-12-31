@@ -57,7 +57,7 @@ A использует [предыдущую схему генерации](../b
 
 ## Сборка и повторение
 
-В корне репозитория на каждой Linux-станции выполните [BUILD](../../docs/BUILD.md) и [RUN](../../docs/RUN.md). Для каждой сборки нужен новый каталог. Сохраните `ROOT`, `RAIL` и `RANK` из [примера модели](../../models/deepseek-v41-flash/#run-it). Профиль уже включает загрузчик. Для A отмените только его патч.
+В корне репозитория на каждой Linux-станции выполните [BUILD](../../docs/BUILD.md) и [RUN](../../docs/RUN.md). Для каждой сборки нужен новый каталог. Сохраните `ROOT`, `RAIL` и `RANK` из [примера модели](../../models/deepseek-v41-flash/#run-it). Профиль уже включает загрузчик. В обеих версиях уберите более поздний прогноз полей. В A дополнительно отмените патч загрузчика.
 
 ~~~bash
 set -eu
@@ -71,6 +71,8 @@ for v in A B; do
     export BUILD_DIR="$PWD/build/reads-$v"
     "$BIN/prepare" --profile "$profile" --out "$SRC_DIR"
     g="$SRC_DIR/gufo-rx4"
+    git -C "$g" apply --reverse --check "$D/../field-transfer/deepseek.patch"
+    git -C "$g" apply --reverse "$D/../field-transfer/deepseek.patch"
     if [ "$v" = A ]; then
         git -C "$g" apply --reverse --check "$D/relay.patch"
         git -C "$g" apply --reverse "$D/relay.patch"

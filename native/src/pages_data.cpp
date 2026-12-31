@@ -1,6 +1,7 @@
 #include "pages.hpp"
 #include "drafts.hpp"
 #include "schedule.hpp"
+#include "../../experiments/field-transfer/engine.hpp"
 #include "transfer_load.hpp"
 #include "../../experiments/paired-load/shared_rows.hpp"
 namespace st::pages {
@@ -127,7 +128,7 @@ Focus focus(const Entry& ds){
 const TaskRates& task_speeds(){
     static const auto rates=[]{
         TaskRates rows;
-        for(const auto& record:schedule::current(drafts::published(), schedule::results())){
+        for(const auto& record:field_transfer::latest(schedule::current(drafts::published(), schedule::results()))){
             const auto& v=record.at("all");
             require(v.n==56 && v.base.tokens==v.patch.tokens &&
                     std::count_if(labels.begin(),labels.end(),[&](const auto& m){

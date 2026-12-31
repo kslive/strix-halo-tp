@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="848" viewBox="0 0 620 848" role="img" font-family="Arial, sans-serif">
+<title>Прогноз полей с проверкой</title>
+<defs><linearGradient id="shade" x2="0.8" y2="1"><stop stop-color="#0F172B"/><stop offset="1" stop-color="#181C34"/></linearGradient><linearGradient id="flow"><stop stop-color="#40B5C9"/><stop offset="1" stop-color="#63E8CF"/></linearGradient></defs>
+<rect x="0" y="0" width="620" height="848" rx="28" fill="url(#shade)"/>
+<text x="30" y="49" font-size="32" font-weight="740" fill="#F2F6FC" text-anchor="start">Прогноз полей с проверкой</text>
+<text x="30" y="91" font-size="23" font-weight="550" fill="#B3C5E0" text-anchor="start">Общее время ответа, секунды</text>
+<rect x="30" y="117" width="17" height="17" rx="5" fill="#91A4CA"/>
+<text x="55" y="132" font-size="22" font-weight="550" fill="#F2F6FC" text-anchor="start">A   Базовая</text>
+<rect x="254" y="117" width="17" height="17" rx="5" fill="#5CE6CE"/>
+<text x="279" y="132" font-size="22" font-weight="550" fill="#F2F6FC" text-anchor="start">B   Прогноз полей</text>
+<rect x="30" y="152" width="560" height="1" rx="0" fill="#425273"/>
+<text x="30" y="202" font-size="28" font-weight="740" fill="#F2F6FC" text-anchor="start">DeepSeek V4.1 Flash</text>
+<text x="590" y="201" font-size="22" font-weight="640" fill="#5CE6CE" text-anchor="end">Совпало 107/107</text>
+<text x="30" y="248" font-size="25" font-weight="610" fill="#F2F6FC" text-anchor="start">Знакомые форматы  ·  12</text>
+<text x="30" y="288" font-size="25" font-weight="570" fill="#B3C5E0" text-anchor="start">129,24 → 108,83</text>
+<text x="590" y="249" font-size="27" font-weight="720" fill="#5CE6CE" text-anchor="end">−15,79%</text>
+<rect x="30" y="308" width="560" height="8" rx="4" fill="#91A4CA"/>
+<rect x="30" y="322" width="471.587" height="12" rx="6" fill="url(#flow)"/>
+<text x="30" y="376" font-size="25" font-weight="610" fill="#F2F6FC" text-anchor="start">Новые форматы  ·  12</text>
+<text x="30" y="416" font-size="25" font-weight="570" fill="#B3C5E0" text-anchor="start">69,31 → 60,54</text>
+<text x="590" y="377" font-size="27" font-weight="720" fill="#5CE6CE" text-anchor="end">−12,66%</text>
+<rect x="30" y="436" width="560" height="8" rx="4" fill="#91A4CA"/>
+<rect x="30" y="450" width="489.109" height="12" rx="6" fill="url(#flow)"/>
+<text x="30" y="504" font-size="25" font-weight="610" fill="#F2F6FC" text-anchor="start">Другие запросы  ·  20</text>
+<text x="30" y="544" font-size="25" font-weight="570" fill="#B3C5E0" text-anchor="start">87,46 → 88,41</text>
+<text x="590" y="505" font-size="27" font-weight="720" fill="#FFAD83" text-anchor="end">+1,08%</text>
+<rect x="30" y="564" width="553.991" height="8" rx="4" fill="#91A4CA"/>
+<rect x="30" y="578" width="560" height="12" rx="6" fill="#FFAD83"/>
+<text x="30" y="632" font-size="25" font-weight="610" fill="#F2F6FC" text-anchor="start">Смешанная серия  ·  63</text>
+<text x="30" y="672" font-size="25" font-weight="570" fill="#B3C5E0" text-anchor="start">295,00 → 290,83</text>
+<text x="590" y="633" font-size="27" font-weight="720" fill="#5CE6CE" text-anchor="end">−1,41%</text>
+<rect x="30" y="692" width="560" height="8" rx="4" fill="#91A4CA"/>
+<rect x="30" y="706" width="552.086" height="12" rx="6" fill="url(#flow)"/>
+<text x="30" y="784" font-size="21" font-weight="550" fill="#B3C5E0" text-anchor="start">В каждой строке своя шкала.</text>
+<text x="30" y="817" font-size="21" font-weight="540" fill="#B3C5E0" text-anchor="start">Меньше — быстрее. Без загрузки модели.</text>
+</svg>

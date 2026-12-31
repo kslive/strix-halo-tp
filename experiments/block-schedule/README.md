@@ -150,6 +150,8 @@ for v in A B; do
     export BUILD_DIR="$PWD/build/split-$v"
     "$BIN/prepare" --profile "$profile" --out "$SRC_DIR"
     g="$SRC_DIR/gufo-rx4"
+    git -C "$g" apply --reverse --check "$D/../field-transfer/deepseek.patch"
+    git -C "$g" apply --reverse "$D/../field-transfer/deepseek.patch"
     git -C "$g" apply --reverse --check "$D/../paired-load/relay.patch"
     git -C "$g" apply --reverse "$D/../paired-load/relay.patch"
     if [ "$v" = A ]; then

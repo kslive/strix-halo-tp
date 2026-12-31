@@ -2,6 +2,7 @@
 // Standalone A/B measurement using the same loopback client as the public suite.
 // Output contains hashes and numeric receipts only. No generated text is executed.
 #include "bench.hpp"
+#include "../../experiments/field-transfer/series.hpp"
 // SPDX-License-Identifier: MIT
 #include <string>
 #include <utility>
@@ -339,6 +340,13 @@ void enrich(Json& row,const Response& r,Text& payload) {
 int main(int argc,char** argv){
     try{
         if(argc==2&&Text(argv[1])=="--check"){check_transform();return 0;}
+        if(argc==2&&Text(argv[1])=="--check-requests"){
+            Suite suite;
+            field_transfer::verify_inputs(true,[&](View model,View family,Text task,unsigned seed){
+                return fixed_task(suite,model,family,task,seed).spec.at("body");
+            });
+            return 0;
+        }
         if(argc>=4&&Text(argv[1])=="--plan"){
             const unsigned seed=integer(argv[2],100000);
             Suite suite;

@@ -1,0 +1,20 @@
+diff --git a/src/models/deepseek41flash/runtime/v41_session.cpp b/src/models/deepseek41flash/runtime/v41_session.cpp
+--- a/src/models/deepseek41flash/runtime/v41_session.cpp
++++ b/src/models/deepseek41flash/runtime/v41_session.cpp
+@@ -1,5 +1,6 @@
+ #include <memory>
+ #include "mapped_draft.hpp"
++#include "field_tokens.hpp"
+ #include "sequence_draft.hpp"
+ /* DeepSeek V4.1 Flash request sessions over the decoder.
+  *
+@@ -1004,6 +1005,9 @@
+         if (leading.find_first_of("[{") != std::string::npos) {
+           seq = strix_fields::mapped::predict(model, ids, anchor, first, cap);
+         }
++        if(seq.empty() && !c.copied) {
++          seq=strix_weave::forecast(model,ids,anchor,first,cap);
++        }
+       }
+       const auto plan = strix_repeat::propose(s->tokens, anchor, first, cap);
+       const bool project = !seq.empty() && seq.size() >= plan.count;

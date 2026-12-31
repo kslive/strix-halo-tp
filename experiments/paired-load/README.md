@@ -57,7 +57,7 @@ A separate diagnostic build sets `kCheck = true` in [shared_rows.hpp](shared_row
 
 ## Build and repeat
 
-From the repository root on each Linux host, follow [BUILD](../../docs/BUILD.md) and [RUN](../../docs/RUN.md) first. Use a fresh directory per build and keep `ROOT`, `RAIL` and `RANK` from the [model example](../../models/deepseek-v41-flash/#run-it). The public profile includes this change. Reverse only the loader to obtain A.
+From the repository root on each Linux host, follow [BUILD](../../docs/BUILD.md) and [RUN](../../docs/RUN.md) first. Use a fresh directory per build and keep `ROOT`, `RAIL` and `RANK` from the [model example](../../models/deepseek-v41-flash/#run-it). The public profile includes this change. Remove the later field predictor from both versions, then reverse the loader in A.
 
 ~~~bash
 set -eu
@@ -71,6 +71,8 @@ for v in A B; do
     export BUILD_DIR="$PWD/build/reads-$v"
     "$BIN/prepare" --profile "$profile" --out "$SRC_DIR"
     g="$SRC_DIR/gufo-rx4"
+    git -C "$g" apply --reverse --check "$D/../field-transfer/deepseek.patch"
+    git -C "$g" apply --reverse "$D/../field-transfer/deepseek.patch"
     if [ "$v" = A ]; then
         git -C "$g" apply --reverse --check "$D/relay.patch"
         git -C "$g" apply --reverse "$D/relay.patch"

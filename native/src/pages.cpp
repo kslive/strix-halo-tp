@@ -1,3 +1,5 @@
+#include "../../experiments/field-transfer/figures.hpp"
+#include "../../experiments/field-transfer/engine.hpp"
 #include "../../experiments/record-drafts/chart.hpp"
 #include "../../experiments/verified-edits/transfer.hpp"
 #include "../../experiments/verified-edits/plot.hpp"
@@ -382,7 +384,7 @@ void publish(bool edit){
     const auto prompt_modes=paired_settings::verify(json(prompts/"sampling/glm.json"));
     require(prompt_modes.id=="glm","wrong sampling data for GLM");
     const auto block_runs=schedule::results();
-    const auto current_runs=schedule::current(draft_runs,block_runs);
+    const auto current_runs=field_transfer::latest(schedule::current(draft_runs,block_runs));
     drafts::List compared_settings;
     for (const auto& test:block_runs) {
         auto path=root()/"experiments/block-schedule/sampling"/(test.primary.id+".json");
@@ -565,6 +567,19 @@ void publish(bool edit){
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"expert-load-small":"expert-load")+suffix;
                 files.image(doc,stem,relay::chart(stats,ru,phone),Words{path});
+            }
+        }
+        {
+            const Text report=ru?"experiments/field-transfer/README.ru.md":"experiments/field-transfer/README.md";
+            auto& detail=files.page(report);
+            const auto trials=field_transfer::published();
+            const auto note=field_transfer::intro(trials,ru);
+            doc=region(doc,"fields-transfer",note);
+            detail=region(detail,"fields-transfer",note);
+            detail=region(detail,"fields-comparison",field_transfer::details(trials,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"field-time-small":"field-time")+suffix;
+                files.image(doc,stem,field_transfer::chart(trials,ru,phone),Words{report});
             }
         }
         Text names;
