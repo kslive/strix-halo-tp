@@ -11,7 +11,7 @@ The input uses 32 query heads, one shared K/V head, 576 K features and 512 V fea
 | Causal | 180 | 60 | 0 | 36/36 | 36/36 | Match |
 | Extended | 640 | 383 | 0 | 128/128 | 128/128 | Match |
 
-**Scope.** This is an optional stability experiment. It does not measure decode speed or model quality. [Upstream issue 26744](https://github.com/ggml-org/llama.cpp/issues/26744) describes a related observation. These measurements apply to the shapes and backend tested here.
+**Scope.** This is an optional stability experiment. The two GGML sweeps do not measure decode speed or model quality. [Upstream issue 26744](https://github.com/ggml-org/llama.cpp/issues/26744) describes a related observation. These measurements apply to the shapes and backend tested here.
 
 The shader looks at the final real query first. If that entry masks the column with negative infinity, it checks the preceding queries in reverse order. Only an entirely masked column gets explicit positive zeros before the matrix multiply. Finite negative values are kept. Sparse attention, indexed biases, other head dimensions, other K/V types and the full shared-memory staging path are unchanged. Extra reads can cost time, especially with long masks.
 
@@ -77,3 +77,27 @@ dest="$(mktemp -d)"
 native/build/bench --model glm54-pair --family glm --port 8080 \
   --suite glm54-repeat --out "$dest/repeats.jsonl"
 ```
+
+## Full API run on two GPUs
+
+We repeated the one-client [model benchmark](../../models/glm54-pair/). The server used LoopAware IQ2, DFlash2 at width 3, sampled edits, 2,048-token microbatches, a 32,768-token window and Q8_0 KV. We changed only the Vulkan library on both GPUs. We ran each build once on a fresh server with extra diagnostics disabled. All 144 measured requests reported zero reused input tokens.
+
+| GPU library | Matching repeats | Decode, tok/s | With input, tok/s | First token, s | Checks |
+|---|---:|---:|---:|---:|---:|
+| Standard | 0/10 | 10.310 | 9.498 | 2.758 | 39/52 |
+| Patched | 10/10 | 10.450 | 9.633 | 2.752 | 40/52 |
+
+Each run includes ten prompts and their reverse order, 320 tokens per answer at temperature zero. Repeats compare hashes **within** a build. Across builds 0/20 long answers matched. Rates and latency are medians. Decode divides 319 by the first-to-last interval. The next column divides 320 by time from request to last token. The 52 grades come from separate requests. Identical repeats alone do not establish correctness. The timing difference includes the effects of generating different text.
+
+Changes on graded requests
+
+- `think_spot_05` · fail → pass
+
+Use the [original measurements](../../models/glm54-pair/measurements.json), the [new run](stability.json) and the [C++ comparison](../../native/tests/check_stable_api.cpp). Start the model with the same API profile for each build. Use a fresh output directory for each run.
+
+~~~bash
+cmake --build native/build --target bench check_stable_api
+native/build/check_stable_api
+dest="$(mktemp -d)"
+native/build/bench --model glm54-pair --family glm --port 8080 --suite api --out "$dest/api.jsonl"
+~~~
