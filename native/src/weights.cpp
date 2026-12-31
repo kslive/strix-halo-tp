@@ -15,9 +15,20 @@ fs::path model_dir(View model){
     auto d=root()/"models"/model;
     require(fs::is_regular_file(d/"weights.json"),"unknown model");return d;
 }
+Text glm54_inputs(const Args& args){
+    auto set=args.get("--glm54-set","iq1-m"),width=args.get("--glm54-draft","0");
+    require(one_of(set,{"iq1-m","loop-iq2"}),"invalid GLM 5.4 checkpoint");
+    require(width.size()==1&&width[0]>='0'&&width[0]<='7',"GLM 5.4 draft width must be 0 to 7");
+    if(width!="0")set+="-dflash2";
+    return set;
+}
 Weights::Weights(View model,const fs::path& data,View variant):dir(model_dir(model)){
     auto db=json(dir/"weights.json");
-    if(!variant.empty()){
+    if(model==glm54){
+        require(one_of(variant,{"","iq1-m","iq1-m-dflash2","loop-iq2","loop-iq2-dflash2"}),"invalid GLM 5.4 input");
+        if(variant.starts_with("loop-iq2"))db=json(dir/"loop-iq2.json");
+        if(variant.ends_with("-dflash2"))db["draft"]=json(dir/"dflash2.json");
+    }else if(!variant.empty()){
         if(model==mini&&variant=="dflash2")db["draft"]=json(dir/"dflash2.json");
         else if(model==big&&variant=="q8_0")db["draft"]=json(dir/"q8.json");
         else if((model==mini||model==big)&&variant=="target-only")db.erase("draft");
@@ -44,6 +55,7 @@ Weights::Weights(View model,const fs::path& data,View variant):dir(model_dir(mod
             else if(model==mini&&role=="model")path=data/"derived/mx31"/path.filename();
             else if(model==fast&&role=="model")path=data/"derived/fast"/path.filename();
             else if(model==big&&role=="draft")path=data/"derived"/(variant=="q8_0"?"q397-q8-draft.gguf":"q397-standalone.gguf");
+            else if(model==glm54&&role=="draft")path=data/"derived/glm54-dflash2.gguf";
             paths.emplace(role,path);
         }
     }

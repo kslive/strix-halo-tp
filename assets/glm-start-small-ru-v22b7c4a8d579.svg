@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="560" height="690" viewBox="0 0 560 690" aria-labelledby="head desc" font-family="Arial,Helvetica,sans-serif"><title id="head">GLM-5.4 · Запуск сервера</title><desc id="desc">Четыре запуска на режим. Короче полоса — меньше ожидание.</desc>
+<rect x="0" y="0" width="560" height="690" rx="26" fill="#101426"/>
+<text x="26" y="44" font-size="29" font-weight="700" text-anchor="start" fill="#f2f6ff">GLM-5.4 · Запуск сервера</text>
+<text x="26" y="78" font-size="20" font-weight="500" text-anchor="start" fill="#b3c2db">Две GPU · Медиана четырёх запусков</text>
+<rect x="24" y="104" width="512" height="249" rx="18" fill="#1b243d"/>
+<text x="44" y="151" font-size="27" font-weight="700" text-anchor="start" fill="#f2f6ff">Compact IQ1M</text>
+<text x="516" y="151" font-size="27" font-weight="700" text-anchor="end" fill="#55dfcf">−38,7%</text>
+<text x="44" y="198" font-size="22" font-weight="500" text-anchor="start" fill="#b3c2db">Исходный запуск</text>
+<text x="516" y="198" font-size="24" font-weight="700" text-anchor="end" fill="#93a9d8">180,00 с</text>
+<rect x="44" y="214" width="472" height="19" rx="9" fill="#313e5d"/>
+<rect x="44" y="214" width="386" height="19" rx="9" fill="#93a9d8"/>
+<text x="44" y="280" font-size="22" font-weight="500" text-anchor="start" fill="#f2f6ff">Две очереди</text>
+<text x="516" y="280" font-size="24" font-weight="700" text-anchor="end" fill="#55dfcf">110,30 с</text>
+<rect x="44" y="296" width="472" height="19" rx="9" fill="#313e5d"/>
+<rect x="44" y="296" width="237" height="19" rx="9" fill="#55dfcf"/>
+<rect x="24" y="368" width="512" height="249" rx="18" fill="#1b243d"/>
+<text x="44" y="415" font-size="27" font-weight="700" text-anchor="start" fill="#f2f6ff">LoopAware IQ2</text>
+<text x="516" y="415" font-size="27" font-weight="700" text-anchor="end" fill="#55dfcf">−38,7%</text>
+<text x="44" y="462" font-size="22" font-weight="500" text-anchor="start" fill="#b3c2db">Исходный запуск</text>
+<text x="516" y="462" font-size="24" font-weight="700" text-anchor="end" fill="#93a9d8">218,00 с</text>
+<rect x="44" y="478" width="472" height="19" rx="9" fill="#313e5d"/>
+<rect x="44" y="478" width="468" height="19" rx="9" fill="#93a9d8"/>
+<text x="44" y="544" font-size="22" font-weight="500" text-anchor="start" fill="#f2f6ff">Две очереди</text>
+<text x="516" y="544" font-size="24" font-weight="700" text-anchor="end" fill="#55dfcf">133,60 с</text>
+<rect x="44" y="560" width="472" height="19" rx="9" fill="#313e5d"/>
+<rect x="44" y="560" width="287" height="19" rx="9" fill="#55dfcf"/>
+<text x="28" y="664" font-size="19" font-weight="500" text-anchor="start" fill="#b3c2db">32K · Кэш Q8_0 · Без черновика · Секунды</text>
+</svg>

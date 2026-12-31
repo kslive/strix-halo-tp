@@ -1,5 +1,12 @@
+#include "../../experiments/verified-edits/transfer.hpp"
+#include "../../experiments/verified-edits/plot.hpp"
+#include "../../experiments/expert-tiles/plot.hpp"
+#include "../../experiments/paired-upload/matched.hpp"
+#include "../../experiments/paired-upload/chart.hpp"
+#include "../../experiments/paired-upload/trials.hpp"
 // Content-addressed URLs prevent a stale screenshot hiding a newly measured model.
 #include "pages.hpp"
+#include "../../models/glm54-pair/allocations.hpp"
 #include "replay.hpp"
 #include "routes.hpp"
 #include "serving.hpp"
@@ -185,6 +192,11 @@ Text model_index(const List& list,const Trials& measurements,bool ru){
     for(const auto& model:list){
         const auto dir="models/"+Text(model.id)+"/";
         s<<"| ["<<model.name<<"]("<<dir<<") · "<<model.window()<<" | **"<<fmt(model.pair.central(),ru)<<"** | ";
+        if(model.id==glm54){
+            s<<"["<<tr(ru,"Settings","Настройки")<<"]("<<dir<<(ru?"README.ru.md":"")
+             <<") | ["<<tr(ru,"API capture","Ответы API")<<"]("<<dir<<"measurements.json) |\n";
+            continue;
+        }
         if(model.id==deep){
             s<<"[DSpark]("<<dir<<"#run-it) | ["<<tr(ru,"Transfers","Обмен между GPU")
              <<"](experiments/deepseek-overlap/"<<(ru?"README.ru.md":"")<<") |\n";
@@ -352,7 +364,8 @@ void publish(bool edit){
     auto effects=trial_table(cross,false);
     replace(effects,"| Model | Profile |","| Control | Candidate |");
     price_page=region(price_page,"factorial",effects);
-    auto [times,checks]=detailed(list);
+    const auto expanded=add_glm54(list);
+    auto [times,checks]=detailed(expanded);
     auto& results=files.page("RESULTS.md");
     results=region(region(results,"results",times),"quality",checks);
     results=region(results,"api-snapshot",highlights(false,ds,f));
@@ -379,6 +392,42 @@ void publish(bool edit){
     }
     require(!compared_settings.empty(),"missing sampling data");
     for(bool ru:{false,true}){
+        {
+            auto& profile=files.page(ru?"models/glm54-pair/README.ru.md":"models/glm54-pair/README.md");
+            const auto stats=json(model_dir(glm54)/"measurements.json");
+            const auto row=glm54_api(stats);
+            const auto& cfg=stats.at("settings");
+            const auto& [direct,thinking]=row.checks.value();
+            const auto& smoke=stats.at("sets").at("smoke").at("rows");
+            const auto passed=std::count_if(smoke.begin(),smoke.end(),[](const Json& r){return r.at(7).get<bool>();});
+            std::vector<double> finish;
+            for(const auto& sample:row.pair.samples)finish.push_back(sample.last);
+            std::ostringstream s;
+            s<<"**"<<fmt(row.pair.central(),ru)<<tr(ru," tok/s median**"," ток/с, медиана**")
+             <<" · "<<fixed(row.pair.first_ms(),0)<<tr(ru," ms to first token"," мс до первого токена")
+             <<" · "<<fmt(median(finish),ru)<<tr(ru," s to token 320"," с до токена 320")<<"\n\n"
+             <<str(stats.at("quant"))<<" · "<<row.window()<<" · "
+             <<tr(ru,"[20 answers of 320 tokens](measurements.json), each timed separately.",
+                      "[20 ответов по 320 токенов](measurements.json), время каждого замерено отдельно.")<<"\n\n"
+             <<tr(ru,"Graded responses","Правильных ответов")<<" · "<<direct<<tr(ru,"/24 direct, ","/24 без рассуждения, ")
+             <<thinking<<tr(ru,"/24 with reasoning requested, ","/24 с запросом рассуждения, ")
+             <<passed<<tr(ru,"/4 smoke checks.","/4 в короткой проверке.")<<"\n\n"
+             <<tr(ru,"To repeat this measurement, use these options with the commands below.",
+                     "Для повтора укажите эти параметры в командах ниже.")<<"\n\n"
+             <<(cfg.contains("edit")?tr(ru,
+               "Build the [sampled patch](../../experiments/verified-edits/) on A before starting the HTTP server.\n\n",
+               "Перед запуском HTTP-сервера соберите [вариант sampled](../../experiments/verified-edits/README.ru.md) на A.\n\n"):"")
+             <<"```bash\nSET="<<str(cfg.at("set"))<<"\nDRAFT="<<count(cfg.at("draft"))
+             <<"\n# "<<tr(ru,"All roles","Для всех процессов")<<"\nwire=(--glm54-wire "<<str(cfg.at("wire"))<<" --glm54-tiles "<<str(cfg.at("tiles"))<<" --glm54-exchange "<<str(cfg.at("exchange"))
+             <<")\n# "<<tr(ru,"HTTP server only","Только для HTTP-сервера")
+             <<"\nserve=(--glm54-mode "<<str(cfg.at("mode"))<<" --glm54-context "<<row.context
+             <<" --glm54-kv "<<str(cfg.at("kv"))<<"\n       --glm54-ubatch "<<count(cfg.at("ubatch"))
+             <<" --glm54-cache "<<count(cfg.at("cache"))<<" --glm54-upload "<<str(cfg.at("upload"))
+             <<(cfg.contains("edit")?"\n       --glm54-edit sampled --build \"$PWD/build-sampled\"":"")<<")\n```";
+            profile=region(profile,"profile",s.str());
+            profile=region(profile,"allocations",allocations::table(json(model_dir(glm54)/"hardware.json"),stats,model_dir(glm54),ru));
+        }
+
         auto check=serving::render(reference,serving_data,ru);
         require(check.answers==150&&check.comparisons==70,"incomplete service run");
         auto& holdout=files.page(ru?"experiments/deepseek-projections/README.ru.md":"experiments/deepseek-projections/README.md");
@@ -423,6 +472,56 @@ void publish(bool edit){
         current=region(current,"devices",serving::hardware(reference,devices,ru));
         Text suffix=ru?"-ru":"";
         auto& doc=files.page(ru?"README.ru.md":"README.md");
+        {
+            const Text report=ru?"experiments/expert-tiles/README.ru.md":"experiments/expert-tiles/README.md";
+            const auto stats=ingest::read(json(root()/"experiments/expert-tiles/prefill.json"));
+            auto& detail=files.page(report);
+            detail=region(detail,"ingest",ingest::table(stats,ru));
+            detail=region(detail,"effects",ingest::effects(stats,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"glm-input-small":"glm-input")+suffix;
+                files.image(doc,stem,ingest::chart(stats,ru,phone),Words{report});
+            }
+        }
+        {
+            const Text report=ru?"experiments/verified-edits/README.ru.md":"experiments/verified-edits/README.md";
+            auto& detail=files.page(report);
+            const auto runs=edits::study(json(root()/"experiments/verified-edits/edits.json"));
+            detail=region(detail,"edit-summary",edits::summary(runs,ru));
+            detail=region(detail,"edit-decode",edits::details(runs,ru));
+            detail=region(detail,"edit-tools",edits::tools(runs,ru));
+            detail=region(detail,"edit-spans",edits::spans(runs,ru));
+            const auto transfers=json(root()/"experiments/verified-edits/transfer.json");
+            detail=region(detail,"edit-short",edits::short_report(transfers,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"glm-edits-small":"glm-edits")+suffix;
+                files.image(doc,stem,edits::chart(runs,ru,phone),Words{report});
+            }
+        }
+        {
+            const Text report=ru?"experiments/paired-upload/README.ru.md":"experiments/paired-upload/README.md";
+            const auto stats=upload::validate(json(root()/"experiments/paired-upload/starts.json"));
+            auto& detail=files.page(report);
+            detail=region(detail,"launch-data",upload::table(stats,ru));
+            const auto trials=upload::examine(json(root()/"experiments/paired-upload/probes.json"));
+            detail=region(detail,"short-draft",upload::comparison(trials,ru));
+            const auto trials_ab=upload::route_pairs(json(root()/"experiments/paired-upload/probes.json"),
+                                                     json(root()/"experiments/paired-upload/routing.json"));
+            detail=region(detail,"group-check",upload::route_table(trials_ab,ru));
+            const auto trials_twins=upload::route_pairs(json(root()/"experiments/paired-upload/probes.json"),
+                                                        json(root()/"experiments/paired-upload/twins.json"),"IQ2");
+            detail=region(detail,"twins-check",upload::route_table(trials_twins,ru));
+            const auto checked=upload::matched_api(json(root()/"experiments/paired-upload/reference.json"),
+                                                   json(model_dir(glm54)/"measurements.json"));
+            detail=region(detail,"api-pair",upload::compare_api_table(checked,ru));
+            const auto code=edits::study(json(root()/"experiments/verified-edits/edits.json"));
+            doc=region(doc,"glm-api-result",upload::intro(checked,cycle::overview(),code,ru));
+            doc=region(doc,"glm-starts",upload::summary(stats,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"glm-start-small":"glm-start")+suffix;
+                files.image(doc,stem,upload::chart(stats,ru,phone),Words{report});
+            }
+        }
         {
             const Text report=ru?"experiments/decoding-loops/README.ru.md":"experiments/decoding-loops/README.md";
             const auto observations=cycle::overview();
@@ -530,18 +629,18 @@ void publish(bool edit){
             profile=region(profile,"api-snapshot",lead);
         }
         auto& index=files.page(ru?"MODELS.ru.md":"MODELS.md");
-        index=region(index,"model-index",model_index(list,selected,ru));
+        index=region(index,"model-index",model_index(expanded,selected,ru));
         auto& lab=files.page(ru?"LAB.ru.md":"LAB.md");
         const auto speed=fmt(ds.pair.central(),ru);
         const auto api=ru?"[Текущий API](models/deepseek-v41-flash/) · **"+speed+" ток/с** по медиане 20 ответов. [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) · [Выборка и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md).":
             "[Current API](models/deepseek-v41-flash/) · **"+speed+" tok/s** median over 20 answers. [GPU transfers](experiments/deepseek-overlap/) · [Sampling and first-token latency](experiments/deepseek-overlap/SAMPLING.md).";
         lab=region(lab,"current-api",api);
-        doc=region(region(doc,"models",table(list,ru)),"deepseek",highlights(ru,ds,f));
+        doc=region(region(doc,"models",table(expanded,ru)),"deepseek",highlights(ru,ds,f));
         auto cover="strix-halo"+suffix;
         files.image(doc,cover,read_file(root()/current_asset(doc,cover)));
-        files.image(doc,"throughput"+suffix,overview(list,ru,false),ru?Words{}:Words{"RESULTS.md"});
+        files.image(doc,"throughput"+suffix,overview(expanded,ru,false),ru?Words{}:Words{"RESULTS.md"});
         files.image(doc,"deepseek-1214"+suffix,detail(ds,f,ru,false),ru?Words{}:Words{"models/deepseek-v41-flash/README.md"});
-        files.image(doc,"throughput-small"+suffix,overview(list,ru,true));
+        files.image(doc,"throughput-small"+suffix,overview(expanded,ru,true));
         auto& study=files.page(ru?"experiments/read-ahead/README.ru.md":"experiments/read-ahead/README.md");
         // Keep the main page on the deployed sample set. A different workload
         // or a pooled rate belongs in the engine study, never in the API table.
@@ -582,13 +681,13 @@ void publish(bool edit){
             files.image(study,more_stem+suffix,experiment_chart(extra_runs,true,ru,small));
             files.image(study,stem+suffix,experiment_chart(selected,false,ru,small));
             const Text timing=small?"api-latency-small":"api-latency";
-            files.image(doc,timing+suffix,response_chart(list,ru,small));
+            files.image(doc,timing+suffix,response_chart(expanded,ru,small));
         }
         files.image(doc,"deepseek-1214-small"+suffix,detail(ds,f,ru,true));
     }
     files.check(edit);
     check_links();
-    for(auto& m:list)std::cout<<std::left<<std::setw(32)<<m.id<<std::right<<std::setw(7)<<fmt(m.pair.central())
+    for(auto& m:expanded)std::cout<<std::left<<std::setw(32)<<m.id<<std::right<<std::setw(7)<<fmt(m.pair.central())
         <<" tok/s · "<<fixed(m.pair.first_ms(),0)<<" ms · "<<m.pair.samples.size()<<" streams\n";
     std::cout<<"DeepSeek code "<<fmt(f.code)<<", prose "<<fmt(f.prose)<<", overall "<<fmt(ds.pair.pooled())<<", loader "<<fmt(f.before/f.after)<<"x\n";
 }

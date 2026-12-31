@@ -1,0 +1,290 @@
+{
+  "family": "glm54",
+  "alias": "glm54-pair",
+  "suite": "loopcode",
+  "seed": 703,
+  "samples": [
+    {
+      "task": "G_module",
+      "turns": [
+        {
+          "task": "G_module",
+          "prompt": 1098,
+          "first": 12.411080086,
+          "last": 30.653737466,
+          "visible": 12.411080086,
+          "tokens": 1047,
+          "rate": 57.33813765239942,
+          "seconds": 31.06091203,
+          "finish": "stop",
+          "reason_chars": 0,
+          "chars": 3587,
+          "deltas": 1045,
+          "calls": 0,
+          "sha256": "22f3a4c7a85ae2328c8eba1bb7ef4bf95f8aad96241b210d57490d3b09baaa90",
+          "reason_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "request_hash": "151136e3b8ce12cc2ce6d7dfc11ff78e3599cccde37aa51d8e603bec1d395750",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 1047,
+      "first": 12.411080086,
+      "last": 30.653737466,
+      "seconds": 31.06091203,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "G_segment",
+      "turns": [
+        {
+          "task": "G_segment",
+          "prompt": 7543,
+          "first": 109.007382671,
+          "last": 124.627117274,
+          "visible": 109.007382671,
+          "tokens": 415,
+          "rate": 26.5049317752483,
+          "seconds": 124.627243922,
+          "finish": "stop",
+          "reason_chars": 0,
+          "chars": 1149,
+          "deltas": 413,
+          "calls": 0,
+          "sha256": "cb462c280d2a7e96e9ddae3ebc49caf363061fa64536afd2a1ccb9e59b650c47",
+          "reason_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "request_hash": "f4b79bbd7c031465f1287d5983a11c8ce3a50ebde89fc7324749ad5b67727e25",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 415,
+      "first": 109.007382671,
+      "last": 124.627117274,
+      "seconds": 124.627243922,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "G_route",
+      "turns": [
+        {
+          "task": "G_route",
+          "prompt": 7694,
+          "first": 111.880726078,
+          "last": 112.540402455,
+          "visible": 111.880726078,
+          "tokens": 13,
+          "rate": 18.19073778959922,
+          "seconds": 112.540601279,
+          "finish": "tool_calls",
+          "reason_chars": 0,
+          "chars": 0,
+          "deltas": 7,
+          "calls": 1,
+          "sha256": "2eff724e6404deb14f70efb3ee9f0cc6f49d82b308ae1ebfc6102301bf088cf8",
+          "reason_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "request_hash": "5aac20b7b339ca452d07cbea561b35bdd8f93b63fa14549be077acccde00d7d0",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "task": "G_route",
+          "prompt": 7714,
+          "first": 1.253658863,
+          "last": 1.253732021,
+          "visible": 1.253658863,
+          "tokens": 5,
+          "rate": 54676.180322071035,
+          "seconds": 1.254060829,
+          "finish": "stop",
+          "reason_chars": 0,
+          "chars": 4,
+          "deltas": 3,
+          "calls": 0,
+          "sha256": "a00c249b224dde8430dda29aad26db3b58af0706c048efa3258818a4e22b4386",
+          "reason_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "request_hash": "4a2071f178c8848fc90ccfef1eeef15e4b6f6c44c82d7f28d2976ade17d6f1bc",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 18,
+      "first": 111.880726078,
+      "last": 113.7943333,
+      "seconds": 113.794662108,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "S_module",
+      "turns": [
+        {
+          "task": "S_module",
+          "prompt": 1098,
+          "first": 12.306557425,
+          "last": 30.524314249,
+          "visible": 12.306557425,
+          "tokens": 1047,
+          "rate": 57.41650907437758,
+          "seconds": 30.864873419,
+          "finish": "stop",
+          "reason_chars": 0,
+          "chars": 3587,
+          "deltas": 1045,
+          "calls": 0,
+          "sha256": "22f3a4c7a85ae2328c8eba1bb7ef4bf95f8aad96241b210d57490d3b09baaa90",
+          "reason_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "request_hash": "b20ff1b46b9289d02a508898f8298c6d65984d25583749de32729159ebdcae0b",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 1047,
+      "first": 12.306557425,
+      "last": 30.524314249,
+      "seconds": 30.864873419,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "O_route",
+      "turns": [
+        {
+          "task": "O_route",
+          "prompt": 7694,
+          "first": 111.095615963,
+          "last": 116.605652631,
+          "visible": 115.884027818,
+          "tokens": 48,
+          "rate": 8.529888788754612,
+          "seconds": 116.605887763,
+          "finish": "tool_calls",
+          "reason_chars": 132,
+          "chars": 0,
+          "deltas": 42,
+          "calls": 1,
+          "sha256": "2eff724e6404deb14f70efb3ee9f0cc6f49d82b308ae1ebfc6102301bf088cf8",
+          "reason_hash": "7c18b55815b00c215888296f6f13bf4c22abada1fd8664b310db751589498f7e",
+          "request_hash": "4d29fa32c72e23bbccaffbec28d16ec76b93026358f62964af8527aaca78be43",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "task": "O_route",
+          "prompt": 7749,
+          "first": 0.937818921,
+          "last": 0.937884174,
+          "visible": 0.937818921,
+          "tokens": 5,
+          "rate": 61299.86360776321,
+          "seconds": 0.938659762,
+          "finish": "stop",
+          "reason_chars": 0,
+          "chars": 4,
+          "deltas": 3,
+          "calls": 0,
+          "sha256": "a00c249b224dde8430dda29aad26db3b58af0706c048efa3258818a4e22b4386",
+          "reason_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "request_hash": "8dd463946e41cc99d475d67dd6f9fa05e3dd779e06b983690978257bc0f3b39f",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 53,
+      "first": 111.095615963,
+      "last": 117.543771937,
+      "seconds": 117.544547525,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "L_segment",
+      "turns": [
+        {
+          "task": "L_segment",
+          "prompt": 7543,
+          "first": 107.753521173,
+          "last": 126.009927072,
+          "visible": 109.991122671,
+          "tokens": 428,
+          "rate": 23.3890505262807,
+          "seconds": 126.01006466,
+          "finish": "stop",
+          "reason_chars": 49,
+          "chars": 1149,
+          "deltas": 426,
+          "calls": 0,
+          "sha256": "cb462c280d2a7e96e9ddae3ebc49caf363061fa64536afd2a1ccb9e59b650c47",
+          "reason_hash": "32158934168a8b0d0728ee923736261bb1ae5d1531921baeed9ab35bc2581480",
+          "request_hash": "237acf4ed85707b4a3ce5e48f639349472da80930736c24ee7ee0c3388927ff3",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 428,
+      "first": 107.753521173,
+      "last": 126.009927072,
+      "seconds": 126.01006466,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    }
+  ]
+}

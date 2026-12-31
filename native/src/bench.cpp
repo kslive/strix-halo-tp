@@ -29,6 +29,23 @@ Suite::Suite():prompts(json(root()/"bench/prompts.json")),checks(json(root()/"be
     require(keys(prompts.at("fixed")).size()==10&&keys(prompts.at("test")).size()==4&&keys(checks)==expected,"unexpected suite version");
 }
 std::vector<Json> Suite::plan(View model,View family,View suite,u32 budget)const{
+    if(suite=="glm54-probe"||suite=="glm54-boot"){
+        require(!budget && family=="glm" && model=="glm54-pair","choose GLM-5.4 and a zero budget");
+        const auto all=plan(model,family,"api",0);
+        std::vector<Json> requests;
+        const Words boot{"warm","tool","schema","caps"};
+        const Words probe{"warm","py_cache","en_sky","ts_queue","ru_rail","tool","schema",
+                          "calc","caps","spot_04","spot_17","think_spot_01"};
+        for(auto& task:suite=="glm54-probe"?probe:boot){
+            const auto select=[&](const Json& r){return r.at("task")==task;};
+            const auto first=std::find_if(all.begin(),all.end(),select);
+            require(first!=all.end() && std::all_of(first,all.end(),[&](const Json& r){
+                return !select(r)||r==*first;
+            }),"missing or ambiguous API request");
+            requests.push_back(*first);
+        }
+        return requests;
+    }
     if(suite=="api"){
         // Preserve the serving test's one warm-up and uninterrupted cache history.
         require(!budget && one_of(family,{"glm","qwen","muse","deepseek"}),

@@ -29,7 +29,14 @@ int main(){return command([]{
             for(const auto& item:series.exercises)total+=item[j];
             require(total==series.count[j],"wrong signal count");
         }
+        auto matched=series;
+        compare_strip(matched,data,data);
+        require(matched.trial==matched.count && !matched.lost && matched.seconds[0]>0 &&
+                matched.seconds[0]==matched.seconds[1],"inconsistent elapsed time");
         for(const bool ru:{false,true})for(const bool narrow:{false,true}){
+            const auto timing=matrix({matched},ru,narrow);
+            require(timing.find("API")!=Text::npos && timing.find(" → ")!=Text::npos &&
+                    timing.find(ru?"Потери 0":"Lost 0")!=Text::npos,"missing cycle comparison");
             const auto svg=matrix({series},ru,narrow);
             require(svg.starts_with("<svg ")&&svg.ends_with("</svg>\n")&&
                     svg.find(series.suite)!=Text::npos,"incomplete cycle chart");

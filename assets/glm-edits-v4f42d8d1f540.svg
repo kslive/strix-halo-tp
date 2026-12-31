@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1120" height="902" viewBox="0 0 1120 902" aria-labelledby="head desc" font-family="Arial,Helvetica,sans-serif"><title id="head">GLM-5.4 · Editing C++</title><desc id="desc">Decode speed on two edits. Elapsed time and grades for all six tasks.</desc>
+<rect x="0" y="0" width="1120" height="902" rx="26" fill="#101426"/>
+<text x="40" y="53" font-size="36" font-weight="700" text-anchor="start" fill="#f2f6ff">GLM-5.4 · Editing C++</text>
+<text x="40" y="92" font-size="22" font-weight="500" text-anchor="start" fill="#b3c2db">IQ2 · After the first token · tok/s</text>
+<text x="40" y="139" font-size="22" font-weight="600" text-anchor="start" fill="#55dfcf">Greedy · T = 0</text>
+<text x="325" y="139" font-size="22" font-weight="600" text-anchor="start" fill="#c5b4ff">Sampled · T = 0.8</text>
+<text x="1080" y="139" font-size="22" font-weight="600" text-anchor="end" fill="#f2f6ff">All six tasks</text>
+<rect x="40" y="160" width="1040" height="83" rx="15" fill="#1b243d"/>
+<text x="56" y="210" font-size="24" font-weight="600" text-anchor="start" fill="#f2f6ff">original</text>
+<text x="971" y="210" font-size="23" font-weight="600" text-anchor="end" fill="#b3c2db">1646.20 s</text>
+<text x="1062" y="210" font-size="23" font-weight="700" text-anchor="end" fill="#f2f6ff">6/6</text>
+<rect x="275" y="180" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="180" width="54" height="14" rx="7" fill="#55dfcf"/>
+<text x="813" y="195" font-size="23" font-weight="700" text-anchor="end" fill="#55dfcf">7.23</text>
+<rect x="275" y="210" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="210" width="54" height="14" rx="7" fill="#c5b4ff"/>
+<text x="813" y="225" font-size="23" font-weight="700" text-anchor="end" fill="#c5b4ff">7.22</text>
+<rect x="40" y="253" width="1040" height="83" rx="15" fill="#1b243d"/>
+<text x="56" y="303" font-size="24" font-weight="600" text-anchor="start" fill="#f2f6ff">dflash</text>
+<text x="971" y="303" font-size="23" font-weight="600" text-anchor="end" fill="#b3c2db">687.77 s</text>
+<text x="1062" y="303" font-size="23" font-weight="700" text-anchor="end" fill="#f2f6ff">6/6</text>
+<rect x="275" y="273" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="273" width="113" height="14" rx="7" fill="#55dfcf"/>
+<text x="813" y="288" font-size="23" font-weight="700" text-anchor="end" fill="#55dfcf">15.18</text>
+<rect x="275" y="303" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="303" width="112" height="14" rx="7" fill="#c5b4ff"/>
+<text x="813" y="318" font-size="23" font-weight="700" text-anchor="end" fill="#c5b4ff">15.12</text>
+<rect x="40" y="346" width="1040" height="83" rx="15" fill="#1b243d"/>
+<text x="56" y="396" font-size="24" font-weight="600" text-anchor="start" fill="#f2f6ff">lookup</text>
+<text x="971" y="396" font-size="23" font-weight="600" text-anchor="end" fill="#b3c2db">750.73 s</text>
+<text x="1062" y="396" font-size="23" font-weight="700" text-anchor="end" fill="#f2f6ff">6/6</text>
+<rect x="275" y="366" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="366" width="101" height="14" rx="7" fill="#55dfcf"/>
+<text x="813" y="381" font-size="23" font-weight="700" text-anchor="end" fill="#55dfcf">13.61</text>
+<rect x="275" y="396" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="396" width="101" height="14" rx="7" fill="#c5b4ff"/>
+<text x="813" y="411" font-size="23" font-weight="700" text-anchor="end" fill="#c5b4ff">13.64</text>
+<rect x="40" y="439" width="1040" height="83" rx="15" fill="#1b243d"/>
+<text x="56" y="489" font-size="24" font-weight="600" text-anchor="start" fill="#f2f6ff">remap-audit</text>
+<text x="971" y="489" font-size="23" font-weight="600" text-anchor="end" fill="#b3c2db">643.88 s</text>
+<text x="1062" y="489" font-size="23" font-weight="700" text-anchor="end" fill="#f2f6ff">6/6</text>
+<rect x="275" y="459" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="459" width="195" height="14" rx="7" fill="#55dfcf"/>
+<text x="813" y="474" font-size="23" font-weight="700" text-anchor="end" fill="#55dfcf">26.23</text>
+<rect x="275" y="489" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="489" width="113" height="14" rx="7" fill="#c5b4ff"/>
+<text x="813" y="504" font-size="23" font-weight="700" text-anchor="end" fill="#c5b4ff">15.22</text>
+<rect x="40" y="532" width="1040" height="83" rx="15" fill="#1b243d"/>
+<text x="56" y="582" font-size="24" font-weight="600" text-anchor="start" fill="#f2f6ff">growing-audit</text>
+<text x="971" y="582" font-size="23" font-weight="600" text-anchor="end" fill="#b3c2db">618.81 s</text>
+<text x="1062" y="582" font-size="23" font-weight="700" text-anchor="end" fill="#ffb886">5/6</text>
+<rect x="275" y="552" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="552" width="376" height="14" rx="7" fill="#55dfcf"/>
+<text x="813" y="567" font-size="23" font-weight="700" text-anchor="end" fill="#55dfcf">50.62</text>
+<rect x="275" y="582" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="582" width="113" height="14" rx="7" fill="#c5b4ff"/>
+<text x="813" y="597" font-size="23" font-weight="700" text-anchor="end" fill="#c5b4ff">15.14</text>
+<rect x="40" y="625" width="1040" height="83" rx="15" fill="#1b243d"/>
+<text x="56" y="675" font-size="24" font-weight="600" text-anchor="start" fill="#f2f6ff">sampled-audit</text>
+<text x="971" y="675" font-size="23" font-weight="600" text-anchor="end" fill="#b3c2db">547.97 s</text>
+<text x="1062" y="675" font-size="23" font-weight="700" text-anchor="end" fill="#f2f6ff">6/6</text>
+<rect x="275" y="645" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="645" width="426" height="14" rx="7" fill="#55dfcf"/>
+<text x="813" y="660" font-size="23" font-weight="700" text-anchor="end" fill="#55dfcf">57.25</text>
+<rect x="275" y="675" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="675" width="437" height="14" rx="7" fill="#c5b4ff"/>
+<text x="813" y="690" font-size="23" font-weight="700" text-anchor="end" fill="#c5b4ff">58.73</text>
+<rect x="40" y="718" width="1040" height="83" rx="15" fill="#1b243d"/>
+<text x="56" y="768" font-size="24" font-weight="600" text-anchor="start" fill="#f2f6ff">sampled</text>
+<text x="971" y="768" font-size="23" font-weight="600" text-anchor="end" fill="#b3c2db">543.90 s</text>
+<text x="1062" y="768" font-size="23" font-weight="700" text-anchor="end" fill="#f2f6ff">6/6</text>
+<rect x="275" y="738" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="738" width="426" height="14" rx="7" fill="#55dfcf"/>
+<text x="813" y="753" font-size="23" font-weight="700" text-anchor="end" fill="#55dfcf">57.34</text>
+<rect x="275" y="768" width="446" height="14" rx="7" fill="#313e5d"/>
+<rect x="275" y="768" width="427" height="14" rx="7" fill="#c5b4ff"/>
+<text x="813" y="783" font-size="23" font-weight="700" text-anchor="end" fill="#c5b4ff">57.42</text>
+<text x="40" y="830" font-size="21" font-weight="500" text-anchor="start" fill="#b3c2db">Time and score cover all six tasks.</text>
+<text x="40" y="864" font-size="21" font-weight="500" text-anchor="start" fill="#b3c2db">Repeated edits · No model load time</text>
+</svg>

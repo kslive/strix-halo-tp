@@ -1,0 +1,1666 @@
+[
+  {
+    "set": "iq1-m",
+    "graph": "original",
+    "draft": 0,
+    "rows": [
+      {
+        "answer_id": "e2fa26ec8ca42d1bc2f4d87857acd180f94bf5e3e89daeaa06b57a46ea4d30ce",
+        "task": "py_cache",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2589644,
+        "last_us": 37903173,
+        "wall_us": 37903376
+      },
+      {
+        "answer_id": "b427411c60b31d732aa4bef6cfa516fba3911a6794fb4f1611cfe14af52379fc",
+        "task": "en_sky",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2439980,
+        "last_us": 37734335,
+        "wall_us": 37734437
+      },
+      {
+        "answer_id": "9ab55b6d2fa134295f268dcb8e9381b34e2ffcfa4f7f7bd5208264e8bdca0569",
+        "task": "ts_queue",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2482575,
+        "last_us": 37893550,
+        "wall_us": 37893735
+      },
+      {
+        "answer_id": "6cd5b65d61f308061bd045cc3fcd230966b25a58e7aa7639e12c74ac3a3349db",
+        "task": "ru_rail",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2758677,
+        "last_us": 37994354,
+        "wall_us": 37994507
+      },
+      {
+        "answer_id": "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "task": "tool",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 21,
+        "first_us": 7647938,
+        "last_us": 9311189,
+        "wall_us": 9420115
+      },
+      {
+        "answer_id": "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "task": "schema",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 15,
+        "first_us": 2447623,
+        "last_us": 3819428,
+        "wall_us": 3927782
+      },
+      {
+        "answer_id": "48d3f9e6ab25486d130f3c5592b08ea1b204781ae06c5310139d33e279b85b9c",
+        "task": "calc",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 2730300,
+        "last_us": 2730300,
+        "wall_us": 2874890
+      },
+      {
+        "answer_id": "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "task": "caps",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2449221,
+        "last_us": 3585940,
+        "wall_us": 3694922
+      },
+      {
+        "answer_id": "666ef5da8878b4f938161a66f0a42c946e8c0fbe1276b1509edebeb9c0199918",
+        "task": "spot_04",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 22,
+        "first_us": 2396172,
+        "last_us": 4502252,
+        "wall_us": 4614163
+      },
+      {
+        "answer_id": "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "task": "spot_17",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 2946296,
+        "last_us": 2946296,
+        "wall_us": 3071653
+      },
+      {
+        "answer_id": "ced1b0c5fb99dfbf911b49c9ff75fb396904517fcfb830f8df3bfddd4efa3fd9",
+        "task": "think_spot_01",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 10,
+        "first_us": 2470900,
+        "last_us": 3487903,
+        "wall_us": 3597157
+      }
+    ]
+  },
+  {
+    "set": "iq1-m",
+    "graph": "base",
+    "draft": 0,
+    "rows": [
+      {
+        "answer_id": "e2fa26ec8ca42d1bc2f4d87857acd180f94bf5e3e89daeaa06b57a46ea4d30ce",
+        "task": "py_cache",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2709050,
+        "last_us": 37674860,
+        "wall_us": 37675037
+      },
+      {
+        "answer_id": "b427411c60b31d732aa4bef6cfa516fba3911a6794fb4f1611cfe14af52379fc",
+        "task": "en_sky",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2543536,
+        "last_us": 37762540,
+        "wall_us": 37762681
+      },
+      {
+        "answer_id": "9ab55b6d2fa134295f268dcb8e9381b34e2ffcfa4f7f7bd5208264e8bdca0569",
+        "task": "ts_queue",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2687723,
+        "last_us": 37953857,
+        "wall_us": 37954043
+      },
+      {
+        "answer_id": "6cd5b65d61f308061bd045cc3fcd230966b25a58e7aa7639e12c74ac3a3349db",
+        "task": "ru_rail",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2861664,
+        "last_us": 38127577,
+        "wall_us": 38127673
+      },
+      {
+        "answer_id": "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "task": "tool",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 21,
+        "first_us": 7913503,
+        "last_us": 9554934,
+        "wall_us": 9664372
+      },
+      {
+        "answer_id": "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "task": "schema",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 15,
+        "first_us": 2524457,
+        "last_us": 3868758,
+        "wall_us": 3978838
+      },
+      {
+        "answer_id": "48d3f9e6ab25486d130f3c5592b08ea1b204781ae06c5310139d33e279b85b9c",
+        "task": "calc",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 2760844,
+        "last_us": 2760844,
+        "wall_us": 2897124
+      },
+      {
+        "answer_id": "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "task": "caps",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2453633,
+        "last_us": 3595480,
+        "wall_us": 3704364
+      },
+      {
+        "answer_id": "666ef5da8878b4f938161a66f0a42c946e8c0fbe1276b1509edebeb9c0199918",
+        "task": "spot_04",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 22,
+        "first_us": 2360085,
+        "last_us": 4584817,
+        "wall_us": 4694789
+      },
+      {
+        "answer_id": "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "task": "spot_17",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 2989928,
+        "last_us": 2989928,
+        "wall_us": 3114469
+      },
+      {
+        "answer_id": "ced1b0c5fb99dfbf911b49c9ff75fb396904517fcfb830f8df3bfddd4efa3fd9",
+        "task": "think_spot_01",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 10,
+        "first_us": 2431773,
+        "last_us": 3449973,
+        "wall_us": 3560371
+      }
+    ]
+  },
+  {
+    "set": "iq1-m",
+    "graph": "join",
+    "draft": 0,
+    "rows": [
+      {
+        "answer_id": "e2fa26ec8ca42d1bc2f4d87857acd180f94bf5e3e89daeaa06b57a46ea4d30ce",
+        "task": "py_cache",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2654287,
+        "last_us": 37861169,
+        "wall_us": 37861356
+      },
+      {
+        "answer_id": "b427411c60b31d732aa4bef6cfa516fba3911a6794fb4f1611cfe14af52379fc",
+        "task": "en_sky",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2558027,
+        "last_us": 37751212,
+        "wall_us": 37751381
+      },
+      {
+        "answer_id": "9ab55b6d2fa134295f268dcb8e9381b34e2ffcfa4f7f7bd5208264e8bdca0569",
+        "task": "ts_queue",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2615299,
+        "last_us": 37515962,
+        "wall_us": 37516095
+      },
+      {
+        "answer_id": "6cd5b65d61f308061bd045cc3fcd230966b25a58e7aa7639e12c74ac3a3349db",
+        "task": "ru_rail",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2879178,
+        "last_us": 38190895,
+        "wall_us": 38191121
+      },
+      {
+        "answer_id": "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "task": "tool",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 21,
+        "first_us": 7991393,
+        "last_us": 9624902,
+        "wall_us": 9735509
+      },
+      {
+        "answer_id": "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "task": "schema",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 15,
+        "first_us": 2527548,
+        "last_us": 3873557,
+        "wall_us": 3981082
+      },
+      {
+        "answer_id": "48d3f9e6ab25486d130f3c5592b08ea1b204781ae06c5310139d33e279b85b9c",
+        "task": "calc",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 2789984,
+        "last_us": 2789984,
+        "wall_us": 2931212
+      },
+      {
+        "answer_id": "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "task": "caps",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2464826,
+        "last_us": 3604007,
+        "wall_us": 3712208
+      },
+      {
+        "answer_id": "666ef5da8878b4f938161a66f0a42c946e8c0fbe1276b1509edebeb9c0199918",
+        "task": "spot_04",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 22,
+        "first_us": 2410770,
+        "last_us": 4497942,
+        "wall_us": 4608300
+      },
+      {
+        "answer_id": "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "task": "spot_17",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 3007620,
+        "last_us": 3007620,
+        "wall_us": 3128830
+      },
+      {
+        "answer_id": "ced1b0c5fb99dfbf911b49c9ff75fb396904517fcfb830f8df3bfddd4efa3fd9",
+        "task": "think_spot_01",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 10,
+        "first_us": 2501922,
+        "last_us": 3511146,
+        "wall_us": 3621630
+      }
+    ]
+  },
+  {
+    "set": "iq1-m",
+    "graph": "range",
+    "draft": 0,
+    "rows": [
+      {
+        "answer_id": "e2fa26ec8ca42d1bc2f4d87857acd180f94bf5e3e89daeaa06b57a46ea4d30ce",
+        "task": "py_cache",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2646375,
+        "last_us": 37183415,
+        "wall_us": 37183732
+      },
+      {
+        "answer_id": "b427411c60b31d732aa4bef6cfa516fba3911a6794fb4f1611cfe14af52379fc",
+        "task": "en_sky",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2580926,
+        "last_us": 37047766,
+        "wall_us": 37047928
+      },
+      {
+        "answer_id": "9ab55b6d2fa134295f268dcb8e9381b34e2ffcfa4f7f7bd5208264e8bdca0569",
+        "task": "ts_queue",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2630787,
+        "last_us": 36982676,
+        "wall_us": 36982876
+      },
+      {
+        "answer_id": "6cd5b65d61f308061bd045cc3fcd230966b25a58e7aa7639e12c74ac3a3349db",
+        "task": "ru_rail",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2848957,
+        "last_us": 37251553,
+        "wall_us": 37251680
+      },
+      {
+        "answer_id": "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "task": "tool",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 21,
+        "first_us": 7963080,
+        "last_us": 9585248,
+        "wall_us": 9691192
+      },
+      {
+        "answer_id": "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "task": "schema",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 15,
+        "first_us": 2551252,
+        "last_us": 3885783,
+        "wall_us": 3992710
+      },
+      {
+        "answer_id": "48d3f9e6ab25486d130f3c5592b08ea1b204781ae06c5310139d33e279b85b9c",
+        "task": "calc",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 2755131,
+        "last_us": 2755131,
+        "wall_us": 2891230
+      },
+      {
+        "answer_id": "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "task": "caps",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2449516,
+        "last_us": 3577884,
+        "wall_us": 3684706
+      },
+      {
+        "answer_id": "666ef5da8878b4f938161a66f0a42c946e8c0fbe1276b1509edebeb9c0199918",
+        "task": "spot_04",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 22,
+        "first_us": 2376348,
+        "last_us": 4528602,
+        "wall_us": 4637286
+      },
+      {
+        "answer_id": "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "task": "spot_17",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 2933574,
+        "last_us": 2933574,
+        "wall_us": 3054909
+      },
+      {
+        "answer_id": "ced1b0c5fb99dfbf911b49c9ff75fb396904517fcfb830f8df3bfddd4efa3fd9",
+        "task": "think_spot_01",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 10,
+        "first_us": 2470740,
+        "last_us": 3459451,
+        "wall_us": 3572071
+      }
+    ]
+  },
+  {
+    "set": "iq1-m",
+    "graph": "range",
+    "draft": 2,
+    "rows": [
+      {
+        "answer_id": "efe5752e72e78618e2287797892f046e1a5f6004952f346fdb960dd6d254ba0b",
+        "task": "py_cache",
+        "accepted": 180,
+        "proposed": 278,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2776086,
+        "last_us": 27079289,
+        "wall_us": 27079499
+      },
+      {
+        "answer_id": "bfb349c7f2bf9911abbbe4add28c05f1ffe633cc7802c903dccf80be574bc341",
+        "task": "en_sky",
+        "accepted": 175,
+        "proposed": 285,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2689853,
+        "last_us": 28229796,
+        "wall_us": 28230073
+      },
+      {
+        "answer_id": "2054f71f0e9234317d217ef75d504b56e3fe058a8535a72f3bb3afc148fc8aac",
+        "task": "ts_queue",
+        "accepted": 192,
+        "proposed": 253,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2797871,
+        "last_us": 25695968,
+        "wall_us": 25696170
+      },
+      {
+        "answer_id": "475e6c2f1db12557edff994aa4ce1b8b8d58c30efe8e1e5d41225f1b9ae1573f",
+        "task": "ru_rail",
+        "accepted": 155,
+        "proposed": 327,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 3066891,
+        "last_us": 32000345,
+        "wall_us": 32000566
+      },
+      {
+        "answer_id": "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "task": "tool",
+        "accepted": 14,
+        "proposed": 14,
+        "valid": true,
+        "tokens": 21,
+        "first_us": 8083810,
+        "last_us": 8969220,
+        "wall_us": 8969450
+      },
+      {
+        "answer_id": "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "task": "schema",
+        "accepted": 10,
+        "proposed": 10,
+        "valid": true,
+        "tokens": 15,
+        "first_us": 2739187,
+        "last_us": 3482793,
+        "wall_us": 3482951
+      },
+      {
+        "answer_id": "48d3f9e6ab25486d130f3c5592b08ea1b204781ae06c5310139d33e279b85b9c",
+        "task": "calc",
+        "accepted": 1,
+        "proposed": 2,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 2933056,
+        "last_us": 2933056,
+        "wall_us": 2933190
+      },
+      {
+        "answer_id": "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "task": "caps",
+        "accepted": 7,
+        "proposed": 10,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2527960,
+        "last_us": 3103000,
+        "wall_us": 3281227
+      },
+      {
+        "answer_id": "666ef5da8878b4f938161a66f0a42c946e8c0fbe1276b1509edebeb9c0199918",
+        "task": "spot_04",
+        "accepted": 12,
+        "proposed": 18,
+        "valid": false,
+        "tokens": 22,
+        "first_us": 2539652,
+        "last_us": 3804746,
+        "wall_us": 3984164
+      },
+      {
+        "answer_id": "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "task": "spot_17",
+        "accepted": 2,
+        "proposed": 2,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 3164561,
+        "last_us": 3164561,
+        "wall_us": 3164757
+      },
+      {
+        "answer_id": "ced1b0c5fb99dfbf911b49c9ff75fb396904517fcfb830f8df3bfddd4efa3fd9",
+        "task": "think_spot_01",
+        "accepted": 6,
+        "proposed": 6,
+        "valid": true,
+        "tokens": 10,
+        "first_us": 2559652,
+        "last_us": 3259296,
+        "wall_us": 3259504
+      }
+    ]
+  },
+  {
+    "set": "iq1-m",
+    "graph": "range",
+    "draft": 3,
+    "rows": [
+      {
+        "answer_id": "b2d13ce7fee425696a66efe4ca4dded18a80a98955b8610f41dcc6ccd8e7dda4",
+        "task": "py_cache",
+        "accepted": 220,
+        "proposed": 296,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2807831,
+        "last_us": 23435432,
+        "wall_us": 23435680
+      },
+      {
+        "answer_id": "4dbaf44c46dcb0328db490aa8d2260607aec59d810ba6852dd955be790b6e12d",
+        "task": "en_sky",
+        "accepted": 201,
+        "proposed": 354,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2655771,
+        "last_us": 27382241,
+        "wall_us": 27382380
+      },
+      {
+        "answer_id": "7df9f0e75cba2690df603f77ee7afa5462cc17233eac18d40bfab383470263f3",
+        "task": "ts_queue",
+        "accepted": 214,
+        "proposed": 310,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2767843,
+        "last_us": 24934664,
+        "wall_us": 24934864
+      },
+      {
+        "answer_id": "bcde7ea19eb7827ba150f65989a7ee37da318459c37a3c20e67e51afdb64d064",
+        "task": "ru_rail",
+        "accepted": 171,
+        "proposed": 443,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 3040987,
+        "last_us": 33793528,
+        "wall_us": 33793790
+      },
+      {
+        "answer_id": "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "task": "tool",
+        "accepted": 15,
+        "proposed": 15,
+        "valid": true,
+        "tokens": 21,
+        "first_us": 7867964,
+        "last_us": 8731189,
+        "wall_us": 8731453
+      },
+      {
+        "answer_id": "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "task": "schema",
+        "accepted": 10,
+        "proposed": 12,
+        "valid": true,
+        "tokens": 15,
+        "first_us": 2731527,
+        "last_us": 3378159,
+        "wall_us": 3378349
+      },
+      {
+        "answer_id": "48d3f9e6ab25486d130f3c5592b08ea1b204781ae06c5310139d33e279b85b9c",
+        "task": "calc",
+        "accepted": 0,
+        "proposed": 6,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 2941174,
+        "last_us": 2941174,
+        "wall_us": 3176584
+      },
+      {
+        "answer_id": "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "task": "caps",
+        "accepted": 8,
+        "proposed": 12,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2652626,
+        "last_us": 3297112,
+        "wall_us": 3297309
+      },
+      {
+        "answer_id": "666ef5da8878b4f938161a66f0a42c946e8c0fbe1276b1509edebeb9c0199918",
+        "task": "spot_04",
+        "accepted": 14,
+        "proposed": 24,
+        "valid": false,
+        "tokens": 22,
+        "first_us": 2536136,
+        "last_us": 4006962,
+        "wall_us": 4007185
+      },
+      {
+        "answer_id": "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "task": "spot_17",
+        "accepted": 1,
+        "proposed": 3,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 3206576,
+        "last_us": 3206576,
+        "wall_us": 3206776
+      },
+      {
+        "answer_id": "ced1b0c5fb99dfbf911b49c9ff75fb396904517fcfb830f8df3bfddd4efa3fd9",
+        "task": "think_spot_01",
+        "accepted": 7,
+        "proposed": 9,
+        "valid": true,
+        "tokens": 10,
+        "first_us": 2530607,
+        "last_us": 3312015,
+        "wall_us": 3312246
+      }
+    ]
+  },
+  {
+    "set": "iq1-m",
+    "graph": "range",
+    "draft": 4,
+    "rows": [
+      {
+        "answer_id": "eb2515b69c7a9b6f182f2ac2e77e279eb6266fefe58467828e131fcc5413cf1a",
+        "task": "py_cache",
+        "accepted": 222,
+        "proposed": 384,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2872258,
+        "last_us": 26443518,
+        "wall_us": 26443704
+      },
+      {
+        "answer_id": "e467ce22acbc05ea02da122b1ac7bff8f85aa5b9664d835cf672f8c1f39e027c",
+        "task": "en_sky",
+        "accepted": 198,
+        "proposed": 482,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2741219,
+        "last_us": 32122551,
+        "wall_us": 32122815
+      },
+      {
+        "answer_id": "7599acf827ccb5641be37c71daf058d10812cf412ad34984cb60328aa211b5cb",
+        "task": "ts_queue",
+        "accepted": 225,
+        "proposed": 374,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2832767,
+        "last_us": 25571342,
+        "wall_us": 25571468
+      },
+      {
+        "answer_id": "b2b27277175a1eb77064b42c88b3ba61ed5b206ef94d48beea6640792cb7fedc",
+        "task": "ru_rail",
+        "accepted": 176,
+        "proposed": 570,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 3101161,
+        "last_us": 37402263,
+        "wall_us": 37402564
+      },
+      {
+        "answer_id": "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "task": "tool",
+        "accepted": 16,
+        "proposed": 16,
+        "valid": true,
+        "tokens": 21,
+        "first_us": 7955748,
+        "last_us": 8711628,
+        "wall_us": 8711869
+      },
+      {
+        "answer_id": "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "task": "schema",
+        "accepted": 12,
+        "proposed": 12,
+        "valid": true,
+        "tokens": 15,
+        "first_us": 2762776,
+        "last_us": 3271742,
+        "wall_us": 3271923
+      },
+      {
+        "answer_id": "48d3f9e6ab25486d130f3c5592b08ea1b204781ae06c5310139d33e279b85b9c",
+        "task": "calc",
+        "accepted": 0,
+        "proposed": 8,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 2972987,
+        "last_us": 2972987,
+        "wall_us": 3235633
+      },
+      {
+        "answer_id": "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "task": "caps",
+        "accepted": 9,
+        "proposed": 12,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2696362,
+        "last_us": 3203660,
+        "wall_us": 3203807
+      },
+      {
+        "answer_id": "fe16abaa801a051602837218cdab3ccc1761a9b5b67c06c346100564e5827681",
+        "task": "spot_04",
+        "accepted": 23,
+        "proposed": 48,
+        "valid": false,
+        "tokens": 36,
+        "first_us": 2598907,
+        "last_us": 5236429,
+        "wall_us": 5236611
+      },
+      {
+        "answer_id": "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "task": "spot_17",
+        "accepted": 1,
+        "proposed": 4,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 3258046,
+        "last_us": 3258046,
+        "wall_us": 3258246
+      },
+      {
+        "answer_id": "ced1b0c5fb99dfbf911b49c9ff75fb396904517fcfb830f8df3bfddd4efa3fd9",
+        "task": "think_spot_01",
+        "accepted": 6,
+        "proposed": 12,
+        "valid": true,
+        "tokens": 10,
+        "first_us": 2545541,
+        "last_us": 3141618,
+        "wall_us": 3383340
+      }
+    ]
+  },
+  {
+    "set": "iq1-m",
+    "graph": "range",
+    "draft": 7,
+    "rows": [
+      {
+        "answer_id": "e51a214d82c88697db937c3b96752570f8622ac5b648cbcbc6f04babfe093fce",
+        "task": "py_cache",
+        "accepted": 234,
+        "proposed": 589,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2945756,
+        "last_us": 32353136,
+        "wall_us": 32353208
+      },
+      {
+        "answer_id": "a640e7f755bf4daeee03a3119ac4d569b2f9c6b2f5611c3e4b160774695c27e8",
+        "task": "en_sky",
+        "accepted": 219,
+        "proposed": 694,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2866841,
+        "last_us": 37170573,
+        "wall_us": 37170776
+      },
+      {
+        "answer_id": "f81b7a13af973d3df6db9d6f9afc87da6bf8688b7da72a2930996ddbaf6f27fe",
+        "task": "ts_queue",
+        "accepted": 240,
+        "proposed": 541,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2895097,
+        "last_us": 30974721,
+        "wall_us": 30974961
+      },
+      {
+        "answer_id": "a752f1f74ba8c16b8721b02d3fe15b82054ec221fe1cd6f2eb11b02f23ce6b36",
+        "task": "ru_rail",
+        "accepted": 172,
+        "proposed": 1015,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 3209081,
+        "last_us": 55869465,
+        "wall_us": 55869798
+      },
+      {
+        "answer_id": "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "task": "tool",
+        "accepted": 17,
+        "proposed": 21,
+        "valid": true,
+        "tokens": 21,
+        "first_us": 7907743,
+        "last_us": 8617774,
+        "wall_us": 8618011
+      },
+      {
+        "answer_id": "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "task": "schema",
+        "accepted": 13,
+        "proposed": 14,
+        "valid": true,
+        "tokens": 15,
+        "first_us": 2862677,
+        "last_us": 3219920,
+        "wall_us": 3220157
+      },
+      {
+        "answer_id": "48d3f9e6ab25486d130f3c5592b08ea1b204781ae06c5310139d33e279b85b9c",
+        "task": "calc",
+        "accepted": 1,
+        "proposed": 7,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 3046836,
+        "last_us": 3046836,
+        "wall_us": 3047025
+      },
+      {
+        "answer_id": "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "task": "caps",
+        "accepted": 9,
+        "proposed": 21,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2756365,
+        "last_us": 3460368,
+        "wall_us": 3460567
+      },
+      {
+        "answer_id": "666ef5da8878b4f938161a66f0a42c946e8c0fbe1276b1509edebeb9c0199918",
+        "task": "spot_04",
+        "accepted": 13,
+        "proposed": 56,
+        "valid": false,
+        "tokens": 22,
+        "first_us": 2666977,
+        "last_us": 5071980,
+        "wall_us": 5072158
+      },
+      {
+        "answer_id": "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "task": "spot_17",
+        "accepted": 1,
+        "proposed": 7,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 3351239,
+        "last_us": 3351239,
+        "wall_us": 3351450
+      },
+      {
+        "answer_id": "ced1b0c5fb99dfbf911b49c9ff75fb396904517fcfb830f8df3bfddd4efa3fd9",
+        "task": "think_spot_01",
+        "accepted": 6,
+        "proposed": 21,
+        "valid": true,
+        "tokens": 10,
+        "first_us": 2517704,
+        "last_us": 3328141,
+        "wall_us": 3667810
+      }
+    ]
+  },
+  {
+    "set": "loop-iq2",
+    "graph": "original",
+    "draft": 0,
+    "rows": [
+      {
+        "answer_id": "b032a9a8c4ea36a471b72af797f8416860ccf7126f990035ee4cbddc4244f916",
+        "task": "py_cache",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2828417,
+        "last_us": 44902300,
+        "wall_us": 44902439
+      },
+      {
+        "answer_id": "f3387fdd9c2214a8e0681bff441e6288e1a51420d984520293f5bb819be724ca",
+        "task": "en_sky",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2693945,
+        "last_us": 44729717,
+        "wall_us": 44729966
+      },
+      {
+        "answer_id": "7d1c890d3b7c60234d2384e38a410eff4e82041b1e19f60167cec0b13d44d234",
+        "task": "ts_queue",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2795082,
+        "last_us": 44920507,
+        "wall_us": 44920704
+      },
+      {
+        "answer_id": "3f9078ad7c4e65105db8b93a031ef8221dd18732deaf97000d3890854a5616ac",
+        "task": "ru_rail",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 3038829,
+        "last_us": 45271101,
+        "wall_us": 45271279
+      },
+      {
+        "answer_id": "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "task": "tool",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 21,
+        "first_us": 8012737,
+        "last_us": 9979685,
+        "wall_us": 10114262
+      },
+      {
+        "answer_id": "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "task": "schema",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 15,
+        "first_us": 2730359,
+        "last_us": 4421560,
+        "wall_us": 4551066
+      },
+      {
+        "answer_id": "66c25fe7dfbe4b705d85f3603f8b40b598e183804c9b3989115a4890df729ba6",
+        "task": "calc",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 3,
+        "first_us": 2929183,
+        "last_us": 2929183,
+        "wall_us": 3094212
+      },
+      {
+        "answer_id": "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "task": "caps",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2669497,
+        "last_us": 4042805,
+        "wall_us": 4174076
+      },
+      {
+        "answer_id": "cdc69a0d8495d24451c68852e5a8493252bfbcf8c24d6dcac76ef492692f4869",
+        "task": "spot_04",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 4,
+        "first_us": 2601237,
+        "last_us": 2764906,
+        "wall_us": 2902813
+      },
+      {
+        "answer_id": "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "task": "spot_17",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 3127148,
+        "last_us": 3127148,
+        "wall_us": 3282071
+      },
+      {
+        "answer_id": "23b16eb00f25a6c7a1bcab52f4943f872ddbba4c7fad9a46ba1c6d2824b7def1",
+        "task": "think_spot_01",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2645537,
+        "last_us": 4335288,
+        "wall_us": 4468486
+      }
+    ]
+  },
+  {
+    "set": "loop-iq2",
+    "graph": "base",
+    "draft": 0,
+    "rows": [
+      {
+        "answer_id": "b032a9a8c4ea36a471b72af797f8416860ccf7126f990035ee4cbddc4244f916",
+        "task": "py_cache",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2822139,
+        "last_us": 45199156,
+        "wall_us": 45199394
+      },
+      {
+        "answer_id": "f3387fdd9c2214a8e0681bff441e6288e1a51420d984520293f5bb819be724ca",
+        "task": "en_sky",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2734479,
+        "last_us": 44726183,
+        "wall_us": 44726345
+      },
+      {
+        "answer_id": "7d1c890d3b7c60234d2384e38a410eff4e82041b1e19f60167cec0b13d44d234",
+        "task": "ts_queue",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2750945,
+        "last_us": 44817576,
+        "wall_us": 44817719
+      },
+      {
+        "answer_id": "3f9078ad7c4e65105db8b93a031ef8221dd18732deaf97000d3890854a5616ac",
+        "task": "ru_rail",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2998750,
+        "last_us": 45163017,
+        "wall_us": 45163141
+      },
+      {
+        "answer_id": "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "task": "tool",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 21,
+        "first_us": 8123445,
+        "last_us": 10087746,
+        "wall_us": 10218214
+      },
+      {
+        "answer_id": "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "task": "schema",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 15,
+        "first_us": 2681713,
+        "last_us": 4362046,
+        "wall_us": 4492039
+      },
+      {
+        "answer_id": "66c25fe7dfbe4b705d85f3603f8b40b598e183804c9b3989115a4890df729ba6",
+        "task": "calc",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 3,
+        "first_us": 2903207,
+        "last_us": 2903207,
+        "wall_us": 3072141
+      },
+      {
+        "answer_id": "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "task": "caps",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2665630,
+        "last_us": 4025871,
+        "wall_us": 4157584
+      },
+      {
+        "answer_id": "cdc69a0d8495d24451c68852e5a8493252bfbcf8c24d6dcac76ef492692f4869",
+        "task": "spot_04",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 4,
+        "first_us": 2554924,
+        "last_us": 2718815,
+        "wall_us": 2853181
+      },
+      {
+        "answer_id": "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "task": "spot_17",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 3113554,
+        "last_us": 3113554,
+        "wall_us": 3272093
+      },
+      {
+        "answer_id": "23b16eb00f25a6c7a1bcab52f4943f872ddbba4c7fad9a46ba1c6d2824b7def1",
+        "task": "think_spot_01",
+        "accepted": 0,
+        "proposed": 0,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2633542,
+        "last_us": 4231848,
+        "wall_us": 4362649
+      }
+    ]
+  },
+  {
+    "set": "loop-iq2",
+    "graph": "range",
+    "draft": 2,
+    "rows": [
+      {
+        "answer_id": "d17171577a88d16cbfe95c3c1de4c537b9ad316fcc57430dc356778d2d28282a",
+        "task": "py_cache",
+        "accepted": 198,
+        "proposed": 241,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2950228,
+        "last_us": 28114862,
+        "wall_us": 28114980
+      },
+      {
+        "answer_id": "fef2112c3a71017c7b8882e3315326b121b26c92ffe6b7cfa18f921251d73c4d",
+        "task": "en_sky",
+        "accepted": 180,
+        "proposed": 278,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2849597,
+        "last_us": 31396403,
+        "wall_us": 31396648
+      },
+      {
+        "answer_id": "1eb2a2d395b8665dda6423a8cd53a4650c4839113718860ec92de9d5d935951d",
+        "task": "ts_queue",
+        "accepted": 200,
+        "proposed": 236,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2901333,
+        "last_us": 27894796,
+        "wall_us": 27895049
+      },
+      {
+        "answer_id": "8f0d1317af0dc4267ccf13aecba17381f6dcdaf8395c6dc36a116281fd579677",
+        "task": "ru_rail",
+        "accepted": 167,
+        "proposed": 302,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 3216038,
+        "last_us": 34451796,
+        "wall_us": 34451978
+      },
+      {
+        "answer_id": "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "task": "tool",
+        "accepted": 14,
+        "proposed": 14,
+        "valid": true,
+        "tokens": 21,
+        "first_us": 8110658,
+        "last_us": 9158803,
+        "wall_us": 9159013
+      },
+      {
+        "answer_id": "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "task": "schema",
+        "accepted": 10,
+        "proposed": 10,
+        "valid": true,
+        "tokens": 15,
+        "first_us": 2887246,
+        "last_us": 3752341,
+        "wall_us": 3752553
+      },
+      {
+        "answer_id": "66c25fe7dfbe4b705d85f3603f8b40b598e183804c9b3989115a4890df729ba6",
+        "task": "calc",
+        "accepted": 0,
+        "proposed": 4,
+        "valid": true,
+        "tokens": 3,
+        "first_us": 3117542,
+        "last_us": 3117542,
+        "wall_us": 3355197
+      },
+      {
+        "answer_id": "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "task": "caps",
+        "accepted": 7,
+        "proposed": 10,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2796311,
+        "last_us": 3469112,
+        "wall_us": 3676265
+      },
+      {
+        "answer_id": "cdc69a0d8495d24451c68852e5a8493252bfbcf8c24d6dcac76ef492692f4869",
+        "task": "spot_04",
+        "accepted": 2,
+        "proposed": 2,
+        "valid": true,
+        "tokens": 4,
+        "first_us": 2739628,
+        "last_us": 2739675,
+        "wall_us": 2739817
+      },
+      {
+        "answer_id": "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "task": "spot_17",
+        "accepted": 0,
+        "proposed": 4,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 3362090,
+        "last_us": 3362090,
+        "wall_us": 3585550
+      },
+      {
+        "answer_id": "23b16eb00f25a6c7a1bcab52f4943f872ddbba4c7fad9a46ba1c6d2824b7def1",
+        "task": "think_spot_01",
+        "accepted": 8,
+        "proposed": 8,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2728668,
+        "last_us": 3724007,
+        "wall_us": 3724217
+      }
+    ]
+  },
+  {
+    "set": "loop-iq2",
+    "graph": "range",
+    "draft": 3,
+    "rows": [
+      {
+        "answer_id": "1c0da824550fbcd7dcb50d13b3fa5c3723cd88e68104b20b018c9463794388fd",
+        "task": "py_cache",
+        "accepted": 226,
+        "proposed": 278,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2969589,
+        "last_us": 25448803,
+        "wall_us": 25449101
+      },
+      {
+        "answer_id": "422694b812b7b33747346fcb50ee63e1d232c306ff9aae91b33b8cc93d7cedce",
+        "task": "en_sky",
+        "accepted": 196,
+        "proposed": 369,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2841789,
+        "last_us": 31651562,
+        "wall_us": 31651805
+      },
+      {
+        "answer_id": "fc7d8bf73698b1f3bc25081c7381d89f464737a0dad82b2084b8ac228c78de4f",
+        "task": "ts_queue",
+        "accepted": 218,
+        "proposed": 303,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2900755,
+        "last_us": 27119247,
+        "wall_us": 27119391
+      },
+      {
+        "answer_id": "7230b605e571eef09ef0850192794f741aab6a5c4d600addb13f10708cc050c2",
+        "task": "ru_rail",
+        "accepted": 171,
+        "proposed": 442,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 3188856,
+        "last_us": 37954350,
+        "wall_us": 37954514
+      },
+      {
+        "answer_id": "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "task": "tool",
+        "accepted": 15,
+        "proposed": 15,
+        "valid": true,
+        "tokens": 21,
+        "first_us": 7938471,
+        "last_us": 8938747,
+        "wall_us": 8938958
+      },
+      {
+        "answer_id": "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "task": "schema",
+        "accepted": 10,
+        "proposed": 12,
+        "valid": true,
+        "tokens": 15,
+        "first_us": 2862188,
+        "last_us": 3602946,
+        "wall_us": 3603077
+      },
+      {
+        "answer_id": "66c25fe7dfbe4b705d85f3603f8b40b598e183804c9b3989115a4890df729ba6",
+        "task": "calc",
+        "accepted": 0,
+        "proposed": 6,
+        "valid": true,
+        "tokens": 3,
+        "first_us": 3127375,
+        "last_us": 3127375,
+        "wall_us": 3389511
+      },
+      {
+        "answer_id": "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "task": "caps",
+        "accepted": 8,
+        "proposed": 12,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2831054,
+        "last_us": 3573084,
+        "wall_us": 3573294
+      },
+      {
+        "answer_id": "cdc69a0d8495d24451c68852e5a8493252bfbcf8c24d6dcac76ef492692f4869",
+        "task": "spot_04",
+        "accepted": 3,
+        "proposed": 3,
+        "valid": true,
+        "tokens": 4,
+        "first_us": 2771001,
+        "last_us": 2771051,
+        "wall_us": 2771249
+      },
+      {
+        "answer_id": "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "task": "spot_17",
+        "accepted": 0,
+        "proposed": 6,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 3371514,
+        "last_us": 3371514,
+        "wall_us": 3617539
+      },
+      {
+        "answer_id": "23b16eb00f25a6c7a1bcab52f4943f872ddbba4c7fad9a46ba1c6d2824b7def1",
+        "task": "think_spot_01",
+        "accepted": 8,
+        "proposed": 12,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2688622,
+        "last_us": 3781364,
+        "wall_us": 3781555
+      }
+    ]
+  },
+  {
+    "set": "loop-iq2",
+    "graph": "range",
+    "draft": 4,
+    "rows": [
+      {
+        "answer_id": "5e812dfbac3537566668471d84ca93d3fccf8b7d4a138ce91734bd6b0203b903",
+        "task": "py_cache",
+        "accepted": 231,
+        "proposed": 348,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 3032743,
+        "last_us": 28843142,
+        "wall_us": 28843346
+      },
+      {
+        "answer_id": "762699dc5f7b195f8414338912f9f08b919fbd55bccc44921a090fd74356b940",
+        "task": "en_sky",
+        "accepted": 207,
+        "proposed": 448,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 2923556,
+        "last_us": 35292916,
+        "wall_us": 35293179
+      },
+      {
+        "answer_id": "6b0c4a159c4b6119fb405092123f78644f470bade763f55da7494ef308a92f29",
+        "task": "ts_queue",
+        "accepted": 239,
+        "proposed": 319,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 3002209,
+        "last_us": 26839692,
+        "wall_us": 26839954
+      },
+      {
+        "answer_id": "15b12f4b5fcd826e26f3625e92275593c1b78c80194d557d27e074b4556df81b",
+        "task": "ru_rail",
+        "accepted": 176,
+        "proposed": 568,
+        "valid": true,
+        "tokens": 320,
+        "first_us": 3249644,
+        "last_us": 44242183,
+        "wall_us": 44242369
+      },
+      {
+        "answer_id": "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "task": "tool",
+        "accepted": 16,
+        "proposed": 16,
+        "valid": true,
+        "tokens": 21,
+        "first_us": 7990699,
+        "last_us": 8890461,
+        "wall_us": 8890670
+      },
+      {
+        "answer_id": "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "task": "schema",
+        "accepted": 12,
+        "proposed": 12,
+        "valid": true,
+        "tokens": 15,
+        "first_us": 2912145,
+        "last_us": 3475598,
+        "wall_us": 3475731
+      },
+      {
+        "answer_id": "66c25fe7dfbe4b705d85f3603f8b40b598e183804c9b3989115a4890df729ba6",
+        "task": "calc",
+        "accepted": 0,
+        "proposed": 8,
+        "valid": true,
+        "tokens": 3,
+        "first_us": 3203324,
+        "last_us": 3203324,
+        "wall_us": 3500442
+      },
+      {
+        "answer_id": "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "task": "caps",
+        "accepted": 9,
+        "proposed": 12,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2849177,
+        "last_us": 3415708,
+        "wall_us": 3415855
+      },
+      {
+        "answer_id": "cdc69a0d8495d24451c68852e5a8493252bfbcf8c24d6dcac76ef492692f4869",
+        "task": "spot_04",
+        "accepted": 2,
+        "proposed": 4,
+        "valid": true,
+        "tokens": 4,
+        "first_us": 2773814,
+        "last_us": 2773863,
+        "wall_us": 2774038
+      },
+      {
+        "answer_id": "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "task": "spot_17",
+        "accepted": 0,
+        "proposed": 8,
+        "valid": false,
+        "tokens": 3,
+        "first_us": 3404474,
+        "last_us": 3404474,
+        "wall_us": 3689592
+      },
+      {
+        "answer_id": "23b16eb00f25a6c7a1bcab52f4943f872ddbba4c7fad9a46ba1c6d2824b7def1",
+        "task": "think_spot_01",
+        "accepted": 10,
+        "proposed": 12,
+        "valid": true,
+        "tokens": 13,
+        "first_us": 2695154,
+        "last_us": 3664349,
+        "wall_us": 3664488
+      }
+    ]
+  }
+]

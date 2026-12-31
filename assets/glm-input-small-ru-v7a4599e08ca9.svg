@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="544" height="1414" viewBox="0 0 544 1414" aria-labelledby="head desc" font-family="Arial,Helvetica,sans-serif"><title id="head">GLM-5.4 · Чтение 7 375 токенов</title><desc id="desc">Время чтения при разных микробатчах, блоках экспертов и способах обмена.</desc>
+<rect x="0" y="0" width="544" height="1414" rx="26" fill="#101426"/>
+<text x="24" y="44" font-size="28" font-weight="700" text-anchor="start" fill="#f2f6ff">GLM-5.4 · Чтение 7 375 токенов</text>
+<text x="24" y="79" font-size="20" font-weight="500" text-anchor="start" fill="#b3c2db">LoopAware IQ2 · 2 GPU · Новый запрос</text>
+<text x="24" y="116" font-size="20" font-weight="600" text-anchor="start" fill="#f2f6ff">Время относительно исходного варианта 128</text>
+<rect x="24" y="136" width="496" height="99" rx="15" fill="#1b243d"/>
+<text x="40" y="172" font-size="21" font-weight="600" text-anchor="start" fill="#f2f6ff">128 · Обычный</text>
+<text x="505" y="172" font-size="23" font-weight="700" text-anchor="end" fill="#91a5d2">277,43 с</text>
+<text x="505" y="215" font-size="21" font-weight="700" text-anchor="end" fill="#b3c2db">База</text>
+<rect x="40" y="201" width="350" height="16" rx="8" fill="#313e5d"/>
+<rect x="40" y="201" width="347" height="16" rx="8" fill="#91a5d2"/>
+<rect x="24" y="244" width="496" height="99" rx="15" fill="#1b243d"/>
+<text x="40" y="280" font-size="21" font-weight="600" text-anchor="start" fill="#f2f6ff">128 · 32×16</text>
+<text x="505" y="280" font-size="23" font-weight="700" text-anchor="end" fill="#c5b4ff">247,30 с</text>
+<text x="505" y="323" font-size="21" font-weight="700" text-anchor="end" fill="#b3c2db">−10,9%</text>
+<rect x="40" y="309" width="350" height="16" rx="8" fill="#313e5d"/>
+<rect x="40" y="309" width="309" height="16" rx="8" fill="#c5b4ff"/>
+<rect x="24" y="352" width="496" height="99" rx="15" fill="#1b243d"/>
+<text x="40" y="388" font-size="21" font-weight="600" text-anchor="start" fill="#f2f6ff">512 · Обычный</text>
+<text x="505" y="388" font-size="23" font-weight="700" text-anchor="end" fill="#91a5d2">151,95 с</text>
+<text x="505" y="431" font-size="21" font-weight="700" text-anchor="end" fill="#b3c2db">−45,2%</text>
+<rect x="40" y="417" width="350" height="16" rx="8" fill="#313e5d"/>
+<rect x="40" y="417" width="190" height="16" rx="8" fill="#91a5d2"/>
+<rect x="24" y="460" width="496" height="99" rx="15" fill="#1b243d"/>
+<text x="40" y="496" font-size="21" font-weight="600" text-anchor="start" fill="#f2f6ff">512 · 32×16</text>
+<text x="505" y="496" font-size="23" font-weight="700" text-anchor="end" fill="#c5b4ff">149,19 с</text>
+<text x="505" y="539" font-size="21" font-weight="700" text-anchor="end" fill="#b3c2db">−46,2%</text>
+<rect x="40" y="525" width="350" height="16" rx="8" fill="#313e5d"/>
+<rect x="40" y="525" width="186" height="16" rx="8" fill="#c5b4ff"/>
+<rect x="24" y="568" width="496" height="99" rx="15" fill="#1b243d"/>
+<text x="40" y="604" font-size="21" font-weight="600" text-anchor="start" fill="#f2f6ff">512 · 64×16</text>
+<text x="505" y="604" font-size="23" font-weight="700" text-anchor="end" fill="#c5b4ff">147,00 с</text>
+<text x="505" y="647" font-size="21" font-weight="700" text-anchor="end" fill="#b3c2db">−47,0%</text>
+<rect x="40" y="633" width="350" height="16" rx="8" fill="#313e5d"/>
+<rect x="40" y="633" width="184" height="16" rx="8" fill="#c5b4ff"/>
+<rect x="24" y="676" width="496" height="99" rx="15" fill="#1b243d"/>
+<text x="40" y="712" font-size="21" font-weight="600" text-anchor="start" fill="#f2f6ff">512 · 32×16 · 1 кадр</text>
+<text x="505" y="712" font-size="23" font-weight="700" text-anchor="end" fill="#c5b4ff">139,09 с</text>
+<text x="505" y="755" font-size="21" font-weight="700" text-anchor="end" fill="#b3c2db">−49,9%</text>
+<rect x="40" y="741" width="350" height="16" rx="8" fill="#313e5d"/>
+<rect x="40" y="741" width="174" height="16" rx="8" fill="#c5b4ff"/>
+<rect x="24" y="784" width="496" height="99" rx="15" fill="#1b243d"/>
+<text x="40" y="820" font-size="21" font-weight="600" text-anchor="start" fill="#f2f6ff">512 · 32×16 · 2 кадра</text>
+<text x="505" y="820" font-size="23" font-weight="700" text-anchor="end" fill="#c5b4ff">130,65 с</text>
+<text x="505" y="863" font-size="21" font-weight="700" text-anchor="end" fill="#b3c2db">−52,9%</text>
+<rect x="40" y="849" width="350" height="16" rx="8" fill="#313e5d"/>
+<rect x="40" y="849" width="163" height="16" rx="8" fill="#c5b4ff"/>
+<rect x="24" y="892" width="496" height="99" rx="15" fill="#1b243d"/>
+<text x="40" y="928" font-size="21" font-weight="600" text-anchor="start" fill="#f2f6ff">512 · 64×16 · 2 кадра</text>
+<text x="505" y="928" font-size="23" font-weight="700" text-anchor="end" fill="#c5b4ff">127,81 с</text>
+<text x="505" y="971" font-size="21" font-weight="700" text-anchor="end" fill="#b3c2db">−53,9%</text>
+<rect x="40" y="957" width="350" height="16" rx="8" fill="#313e5d"/>
+<rect x="40" y="957" width="160" height="16" rx="8" fill="#c5b4ff"/>
+<rect x="24" y="1000" width="496" height="99" rx="15" fill="#1b243d"/>
+<text x="40" y="1036" font-size="21" font-weight="600" text-anchor="start" fill="#f2f6ff">1024 · Обычный</text>
+<text x="505" y="1036" font-size="23" font-weight="700" text-anchor="end" fill="#91a5d2">131,95 с</text>
+<text x="505" y="1079" font-size="21" font-weight="700" text-anchor="end" fill="#b3c2db">−52,4%</text>
+<rect x="40" y="1065" width="350" height="16" rx="8" fill="#313e5d"/>
+<rect x="40" y="1065" width="165" height="16" rx="8" fill="#91a5d2"/>
+<rect x="24" y="1108" width="496" height="99" rx="15" fill="#1b243d"/>
+<text x="40" y="1144" font-size="21" font-weight="600" text-anchor="start" fill="#f2f6ff">2048 · Обычный</text>
+<text x="505" y="1144" font-size="23" font-weight="700" text-anchor="end" fill="#91a5d2">120,69 с</text>
+<text x="505" y="1187" font-size="21" font-weight="700" text-anchor="end" fill="#b3c2db">−56,5%</text>
+<rect x="40" y="1173" width="350" height="16" rx="8" fill="#313e5d"/>
+<rect x="40" y="1173" width="151" height="16" rx="8" fill="#91a5d2"/>
+<rect x="24" y="1216" width="496" height="99" rx="15" fill="#16333f"/>
+<text x="40" y="1252" font-size="21" font-weight="600" text-anchor="start" fill="#f2f6ff">2048 · Обычный · 2 кадра</text>
+<text x="505" y="1252" font-size="23" font-weight="700" text-anchor="end" fill="#55dfcf">102,83 с</text>
+<text x="505" y="1295" font-size="21" font-weight="700" text-anchor="end" fill="#55dfcf">−62,9%</text>
+<rect x="40" y="1281" width="350" height="16" rx="8" fill="#313e5d"/>
+<rect x="40" y="1281" width="129" height="16" rx="8" fill="#55dfcf"/>
+<text x="24" y="1389" font-size="19" font-weight="500" text-anchor="start" fill="#b3c2db">32K · Кэш Q8_0 · Без черновика · Секунды</text>
+</svg>

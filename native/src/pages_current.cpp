@@ -12,6 +12,90 @@
 namespace st::pages {
 // Keep the read-ahead experiment immutable. Apply the latest API measurements
 // only to the serving snapshots, after checking every prompt and verdict.
+// GLM-5.4 has no single-host measurement or historical read-ahead run.
+// Add only the complete new two-host capture to the serving charts.
+Entry glm54_api(const Json& record){
+    require(record.size()==5 && str(record.at("name"))=="GLM-5.4" && record.at("sets").size()==3,
+            "wrong GLM-5.4 capture");
+    const auto& config=record.at("settings");
+    const auto window=count(record.at("context"));
+    const auto set=str(config.at("set"));
+    require(one_of(std::to_string(window),{"8192","32768","65536","131072","262144","393216","524288","1048576"}) &&
+            config.is_object() && config.size()==(config.contains("edit")?11U:10U) && one_of(set,{"iq1-m","loop-iq2"}) &&
+            record.at("quant")== (set=="iq1-m"?"Compact IQ1M":"LoopAware IQ2") &&
+            one_of(str(config.at("mode")),{"base","mask","join","range"}) &&
+            one_of(str(config.at("kv")),{"q8_0","f16"}) &&
+            one_of(str(config.at("upload")),{"serial","paired","original"}) &&
+            one_of(str(config.at("tiles")),{"off","routed","wide"}) &&
+            one_of(str(config.at("exchange")),{"default","chunk","frames"}) &&
+            (str(config.at("exchange"))=="default" || str(config.at("wire"))=="default") &&
+            one_of(str(config.at("wire")),{"default","f32"}) &&
+            one_of(std::to_string(count(config.at("ubatch"))),{"128","256","512","1024","2048"}) &&
+            one_of(std::to_string(count(config.at("cache"))),{"0","512","1024","2048"}) &&
+            count(config.at("draft"))<=7,"unsupported GLM-5.4 settings");
+    if(config.contains("edit")){
+        require(config.at("edit")=="sampled" && set=="loop-iq2" && count(config.at("draft"))==3 &&
+                config.at("upload")=="paired" && config.at("mode")=="range" && config.at("exchange")=="frames" &&
+                count(config.at("ubatch"))==2048 && window==32768,"unsupported verified edit preset");
+    }
+    if(count(config.at("ubatch"))>512){
+        require(window<=32768 && !count(config.at("cache")) && str(config.at("kv"))=="q8_0" &&
+                str(config.at("tiles"))=="off","unverified large GLM microbatch");
+    }
+    Entry result{{glm54,"GLM-5.4","llama.cpp","engines/llama-glm/engine.patch"},window,{},{}};
+    const Suite suite;
+    std::pair<u64,u64> grades{};
+    auto hash=[](View s){
+        return s.size()==64 && s.find_first_not_of("0123456789abcdef")==View::npos;
+    };
+    for(const Text name:{"speed","smoke","quality"}){
+        const auto tasks=suite.plan(glm54,"glm",name,0);
+        const auto& pack=record.at("sets").at(name);
+        const bool speed=name=="speed";
+        require(pack.size()==4 && tasks.size()==(speed?21U:name=="smoke"?5U:49U) &&
+                tasks.front().at("task")=="warm","bad GLM-5.4 suite");
+        for(const auto key:{"rows","cached","requests","reason"}){
+            const auto& column=pack.at(key);
+            require(column.is_array() && column.size()+1==tasks.size(),"partial GLM-5.4 records");
+        }
+        for(size_t i=0;i+1<tasks.size();++i){
+            const auto& task=tasks.at(i+1);
+            const auto& body=task.at("body");
+            const auto& row=pack.at("rows").at(i);
+            require(row.is_array() && row.size()==9 && row.at(0)==task.at("task") &&
+                    sha256(body.dump())==str(pack.at("requests").at(i)) && hash(str(row.at(6))) &&
+                    hash(str(pack.at("reason").at(i))),"GLM-5.4 request mismatch");
+            const auto start=real(row.at(3)),end=real(row.at(4));
+            const auto prompt=count(row.at(1)),tokens=count(row.at(2));
+            require(prompt>0 && tokens>0 && add(prompt,tokens)<=window && tokens<=count(body.at("max_tokens")) &&
+                    count(pack.at("cached").at(i))<=prompt && start>0 && end>=start && end<600 &&
+                    one_of(str(row.at(5)),{"stop","length","tool_calls"}) &&
+                    (count(row.at(8))!=0 || sha256("")==str(pack.at("reason").at(i))),
+                    "bad GLM-5.4 token or timing record");
+            if(speed){
+                require(tokens==320 && start<end && row.at(5)=="length" &&
+                        row.at(7).is_null() && count(row.at(8))==0,"invalid GLM-5.4 speed record");
+                Sample s(Json{{"task",row.at(0)},{"tokens",tokens},{"first",start},{"last",end},
+                              {"rate",319.0/(end-start)}});
+                s.check(320);
+                result.pair.samples.push_back(std::move(s));
+            }else{
+                require(row.at(7).is_boolean(),"missing GLM-5.4 grade");
+                if(name=="quality")(i<24?grades.first:grades.second)+=row.at(7).get<bool>();
+            }
+        }
+    }
+    result.checks=grades;
+    return result;
+}
+List add_glm54(List list){
+    require(list.size()==8 && std::none_of(list.begin(),list.end(),[](auto& m){return m.id==glm54;}),
+            "duplicate GLM-5.4");
+    list.push_back(glm54_api(json(model_dir(glm54)/"measurements.json")));
+    std::stable_sort(list.begin(),list.end(),[](auto& a,auto& b){return a.pair.central()>b.pair.central();});
+    return list;
+}
+
 Json api_snapshots(){
     const auto dir=root()/"experiments/verified-drafts/api";
     Json data=Json::object();

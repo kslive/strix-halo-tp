@@ -2,7 +2,7 @@
 #include "common.hpp"
 namespace st {
 inline constexpr View big="qwen35-397b-a17b",mini="minimax-m31-flash",deep="deepseek-v41-flash",
-    glm="glm53-flash",q4="qwen4-35b-a3b",uncensored="qwen4-35b-a3b-uncensored",
+    glm="glm53-flash",glm54="glm54-pair",q4="qwen4-35b-a3b",uncensored="qwen4-35b-a3b-uncensored",
     fast="qwen38-flash-next-q2",muse="muse-glimmer-15-30b";
 struct Item{
     Text name,repo,revision,digest;
@@ -20,6 +20,7 @@ struct Weights{
     Weights(View model,const fs::path& data,View variant={});
     void validate(bool full)const{for(const auto& item:sources)item.check(full);}
 };
+Text glm54_inputs(const Args& args);
 bool relative_name(View s);
 bool is_hash(View s,size_t length);
 fs::path model_dir(View model);

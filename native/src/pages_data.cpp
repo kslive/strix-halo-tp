@@ -88,7 +88,7 @@ Measurements deployment(const Json& data) {
     return result;
 }
 List models(){
-    std::set<Text> known={Text(big),Text(mini)},dirs;
+    std::set<Text> known={Text(big),Text(mini),Text(glm54)},dirs;
     for(auto& m:labels)require(known.insert(Text(m.id)).second,"duplicate model");
     for(auto& d:fs::directory_iterator(root()/"models"))if(d.is_directory())dirs.insert(d.path().filename().string());
     require(known==dirs,"update the active and archived model lists");
@@ -171,6 +171,11 @@ std::pair<Text,Text> detailed(const List& list){
         times<<"| "<<name<<" | "<<q<<" | "<<m.window()<<" | "<<(m.single?fmt(*m.single):"—")<<" | **"
              <<fmt(m.pair.central())<<"** | "<<gain(m,false)<<" | "<<group(std::nearbyint(m.pair.first_ms()))<<" ms |\n";
         quality<<"| "<<name<<" · "<<q<<" | ";
+        if(m.id==glm54){
+            const auto& [direct,thinking]=m.checks.value();
+            quality<<"— | — | "<<direct<<"/24 | "<<thinking<<"/24 |\n";
+            continue;
+        }
         if(m.id==deep){
             auto ledger=json(path/"retrieval.json");auto& tests=ledger.at("tests");
             auto it=std::find_if(tests.begin(),tests.end(),[&](const Json& t){return count(t.at("context"))==m.context;});

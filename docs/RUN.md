@@ -4,7 +4,7 @@ The recipes here are for one model at a time on two isolated Linux hosts. **A** 
 
 **Using a tuned profile?** Keep the connection setup below. Replace the two generic launch lines with the example under **Build and preview this profile** on the [model page](../MODELS.md). Use the same profile and matching build on both ranks. Omitting `--read-ahead` selects the original preset.
 
-Start with the [build](BUILD.md) and [input files](WEIGHTS.md) on **each** host. Replace the example device names with the local names on that host. Use a private, local filesystem for inputs and run the commands from the repository root. The following shell examples assume Bash.
+Build the [binaries](BUILD.md) on each host and follow the [weight layouts](WEIGHTS.md). For [GLM-5.4](../models/glm54-pair/), keep the weights on A only. Replace the example device names with the local names on that host. Use a private, local filesystem for inputs and run the commands from the repository root. The following shell examples assume Bash.
 
 | Engine | Host A | Host B | Model examples |
 | :-- | :-- | :-- | :-- |
@@ -13,6 +13,7 @@ Start with the [build](BUILD.md) and [input files](WEIGHTS.md) on **each** host.
 | Gufo + HIP | rank0 | rank1 | [Qwen4 Uncensored](../models/qwen4-35b-a3b-uncensored/), [Qwen3.8 27B](../models/qwen38-27b/), [Muse](../models/muse-glimmer-15-30b/) |
 | Laguna + HIP | rank0 | rank1 | [GLM-5.3 Flash](../models/glm53-flash/) |
 | llama.cpp + Vulkan | rpc0 and http | rpc1 | [Qwen3.5 397B](../models/qwen35-397b-a17b/), [MiniMax M3.1 Flash](../models/minimax-m31-flash/) |
+| llama.cpp GLM-5.4 | rpc0 + http | rpc1 | [GLM-5.4, weights on A only](../models/glm54-pair/#start-one-session) |
 
 ## 1. Check the link and data
 

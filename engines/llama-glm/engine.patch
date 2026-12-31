@@ -1,0 +1,876 @@
+diff --git a/ggml/src/ggml-backend-meta.cpp b/ggml/src/ggml-backend-meta.cpp
+--- a/ggml/src/ggml-backend-meta.cpp
++++ b/ggml/src/ggml-backend-meta.cpp
+@@ -8,6 +8,8 @@
+ #include <algorithm>
+ #include <cassert>
+ #include <cmath>
++#include <cstdlib>
++#include "paired_upload.hpp"
+ #include <cstddef>
+ #include <cstdint>
+ #include <cstring>
+@@ -1419,6 +1421,16 @@
+                         break;
+                     }
+                 }
++                // Shard full MLA heads and preserve each head’s 192-float displacement.
++                if (split_dim_view_src==0 && split_dim==1 && t_ij->view_offs==192*sizeof(float) &&
++                    tensor->type==GGML_TYPE_F32 && tensor->op==GGML_OP_VIEW &&
++                    tensor->ne[0]==64 && tensor->ne[1]==64 && ne[1]==32 &&
++                    tensor->ne[3]==1 && tensor->nb[1]==256*sizeof(float) &&
++                    tensor->nb[2]==16384*sizeof(float) && tensor->view_src->ne[0]==16384 &&
++                    tensor->view_src->ne[1]==tensor->ne[2] && tensor->view_src->ne[2]==1 &&
++                    tensor->view_src->ne[3]==1 && tensor->view_src->type==GGML_TYPE_F32) {
++                    split_internal_offset = true;
++                }
+                 if (!split_internal_offset) {
+                     t_ij->view_offs = t_ij->view_offs * ne[split_dim]/tensor->ne[split_dim];
+                 }
+@@ -1713,6 +1725,46 @@
+             const size_t chunk_size_full = tensor->nb[split_state.axis + 1];
+             GGML_ASSERT(offset % chunk_size_full == 0);
+             GGML_ASSERT(size   % chunk_size_full == 0);
++            // The common case is a complete, unsegmented weight split over
++            // two independent RPC queues. Keep the existing serial path for
++            // views, partial writes and all other buffer types.
++            const char * mode = std::getenv("STRIX_PAIRED_UPLOAD");
++            const bool audit = mode && std::strcmp(mode, "check") == 0;
++            if (mode && (audit || std::strcmp(mode, "on") == 0) && n_bufs == 2 &&
++                !tensor->view_src && !offset && size == ggml_nbytes(tensor) && size >= (8u << 20) &&
++                size <= (size_t(2)<<30) && data && ggml_backend_buffer_get_usage(buffer) == GGML_BACKEND_BUFFER_USAGE_WEIGHTS) {
++                ggml_tensor * out[2] = {ggml_backend_meta_buffer_simple_tensor(tensor, 0),
++                                         ggml_backend_meta_buffer_simple_tensor(tensor, 1)};
++                auto endpoint = [](const ggml_tensor * dst) -> const char * {
++                    if (!dst || dst->view_src || !dst->data || !dst->buffer || !ggml_is_contiguous(dst)) {
++                        return nullptr;
++                    }
++                    const char * name = ggml_backend_buffer_name(dst->buffer);
++                    if (!name || std::strncmp(name,"RPC",3) != 0) {
++                        return nullptr;
++                    }
++                    return std::strchr(name, '[');
++                };
++                const auto * a = endpoint(out[0]);
++                const auto * b = endpoint(out[1]);
++                strix_upload::Split plan;
++                if (a && b && std::strcmp(a,b) && out[0]->buffer != out[1]->buffer &&
++                    plan.assign(size, chunk_size_full, out[0]->nb[split_state.axis+1], out[1]->nb[split_state.axis+1],
++                                ggml_nbytes(out[0]), ggml_nbytes(out[1]))) {
++                    plan.run([&](unsigned rank, strix_upload::Span part) {
++                        ggml_backend_tensor_set_2d(out[rank], static_cast<const char *>(data) + part.start,
++                                                  0, part.width, part.count, part.width, part.stride);
++                    });
++                    if (audit) {
++                        GGML_ASSERT(plan.check(data,[&](unsigned rank,void * dst,size_t pos,size_t length) {
++                            ggml_backend_tensor_get(out[rank],dst,pos,length);
++                        }));
++                    }
++                    GGML_LOG_INFO("STRIX_PAIRED %zu %zu %zu %zu\n", size, plan.rank[0].bytes(),
++                                  plan.rank[1].bytes(), audit ? size : size_t(0));
++                    return;
++                }
++            }
+             const int64_t i_start =  offset        /chunk_size_full;
+             const int64_t i_stop  = (offset + size)/chunk_size_full;
+             size_t offset_j = 0;
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -1,3 +1,4 @@
++#include <cstdlib>
+ #include "llama-graph.h"
+ 
+ #include "llama-impl.h"
+@@ -878,8 +879,17 @@
+ 
+     bool res = true;
+ 
+-    res &= inp_dsa->can_reuse_impl(params);
+-    res &= inp_swa->can_reuse_impl(params);
++    // Check precisely the three raw attention masks that this input builds.
++    // Preserve all cache extents, sequence counts, token and shape tests.
++    if (std::getenv("GGML_MS_RAW100")) {
++        auto check = params;
++        check.cparams.fused_kv_rows = false;
++        res &= inp_dsa->can_reuse_impl(check);
++        res &= inp_swa->can_reuse_impl(check);
++    } else {
++        res &= inp_dsa->can_reuse_impl(params);
++        res &= inp_swa->can_reuse_impl(params);
++    }
+ 
+     return res;
+ }
+@@ -3940,11 +3950,14 @@
+     ggml_tensor * q = q_cur;
+     ggml_tensor * k = mctx_cur->get_k(ctx0, il);
+ 
++    const bool all_rows = inp->use_all_loop_rows;
++    GGML_ASSERT(all_rows ? (!top_k && kq_mask->ne[0] == k->ne[2]) : top_k != nullptr);
++    const int64_t n_selected = all_rows ? k->ne[2] : top_k->ne[0];
+     const bool gather_host_kv =
+-        cparams.flash_attn && !cparams.kv_offload_dir.empty() &&
++        !all_rows && cparams.flash_attn && !cparams.kv_offload_dir.empty() &&
+         ggml_backend_sched_get_n_backends(sched) > 1 &&
+         k->ne[3] == 1 && llama_kv_cache::tensor_in_file(k) &&
+-        top_k->ne[0]*q_cur->ne[2] < k->ne[2];
++        n_selected*q_cur->ne[2] < k->ne[2];
+ 
+     ggml_tensor * kv_rows = nullptr;
+     ggml_tensor * kq_mask_top_k = nullptr;
+@@ -3967,15 +3980,19 @@
+         ggml_build_forward_expand(gf, mctx_cur->cpy_k(ctx0, k_cur, k_idxs, il));
+     }
+ 
+-    if (!gather_host_kv) {
+-        kq_mask_top_k = build_top_k_mask(kq_mask, top_k, il);
++    if (all_rows) {
++        kq_mask_top_k = kq_mask;
++    } else if (!gather_host_kv) {
++        auto make_mask = [&]() { return build_top_k_mask(kq_mask, top_k, il); };
++        kq_mask_top_k = inp->share_loop_masks ?
++                inp->main_mask.get(kq_mask, top_k, nullptr, make_mask) : make_mask();
+     }
+ 
+     // MLA: V is a view of the first n_embd_v elements of K
+     const int64_t n_embd_v = v_cur ? v_cur->ne[0] : v_mla->ne[0];
+     ggml_tensor * v = ggml_view_4d(ctx0, k, n_embd_v, k->ne[1], k->ne[2], k->ne[3], k->nb[1], k->nb[2], k->nb[3], 0);
+ 
+-    ggml_tensor * cur = build_attn_mha(q, k, v, kq_mask_top_k, kv_rows, kq_b, nullptr, sinks, v_mla, gather_host_kv ? 0 : top_k->ne[0], kq_scale, il);
++    ggml_tensor * cur = build_attn_mha(q, k, v, kq_mask_top_k, kv_rows, kq_b, nullptr, sinks, v_mla, gather_host_kv ? 0 : n_selected, kq_scale, il);
+     cb(cur, "kqv_out", il);
+ 
+     if (wo) {
+diff --git a/src/llama-graph.h b/src/llama-graph.h
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -501,6 +501,31 @@
+         mctx(mctx) {
+     }
+     ~llm_graph_input_attn_k_dsa() = default;
++
++    // Owned by this graph. Only graph nodes are shared. Each invocation
++    // of the graph still computes a fresh mask from this batch's inputs.
++    struct mask_node {
++        ggml_tensor * positions = nullptr;
++        ggml_tensor * selected = nullptr;
++        ggml_tensor * local = nullptr;
++        ggml_tensor * result = nullptr;
++
++        template<class Build>
++        ggml_tensor * get(ggml_tensor * src, ggml_tensor * indices, ggml_tensor * window, Build build) {
++            if (result && src == positions && indices == selected && local == window) {
++                return result;
++            }
++            positions = src;
++            selected = indices;
++            local = window;
++            result = build();
++            return result;
++        }
++    };
++    bool share_loop_masks = false;
++    bool use_all_loop_rows = false;
++    mask_node main_mask;
++    mask_node window_mask;
+ 
+     void set_input(const llama_ubatch * ubatch) override;
+ 
+diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
+--- a/src/llama-model-loader.cpp
++++ b/src/llama-model-loader.cpp
+@@ -12,6 +12,10 @@
+ #include <cstdint>
+ #include <cstring>
+ #include <future>
++#ifdef __linux__
++#include "whole_tensor.hpp"
++#endif
++
+ #include <regex>
+ #include <unordered_set>
+ 
+@@ -1770,7 +1774,7 @@
+     std::vector<void *> host_ptrs;
+     size_t buffer_idx = 0; // buffer to use for async loads
+     ggml_backend_t upload_backend = [&](const char * func) -> ggml_backend_t {
+-        if (use_mmap || check_tensors) {
++        if (use_mmap || check_tensors || (use_direct_io && std::getenv("STATION_DIO_STAGE"))) {
+             return nullptr;
+         }
+         // When not using mmaped io use async uploads from pinned memory to GPU memory.
+@@ -1871,6 +1875,26 @@
+     // staging buffer for non-host buffers without async uploads, reused because a fresh allocation per tensor page faults on every load
+     // allocated from the CPU buffer type, which uses vm_allocate on Apple platforms, so freeing it returns its pages to the OS right away
+     ggml_backend_buffer_ptr read_buf;
++#ifdef __linux__
++    using read_ahead_t = strix_stage::Reader<false>;
++    std::unique_ptr<read_ahead_t> station_reader;
++    if (use_direct_io && !use_mmap && !check_tensors && !upload_backend && std::getenv("STATION_DIO_STAGE")) {
++        station_reader.reset(new read_ahead_t());
++        for (auto * tensor : tensors) {
++            const auto * item = get_weight(ggml_get_name(tensor));
++            if (!item || !tensor->buffer || ggml_backend_buffer_is_host(tensor->buffer)) { continue; }
++            const auto & source = files.at(item->idx);
++            if (!source->has_direct_io() ||
++                !station_reader->add(source->file_id(), tensor, item->offs, ggml_nbytes(tensor), source->read_alignment())) {
++                station_reader.reset();
++                break;
++            }
++        }
++        if (station_reader) {
++            station_reader->start();
++        }
++    }
++#endif
+     for (struct ggml_tensor * cur : tensors) {
+         const auto * weight = get_weight(ggml_get_name(cur));
+         if (weight == nullptr) {
+@@ -1936,6 +1960,15 @@
+                     }));
+                 }
+             } else {
++#ifdef __linux__
++                if (station_reader) {
++                    station_reader->upload(cur, n_size, [cur](const uint8_t * part, size_t offset, size_t size) {
++                        ggml_backend_tensor_set(cur, part, offset, size);
++                    });
++                    size_done += n_size;
++                    continue;
++                }
++#endif
+                 // If upload_backend is valid load the tensor in chunks to pinned memory and upload the buffers asynchronously to the GPU.
+                 if (upload_backend) {
+                     size_t offset = weight->offs;
+@@ -2023,6 +2056,17 @@
+         size_done += n_size;
+     }
+ 
++#ifdef __linux__
++    if (station_reader && !station_reader->complete()) {
++        throw std::runtime_error("incomplete station weight transfer");
++    }
++    if (station_reader) {
++        LLAMA_LOG_INFO("STATION_WHOLE %zu %" PRIu64 " %zu %" PRIu64 " %" PRIu64 "\n",
++                       station_reader->count(), station_reader->bytes(), station_reader->reserved(),
++                       station_reader->wait_ns(), station_reader->checked());
++    }
++    station_reader.reset();
++#endif
+     // free temporary resources used for async uploads
+     for (auto * event : events) {
+         ggml_backend_event_synchronize(event);
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -1,3 +1,5 @@
++#include <cstdlib>
++#include <cstring>
+ #include "llama-model.h"
+ 
+ #include "llama-arch.h"
+@@ -430,7 +432,11 @@
+ 
+     if (model != nullptr) {
+         model->arch = arch;
+-        if (params.split_mode == LLAMA_SPLIT_MODE_TENSOR && !llm_arch_supports_sm_tensor(arch)) {
++        const char* loop82=std::getenv("GGML_MS_LOOP82");
++        const bool pair82=arch==LLM_ARCH_GLM_LOOP && loop82 && std::strcmp(loop82,"heads")==0 &&
++                           params.devices && params.devices[0] && params.devices[1] && !params.devices[2] &&
++                           params.tensor_split && params.tensor_split[0]==1.0f && params.tensor_split[1]==1.0f;
++        if (params.split_mode == LLAMA_SPLIT_MODE_TENSOR && !llm_arch_supports_sm_tensor(arch) && !pair82) {
+             throw std::runtime_error(std::string("LLAMA_SPLIT_MODE_TENSOR not implemented for architecture '") + llm_arch_name(arch) + "'");
+         }
+     }
+@@ -451,6 +457,46 @@
+     const llama_meta_device_get_split_state_userdata * ud = (const llama_meta_device_get_split_state_userdata *) userdata;
+     const llama_hparams & hparams = ud->model->hparams;
+     const std::string tensor_name = tensor->name;
++    if (ud->model->arch == LLM_ARCH_GLM_LOOP) {
++        // This profile is for the verified, 78-physical-layer GLM-5.4 checkpoint only.
++        // Shard complete MLA heads. All ranks need the one latent KV cache, DSA
++        // indexer, token routing, residuals and final normalized representation.
++        const char * gate82=std::getenv("GGML_MS_LOOP82");
++        if (!(gate82 && std::strcmp(gate82,"heads")==0 && ud->n_devices==2 &&
++              hparams.n_embd==6144 && hparams.n_expert==256 && hparams.n_layer()==106 &&
++              hparams.n_head(0)==64 && hparams.n_head_kv(0)==1 &&
++              hparams.n_embd_head_k_mla()==256 && hparams.n_embd_head_v_mla()==256)) {
++            throw std::runtime_error("unsupported loop partition");
++        }
++        auto split82 = [&](int axis, int64_t k, int64_t m, int64_t b) {
++            if (!(tensor->ne[0]==k && tensor->ne[1]==m && tensor->ne[2]==b && tensor->ne[3]==1 &&
++                    tensor->ne[axis]%2==0 && (axis!=0 || (k/2)%ggml_blck_size(tensor->type)==0))) {
++                throw std::runtime_error("incompatible split for "+tensor_name);
++            }
++            ggml_backend_meta_split_state s{};
++            s.axis=static_cast<ggml_backend_meta_split_axis>(axis);
++            s.nr[0]=1;s.n_segments=1;
++            s.ne[0]=s.ne[1]=tensor->ne[axis]/2;
++            return s;
++        };
++        if (tensor_name.compare(0,4,"blk.")==0) {
++            const size_t dot = tensor_name.find('.',4);
++            const auto part = dot==std::string::npos ? std::string{} : tensor_name.substr(dot+1);
++            if (part=="attn_q_b.weight")    return split82(1,2048,16384,1);
++            if (part=="attn_k_b.weight")    return split82(2,192,512,64);
++            if (part=="attn_v_b.weight")    return split82(2,512,256,64);
++            if (part=="attn_output.weight") return split82(0,16384,6144,1);
++            if (part=="ffn_gate.weight" || part=="ffn_up.weight") return split82(1,6144,12288,1);
++            if (part=="ffn_down.weight") return split82(0,12288,6144,1);
++            // Gate/up shards produce 1024 activations per expert per rank.
++            // Matching down shards require a sum before the residual add.
++            if (part=="ffn_gate_exps.weight" || part=="ffn_up_exps.weight") return split82(1,6144,2048,256);
++            if (part=="ffn_down_exps.weight") return split82(0,2048,6144,256);
++            if (part=="ffn_gate_shexp.weight" || part=="ffn_up_shexp.weight") return split82(1,6144,2048,1);
++            if (part=="ffn_down_shexp.weight") return split82(0,2048,6144,1);
++        }
++        return {GGML_BACKEND_SPLIT_AXIS_MIRRORED, {0}, {1}, 1};
++    }
+     const bool is_dsv4 = ud->model->arch == LLM_ARCH_DEEPSEEK4 || ud->model->arch == LLM_ARCH_DEEPSEEK41 ||
+         (ud->model->arch == LLM_ARCH_DFLASH && hparams.dsv4_hc_mult > 0);
+     const bool is_glm5_next = ud->model->arch == LLM_ARCH_GLM5_NEXT;
+diff --git a/src/models/glm-dsa.cpp b/src/models/glm-dsa.cpp
+--- a/src/models/glm-dsa.cpp
++++ b/src/models/glm-dsa.cpp
+@@ -1,3 +1,5 @@
++#include "window-view.hpp"
++#include <cstdlib>
+ #include "models.h"
+ 
+ #include "llama-kv-cache.h"
+@@ -350,6 +352,24 @@
+     const auto & glm = static_cast<const llama_model_glm_dsa &>(model);
+     auto * loop_attn = glm.loop_end ? build_attn_inp_k_dsa_iswa() : nullptr;
+     auto * inp_attn_dsa = loop_attn ? loop_attn->get_dsa() : build_attn_inp_k_dsa();
++    // Restrict sharing to GLM loop attention and its in-memory, unified KV path.
++    const char * share = std::getenv("STRIX_LOOP_MASK");
++    inp_attn_dsa->share_loop_masks = loop_attn && cparams.kv_unified && cparams.flash_attn &&
++            cparams.kv_offload_dir.empty() && share && share[0] == '1' && share[1] == 0;
++    // Graph reuse checks both cache extents. When every padded cell is in
++    // top-k, scattering that permutation gives exactly the input mask.
++    // Keep all key writes so a later sparse graph sees the complete history.
++    const char * range = std::getenv("STRIX_LOOP_FULL_RANGE");
++    const auto * mla_mask = inp_attn_dsa->self_attn_mask_mla.raw;
++    const auto * lid_mask = inp_attn_dsa->self_attn_mask_lid.raw;
++    const bool all_rows = loop_attn && model.arch == LLM_ARCH_GLM_LOOP &&
++            range && range[0] == '1' && range[1] == 0 &&
++            cparams.kv_unified && cparams.n_seq_max == 1 && cparams.flash_attn &&
++            cparams.kv_offload_dir.empty() && mla_mask->type == GGML_TYPE_F16 &&
++            lid_mask->type == mla_mask->type && ggml_are_same_shape(mla_mask, lid_mask) &&
++            mla_mask->ne[0] > 0 && mla_mask->ne[0] <= n_indexer_top_k;
++    inp_attn_dsa->use_all_loop_rows = all_rows;
++
+     const int start = glm.loop_start;
+     const int end   = glm.loop_end;
+     const int width = end - start;
+@@ -362,7 +382,13 @@
+     // Difference vs Deepseek 3.2: shared indexer layers reuse the top_k from the previous full indexer layers
+     // See https://huggingface.co/zai-org/GLM-5.2/blob/main/config.json#L30
+     ggml_tensor * prev_top_k = nullptr;
++    const auto & capture = cparams.embeddings_layer_inp;
++    const bool tail_input = loop_attn && size_t(n_layer) < capture.size() && capture[n_layer];
++    const bool move_crop = tail_input && crop_before_nextn(inp_out_ids);
+     for (int visit = 0; visit < n_layer; ++visit) {
++        if (loop_attn && size_t(visit) < capture.size() && capture[visit]) {
++            res->t_layer_inp[visit] = inpL;
++        }
+         const bool second = visit >= end && visit < end + width;
+         const int il = second ? (int) glm.n_phys + visit - end : visit < end ? visit : visit - width;
+         if (loop_attn && (visit == start || visit == end)) {
+@@ -395,13 +421,16 @@
+                 top_k = loop_indices[visit - end];
+             } else if (hparams.is_indexer_full(il)) {
+                 // "full" layer
+-                ggml_tensor * indexer_q = build_lora_mm(model.layers[il].indexer_attn_q_b, qr);
+-                cb(indexer_q, "indexer_q", il);
+-
+-                // {n_embd_indexer_head, n_indexer_head, n_tokens}
+-                indexer_q = ggml_reshape_3d(ctx0, indexer_q, n_embd_indexer_head, n_indexer_head, n_tokens);
+-                indexer_q = build_rope_indexer(indexer_q, inp_pos, il);
+-                cb(indexer_q, "indexer_q", il);
++                ggml_tensor * indexer_q = nullptr;
++                if (!all_rows) {
++                    indexer_q = build_lora_mm(model.layers[il].indexer_attn_q_b, qr);
++                    cb(indexer_q, "indexer_q", il);
++
++                    // {n_embd_indexer_head, n_indexer_head, n_tokens}
++                    indexer_q = ggml_reshape_3d(ctx0, indexer_q, n_embd_indexer_head, n_indexer_head, n_tokens);
++                    indexer_q = build_rope_indexer(indexer_q, inp_pos, il);
++                    cb(indexer_q, "indexer_q", il);
++                }
+ 
+                 ggml_tensor * indexer_k = build_lora_mm(model.layers[il].indexer_attn_k, cur);
+                 cb(indexer_k, "indexer_k", il);
+@@ -415,8 +444,10 @@
+                 cb(indexer_k, "indexer_k", il);
+ 
+                 // perform Hadamard transform on indexer q and k
+-                indexer_q = ggml_mul_mat(ctx0, inp_attn_dsa->self_k_rot_lid[il], indexer_q);
+-                cb(indexer_q, "indexer_q", il);
++                if (!all_rows) {
++                    indexer_q = ggml_mul_mat(ctx0, inp_attn_dsa->self_k_rot_lid[il], indexer_q);
++                    cb(indexer_q, "indexer_q", il);
++                }
+                 indexer_k = ggml_mul_mat(ctx0, inp_attn_dsa->self_k_rot_lid[il], indexer_k);
+                 cb(indexer_k, "indexer_k", il);
+ 
+@@ -425,31 +456,33 @@
+                 const auto & k_idxs_lid = inp_attn_dsa->get_k_idxs_lid();
+                 ggml_build_forward_expand(gf, mctx_lid->cpy_k(ctx0, indexer_k, k_idxs_lid, il));
+ 
+-                // prepare indexer weights
+-                ggml_tensor * indexer_weights = build_lora_mm(model.layers[il].indexer_proj, cur);
+-                cb(indexer_weights, "indexer_weights", il);
+-
+-                // get cached indexer keys
+-                indexer_k = mctx_lid->get_k(ctx0, il);
+-
+-                // split the batch into streams if needed
+-                const auto n_stream = indexer_k->ne[3];
+-                indexer_q = ggml_view_4d(ctx0, indexer_q, indexer_q->ne[0], indexer_q->ne[1], indexer_q->ne[2]/n_stream, n_stream, indexer_q->nb[1], indexer_q->nb[2], indexer_q->nb[3]/n_stream, 0);
+-                indexer_weights = ggml_view_4d(ctx0, indexer_weights, indexer_weights->ne[0], indexer_weights->ne[1]/n_stream, indexer_weights->ne[2], n_stream, indexer_weights->nb[1], indexer_weights->nb[2]/n_stream, indexer_weights->nb[3]/n_stream, 0);
+-
+-                // pre-scale weights to avoid scaling operations on huge indexer_score tensor
+-                indexer_weights = ggml_scale(ctx0, indexer_weights, 1.0f / sqrtf(float(n_embd_indexer_head * n_indexer_head)));
+-                cb(indexer_weights, "indexer_weights", il);
+-
+-                ggml_tensor * indexer_score = ggml_lightning_indexer(ctx0, indexer_q, indexer_k, indexer_weights, inp_attn_dsa->self_attn_mask_lid.raw);
+-                cb(indexer_score, "indexer_score", il);
+-
+-                // get indices of top k indexer scores
+-                uint32_t n_top_k = indexer_score->ne[0] < n_indexer_top_k ? indexer_score->ne[0] : n_indexer_top_k;
+-                top_k = ggml_cont(ctx0, ggml_top_k(ctx0, indexer_score, n_top_k));
+-                prev_top_k = top_k;
+-                cb(top_k, "top_k", il);
+-            } else {
++                if (!all_rows) {
++                    // prepare indexer weights
++                    ggml_tensor * indexer_weights = build_lora_mm(model.layers[il].indexer_proj, cur);
++                    cb(indexer_weights, "indexer_weights", il);
++
++                    // get cached indexer keys
++                    indexer_k = mctx_lid->get_k(ctx0, il);
++
++                    // split the batch into streams if needed
++                    const auto n_stream = indexer_k->ne[3];
++                    indexer_q = ggml_view_4d(ctx0, indexer_q, indexer_q->ne[0], indexer_q->ne[1], indexer_q->ne[2]/n_stream, n_stream, indexer_q->nb[1], indexer_q->nb[2], indexer_q->nb[3]/n_stream, 0);
++                    indexer_weights = ggml_view_4d(ctx0, indexer_weights, indexer_weights->ne[0], indexer_weights->ne[1]/n_stream, indexer_weights->ne[2], n_stream, indexer_weights->nb[1], indexer_weights->nb[2]/n_stream, indexer_weights->nb[3]/n_stream, 0);
++
++                    // pre-scale weights to avoid scaling operations on huge indexer_score tensor
++                    indexer_weights = ggml_scale(ctx0, indexer_weights, 1.0f / sqrtf(float(n_embd_indexer_head * n_indexer_head)));
++                    cb(indexer_weights, "indexer_weights", il);
++
++                    ggml_tensor * indexer_score = ggml_lightning_indexer(ctx0, indexer_q, indexer_k, indexer_weights, inp_attn_dsa->self_attn_mask_lid.raw);
++                    cb(indexer_score, "indexer_score", il);
++
++                    // get indices of top k indexer scores
++                    uint32_t n_top_k = indexer_score->ne[0] < n_indexer_top_k ? indexer_score->ne[0] : n_indexer_top_k;
++                    top_k = ggml_cont(ctx0, ggml_top_k(ctx0, indexer_score, n_top_k));
++                    prev_top_k = top_k;
++                    cb(top_k, "top_k", il);
++                }
++            } else if (!all_rows) {
+                 // "shared" indexer layer - reuse top-k from a previous full layer
+                 GGML_ASSERT(prev_top_k != nullptr && "shared indexer layer must follow a previous full indexer layer");
+                 top_k = prev_top_k;
+@@ -539,14 +572,34 @@
+                     // A position in both banks contributes twice with different keys and values.
+                     ggml_tensor * base = inp_attn_dsa->mctx->get_mla()->get_k(ctx0, visit - width);
+                     ggml_tensor * window = swa->mctx->get_k(ctx0, il);
+-                    ggml_tensor * k = ggml_concat(ctx0, base, window, 2);
++                    strix_window::Scratch scratch;
++                    ggml_tensor * k = nullptr;
++                    // Main MLA get_k() returns a view through the padded high-water
++                    // mark of every live KV cell. A single stream can reuse the
++                    // following bytes as scratch during this attention operation.
++                    const char * enabled = std::getenv("STRIX_LOOP_TAIL");
++                    if (enabled && enabled[0]=='1' && enabled[1]==0 &&
++                        base->ne[2]/(base->type==GGML_TYPE_Q4_0 ? 8 : 3)>=window->ne[2] &&
++                        model.arch==LLM_ARCH_GLM_LOOP && cparams.kv_unified &&
++                        cparams.n_seq_max==1 && cparams.kv_offload_dir.empty() &&
++                        cparams.flash_attn && base->ne[2]==inp_attn_dsa->mctx->get_mla()->get_n_kv()) {
++                        k=strix_window::append(ctx0,gf,base,window,scratch);
++                    }
++                    if (!k) k=ggml_concat(ctx0, base, window, 2);
+                     ggml_tensor * v = ggml_view_4d(ctx0, k, kv_lora_rank, k->ne[1], k->ne[2], k->ne[3],
+                             k->nb[1], k->nb[2], k->nb[3], 0);
+-                    ggml_tensor * mask = build_top_k_mask(inp_attn_dsa->self_attn_mask_mla.raw, top_k, il);
+-                    mask = ggml_concat(ctx0, mask, swa->self_attn_mask.raw, 0);
++                    ggml_tensor * base_mask = inp_attn_dsa->self_attn_mask_mla.raw;
++                    ggml_tensor * window_mask = swa->self_attn_mask.raw;
++                    auto make_mask = [&]() {
++                        auto * indexed = all_rows ? base_mask : build_top_k_mask(base_mask, top_k, il);
++                        return ggml_concat(ctx0, indexed, window_mask, 0);
++                    };
++                    ggml_tensor * mask = inp_attn_dsa->share_loop_masks ?
++                            inp_attn_dsa->window_mask.get(base_mask, top_k, window_mask, make_mask) : make_mask();
+                     cur = build_attn_mha(Qcur, k, v, mask, nullptr, nullptr, nullptr, nullptr,
+                             model.layers[il].wv_b, 0, kq_scale, il);
+                     cur = build_lora_mm(model.layers[il].wo, cur);
++                    scratch.finish(ctx0,gf,cur);
+                 } else {
+                     cur = build_attn(inp_attn_dsa,
+                             model.layers[il].wo, NULL,
+@@ -556,7 +609,7 @@
+         }
+         // when unmasked nextn embeddings are requested, t_h_nextn must keep all rows,
+         // so the early output masking has to be skipped (it is applied after the final norm instead)
+-        if (visit == n_layer - 1 && crop_before_nextn(inp_out_ids)) {
++        if (visit + 1 == n_layer && !tail_input && crop_before_nextn(inp_out_ids)) {
+             cur   = ggml_get_rows(ctx0, cur, inp_out_ids);
+             inpSA = ggml_get_rows(ctx0, inpSA, inp_out_ids);
+         }
+@@ -616,7 +669,21 @@
+         // input for next layer
+         inpL = cur;
+     }
+-    cur = inpL;
++    if (tail_input) {
++        res->t_layer_inp[n_layer] = inpL;
++        if (std::getenv("GGML_MS_LOG69")) {
++            for (int k : {82,88,94,100,106}) {
++                GGML_ASSERT(n_layer == 106 && capture[k] && res->t_layer_inp[k]);
++                const auto * f = res->t_layer_inp[k];
++                GGML_ASSERT(f->ne[0]==6144 && f->ne[1]==inpL->ne[1] && f->type==GGML_TYPE_F32);
++            }
++            static thread_local unsigned receipts=0;
++            if (++receipts <= 6 || (receipts & 255)==0) {
++                std::fprintf(stderr,"MS_TAPS69 %u %d %d %d\n", receipts, int(n_layer), int(inpL->ne[1]), int(move_crop));
++            }
++        }
++    }
++    cur = move_crop ? ggml_get_rows(ctx0,inpL,inp_out_ids) : inpL;
+ 
+     cur = build_norm(cur, model.output_norm, NULL, LLM_NORM_RMS, -1);
+ 
+diff --git a/src/models/window-view.hpp b/src/models/window-view.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/models/window-view.hpp
+@@ -0,0 +1,83 @@
++// SPDX-License-Identifier: MIT
++// GLM loop attention only. The first-pass MLA cache for one stream exposes
++// its padded occupied prefix. Keep the independent SWA cache authoritative.
++// Use a short-lived copy after that prefix, never inside a live KV cell.
++#pragma once
++#include "ggml.h"
++#include "ggml-backend.h"
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++
++namespace strix_window {
++inline bool eligible(const ggml_tensor * prefix, const ggml_tensor * win) {
++    if (!prefix || !win || prefix->op!=GGML_OP_VIEW || win->op!=GGML_OP_VIEW ||
++        prefix->type!=win->type || (prefix->type!=GGML_TYPE_Q4_0 && prefix->type!=GGML_TYPE_Q8_0 && prefix->type!=GGML_TYPE_F16) ||
++        prefix->view_offs || win->view_offs || !ggml_is_contiguous(prefix) || !ggml_is_contiguous(win))
++        return false;
++    const auto * a=prefix->view_src;
++    const auto * b=win->view_src;
++    if (!a || !b || a==b || a->view_src || b->view_src || a->op!=GGML_OP_NONE || b->op!=GGML_OP_NONE)
++        return false;
++    if (a->data && a->data==b->data) {
++        // The meta backend uses the same symbolic base for every buffer.
++        // Only independent owned KV banks on the same meta device qualify.
++        auto device=[](const ggml_tensor * t)->ggml_backend_dev_t {
++            if (!t->buffer) return nullptr;
++            auto bt=ggml_backend_buffer_get_type(t->buffer);
++            return bt ? ggml_backend_buft_get_device(bt) : nullptr;
++        };
++        auto dev=device(a);
++        if (!dev || a->buffer==b->buffer || dev!=device(b) ||
++            ggml_backend_dev_type(dev)!=GGML_BACKEND_DEVICE_TYPE_META) return false;
++    }
++    if (prefix->ne[0]!=576 || win->ne[0]!=576 || prefix->ne[1]!=1 || win->ne[1]!=1 ||
++        prefix->ne[3]!=1 || win->ne[3]!=1 || prefix->ne[2]<256 || win->ne[2]<256 ||
++        win->ne[2]>1024 || prefix->ne[2]%256 || win->ne[2]%256)
++        return false;
++    const auto stride=ggml_row_size(prefix->type,576);
++    auto bank=[stride](const ggml_tensor * root,const ggml_tensor * view) {
++        return root->type==view->type && root->ne[0]==576 && root->ne[1]>=view->ne[2] &&
++               root->ne[1]<=(1<<20) && root->ne[2]==1 && root->ne[3]==1 &&
++               root->nb[1]==stride && view->nb[2]==stride && ggml_is_contiguous(root) &&
++               ggml_nbytes(root)==stride*std::size_t(root->ne[1]) &&
++               ggml_nbytes(view)==stride*std::size_t(view->ne[2]);
++    };
++    return bank(a,prefix) && bank(b,win) && a->ne[1]-prefix->ne[2]>=win->ne[2];
++}
++
++// Padded rows outside the set of occupied KV cells can be read by a later
++// attention pass. Keep the original bytes intact even across cache growth
++// or a partial rewind. Scratch is local to construction of one operation.
++struct Scratch {
++    ggml_tensor * tail = nullptr;
++    ggml_tensor * saved = nullptr;
++    void finish(ggml_context * ctx, ggml_cgraph * graph, ggml_tensor * consumer) {
++        if (!tail) return;
++        ggml_build_forward_expand(graph,consumer);
++        ggml_build_forward_expand(graph,ggml_cpy(ctx,saved,tail));
++        tail = saved = nullptr;
++    }
++};
++
++// Caller must supply the view from the main cache's get_k() over all
++// live positions, not a local slice or a length measured in query tokens.
++// Enqueue the copy in the same order as the existing KV stores. A fresh
++// graph or a reused graph executes this copy every time it uses the view.
++inline ggml_tensor * append(ggml_context * ctx, ggml_cgraph * graph,
++                            ggml_tensor * prefix, ggml_tensor * win, Scratch & scratch) {
++    if (scratch.tail || !eligible(prefix,win))return nullptr;
++    auto * root=prefix->view_src;
++    const auto row=prefix->nb[2];
++    const auto span=[&](std::int64_t start,std::int64_t rows) {
++        return ggml_view_4d(ctx,root,576,1,rows,1,row,row,row*std::size_t(rows),row*std::size_t(start));
++    };
++    auto * tail=span(prefix->ne[2],win->ne[2]);
++    scratch.tail=tail;
++    scratch.saved=ggml_dup(ctx,tail);
++    ggml_build_forward_expand(graph,scratch.saved);
++    auto * copy=ggml_cpy(ctx,win,tail);
++    ggml_build_forward_expand(graph,copy);
++    return span(0,prefix->ne[2]+win->ne[2]);
++}
++} // namespace strix_window
+diff --git a/src/whole_tensor.hpp b/src/whole_tensor.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/whole_tensor.hpp
+@@ -0,0 +1,156 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cerrno>
++#include <chrono>
++#include <condition_variable>
++#include <cstddef>
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++#include <limits>
++#include <mutex>
++#include <new>
++#include <stdexcept>
++#include <system_error>
++#include <thread>
++#include <unistd.h>
++#include <vector>
++
++namespace strix_stage {
++// Keep the backend on the caller thread. Many multi-device tensors only
++// support complete rows. Neither a disk block nor a page is a tensor row.
++template<bool Check=false> class Reader {
++    using tick = std::chrono::steady_clock;
++    static constexpr size_t alignment=65536, max_bytes=size_t{1536}<<20;
++    static constexpr size_t lanes=2, slice=size_t{16}<<20;
++    struct Slot {
++        size_t capacity=0;
++        unsigned char *data=nullptr;
++        bool filled=false,quit=false;
++        int code=0;
++        std::mutex guard;
++        std::condition_variable state;
++        std::thread worker;
++        void allocate(){
++            if(!capacity)return;
++            void *p=nullptr;
++            if(posix_memalign(&p,alignment,capacity)!=0)throw std::bad_alloc();
++            data=static_cast<unsigned char *>(p);
++        }
++        ~Slot(){std::free(data);}
++    };
++    struct Job {
++        int fd;
++        const void *target;
++        off_t offset;
++        size_t skip,bytes,span;
++    };
++    std::array<Slot,lanes> storage;
++    std::vector<Job> jobs;
++    Slot verify;
++    size_t cursor=0;
++    bool started=false;
++    uint64_t copied=0,waited=0;
++    static int load(const Job& j,unsigned char *p,size_t off,size_t size){
++        if(off>=j.skip+j.bytes || !size || size>j.span-off)return EINVAL;
++        ssize_t got;
++        do { got=::pread(j.fd,p,size,j.offset+static_cast<off_t>(off)); }
++        while(got<0 && errno==EINTR);
++        if(got<0)return errno?errno:EIO;
++        // A final padded page may cross EOF, but every useful byte must exist.
++        return size_t(got)<std::min(size,j.skip+j.bytes-off)?EIO:0;
++    }
++    void run(size_t k){
++        auto& cell=storage[k];
++        for(size_t i=k;i<jobs.size();i+=lanes){
++            {
++                std::unique_lock<std::mutex> hold(cell.guard);
++                cell.state.wait(hold,[&]{return cell.quit || !cell.filled;});
++                if(cell.quit)return;
++            }
++            const auto& job=jobs[i];
++            const int error=load(job,cell.data,0,job.span);
++            {
++                std::lock_guard<std::mutex> hold(cell.guard);
++                cell.code=error;
++                cell.filled=true;
++            }
++            cell.state.notify_one();
++            if(error)return;
++        }
++    }
++    void check(const Job& j,const unsigned char *data){
++        for(size_t off=0;off<j.span;off+=slice){
++            size_t span=std::min(slice,j.span-off);
++            int error=load(j,verify.data,off,span);
++            if(error)throw std::system_error(error,std::generic_category(),"verification read");
++            size_t start=off?0:j.skip,end=std::min(span,j.skip+j.bytes-off);
++            if(start>end || std::memcmp(data+off+start,verify.data+start,end-start))
++                throw std::runtime_error("tensor verification mismatch");
++        }
++    }
++public:
++    Reader()=default;
++    Reader(const Reader&)=delete;
++    Reader& operator=(const Reader&)=delete;
++    ~Reader(){
++        // The progress callback or a failed upload can stop a load early.
++        for(auto& c:storage){
++            {
++                std::lock_guard<std::mutex> hold(c.guard);
++                c.quit=true;
++            }
++            c.state.notify_one();
++        }
++        for(auto& c:storage)if(c.worker.joinable())c.worker.join();
++    }
++    bool add(int fd,const void *target,size_t pos,size_t bytes,size_t align){
++        if(started || fd<0 || !target || !align || align>alignment || (align&(align-1)) ||
++           !bytes || bytes>max_bytes)return false;
++        const auto skip=pos%align,span=(skip+bytes+align-1)&~(align-1);
++        if(span>max_bytes || pos-skip>size_t(std::numeric_limits<off_t>::max())-span)return false;
++        auto& cell=storage[jobs.size()%lanes];
++        cell.capacity=std::max(cell.capacity,span);
++        jobs.push_back({fd,target,static_cast<off_t>(pos-skip),skip,bytes,span});
++        return true;
++    }
++    void start(){
++        if(started)throw std::logic_error("duplicate tensor queue start");
++        started=true;
++        for(auto& c:storage)c.allocate();
++        if(Check && !jobs.empty()){verify.capacity=slice;verify.allocate();}
++        for(size_t i=0;i<std::min(lanes,jobs.size());++i)
++            storage[i].worker=std::thread([this,i]{run(i);});
++    }
++    template<class Send> void upload(const void *target,size_t bytes,Send send){
++        if(!started || cursor>=jobs.size() || target!=jobs[cursor].target ||
++           bytes!=jobs[cursor].bytes)throw std::logic_error("tensor queue order changed");
++        const auto& job=jobs[cursor];
++        auto& cell=storage[cursor%lanes];
++        auto t=tick::now();
++        {
++            std::unique_lock<std::mutex> hold(cell.guard);
++            cell.state.wait(hold,[&]{return cell.filled;});
++            if(cell.code)throw std::system_error(cell.code,std::generic_category(),"tensor pread");
++        }
++        waited+=uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(tick::now()-t).count());
++        if(Check)check(job,cell.data);
++        send(static_cast<const unsigned char *>(cell.data)+job.skip,size_t(0),bytes);
++        copied+=bytes;
++        ++cursor;
++        {
++            std::lock_guard<std::mutex> hold(cell.guard);
++            cell.filled=false;
++        }
++        cell.state.notify_one();
++    }
++    bool complete()const{return started && cursor==jobs.size();}
++    size_t count()const{return cursor;}
++    uint64_t bytes()const{return copied;}
++    uint64_t checked()const{return Check?copied:0;}
++    uint64_t wait_ns()const{return waited;}
++    size_t reserved()const{return storage[0].capacity+storage[1].capacity+verify.capacity;}
++};
++} // namespace strix_stage
+diff --git a/ggml/src/paired_upload.hpp b/ggml/src/paired_upload.hpp
+new file mode 100644
+--- /dev/null
++++ b/ggml/src/paired_upload.hpp
+@@ -0,0 +1,76 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cstddef>
++#include <cstring>
++#include <exception>
++#include <limits>
++#include <system_error>
++#include <thread>
++#include <vector>
++
++// The caller owns a complete read-only tensor until both uploads return.
++// Discover all destination metadata on the caller thread. RPC endpoints
++// then consume disjoint spans of each input row via their own queues.
++namespace strix_upload {
++struct Span {
++    size_t start, width, count, stride;
++    size_t bytes() const { return width*count; }
++};
++struct Split {
++    std::array<Span,2> rank{};
++    bool assign(size_t total,size_t stride,size_t a,size_t b,size_t out0,size_t out1){
++        if(!total || !stride || total%stride || a==0 || b==0 || a>=stride || b!=stride-a)
++            return false;
++        const size_t count=total/stride;
++        if(out0!=a*count || out1!=b*count)return false;
++        rank[0]={0,a,count,stride};
++        rank[1]={a,b,count,stride};
++        return true;
++    }
++    template<class Send> void run(Send send) const {
++        std::exception_ptr secondary;
++        std::thread worker;
++        try {
++            worker=std::thread([&]{
++                try { send(1,rank[1]); }
++                catch(...) { secondary=std::current_exception(); }
++            });
++        } catch(const std::system_error&){
++            send(0,rank[0]);send(1,rank[1]);
++            return;
++        }
++        try { send(0,rank[0]); }
++        catch(...) { worker.join(); throw; }
++        worker.join();
++        if(secondary)std::rethrow_exception(secondary);
++    }
++
++    // Test build only. Compare every byte, including the final partial
++    // slice and any row that crosses one or several readback boundaries.
++    template<class Get> bool check(const void *src,Get get,size_t limit=16u<<20) const {
++        if(!src || !limit)return false;
++        const auto *raw=static_cast<const unsigned char *>(src);
++        std::vector<unsigned char> chunk(std::min(limit,std::max(rank[0].bytes(),rank[1].bytes())));
++        for(unsigned id=0;id<2;++id){
++            auto s=rank[id];
++            if(!s.width || !s.count || chunk.empty())return false;
++            for(size_t begin=0;begin<s.bytes();){
++                const size_t n=std::min(chunk.size(),s.bytes()-begin);
++                get(id,chunk.data(),begin,n);
++                size_t used=0;
++                while(used<n){
++                    const size_t pos=begin+used, col=pos%s.width;
++                    const size_t bytes=std::min(n-used,s.width-col);
++                    const size_t at=(pos/s.width)*s.stride+s.start+col;
++                    if(std::memcmp(raw+at,chunk.data()+used,bytes))return false;
++                    used+=bytes;
++                }
++                begin+=n;
++            }
++        }
++        return true;
++    }
++};
++}  // namespace strix_upload

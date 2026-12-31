@@ -1,0 +1,152 @@
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -7,6 +7,7 @@
+ #include <cstdlib>
+ #include <cstring>
+ #include "ggml-vulkan-common.h"
++#include "route_tiles.hpp"
+ 
+ #include <numeric>
+ 
+@@ -3036,7 +3037,7 @@
+         const bool first_call = vec.empty();
+         for (size_t i = 0; i < tile_configs.size(); i++) {
+             const auto& tc = tile_configs[i];
+-            if (tc.narrow_n_max != 0 && ((key.mul_mat_id && !(tc.narrow_n_max<=2 && std::getenv("GGML_MS_CM146"))) || device->disable_narrow_mul_mat)) {
++            if (tc.narrow_n_max != 0 && ((key.mul_mat_id && !(tc.narrow_n_max<=2 && (std::getenv("GGML_MS_CM146") || strix_tiles::mode() != strix_tiles::Mode::off))) || device->disable_narrow_mul_mat)) {
+                 continue;
+             }
+ 
+@@ -3161,19 +3162,25 @@
+     };
+     auto add_narrow_n_cm1 = [&](std::vector<vk_tile_config>& configs, ggml_type type, bool is_id) {
+ // Narrow workgroups for sparse ID batches on the AMD KHR cooperative-matrix backend.
+-            if (is_id && !configs.empty() && std::getenv("GGML_MS_CM146") &&
+-                (type==GGML_TYPE_IQ1_M||type==GGML_TYPE_IQ1_S||type==GGML_TYPE_IQ2_XXS) &&
++            const bool extra = strix_tiles::mode() != strix_tiles::Mode::off && strix_tiles::supports(type);
++            const bool legacy = std::getenv("GGML_MS_CM146") &&
++                (type==GGML_TYPE_IQ1_M||type==GGML_TYPE_IQ1_S||type==GGML_TYPE_IQ2_XXS);
++            if (is_id && !configs.empty() && (legacy || extra) &&
+                 device->vendor_id==VK_VENDOR_ID_AMD && device->uma && device->coopmat_support && !device->coopmat2 &&
+                 !device->disable_narrow_mul_mat && device->subgroup_size_control &&
+                 device->subgroup_min_size<=32 && device->subgroup_max_size>=32 &&
+                 device->coopmat_m==16 && device->coopmat_n==16 && device->coopmat_k==16 &&
+                 device->properties.limits.maxComputeWorkGroupInvocations>=64 &&
+                 device->properties.limits.maxComputeWorkGroupSize[0]>=64) {
+-                for (uint32_t m:{16u,32u}) {
++                const bool wide = extra && strix_tiles::wider(strix_tiles::mode());
++                for (uint32_t m:{16u,32u,64u}) {
++                    if (extra ? m != (wide ? 64u : 32u) : m == 64) continue;
++                    if (wide && (device->properties.limits.maxComputeWorkGroupInvocations < 128 ||
++                                 device->properties.limits.maxComputeWorkGroupSize[0] < 128)) continue;
+                     constexpr uint32_t n=16, k=32;
+                     const std::vector<uint32_t> w{m*2,m,n,k,16,16,2,16,16,16,32};
+                     if (ggml_vk_matmul_shmem_support(device,w,true,type)) {
+-                        configs.push_back({w,{m,n,1},k,m/16});
++                        configs.push_back({w,{m,n,1},k,wide ? 2u : m/16});
+                     }
+                 }
+             }
+@@ -9752,11 +9759,32 @@
+                                                   y_decode_vector_staging || y_needs_k_padding);
+     const bool qy_needs_dequant = y_needs_reformat;
+ 
+-    const uint32_t kpad = quantize_y ? 0 : ggml_vk_align_size(ne10, ggml_vk_guess_matmul_pipeline_align_map(ctx, *mmp_map, ne01, nd144, true));
++    const auto expert_mode = strix_tiles::mode();
++    const bool use_wide = strix_tiles::wider(expert_mode);
++    const bool registered = expert_mode != strix_tiles::Mode::off &&
++        !mmp_map->empty() && mmp_map->back().narrow_n_max == 2;
++    const bool compact = registered && !quantize_y && !qx_needs_dequant &&
++        strix_tiles::eligible(src0, src1, ids, use_wide) && ggml_vk_dim01_contiguous(src0) &&
++        ggml_vk_dim01_contiguous(src1) && strix_tiles::available(*mmp_map, use_wide);
++    const uint32_t width = strix_tiles::ordinary_width(nd144, registered);
++    const uint32_t kpad = quantize_y ? 0 : ggml_vk_align_size(ne10, compact ? mmp_map->back().align :
++        ggml_vk_guess_matmul_pipeline_align_map(ctx, *mmp_map, ne01, width, true));
+     const bool aligned = quantize_y_fp8 ? ggml_vk_fp8_a_aligned(ctx->device, src0, fp8_a_index_size) :
+                                         !quantize_y && ne10 == kpad && ne01 > 8 && nei1 > 8;
+ 
+-    vk_pipeline pipeline = ggml_vk_guess_matmul_pipeline_map(ctx, *mmp_map, ne01, nd144, aligned, true);
++    vk_pipeline pipeline = compact && aligned ? mmp_map->back().aligned :
++        ggml_vk_guess_matmul_pipeline_map(ctx, *mmp_map, ne01, width, aligned, true);
++
++    if (strix_tiles::log_mode(expert_mode) && nei1 >= 32 && ne02 == 256 && nei0 == 8) {
++        static std::atomic<uint64_t> printed[512]{};
++        const unsigned key = (unsigned(src0->type) % 64) * 8 + (ne01 > 2048 ? 4 : 0) +
++                             (nei1 > 256 ? 2 : 0) + (compact && aligned ? 1 : 0);
++        if (printed[key].fetch_add(1, std::memory_order_relaxed) == 0) {
++            std::fprintf(stderr, "STRIX_TILE %u %u %u %u %u %u %u %u\n",
++                unsigned(src0->type), unsigned(ne00), unsigned(ne01), unsigned(nei1), unsigned(ne11),
++                unsigned(compact && aligned), unsigned(pipeline->wg_denoms[0]), unsigned(pipeline->wg_denoms[1]));
++        }
++    }
+ 
+     const uint32_t bn = pipeline->wg_denoms[1];
+     if(sparse144) {
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/route_tiles.hpp
+@@ -0,0 +1,65 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++#include "ggml.h"
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++
++namespace strix_tiles {
++
++enum class Mode { off, on, trace, wide, wide_trace };
++inline bool wider(Mode mode) { return mode == Mode::wide || mode == Mode::wide_trace; }
++inline bool log_mode(Mode mode) { return mode == Mode::trace || mode == Mode::wide_trace; }
++inline Mode parse(const char * value, bool other) {
++    if (!value || other) return Mode::off;
++    if (std::strcmp(value, "wide") == 0) return Mode::wide;
++    if (std::strcmp(value, "widetrace") == 0) return Mode::wide_trace;
++    if (std::strcmp(value, "1") == 0) return Mode::on;
++    if (std::strcmp(value, "trace") == 0) return Mode::trace;
++    return Mode::off;
++}
++// Match the lifetime of the pipeline cache. Keep legacy experiments independent.
++inline Mode mode() {
++    static const Mode value = parse(std::getenv("STRIX_EXPERT_TILES"),
++        std::getenv("GGML_MS_CM146") || std::getenv("GGML_MS_SPARSE144"));
++    return value;
++}
++inline bool supports(ggml_type t) {
++    return t == GGML_TYPE_IQ1_M || t == GGML_TYPE_IQ1_S || t == GGML_TYPE_IQ2_XXS ||
++           t == GGML_TYPE_IQ2_XS || t == GGML_TYPE_IQ2_S;
++}
++// Eight routes for 256 experts yield four rows per expert at N=128.
++// Changing the tile never changes the routing IDs or the reduction length.
++inline bool eligible(const ggml_tensor * w, const ggml_tensor * x, const ggml_tensor * ids, bool large = false) {
++    if (!w || !x || !ids || !supports(w->type) || x->type != GGML_TYPE_F32 ||
++        ids->type != GGML_TYPE_I32 || w->ne[2] != 256 || w->ne[3] != 1 ||
++        x->ne[0] != w->ne[0] || x->ne[2] != ids->ne[1] || x->ne[3] != 1 ||
++        ids->ne[0] != 8 || ids->ne[1] < 32 || ids->ne[1] > 512 ||
++        ids->ne[2] != 1 || ids->ne[3] != 1 || ids->nb[0] != 4 ||
++        ids->nb[1] < 32 || ids->nb[1] % 4 != 0 || ids->nb[1] / 4 > 65535) return false;
++
++    if (w->ne[0] == 6144 && w->ne[1] == 1024 && x->ne[1] == 1) {
++        return w->type != GGML_TYPE_IQ2_S;
++    }
++    if (w->ne[0] == 1024 && w->ne[1] == 6144 && x->ne[1] == 8) {
++        // IQ2_S down loses its consistent margin on larger batches.
++        return w->type != GGML_TYPE_IQ1_S && (large || w->type != GGML_TYPE_IQ2_S || ids->ne[1] <= 256);
++    }
++    return false;
++}
++// The optional KHR tile is appended to the normal set. Its selector tag is
++// used solely to keep it out of the default selector's large-tile search.
++template <class Pipelines>
++inline bool available(const Pipelines & options, bool large = false) {
++    if (options.size() < 2) return false;
++    const auto & p = options.back();
++    return p.align == 32 && p.narrow_n_max == 2 && p.aligned &&
++           p.aligned->wg_denoms[0] == (large ? 64u : 32u) && p.aligned->wg_denoms[1] == 16 &&
++           p.aligned->wg_denoms[2] == 1;
++}
++inline uint32_t ordinary_width(uint32_t n, bool added) {
++    // When the prefill tile is registered, tiny operations must keep using
++    // the same standard pipeline they used before registration.
++    return added && n <= 2 ? 3 : n;
++}
++} // namespace strix_tiles

@@ -24,6 +24,7 @@ ctest --test-dir native/build --output-on-failure
 | Flash Next Q2 | `native/build/prepare gufo-rx4 muse llama-qwen` | `bash tools/build.sh gufo-rx4` and `bash tools/build.sh llama-qwen` for the converter |
 | Qwen4 Uncensored, Qwen3.8 27B, Muse | `native/build/prepare gufo muse` | `bash tools/build.sh gufo` |
 | [DeepSeek V4.1 Flash](../models/deepseek-v41-flash/) | [Build the transfer patch](../experiments/deepseek-overlap/#reproduce) | Use `V=combined` and run `bash "$D/combined/apply.sh" "$G"` at the patch step on both hosts. The patch includes the sliced loader. |
+| [GLM-5.4](../models/glm54-pair/) | `native/build/prepare llama-glm llama-glm-gpu` on A, only `llama-glm-gpu` on B | `bash tools/build.sh llama-glm` on A and `bash tools/build.sh llama-glm-gpu` on B |
 | GLM-5.3 Flash | `native/build/prepare gufo muse laguna` | Build Gufo first, then `bash tools/build.sh laguna` |
 | Qwen3.5 397B | `native/build/prepare llama-qwen` | `bash tools/build.sh llama-qwen` |
 | MiniMax M3.1 Flash | `native/build/prepare llama-minimax` | `bash tools/build.sh llama-minimax` |
@@ -51,7 +52,7 @@ Preparation of `gufo-rx4` applies the base Gufo diff first, then the RX4 overlay
 
 ## Why separate trees
 
-The two Vulkan variants share the same upstream revision. Their tensor partitions and RPC layouts differ. Never apply the two diffs on top of each other or mix binaries across them.
+The Qwen 397B and MiniMax Vulkan variants share the same upstream revision. GLM-5.4 uses its own [two-tree build](../models/glm54-pair/#build-the-pair). Their tensor partitions and RPC layouts differ. Never apply the two diffs on top of each other or mix binaries across them.
 
 Gufo statically integrates the Muse extension. Laguna links a separate [transport library](../engines/laguna/transport/) to Gufo’s distributed and platform archives. Keep `CMAKE_POSITION_INDEPENDENT_CODE=ON` on Gufo. The GLM link step also wraps the small-batch Q4_K projection. Moving `build/libms_lag_rd.so` after linking may break the runtime search path.
 

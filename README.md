@@ -12,18 +12,28 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 **[Apply the full patch set by model](experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `native/build/prepare --profile glm-pair --out work/glm`
 <!-- /verified-preparation -->
 
-**C++ patches** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [DeepSeek startup](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
+**C++ patches** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [DeepSeek startup](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
 
 ## Models
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-vd4b442778844.svg">
-    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-v80dc7079c94c.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-v766d2a4aeae5.svg">
+    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-vfd1a42e0a774.svg">
   </picture>
 </a>
 
 [GLM repetition and tool-call checks in C++](experiments/decoding-loops/)
+
+<!-- glm-api-result -->
+**GLM-5.4 · LoopAware IQ2**. Both runs used the same weights on the same pair of GPUs. Medians across 20 answers of 320 tokens each were **7.55 → 10.31 tok/s** after the first token and **7.09 → 9.50 tok/s** including the prompt.
+
+**New code** · Median across eight replies after the first token was 7.55 → **12.69 tok/s**.
+
+**One repeated C++ edit** · 7.23 → **57.34 tok/s** after the first token. The model verified 1015 of 1047 output tokens from the input. The full request took 31.06 s. [C++ patch](experiments/verified-edits/sampled.patch) · [All edits](experiments/verified-edits/README.md)
+
+Graded exercises · **76/91 → 75/91**. The new build fixed 1 error and introduced 2. This profile is experimental. [API comparison](experiments/paired-upload/README.md) · [Code, dialogue and history](experiments/decoding-loops/README.md)
+<!-- /glm-api-result -->
 
 <!-- current-api -->
 **[Latest API retest](experiments/verified-drafts/api/) on the installed builds** — Qwen4 35B Uncensored, Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, DeepSeek V4.1 Flash, Muse Glimmer 1.5 30B, GLM-5.3 Flash, Qwen3.8 27B.
@@ -46,6 +56,7 @@ For **DeepSeek**, the 56-task columns compare two successive accelerated builds.
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31.33 | **40.93** | +30.63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43.09 → **89.24** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20.34 | **35.63** | +75.21% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 44.30 → **46.43** |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.97** | +29.95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54.55 → **57.47** |
+| [GLM-5.4](models/glm54-pair/) · 32K | — | **10.31** | — | [llama.cpp](engines/llama-glm/engine.patch) | — |
 <!-- /models -->
 
 [Repeat the chart test in C++](experiments/verified-drafts/api/#repeat-the-chart-test) · `native/build/bench --model glm-pair --family glm --port 8080 --suite api --out glm-api.jsonl`
@@ -88,6 +99,45 @@ Both builds produced identical responses in **448/448** comparisons, including f
 
 **[C++/HIP baseline measurements](experiments/read-ahead/)** · How weight reads and draft length affect speed on two hosts. See long replies and held-out prompts separately.
 
+## GLM-5.4 · Starting both GPUs
+
+<!-- glm-starts -->
+Median time until the API responds, four fresh starts per setting. **Compact IQ1M** 180.00 → 110.30 s (−38.7%). **LoopAware IQ2** 218.00 → 133.60 s (−38.7%). All 24 paired checks returned the same output. Generation speed is reported separately.
+<!-- /glm-starts -->
+
+<a href="experiments/paired-upload/">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/glm-start-small-v6bf64f8eabc7.svg">
+  <img alt="GLM-5.4 startup time with the original and parallel loaders" src="assets/glm-start-v7b98f4ff84e4.svg" width="100%">
+</picture>
+</a>
+
+[**Reproduce the comparison**](experiments/paired-upload/) · [C++](experiments/paired-upload/loading.patch) · [JSON](experiments/paired-upload/starts.json)
+
+### Processing a long prompt
+
+<a href="experiments/expert-tiles/">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/glm-input-small-ve60fa1900926.svg">
+  <img alt="Processing one prompt of 7,375 tokens" src="assets/glm-input-v7cdf615cee0b.svg" width="100%">
+</picture>
+</a>
+
+[**Repeat the input test**](experiments/expert-tiles/) · [C++](experiments/expert-tiles/route_tiles.hpp) · [JSON](experiments/expert-tiles/prefill.json)
+
+### Testing repeated code edits
+
+These two replies apply the same substitution throughout a module. The main chart measures free generation.
+
+<a href="experiments/verified-edits/">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/glm-edits-small-ve83df59edd6e.svg">
+  <img alt="Verifying edits on GLM-5.4. Two decode rates and total time for six tasks" src="assets/glm-edits-v4f42d8d1f540.svg" width="100%">
+</picture>
+</a>
+
+[**Repeat the edit tests**](experiments/verified-edits/) · [C++](experiments/verified-edits/sampled.patch) · [JSON](experiments/verified-edits/edits.json)
+
 ## GLM · how the model handles tools
 
 <!-- glm-checks -->
@@ -98,8 +148,8 @@ Each column represents one exercise. Several signals can occur together. The lin
 
 <a href="experiments/decoding-loops/">
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/glm-outcomes-small-ve0bf7c327b06.svg">
-  <img alt="GLM outcomes per exercise. Correct responses, repetition, empty completions at the limit and invalid calls." src="assets/glm-outcomes-vc7fb3ac0ff38.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="assets/glm-outcomes-small-v7e1decad9d08.svg">
+  <img alt="GLM outcomes per exercise. Correct responses, repetition, empty completions at the limit and invalid calls." src="assets/glm-outcomes-v6c19aefd31df.svg" width="100%">
 </picture>
 </a>
 
@@ -141,8 +191,8 @@ The rates and gains come from the same API calls as the [model table](#models). 
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-vb29488fdb51a.svg">
-    <img alt="API speed, gain over one host and response times on two hosts for all eight models." src="assets/api-latency-v7b7a111e532f.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-vbc3209beb803.svg">
+    <img alt="API speed, gain over one host and response times on two hosts for all nine models." src="assets/api-latency-vdfa1cfc1f3d7.svg">
   </picture>
 </a>
 

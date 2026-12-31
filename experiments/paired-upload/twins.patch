@@ -1,0 +1,227 @@
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -10258,6 +10258,25 @@
+        pack87=(std::strcmp(tile79,"group")==0 || (g&&std::strcmp(tile79,"ggate")==0) || (e&&std::strcmp(tile79,"gdown")==0));
+        if ((g||e) && (pack87 || std::strcmp(tile79,"pair")==0 || (g&&std::strcmp(tile79,"gate")==0)
+                         ||(e&&std::strcmp(tile79,"down")==0))) {pair80=true;log79=15;}
++    }
++    // The pair is an IQ2_XS gate/up projection of one 256-expert shard.
++    // Unknown strides, epilogues and quantized activations keep the old grid.
++    if (log79<0 && !ctx->epilogue && !quantize_y && groups_z==1 &&
++        src0->type==GGML_TYPE_IQ2_XS && src1->type==GGML_TYPE_F32 &&
++        ne00==6144 && ne01==1024 && ne10==6144 && ne11==1 && ne20==1024 && ne21==8 &&
++        src0->ne[2]==256 && src0->ne[3]==1 && nei0==8 && nei1>=2 && nei1<=4 &&
++        ids->type==GGML_TYPE_I32 && ids->nb[0]==4 && ids->nb[1]==size_t(nbi1)*4 && nbi1>=8 && nbi1<=65535 &&
++        !(fusion_flags & (MAT_VEC_FUSION_FLAGS_SCALE0|MAT_VEC_FUSION_FLAGS_SCALE1))) {
++        const char * mode=std::getenv("STRIX_EXPERT_TWINS");
++        if (mode && std::strcmp(mode,"1")==0) {
++            log79=15;
++            pair80=pack87=true;
++            static std::atomic<uint64_t> seen[5]{};
++            const auto used=seen[nei1].fetch_add(1,std::memory_order_relaxed)+1;
++            if(used==1 || used%4096==0)
++                std::fprintf(stderr,"STRIX_EXPERT_TWINS %u %u %llu\n",unsigned(nei1),unsigned(nbi1),
++                             static_cast<unsigned long long>(used));
++        }
+     }
+     if(log79>=0) {
+         static std::atomic<uint64_t> used79[2]{};
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_xs.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_xs.comp
+@@ -1,6 +1,7 @@
+ #version 450
+ #extension GL_EXT_shader_explicit_arithmetic_types_int32 : require
+ 
++#define MS_VK_GRID79 1
+ #include "mul_mat_vec_base.glsl"
+ 
+ layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
+@@ -88,10 +89,187 @@
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+ 
++#if defined(MUL_MAT_ID)
++// Only small decode batches enter this path. One lane compares one of
++// the 8 expert slots of each position. The sum of distinct powers of two
++// is the mask of hits, using the same subgroup feature as the dot product.
++uint atlas_next_b;
++uint atlas_next_d;
++FLOAT_TYPE atlas_other[NUM_COLS][NUM_ROWS];
++
++bool atlas_pair(out bool writer) {
++    writer=false;
++    const uint ni=gl_NumWorkGroups.z;
++    const uint t=gl_WorkGroupID.z;
++    const uint slot=gl_WorkGroupID.y;
++    if((p.expert_i1&0x40000000u)==0u || NUM_COLS!=1u ||
++       (p.fusion_flags&(MAT_VEC_FUSION_FLAGS_SCALE0|MAT_VEC_FUSION_FLAGS_SCALE1))!=0u ||
++       ni<2u || ni>4u || gl_NumWorkGroups.y!=8u) return false;
++    const uint stride=p.expert_i1&65535u;
++    const int id=data_ids[p.ids_row_offset+t*stride+slot];
++    if(id<0) return false;
++    uint hit=0u;
++#if USE_SUBGROUP_ADD_NO_SHMEM || USE_SUBGROUP_ADD
++    if(gl_SubgroupSize>=32u && gl_WorkGroupSize.x%gl_SubgroupSize==0u &&
++       (p.expert_i1&0x20000000u)!=0u) {
++        const uint lane=gl_SubgroupInvocationID;
++        const uint row=lane>>3;
++        uint bit=0u;
++        if(row<ni && data_ids[p.ids_row_offset+row*stride+(lane&7u)]==id)bit=(1u<<(lane&31u));
++        hit=subgroupAdd(bit);
++    } else
++#endif
++    {
++        for(uint i=0u;i<ni;++i){
++            const uint start=p.ids_row_offset+i*stride;
++            [[unroll]] for(uint k=0u;k<8u;++k) {
++                hit|=uint(data_ids[start+k]==id)<<(8u*i+k);
++            }
++        }
++    }
++    // A masked ID or a repeated ID within any one token takes the
++    // ordinary independent path. All jobs reach the same decision.
++    [[unroll]] for(uint j=0u;j<4u;++j) {
++        uint bits=(hit>>(8u*j))&255u;
++        if((bits&(bits-1u))!=0u)return false;
++    }
++    const uint key=t*8u+slot;
++    const uint me=1u<<key;
++    if((hit&me)==0u)return false;
++    const uint left=hit&(me-1u);
++    const uint later=hit&~(me|(me-1u));
++    writer=(bitCount(left)&1)==0;
++    if(!writer)return true;
++    if(later==0u)return false;
++    const uint peer=uint(findLSB(later));
++    const uint other=peer&7u;
++    const uint row=peer>>3;
++    atlas_next_b=(other%p.ne11)*p.stride_b+row*p.batch_stride_b;
++    atlas_next_d=other*p.stride_d+row*p.batch_stride_d;
++    return true;
++}
++
++void atlas_superblock(const uint a_offset, const uint b_offset, const uint itid, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows) {
++    const uint y_idx = i * QUANT_K + 16 * itid;
++    const uint nibble_shift = 4 * (itid & 1);
++    const uint ib32 = itid / 2; // 0..7
++    uint ibi = a_offset + first_row * num_blocks_per_row + i;
++    // Precompute db multiplication factors
++    float db_vals[NUM_ROWS];
++    [[unroll]] for (uint n = 0; n < num_rows; ++n) {
++        const float d = float(data_a[ibi].d);
++        const uint scale_raw = data_a[ibi].scales[ib32];
++        const uint scale = (scale_raw >> nibble_shift) & 0xF;
++        // Merge constant calculations d * (0.5 + scale) * 0.25 = d*0.125 + d*scale*0.25
++        db_vals[n] = d * (0.125f + float(scale) * 0.25f);
++        ibi += num_blocks_per_row;
++    }
++    ibi = a_offset + first_row * num_blocks_per_row + i;
++    [[unroll]] for (uint n = 0; n < num_rows; ++n) {
++        // Preload grid and sign data for all l values
++        vec4 grid0_vals[2], grid1_vals[2];
++        uint sign_vals[2], sign7_vals[2];
++        [[unroll]] for (uint l = 0; l < 2; ++l) {
++            const uint qs = data_a[ibi].qs[2 * itid + l];
++            sign_vals[l] = qs >> 9;
++            sign7_vals[l] = bitCount(sign_vals[l]);
++            const uvec2 grid_data = iq2xs_grid[qs & 511];
++            grid0_vals[l] = vec4(unpack8(grid_data.x));
++            grid1_vals[l] = vec4(unpack8(grid_data.y));
++        }
++        // Preload B data for all j columns (reduce repeated index calculations)
++        [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++            FLOAT_TYPE sum = FLOAT_TYPE(0.0);
++            [[unroll]] for (uint l = 0; l < 2; ++l) {
++                const uint sign = sign_vals[l];
++                const uint sign7 = sign7_vals[l];
++                const vec4 grid0 = grid0_vals[l];
++                const vec4 grid1 = grid1_vals[l];
++                // Precompute indices
++                const uint b_idx = (j * p.batch_stride_b + b_offset + y_idx) / 4 + 2 * l;
++                const vec4 b0 = vec4(data_b_v4[b_idx + 0]);
++                const vec4 b4 = vec4(data_b_v4[b_idx + 1]);
++                sum +=
++                    fma(FLOAT_TYPE(b0.x), FLOAT_TYPE((sign &   1) != 0 ? -grid0.x : grid0.x),
++                    fma(FLOAT_TYPE(b0.y), FLOAT_TYPE((sign &   2) != 0 ? -grid0.y : grid0.y),
++                    fma(FLOAT_TYPE(b0.z), FLOAT_TYPE((sign &   4) != 0 ? -grid0.z : grid0.z),
++                    fma(FLOAT_TYPE(b0.w), FLOAT_TYPE((sign &   8) != 0 ? -grid0.w : grid0.w),
++                    fma(FLOAT_TYPE(b4.x), FLOAT_TYPE((sign &  16) != 0 ? -grid1.x : grid1.x),
++                    fma(FLOAT_TYPE(b4.y), FLOAT_TYPE((sign &  32) != 0 ? -grid1.y : grid1.y),
++                    fma(FLOAT_TYPE(b4.z), FLOAT_TYPE((sign &  64) != 0 ? -grid1.z : grid1.z),
++                    fma(FLOAT_TYPE(b4.w), FLOAT_TYPE((sign7 &  1) != 0 ? -grid1.w : grid1.w),
++                    FLOAT_TYPE(0.0)))))))));
++            }
++            temp[j][n] = fma(FLOAT_TYPE(db_vals[n]), sum, temp[j][n]);
++        }
++        [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++            FLOAT_TYPE sum = FLOAT_TYPE(0.0);
++            [[unroll]] for (uint l = 0; l < 2; ++l) {
++                const uint sign = sign_vals[l];
++                const uint sign7 = sign7_vals[l];
++                const vec4 grid0 = grid0_vals[l];
++                const vec4 grid1 = grid1_vals[l];
++                // Precompute indices
++                const uint b_idx = (j * p.batch_stride_b + atlas_next_b + y_idx) / 4 + 2 * l;
++                const vec4 b0 = vec4(data_b_v4[b_idx + 0]);
++                const vec4 b4 = vec4(data_b_v4[b_idx + 1]);
++                sum +=
++                    fma(FLOAT_TYPE(b0.x), FLOAT_TYPE((sign &   1) != 0 ? -grid0.x : grid0.x),
++                    fma(FLOAT_TYPE(b0.y), FLOAT_TYPE((sign &   2) != 0 ? -grid0.y : grid0.y),
++                    fma(FLOAT_TYPE(b0.z), FLOAT_TYPE((sign &   4) != 0 ? -grid0.z : grid0.z),
++                    fma(FLOAT_TYPE(b0.w), FLOAT_TYPE((sign &   8) != 0 ? -grid0.w : grid0.w),
++                    fma(FLOAT_TYPE(b4.x), FLOAT_TYPE((sign &  16) != 0 ? -grid1.x : grid1.x),
++                    fma(FLOAT_TYPE(b4.y), FLOAT_TYPE((sign &  32) != 0 ? -grid1.y : grid1.y),
++                    fma(FLOAT_TYPE(b4.z), FLOAT_TYPE((sign &  64) != 0 ? -grid1.z : grid1.z),
++                    fma(FLOAT_TYPE(b4.w), FLOAT_TYPE((sign7 &  1) != 0 ? -grid1.w : grid1.w),
++                    FLOAT_TYPE(0.0)))))))));
++            }
++            atlas_other[j][n] = fma(FLOAT_TYPE(db_vals[n]), sum, atlas_other[j][n]);
++        }
++        ibi += num_blocks_per_row;
++    }
++}
++
++void atlas_compute(const uint32_t first_row, const uint32_t num_rows) {
++    uint a_offset, b_offset, d_offset;
++    get_offsets(a_offset, b_offset, d_offset);
++
++    const uint num_blocks_per_row = p.ncols / QUANT_K;
++
++    // 16 threads are used to process each block
++    const uint blocks_per_wg = gl_WorkGroupSize.x/16;
++    const uint tid = gl_LocalInvocationID.x;
++    const uint itid = tid % 16;  // 0...15
++    const uint ix = tid / 16;
++
++    [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++        [[unroll]] for (uint i = 0; i < NUM_ROWS; ++i) {
++            temp[j][i] = FLOAT_TYPE(0);
++            atlas_other[j][i] = FLOAT_TYPE(0);
++        }
++    }
++
++    [[unroll]] for (uint i = ix; i < num_blocks_per_row; i += blocks_per_wg)
++        atlas_superblock(a_offset, b_offset, itid, i, num_blocks_per_row, first_row, num_rows);
++
++    reduce_result(temp, d_offset, first_row, num_rows, tid);
++    barrier();
++    reduce_result(atlas_other, atlas_next_d, first_row, num_rows, tid);
++}
++
++#endif
++
+ void main() {
+-    const uint first_row = NUM_ROWS * (gl_WorkGroupID.x + gl_NumWorkGroups.x * gl_WorkGroupID.z);
++    const uint first_row = NUM_ROWS * MS_START79;
+ 
+     init_iq_shmem(gl_WorkGroupSize);
++#ifdef MUL_MAT_ID
++    bool writer;
++    if (first_row + NUM_ROWS <= p.stride_d && atlas_pair(writer)) {
++        if (writer) atlas_compute(first_row, NUM_ROWS);
++        return;
++    }
++#endif
+ 
+     // do NUM_ROWS at a time, unless there aren't enough remaining rows
+     if (first_row + NUM_ROWS <= p.stride_d) {

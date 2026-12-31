@@ -28,7 +28,7 @@ void defaults(){
             auto rx4=name==q4||name==deep||name.starts_with("qwen38-flash-next");
             require(plan(name,role).binary.parent_path().filename()==(rx4?"gufo-rx4":"gufo"),"wrong transport build");
         }
-    require(n==22,"role coverage");
+    require(n==25,"role coverage");
     rejects([]{plan(q4,"rpc1");});rejects([]{plan("..","rank1");});
     require(!plan(uncensored,"rank1").vars.contains("GUFO_MS_TP_TOOL42"),"unexpected tool policy");
     require(plan(deep,"rank0").preview().find("build/gufo-rx4/gufo")!=Text::npos,"wrong DeepSeek engine");

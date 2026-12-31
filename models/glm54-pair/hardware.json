@@ -1,0 +1,79 @@
+[
+  {
+    "set": "iq1-m",
+    "suite": "loopmini",
+    "context": 32768,
+    "draft": 0,
+    "ready_ms": 175600,
+    "ranks": [
+      {
+        "gtt_ready": 89858486272,
+        "gtt_last": 89951956992,
+        "min_ram": 39328358400,
+        "min_gtt_free": 41027317760,
+        "swap_out_pages": 0
+      },
+      {
+        "gtt_ready": 89858486272,
+        "gtt_last": 89951956992,
+        "min_ram": 39418126336,
+        "min_gtt_free": 41027317760,
+        "swap_out_pages": 0
+      }
+    ]
+  },
+  {
+    "set": "loop-iq2",
+    "suite": "loopmini",
+    "context": 32768,
+    "draft": 0,
+    "ready_ms": 210500,
+    "ranks": [
+      {
+        "gtt_ready": 110216314880,
+        "gtt_last": 110309883904,
+        "min_ram": 18849964032,
+        "min_gtt_free": 20669390848,
+        "swap_out_pages": 4,
+        "during_requests_pages": 0,
+        "startup_service_peak": 0
+      },
+      {
+        "gtt_ready": 110216314880,
+        "gtt_last": 110309883904,
+        "min_ram": 18890014720,
+        "min_gtt_free": 20669390848,
+        "swap_out_pages": 0,
+        "during_requests_pages": 0,
+        "startup_service_peak": 0
+      }
+    ]
+  },
+  {
+    "set": "loop-iq2",
+    "suite": "api",
+    "context": 32768,
+    "draft": 3,
+    "ready_ms": 136300,
+    "ranks": [
+      {
+        "gtt_ready": 115733364736,
+        "gtt_last": 115841196032,
+        "min_ram": 12762845184,
+        "min_gtt_free": 15138078720,
+        "swap_out_pages": 0,
+        "during_requests_pages": 0,
+        "startup_service_peak": 0
+      },
+      {
+        "gtt_ready": 112057933824,
+        "gtt_last": 112164093952,
+        "min_ram": 16666959872,
+        "min_gtt_free": 18815180800,
+        "swap_out_pages": 0,
+        "during_requests_pages": 0,
+        "startup_service_peak": 0
+      }
+    ]
+  }
+]

@@ -1,0 +1,236 @@
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1,3 +1,7 @@
++#include "splice.hpp"
++#include <cstring>
++#include <cstdio>
++#include <cstdlib>
+ #include "speculative.h"
+ 
+ #include "common.h"
+@@ -2526,6 +2530,8 @@
+ 
+     // shared across all sequences
+     common_ngram_simple_config config;
++    std::size_t splice_boundary=0, splice_skip_until=0, splice_position=0, splice_pending=0;
++    bool splice_on=false, splice_audit=false, splice_stock=false;
+ 
+     common_speculative_impl_ngram_simple(
+             const common_params_speculative & params, uint32_t n_seq,
+@@ -2534,13 +2540,23 @@
+         , params(params.ngram_simple)
+         , config(config)
+     {
++        if (const char * method=std::getenv("STRIX_SPLICE")) {
++            splice_audit=!std::strcmp(method,"trace");
++            splice_stock=!std::strcmp(method,"control");
++            splice_on=splice_audit || splice_stock || !std::strcmp(method,"run");
++            if (splice_on) std::fprintf(stderr,"STRIX_SPLICE ready %d %d %u\n",
++                       int(splice_audit),int(splice_stock),unsigned(this->params.size_m));
++        }
+         SPC_TRC("%s", "adding speculative implementation 'ngram-simple'\n");
+         SPC_TRC("- size_n=%d, size_m=%d, min_hits=%d\n",
+                 this->params.size_n, this->params.size_m, this->params.min_hits);
+     }
+ 
+-    void begin(llama_seq_id /*seq_id*/, const llama_tokens & /*prompt*/) override {
+-        // noop
++    void begin(llama_seq_id seq_id, const llama_tokens & history) override {
++        if (splice_on && n_seq==1 && seq_id==0) {
++            splice_boundary=history.size();
++            splice_skip_until=splice_position=splice_pending=0;
++        }
+     }
+ 
+     bool process(const common_batch & /*batch*/) override {
+@@ -2557,12 +2573,36 @@
+                 continue;
+             }
+ 
+-            *dp.result = common_ngram_simple_draft(config, *dp.prompt, dp.id_last);
+-        }
+-    }
+-
+-    void accept(llama_seq_id /*seq_id*/, uint16_t /*n_accepted*/, bool /*is_other*/) override {
+-        // noop
++            if (splice_on) {
++                splice_pending=0;
++                if (seq_id!=0 || n_seq!=1 || !dp.result || !dp.result->empty() ||
++                    !dp.prompt || dp.result_q || dp.temp!=0.0f ||
++                    dp.prompt->size()!=static_cast<std::size_t>(dp.pos0) ||
++                    dp.prompt->size()<splice_skip_until || dp.n_max<=0 ||
++                    params.size_m>strix_splice::cap || params.size_m<8)continue;
++                const auto max_send=std::min<std::size_t>(params.size_m,std::size_t(dp.n_max));
++                auto proposal=splice_stock ? common_ngram_simple_draft(config,*dp.prompt,dp.id_last)
++                        : strix_splice::propose(*dp.prompt,dp.id_last,splice_boundary,max_send);
++                if (proposal.size()>max_send)proposal.resize(max_send);
++                if (!proposal.empty()) {
++                    splice_pending=proposal.size();
++                    splice_position=dp.prompt->size();
++                    *dp.result=std::move(proposal);
++                }
++            } else {
++                *dp.result = common_ngram_simple_draft(config, *dp.prompt, dp.id_last);
++            }
++        }
++    }
++
++    void accept(llama_seq_id seq_id, uint16_t n_accepted, bool is_other) override {
++        if (!splice_on || n_seq!=1 || seq_id!=0 || !splice_pending)return;
++        if (!is_other && !splice_stock) {
++            if (splice_audit)std::fprintf(stderr,"STRIX_SPLICE trace %zu %u\n",
++                                          splice_pending,unsigned(n_accepted));
++            if (n_accepted*2U<splice_pending)splice_skip_until=splice_position+n_accepted+24;
++        }
++        splice_pending=0;
+     }
+ };
+ 
+--- /dev/null
++++ b/common/splice.hpp
+@@ -0,0 +1,145 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cstddef>
++#include <cstdint>
++#include <vector>
++#include <utility>
++
++// A proposer, never a sampler. Look for an approximate alignment between
++// the verified continuation and an earlier part of THIS request. Infer
++// short changes repeated between unchanged anchors. The target evaluates
++// the resulting sequence, including all unchanged or substituted tokens.
++namespace strix_splice {
++using token = std::int32_t;
++using tokens = std::vector<token>;
++using index = std::size_t;
++constexpr index window=112;
++constexpr index span=4;
++constexpr index cap=128;
++struct phrase {
++    std::array<token,span> word{};
++    index n=0;
++    bool operator==(const phrase & y) const {return n==y.n && word==y.word;}
++    phrase(const token * a,index length):n(length) {
++        for(index i=0;i<n;++i)word[i]=a[i];
++    }
++    bool matches(const token * a,index left)const {
++        return left>=n && std::equal(word.begin(),word.begin()+n,a);
++    }
++};
++struct edit {
++    phrase from, to;
++    unsigned count=1;
++};
++struct fit {
++    unsigned same=0, cost=0, changes=0;
++    std::vector<edit> edits;
++    index end=0;
++    bool add(const phrase & from,const phrase & to){
++        for(auto & e:edits){
++            if (e.from==from){
++                if(!(e.to==to))return false;
++                ++e.count;
++                return true;
++            }
++        }
++        if(edits.size()>=4)return false;
++        edits.push_back({from,to,1});
++        return true;
++    }
++    int score()const{
++        if (same<24 || cost*2>same || (!changes && same<36))return 0;
++        for(const auto & e:edits)if(e.count<2)return 0;
++        return int(same*2+changes)-int(cost*2);
++    }
++    tokens emit(const token * input,index size,index count)const{
++        tokens out;
++        out.reserve(count);
++        for(index i=end; i<size && out.size()<count; ){
++            const edit * used=nullptr;
++            for(const auto & e:edits)if(e.from.matches(input+i,size-i)){
++                if(used)return {};
++                used=&e;
++            }
++            if(used){
++                for(index j=0;j<used->to.n && out.size()<count;++j)out.push_back(used->to.word[j]);
++                i+=used->from.n;
++            }else{
++                out.push_back(input[i++]);
++            }
++        }
++        return out;
++    }
++};
++
++// Extend back from an exact anchor. A short gap must itself be preceded
++// by at least three matching tokens. All arithmetic on offsets is bounded.
++inline fit align(const token * src,index end,const token * dst,index n) {
++    fit best;
++    best.end=end;
++    index i=end,j=n;
++    while(j && i){
++        if(src[i-1]==dst[j-1]){
++            --i;--j;++best.same;
++            continue;
++        }
++        if(best.changes>=24 || i<3 || j<3)break;
++        int merit=0;
++        index drop=0,insert=0;
++        for(index a=0;a<=span && i>=a+3;++a){
++            for(index b=0;b<=span && j>=b+3;++b){
++                if(a+b==0)continue;
++                index k=0;
++                while(k<12 && k<i-a && k<j-b && src[i-a-1-k]==dst[j-b-1-k])++k;
++                const int points=int(k)*3-int(a+b)-int(std::max(a,b));
++                if(k>=3 && points>merit){
++                    merit=points;
++                    drop=a;insert=b;
++                }
++            }
++        }
++        if(!merit)break;
++        if(!drop){
++            // Extend a pure insertion by one equal token on the left.
++            if(insert==span)break;
++            ++drop;++insert;
++        }
++        if(!best.add(phrase(src+i-drop,drop),phrase(dst+j-insert,insert)))break;
++        best.cost+=unsigned(std::max(drop,insert));
++        ++best.changes;
++        i-=drop;j-=insert;
++    }
++    return best;
++}
++inline tokens propose(const tokens & history,token last,index boundary,index limit) {
++    if(last<0 || limit<8 || limit>cap || boundary<48 || boundary>history.size() ||
++       history.size()-boundary<23 || history.size()>1048576)return {};
++    const index n=std::min(history.size()-boundary+1,window);
++    std::array<token,window> tail{};
++    std::copy(history.end()-(n-1),history.end(),tail.begin());
++    tail[n-1]=last;
++    for(index i=0;i<n;++i)if(tail[i]<0)return {};
++    int high=0,runner=0;
++    tokens choice;
++    unsigned tried=0;
++    for(index end=24;end+8<=boundary;++end){
++        if(history[end-1]!=last || history[end-2]!=tail[n-2] || history[end-3]!=tail[n-3])continue;
++        if(++tried>96)return {};
++        auto f=align(history.data(),end,tail.data(),n);
++        const int score=f.score();
++        if(score<=0 || score<high-12)continue;
++        auto next=f.emit(history.data(),boundary,limit);
++        if(next.size()<8 || std::any_of(next.begin(),next.end(),[](token t){return t<0;}))continue;
++        if(next==choice){high=std::max(score,high);continue;}
++        if(score>high){
++            runner=high;
++            high=score;
++            choice=std::move(next);
++        }else runner=std::max(runner,score);
++    }
++    if(high<runner+10)return {};
++    return choice;
++}
++} // namespace strix_splice

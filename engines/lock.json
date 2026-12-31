@@ -62,5 +62,19 @@
     "patch": "engines/strix-trellis/engine.patch",
     "sha256": "7f84c53cc8031347fc49dde2fde6af4f8cc5f0f940c90393a1b33bbe92c8b0b1",
     "license": "Apache-2.0"
+  },
+  "llama-glm": {
+    "upstream": "https://github.com/ggml-org/llama.cpp.git",
+    "commit": "29bf7a1b237341063bd14b40b3b372eeec218c2c",
+    "patch": "engines/llama-glm/engine.patch",
+    "sha256": "d0a4d78cd5f47c651c14224b8fba8589e88f39c524cdd0b572a4fd7c1facbcdf",
+    "license": "MIT"
+  },
+  "llama-glm-gpu": {
+    "upstream": "https://github.com/ggml-org/llama.cpp.git",
+    "commit": "0c93da0d76cbbb62489684e048407cfeff73bd31",
+    "patch": "engines/llama-glm-gpu/engine.patch",
+    "sha256": "a6cc7c652e2c4cfe3a932cfb8594048797a1b6c238c0ed5c3cc633e8e49c20a5",
+    "license": "MIT"
   }
 }

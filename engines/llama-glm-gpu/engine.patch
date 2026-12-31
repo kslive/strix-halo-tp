@@ -1,0 +1,2649 @@
+--- a/ggml/src/ggml-rpc/CMakeLists.txt
++++ b/ggml/src/ggml-rpc/CMakeLists.txt
+@@ -19,7 +19,7 @@
+     set(RDMA_DESC "auto-detected")
+ endif()
+ 
+-if (RDMA_LIB_NAME)
++if (FALSE AND RDMA_LIB_NAME)
+     find_library(RDMA_LIB ${RDMA_LIB_NAME})
+     if (RDMA_LIB)
+         option(GGML_RPC_RDMA "ggml: enable RDMA transport for RPC" ON)
+@@ -52,3 +52,9 @@
+ else()
+     message(STATUS "  RDMA transport disabled")
+ endif()
++
++find_package(OpenSSL 3 REQUIRED)
++find_path(STRIX_IBVERBS_INCLUDE infiniband/verbs.h REQUIRED)
++find_library(STRIX_IBVERBS_LIBRARY ibverbs REQUIRED)
++target_include_directories(ggml-rpc PRIVATE "${STRIX_IBVERBS_INCLUDE}")
++target_link_libraries(ggml-rpc PRIVATE OpenSSL::SSL OpenSSL::Crypto "${STRIX_IBVERBS_LIBRARY}")
+--- /dev/null
++++ b/ggml/src/ggml-rpc/duplex_window.hpp
+@@ -0,0 +1,42 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++#include <algorithm>
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++
++namespace strix_frames {
++constexpr std::size_t frame = 131072;
++constexpr std::size_t hidden = 6144;
++constexpr std::size_t cap = hidden * 2 * 2048;
++enum class Mode { off, verify, run };
++inline Mode parse(const char * value) {
++    if (!value) return Mode::off;
++    if (std::strcmp(value, "verify") == 0) return Mode::verify;
++    if (std::strcmp(value, "on") == 0) return Mode::run;
++    return Mode::off;
++}
++inline bool eligible(std::size_t bytes) {
++    return bytes > frame && bytes <= cap && bytes % (hidden * 2) == 0;
++}
++
++// At most two posted sends. The receiving end already has eight posted buffers.
++// Both ranks execute exactly the same ordered schedule. The sole thread that
++// owns the stream encodes, consumes and validates every record in order.
++template<class Issue, class Finish, class Read>
++bool exchange(std::size_t bytes, Issue issue, Finish finish, Read read) {
++    if (!eligible(bytes)) return false;
++    const auto count = (bytes + frame - 1) / frame;
++    auto length = [bytes](std::size_t i) { return std::min(frame, bytes - i*frame); };
++    if (!issue(0, 0, length(0)) || !issue(1, frame, length(1))) return false;
++    for (std::size_t i = 0; i < count; ++i) {
++        const unsigned slot = unsigned(i % 2);
++        // Keep the NIC busy while the CPU processes a previously received frame.
++        // Reuse the slot only after observing the matching send completion.
++        if (!finish(slot)) return false;
++        if (i + 2 < count && !issue(slot, (i+2)*frame, length(i+2))) return false;
++        if (!read(i*frame, length(i))) return false;
++    }
++    return true;
++}
++} // namespace strix_frames
+--- a/ggml/src/ggml-rpc/ggml-rpc.cpp
++++ b/ggml/src/ggml-rpc/ggml-rpc.cpp
+@@ -1,8 +1,16 @@
++#include <openssl/evp.h>
++#include <cerrno>
++#include <sys/stat.h>
++#include <fcntl.h>
++#include <unistd.h>
++#include <atomic>
++#include <openssl/sha.h>
+ #include "ggml-rpc.h"
+ #include "ggml-impl.h"
+ #include "ggml-backend-impl.h"
+ #include "ggml-cpp.h"
+ #include "transport.h"
++#include "duplex_window.hpp"
+ #include "log.h"
+ 
+ #include <array>
+@@ -660,6 +668,92 @@
+     std::condition_variable cvar;
+ };
+ 
++// Within one dispatcher and one cached device, only the local allocation
++// identities of the descriptors may change across two builds of a graph.
++// Resolve IDs exactly the way rpc_server::graph_compute does. Preserve all
++// edges, data pointers, buffers, flags, shapes, op parameters and use counts.
++struct ms106_bank {
++    std::unordered_map<std::string,uint64_t> definitions;
++    std::unordered_map<uint64_t,uint64_t> aliases;
++    size_t bytes=0;
++    uint64_t tests=0, matched=0, direct=0, saved=0, flushes=0;
++    static constexpr size_t limit=(128u<<20);
++    void reset() {
++        definitions.clear();
++        aliases.clear();
++        bytes=0;
++        ++flushes;
++    }
++    void stat() {
++        if (tests==1 || tests%120==0)std::fprintf(stderr,
++            "MS106 %llu %llu %llu %llu %llu %zu %zu\n",
++            (unsigned long long)tests,(unsigned long long)matched,(unsigned long long)direct,
++            (unsigned long long)saved,(unsigned long long)flushes,definitions.size(),bytes);
++    }
++    static bool key(const rpc_writer& w,std::string& k) {
++        if(w.size()<sizeof(rpc_msg_graph_compute_req)+4 || w.size()>(1u<<20))return false;
++        k.assign(reinterpret_cast<const char*>(w.buf->data()),w.size());
++        rpc_msg_graph_compute_req h;
++        std::memcpy(&h,k.data(),sizeof(h));
++        if(!h.uid || !h.n_nodes || h.n_nodes>480)return false;
++        h.uid=0;
++        std::memcpy(&k[0],&h,sizeof(h));
++        const size_t off=sizeof(h)+8*h.n_nodes;
++        if(off+4>w.size())return false;
++        uint32_t count=0;
++        std::memcpy(&count,&k[off],4);
++        if(!count || count>1536 || count<h.n_nodes ||
++            off+4+size_t(count)*sizeof(rpc_tensor)!=w.size())return false;
++        std::unordered_map<uint64_t,uint64_t> index;index.reserve(count+1);index.emplace(0,0);
++        for(uint64_t j=0;j<count;++j) {
++            char *p=&k[off+4+j*sizeof(rpc_tensor)];
++            rpc_tensor t;
++            std::memcpy(&t,p,sizeof(t));
++            const uint64_t identity=t.id;
++            if(!identity)return false;
++            for(int i=0;i<GGML_MAX_SRC;++i) {
++                const uint64_t from=t.src[i];
++                auto src=index.find(from);
++                if(src==index.end())return false;
++                t.src[i]=src->second;
++            }
++            const uint64_t base=t.view_src;
++            auto view=index.find(base);
++            if(view==index.end())return false;
++            t.view_src=view->second;
++            t.id=j+1;
++            if(!index.emplace(identity,j+1).second)return false;
++            std::memcpy(p,&t,sizeof(t));
++        }
++        for(uint32_t j=0;j<h.n_nodes;++j) {
++            char *p=&k[sizeof(h)+8*j];uint64_t id;
++            std::memcpy(&id,p,sizeof(id));
++            auto target=index.find(id);
++            if(!id || target==index.end())return false;
++            std::memcpy(p,&target->second,8);
++        }
++        return true;
++    }
++    uint64_t same(uint64_t uid,const rpc_writer& w) {
++        ++tests;
++        std::string exact;
++        if(!uid || !key(w,exact))return 0;
++        auto found=definitions.find(exact);
++        if(found!=definitions.end()){
++            const auto prior=found->second;
++            if(aliases.size()>=4096)aliases.clear();
++            aliases[uid]=prior;
++            ++matched;saved+=w.size();
++            return prior;
++        }
++        if(bytes+exact.size()<=limit){
++            bytes+=exact.size();
++            definitions.emplace(std::move(exact),uid);
++        }
++        return 0;
++    }
++};
++
+ class rpc_dispatcher {
+ public:
+     rpc_dispatcher() {
+@@ -736,6 +830,7 @@
+ 
+     std::mutex graph_mutex;
+     std::unordered_map<uint32_t, std::unordered_set<uint64_t>> graph_uids;
++    std::unordered_map<uint32_t, ms106_bank> bank106;
+ 
+     rpc_msg_queue queue;
+     socket_ptr    sock;
+@@ -1316,7 +1411,7 @@
+ }
+ 
+ // adds the tensor after its sources and view_src, so that the server can build the graph in one pass
+-static void add_tensor(ggml_tensor * tensor, const ggml_cgraph * cgraph, const rpc_dispatcher * dispatcher, std::vector<rpc_tensor> & tensors, std::unordered_set<ggml_tensor*> & visited) {
++static void add_tensor(ggml_tensor * tensor, const ggml_cgraph * cgraph, const rpc_dispatcher * dispatcher, std::vector<rpc_tensor> & tensors, std::unordered_set<ggml_tensor*> & visited, const std::unordered_set<ggml_tensor*> * live) {
+     if (tensor == nullptr) {
+         return;
+     }
+@@ -1324,11 +1419,22 @@
+         return;
+     }
+     visited.insert(tensor);
++    const bool boundary = live && !live->count(tensor) && !tensor->view_src &&
++        tensor->buffer && tensor->data && ggml_backend_buffer_is_rpc(tensor->buffer) &&
++        (tensor->op == GGML_OP_MUL_MAT || tensor->op == GGML_OP_ADD ||
++         tensor->op == GGML_OP_MUL || tensor->op == GGML_OP_MUL_MAT_ID);
++    if (!boundary) {
+     for (int i = 0; i < GGML_MAX_SRC; i++) {
+-        add_tensor(tensor->src[i], cgraph, dispatcher, tensors, visited);
+-    }
+-    add_tensor(tensor->view_src, cgraph, dispatcher, tensors, visited);
++        add_tensor(tensor->src[i], cgraph, dispatcher, tensors, visited, live);
++    }
++    add_tensor(tensor->view_src, cgraph, dispatcher, tensors, visited, live);
++    }
+     rpc_tensor result = serialize_tensor(tensor, dispatcher);
++    if (boundary) {
++        result.op = GGML_OP_NONE;
++        std::memset(result.op_params, 0, sizeof(result.op_params));
++        std::memset(result.src, 0, sizeof(result.src));
++    }
+     const size_t hash_pos = ggml_hash_find(&cgraph->visited_hash_set, tensor);
+     if (hash_pos != GGML_HASHSET_FULL && ggml_bitset_get(cgraph->visited_hash_set.used, hash_pos)) {
+         result.use_count = cgraph->use_counts[hash_pos];
+@@ -1341,8 +1447,19 @@
+     const uint32_t n_nodes = cgraph->n_nodes;
+     std::vector<rpc_tensor> tensors;
+     std::unordered_set<ggml_tensor*> visited;
++    std::unordered_set<ggml_tensor*> active;
++    const auto * live = std::getenv("GGML_MS_CUT60") ? &active : nullptr;
++    if (live) {
++        active.reserve(4*n_nodes);
++        for (uint32_t i=0; i<n_nodes; i++) {
++            ggml_tensor * a = cgraph->nodes[i];
++            active.insert(a);
++            if (a->view_src) active.insert(a->view_src);
++            for (auto * b : a->src) if (b) active.insert(b);
++        }
++    }
+     for (uint32_t i = 0; i < n_nodes; i++) {
+-        add_tensor(cgraph->nodes[i], cgraph, dispatcher, tensors, visited);
++        add_tensor(cgraph->nodes[i], cgraph, dispatcher, tensors, visited, live);
+     }
+     const uint32_t n_tensors = tensors.size();
+     rpc_writer writer(sizeof(rpc_msg_graph_compute_req) + n_nodes*sizeof(uint64_t) + sizeof(n_tensors) + n_tensors*sizeof(rpc_tensor));
+@@ -1359,6 +1476,36 @@
+     std::lock_guard<std::mutex> lock(graph_mutex);
+     GGML_ASSERT(cgraph->n_nodes > 0);
+     auto & device_graph_uids = graph_uids[device];
++    if (cgraph->uid && std::getenv("GGML_MS_ALIAS106")) {
++        auto &b=bank106[device];
++        const auto id=cgraph->uid;
++        if(device_graph_uids.count(id)){
++            call_async<RPC_CMD_GRAPH_RECOMPUTE>({device,id});
++            return;
++        }
++        auto prior=b.aliases.find(id);
++        if(prior!=b.aliases.end()) {
++            GGML_ASSERT(device_graph_uids.count(prior->second));
++            ++b.direct;
++            call_async<RPC_CMD_GRAPH_RECOMPUTE>({device,prior->second});
++            return;
++        }
++        if(device_graph_uids.size()>=GRAPH_CACHE_MAX){
++            b.reset();
++            device_graph_uids.clear();
++        }
++        rpc_writer w=serialize_graph(device,cgraph,this);
++        const auto equal=b.same(id,w);
++        b.stat();
++        if(equal){
++            GGML_ASSERT(device_graph_uids.count(equal));
++            call_async<RPC_CMD_GRAPH_RECOMPUTE>({device,equal});
++            return;
++        }
++        device_graph_uids.insert(id);
++        send_async(RPC_CMD_GRAPH_COMPUTE,w.data(),w.size());
++        return;
++    }
+     bool reuse = cgraph->uid != 0 && device_graph_uids.count(cgraph->uid) > 0;
+     LOG_DBG("[%s] device: %u, uid: %" PRIu64 ", n_nodes: %u, reuse: %s\n", __func__, device, cgraph->uid, cgraph->n_nodes, reuse ? "yes" : "no");
+     if (reuse) {
+@@ -1382,6 +1529,7 @@
+     // the server discards all of its cached graphs when a buffer is freed, forget them here too
+     std::lock_guard<std::mutex> lock(graph_mutex);
+     graph_uids.clear();
++    bank106.clear();
+     call<RPC_CMD_FREE_BUFFER>({ remote_ptr });
+ }
+ 
+@@ -1657,6 +1805,7 @@
+     bool get_device_memory(const rpc_msg_get_device_memory_req & request, rpc_msg_get_device_memory_rsp & response);
+ 
+     struct stored_graph {
++        uint64_t serial67 = 0;
+         std::vector<uint8_t>   buffer;
+         ggml_cgraph          * graph;
+     };
+@@ -1686,6 +1835,9 @@
+ 
+     // Per-device state for one communicator.
+     struct comm_state {
++        uint64_t prof_last = 0, prof_n = 0, prof_total = 0;
++        uint64_t prof_ns[6] = {}, prof_bytes = 0, prof_big = 0, prof_duplex = 0;
++        size_t prof_bins[8] = {};
+         // Sockets to the other servers. Rank 0 holds one per peer in rank order, so peers[i] is
+         // rank i + 1. Every other rank holds one to rank 0. The pairwise path reduces over peers[0].
+         std::vector<socket_ptr> peers;
+@@ -2312,6 +2464,11 @@
+     const rpc_tensor * tensors = (const rpc_tensor *) tensor_data;
+     LOG_DBG("[%s] device: %u, uid: %" PRIu64 ", n_nodes: %u, n_tensors: %u\n", __func__, device, uid, n_nodes, n_tensors);
+ 
++    // Never reclaim a cached tensor descriptor still in a backend's hazard tracker.
++    if (uid != 0 && (stored_graphs[device].size() >= GRAPH_CACHE_MAX ||
++                     stored_graphs[device].count(uid))) {
++        ggml_backend_synchronize(backends[device]);
++    }
+     // graphs with uid == 0 are not cached, see GRAPH_CACHE_MAX for the eviction policy
+     if (uid != 0 && stored_graphs[device].size() >= GRAPH_CACHE_MAX) {
+         LOG_DBG("[%s] clearing graph cache for device %u (%zu entries)\n",
+@@ -2371,7 +2528,17 @@
+ 
+     ggml_status status = ggml_backend_graph_compute_async(backends[device], graph);
+     GGML_ASSERT(status == GGML_STATUS_SUCCESS && "Unsuccessful graph computations are not supported with RPC");
++    // A non-cached graph lives in sg_tmp until the end of this function.
++    if (uid == 0) ggml_backend_synchronize(backends[device]);
+     sg.graph = graph;
++    // Private serial allocated here, not a network id or a pointer. Never
++    // reuse a recording after the server evicts/redefines a graph or closes.
++    if (uid != 0 && comm_states[device].pairwise_backend && comm_states[device].allreduce_fn==comm_allreduce_pairwise && std::getenv("GGML_MS_TAG67")) {
++        static std::atomic<uint64_t> next67 {1};
++        const uint64_t id67 = next67.fetch_add(1, std::memory_order_relaxed);
++        GGML_ASSERT(id67 < (UINT64_C(1)<<48));
++        sg.serial67 = UINT64_C(0x6d67000000000000) | id67;
++    }
+     LOG_DBG3("[%s] device: %u, graph build: %.3f ms\n", __func__, device, deserialize_ms.count());
+     return true;
+ }
+@@ -2387,6 +2554,7 @@
+         return false;
+     }
+     ggml_cgraph * graph = it->second.graph;
++    if (it->second.serial67) graph->uid = it->second.serial67;
+     LOG_DBG("[%s] device: %u, uid: %" PRIu64 "\n", __func__, device, request.uid);
+     ggml_status status = ggml_backend_graph_compute_async(backends[device], graph);
+     GGML_ASSERT(status == GGML_STATUS_SUCCESS && "Unsuccessful graph computations are not supported with RPC");
+@@ -2429,6 +2597,7 @@
+             return false;
+         }
+     }
++    if(!peer->flush()) return false;
+     peer->update_caps(remote_caps);
+     return true;
+ }
+@@ -2452,7 +2621,7 @@
+ 
+     // Rank 0 listens and accepts world-1 peers; every other rank connects back to it.
+     if (request.rank == 0) {
+-        socket_ptr srv = socket_t::create_server("0.0.0.0", request.port);
++        socket_ptr srv = socket_t::create_server("127.0.0.1", request.port);
+         if (srv == nullptr) {
+             LOG_ERROR("[%s] failed to listen on comm port %u\n", __func__, request.port);
+             return true;
+@@ -2579,6 +2748,11 @@
+     comm_state & state = *(comm_state *) comm_ctx_v;
+     ggml_tensor * t_dst = tensors[0];
+     ggml_backend_t backend = state.pairwise_backend;
++    static const char *profile = std::getenv("GGML_MS_PROFILE");
++    auto tick = []()->uint64_t { return std::chrono::duration_cast<std::chrono::nanoseconds>(
++          std::chrono::steady_clock::now().time_since_epoch()).count(); };
++    uint64_t t0 = profile ? tick() : 0;
++    static const size_t duplex_max = std::getenv("GGML_MS_DUPLEX_MAX") ? (size_t) std::min(131072, std::max(0, std::atoi(std::getenv("GGML_MS_DUPLEX_MAX")))) : 49152u;
+ 
+     const size_t  nbytes = ggml_nbytes(t_dst);
+     const int64_t ne     = ggml_nelements(t_dst);
+@@ -2595,7 +2769,7 @@
+ 
+     // reduce large partials in bf16 to halve the wire bytes; small (decode-sized) ones
+     // stay f32 since the extra casts and sync cost more than the bytes saved
+-    const bool   wire_bf16  = t_dst->type == GGML_TYPE_F32 && ne >= 32768;
++    const bool   wire_bf16  = t_dst->type == GGML_TYPE_F32 && ne >= 32768 && !std::getenv("MS_PAIR_FP32");
+     const size_t wire_bytes = wire_bf16 ? (size_t) ne*2 : nbytes;
+     const size_t need       = wire_bf16 ? 2*nbytes : nbytes;
+     if (state.scratch_size < need) {
+@@ -2631,8 +2805,9 @@
+         GGML_ASSERT(status == GGML_STATUS_SUCCESS && "Unsuccessful graph computations are not supported with RPC");
+     };
+ 
+-    // wait for the pending subgraph that produced this partial
++    uint64_t t1 = profile ? tick() : 0;
+     ggml_backend_synchronize(backend);
++    uint64_t t2 = profile ? tick() : 0;
+ 
+     ggml_tensor * t_wire_send = nullptr;
+     ggml_tensor * t_wire_recv = nullptr;
+@@ -2647,7 +2822,61 @@
+     }
+ 
+     // rank 0 sends first, rank 1 receives first, so large payloads cannot deadlock
+-    if (state.rank == 0) {
++    // Full duplex for bounded reductions. Large messages retain the ordered handshake.
++    uint64_t t3 = profile ? tick() : 0;
++    bool use_duplex = wire_bytes <= duplex_max && std::getenv("MS_PAIR_DUPLEX");
++    // In a matched offline pair the existing full-duplex one-frame exchange
++    // can also carry a large contiguous reduction as a sequence of bounded chunks.
++    static const char * mode147=std::getenv("GGML_MS_CHUNK147");
++    const bool check147=false;
++    const bool fast147=mode147&&std::strcmp(mode147,"fast")==0;
++    const bool base147=false;
++    const bool big147=(check147||fast147||base147) && wire_bf16 &&
++        (t_dst->ne[0]==6144) && t_dst->ne[2]==1 && t_dst->ne[3]==1 &&
++        wire_bytes>duplex_max && wire_bytes<=size_t(6144)*2*2048 && ggml_is_contiguous(t_dst) &&
++        t_dst->type==GGML_TYPE_F32 && size_t(ne)*2==wire_bytes;
++
++    static const auto frames = strix_frames::parse(std::getenv("STRIX_REDUCE_FRAMES"));
++    const bool frame_mode = frames != strix_frames::Mode::off && wire_bf16 &&
++        t_dst->ne[0] == 6144 && t_dst->ne[2] == 1 && t_dst->ne[3] == 1 &&
++        ggml_is_contiguous(t_dst) && strix_frames::eligible(wire_bytes);
++    if (frame_mode) {
++        if (mode147 || state.peers.size() != 1 || state.rank > 1 || duplex_max != strix_frames::frame ||
++            !std::getenv("MS_PAIR_DUPLEX") || wire_bytes != nbytes/2) return false;
++        auto& peer = state.peers[0];
++        if (!peer->exchange_frames(state.send_buf.data(), state.recv_buf.data(), wire_bytes)) return false;
++        const bool verify = frames == strix_frames::Mode::verify;
++        if (verify) {
++            std::vector<uint8_t> reference(wire_bytes);
++            const auto send = [&] { return peer->send_data(state.send_buf.data(), wire_bytes) && peer->flush(); };
++            const auto recv = [&] { return peer->recv_data(reference.data(), wire_bytes); };
++            if (!(state.rank == 0 ? (send() && recv()) : (recv() && send()))) return false;
++            if (std::memcmp(reference.data(), state.recv_buf.data(), wire_bytes)) {
++                std::fprintf(stderr,"STRIX_FRAMES mismatch\n");
++                return false;
++            }
++        }
++        static thread_local uint64_t runs = 0, bytes = 0;
++        ++runs;
++        bytes+=wire_bytes;
++        if (verify || runs==1 || runs%256==0) {
++            std::fprintf(stderr,"STRIX_FRAMES %u %u %llu %llu %llu\n",
++                unsigned(state.rank), unsigned(verify),
++                static_cast<unsigned long long>(runs),static_cast<unsigned long long>(bytes),
++                static_cast<unsigned long long>(wire_bytes));
++        }
++    } else if (big147 && !base147) {
++        const auto * f=std::getenv("MS_REDUCE_FRAME");
++        if (!f||!std::getenv("MS_PAIR_DUPLEX")||!(duplex_max==131072||duplex_max==196608)||
++            size_t(std::atoi(f))!=duplex_max || state.send_buf.size()<wire_bytes||state.recv_buf.size()<wire_bytes)return false;
++        for (size_t pos=0; pos<wire_bytes;) {
++            const size_t len=std::min(wire_bytes-pos,duplex_max);
++            if (!state.peers[0]->send_data(state.send_buf.data()+pos,len) || !state.peers[0]->flush() ||
++                !state.peers[0]->recv_data(state.recv_buf.data()+pos,len)) return false;
++            pos+=len;
++
++        }
++    } else if (state.rank == 0 || use_duplex) {
+         if (!state.peers[0]->send_data(state.send_buf.data(), wire_bytes) || !state.peers[0]->flush() ||
+             !state.peers[0]->recv_data(state.recv_buf.data(), wire_bytes)) {
+             return false;
+@@ -2659,6 +2888,46 @@
+         }
+     }
+ 
++    uint64_t t4 = profile ? tick() : 0;
++    static const char * mode60 = std::getenv("GGML_MS_SUM60");
++    const bool check60 = mode60 && std::strcmp(mode60,"check")==0;
++    const bool fast60  = mode60 && std::strcmp(mode60,"fast")==0;
++    const bool sum60 = (check60 || fast60) && !wire_bf16 && t_dst->type == GGML_TYPE_F32 &&
++                        wire_bytes == (size_t)ne*4 && ((ne>=4096 && ne<=28672 && ne%4096==0) || (t_dst->ne[0]==6144 && ne>=6144 && ne<=30720 && ne%6144==0)) &&
++                        ggml_is_contiguous(t_dst);
++    if (sum60) {
++        for (size_t k=0;k<wire_bytes;k+=4) {
++            float a,b;
++            std::memcpy(&a,state.send_buf.data()+k,4);
++            std::memcpy(&b,state.recv_buf.data()+k,4);
++            float c=a+b;
++            std::memcpy(state.send_buf.data()+k,&c,4);
++        }
++    }
++    // Optional equivalence audit on synthetic inputs. Only hashed reductions
++    // reach the local test log. In normal speed measurements this is off.
++    static const bool audit67 = std::getenv("GGML_MS_AUDIT67") != nullptr;
++    if (audit67 && sum60 && (fast60 || check60)) {
++        struct Chain67 {
++            unsigned char hash[SHA256_DIGEST_LENGTH]{};
++            uint64_t count=0, bytes=0;
++        };
++        static thread_local Chain67 c67;
++        unsigned char joined[2*SHA256_DIGEST_LENGTH];
++        std::memcpy(joined,c67.hash,SHA256_DIGEST_LENGTH);
++        if (!SHA256(reinterpret_cast<const unsigned char *>(state.send_buf.data()),wire_bytes,joined+SHA256_DIGEST_LENGTH)
++            || !SHA256(joined,sizeof(joined),c67.hash)) return false;
++        ++c67.count; c67.bytes+=wire_bytes;
++        if (c67.count%120==0 || c67.count<=4) {
++            char hex[65];
++            for (int i=0;i<32;++i) std::snprintf(hex+i*2,3,"%02x",(unsigned)c67.hash[i]);
++            std::fprintf(stderr,"MS67 AUDIT %u %llu %llu %s\n",state.rank,(unsigned long long)c67.count,
++                         (unsigned long long)c67.bytes,hex);
++        }
++    }
++    if (sum60 && fast60) {
++        ggml_backend_tensor_set(t_dst,state.send_buf.data(),0,wire_bytes);
++    } else {
+     ggml_tensor * t_peer = new_scratch_tensor(t_dst->type, wire_bf16 ? (size_t) ne*4 : 0);
+     ggml_tensor * t_cast = nullptr;
+     if (wire_bf16) {
+@@ -2680,6 +2949,49 @@
+         compute_nodes(t_cast, t_red);
+     } else {
+         compute_nodes(t_red, nullptr);
++    }
++    // Release all GPU references to the short-lived reduction graph and its input tensor.
++    ggml_backend_synchronize(backend);
++    }
++    if (sum60 && check60) {
++        ggml_backend_tensor_get(t_dst,state.recv_buf.data(),0,wire_bytes);
++        if (std::memcmp(state.recv_buf.data(),state.send_buf.data(),wire_bytes)!=0) {
++            std::fprintf(stderr,"MS_SUM60 mismatch rank=%u bytes=%zu\n",state.rank,wire_bytes);
++            return false;
++        }
++    }
++    if (sum60) {
++        static thread_local uint64_t checked60=0,bytes60=0;
++        ++checked60;bytes60+=wire_bytes;
++        if (checked60==1 || checked60%512==0)
++            std::fprintf(stderr,"MS_SUM60 %s %u %llu %llu\n",mode60,state.rank,(unsigned long long)checked60,(unsigned long long)bytes60);
++    }
++    if (profile) {
++        uint64_t t5=tick();
++        state.prof_ns[0]+=state.prof_last ? t0-state.prof_last : 0;
++        state.prof_ns[1]+=t1-t0;state.prof_ns[2]+=t2-t1;
++        state.prof_ns[3]+=t3-t2;state.prof_ns[4]+=t4-t3;state.prof_ns[5]+=t5-t4;
++        state.prof_bytes+=wire_bytes;
++        state.prof_big+=(wire_bytes>49152);
++        state.prof_duplex+=use_duplex;
++        state.prof_bins[std::min<size_t>(7,(wire_bytes+10239)/10240-1)]++;
++        state.prof_total++;
++        if (++state.prof_n==256) {
++            uint64_t at=std::chrono::duration_cast<std::chrono::nanoseconds>(
++                std::chrono::system_clock::now().time_since_epoch()).count();
++            FILE *log=std::fopen(profile,"a");
++            if (log) {
++               std::fprintf(log,"%" PRIu64 " %u %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64,
++                  at,state.rank,state.prof_total,state.prof_n,state.prof_bytes,state.prof_big,state.prof_duplex);
++               for(auto n:state.prof_ns)std::fprintf(log," %" PRIu64,n);
++               for(auto n:state.prof_bins)std::fprintf(log," %zu",n);
++               std::fprintf(log,"\n");std::fclose(log);
++            }
++            for(auto &n:state.prof_ns)n=0;
++            for(auto &n:state.prof_bins)n=0;
++            state.prof_n=state.prof_bytes=state.prof_big=state.prof_duplex=0;
++        }
++        state.prof_last=t5;
+     }
+     return true;
+ }
+--- /dev/null
++++ b/ggml/src/ggml-rpc/pairverbs.hpp
+@@ -0,0 +1,219 @@
++// MS-S1. Use only a mutually authenticated setup stream. The data stream
++// consists of complete TLS records. No remote memory keys are exchanged.
++#pragma once
++#include <infiniband/verbs.h>
++#include <openssl/ssl.h>
++#include <sys/poll.h>
++#include <sys/socket.h>
++#include <arpa/inet.h>
++#include <algorithm>
++#include <array>
++#include <cerrno>
++#include <chrono>
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <memory>
++#include <string>
++#include <unistd.h>
++struct ms_verbs {
++    static constexpr uint32_t size=270336, depth=8;
++    static constexpr uint64_t send_id=0x5ca1U;
++    ibv_context* ctx=nullptr;
++    ibv_pd* pd=nullptr;
++    ibv_cq *sc=nullptr,*rc=nullptr;
++    ibv_qp *qp=nullptr;
++    ibv_mr *mr=nullptr;
++    unsigned char* mem=nullptr;
++    SSL *session=nullptr;
++    int fd=-1;
++    unsigned hybrid=0;
++    uint64_t tx=0,rx=0,tx_lan=0,rx_lan=0;
++    bool broken=false;
++    ms_verbs()=default;
++    ms_verbs(const ms_verbs&)=delete;
++    ms_verbs& operator=(const ms_verbs&)=delete;
++    ~ms_verbs(){
++        if(qp)ibv_destroy_qp(qp);
++        if(mr)ibv_dereg_mr(mr);
++        if(rc)ibv_destroy_cq(rc);
++        if(sc)ibv_destroy_cq(sc);
++        if(pd)ibv_dealloc_pd(pd);
++        if(ctx)ibv_close_device(ctx);
++        std::free(mem);
++    }
++    bool fail(const char*msg,int code=0){
++        if(!broken)std::fprintf(stderr,"MS-RDMA %s (%d) sent=%llu received=%llu\n",msg,code,
++            (unsigned long long)tx,(unsigned long long)rx);
++        broken=true;return false;
++    }
++    bool arm(unsigned slot){
++        if(slot>=depth)return fail("invalid receive slot");
++        ibv_sge g{};
++        g.addr=(uintptr_t)(mem+size*(slot+1));g.length=size;g.lkey=mr->lkey;
++        ibv_recv_wr w{},*bad=nullptr;w.wr_id=slot;w.sg_list=&g;w.num_sge=1;
++        int e=ibv_post_recv(qp,&w,&bad);
++        return e==0 || fail("post receive",e);
++    }
++    template<class P> bool start(P &link,bool server,const char*name,unsigned threshold){
++        if(!name||std::strncmp(name,"usb4_rdma",9)!=0||!name[9]||std::strlen(name)>13||
++           std::strspn(name+9,"0123456789")!=std::strlen(name+9))return fail("device selection");
++        fd=link.fd;session=link.ssl;hybrid=threshold;
++        int count=0;
++        ibv_device **devs=ibv_get_device_list(&count);
++        if(!devs)return fail("device enumeration",errno);
++        for(int i=0;i<count;++i)if(std::strcmp(ibv_get_device_name(devs[i]),name)==0){
++            ctx=ibv_open_device(devs[i]);break;
++        }
++        ibv_free_device_list(devs);
++        if(!ctx)return fail("device open",errno);
++        ibv_port_attr pa{};
++        if(ibv_query_port(ctx,1,&pa)||pa.state!=IBV_PORT_ACTIVE||pa.active_mtu<IBV_MTU_4096)return fail("inactive port");
++        pd=ibv_alloc_pd(ctx);
++        if(!pd)return fail("protection domain",errno);
++        sc=ibv_create_cq(ctx,depth*2,nullptr,nullptr,0);
++        rc=ibv_create_cq(ctx,depth*2,nullptr,nullptr,0);
++        if(!sc||!rc)return fail("completion queues",errno);
++        const size_t total=size*(depth+1);
++        void *base=nullptr;
++        if(posix_memalign(&base,4096,total))return fail("aligned memory");
++        mem=(unsigned char*)base;std::memset(mem,0,total);
++        mr=ibv_reg_mr(pd,mem,total,IBV_ACCESS_LOCAL_WRITE);
++        if(!mr)return fail("register memory",errno);
++        ibv_qp_init_attr attr{};
++        attr.send_cq=sc;attr.recv_cq=rc;attr.cap.max_send_wr=depth;
++        attr.cap.max_recv_wr=depth;attr.cap.max_send_sge=1;attr.cap.max_recv_sge=1;attr.qp_type=IBV_QPT_RC;
++        qp=ibv_create_qp(pd,&attr);
++        if(!qp)return fail("create QP",errno);
++        struct setup {uint32_t magic,qpn,threshold,capacity;ibv_gid gid;};
++        static_assert(sizeof(setup)==32,"Unexpected layout");
++        setup me{},you{};
++        me.magic=htonl(0x4d565231);me.qpn=htonl(qp->qp_num);me.threshold=htonl(hybrid);me.capacity=htonl(size);
++        if(ibv_query_gid(ctx,1,1,&me.gid))return fail("GID");
++        if(server){
++            if(!link.take(&you,sizeof you)||!link.put(&me,sizeof me))return fail("setup/server");
++        }else if(!link.put(&me,sizeof me)||!link.take(&you,sizeof you))return fail("setup/client");
++        if(you.magic!=me.magic||!you.qpn||you.threshold!=me.threshold||you.capacity!=me.capacity||
++           !std::memcmp(&you.gid,&me.gid,sizeof me.gid))return fail("endpoints");
++        ibv_qp_attr a{};
++        a.qp_state=IBV_QPS_INIT;a.pkey_index=0;a.port_num=1;a.qp_access_flags=0;
++        int e=ibv_modify_qp(qp,&a,IBV_QP_STATE|IBV_QP_PKEY_INDEX|IBV_QP_PORT|IBV_QP_ACCESS_FLAGS);
++        if(e)return fail("QP init",e);
++        a={};a.qp_state=IBV_QPS_RTR;a.path_mtu=IBV_MTU_4096;a.dest_qp_num=ntohl(you.qpn);
++        a.rq_psn=0;a.max_dest_rd_atomic=0;a.min_rnr_timer=12;
++        a.ah_attr.is_global=1;a.ah_attr.port_num=1;a.ah_attr.grh.dgid=you.gid;
++        a.ah_attr.grh.sgid_index=1;a.ah_attr.grh.hop_limit=1;
++        e=ibv_modify_qp(qp,&a,IBV_QP_STATE|IBV_QP_AV|IBV_QP_PATH_MTU|IBV_QP_DEST_QPN|
++                IBV_QP_RQ_PSN|IBV_QP_MAX_DEST_RD_ATOMIC|IBV_QP_MIN_RNR_TIMER);
++        if(e)return fail("QP ready to receive",e);
++        a={};a.qp_state=IBV_QPS_RTS;a.timeout=14;a.retry_cnt=7;a.rnr_retry=7;a.sq_psn=0;a.max_rd_atomic=0;
++        e=ibv_modify_qp(qp,&a,IBV_QP_STATE|IBV_QP_TIMEOUT|IBV_QP_RETRY_CNT|IBV_QP_RNR_RETRY|
++                    IBV_QP_SQ_PSN|IBV_QP_MAX_QP_RD_ATOMIC);
++        if(e)return fail("QP ready to send",e);
++        for(unsigned j=0;j<depth;++j)if(!arm(j))return false;
++        uint8_t ready=0x7d,other=0;
++        if(!link.put(&ready,1)||!link.take(&other,1)||other!=ready||SSL_pending(session))return fail("barrier");
++        BIO *in=BIO_new(BIO_s_mem()), *out=BIO_new(BIO_s_mem());
++        if(!in||!out){BIO_free(in);BIO_free(out);return fail("TLS queues");}
++        SSL_set_bio(session,in,out);
++        return true;
++    }
++    bool completion(ibv_cq *cq,ibv_wc& wc,bool sending){
++        auto begin=std::chrono::steady_clock::now();
++        for(unsigned i=0;;i++){
++            int n=ibv_poll_cq(cq,1,&wc);
++            if(n<0)return fail("CQ poll",n);
++            if(n==1){
++                if(wc.status!=IBV_WC_SUCCESS)return fail(sending?"send completion":"receive completion",(int)wc.status);
++                return true;
++            }
++            if((i&63)==63){
++                auto us=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-begin).count();
++                if(us>30000000 && sending)return fail("send timeout");
++                pollfd watch{fd,POLLRDHUP,0};
++                if(::poll(&watch,1,0)>0 && (watch.revents&(POLLRDHUP|POLLERR|POLLHUP|POLLNVAL)))return fail("control closed");
++                if(us>1200)usleep(us>300000?250:20);
++            }
++        }
++    }
++    bool raw(void *ptr,size_t len,bool writing){
++        auto *buf=static_cast<unsigned char*>(ptr);
++        while(len){
++            auto n=writing?::send(fd,buf,len,MSG_NOSIGNAL): ::recv(fd,buf,len,0);
++            if(n<0&&errno==EINTR)continue;
++            if(n<=0)return fail("control record",n<0?errno:0);
++            buf+=n;len-=(size_t)n;
++        }
++        return true;
++    }
++    bool finish_frame(unsigned index){
++        ibv_wc wc{};
++        if(index>1 || !completion(sc,wc,true) || wc.wr_id!=send_id+1+index || wc.opcode!=IBV_WC_SEND)
++            return fail("frame completion");
++        return true;
++    }
++    bool put(const void*src,size_t bytes,int slot=-1){
++        const bool overlap=slot>=0;
++        if(!mem || slot < -1 || slot>1 || (overlap && (hybrid || bytes>131076)))return false;
++        // The two in-flight records use separate halves of the original TX region.
++        auto *output=mem+((slot==1) ? size/2 : 0);
++        const size_t limit=overlap ? size/2 : size;
++        if(broken||!bytes||bytes>262148)return false;
++        int n=SSL_write(session,src,(int)bytes);
++        if(n!=(int)bytes)return fail("TLS encode");
++        BIO *bio=SSL_get_wbio(session);
++        size_t len=BIO_ctrl_pending(bio);
++        if(!len||len+4>limit)return fail("TLS body size");
++        unsigned prefix=(hybrid && bytes<=hybrid)?4u:0u;
++        if(BIO_read(bio,output+prefix,(int)len)!=(int)len)return fail("TLS output");
++        if(hybrid){
++            uint32_t header=htonl(prefix?(uint32_t)len:0u);
++            if(prefix){
++                std::memcpy(mem,&header,4);
++                if(!raw(mem,len+4,true))return false;
++                tx_lan+=len;return true;
++            }
++            if(!raw(&header,4,true))return false;
++        }
++        ibv_sge g{};g.addr=(uintptr_t)output;g.length=(uint32_t)len;g.lkey=mr->lkey;
++        ibv_send_wr w{},*bad=nullptr;
++        w.wr_id=overlap ? send_id+1+unsigned(slot) : send_id;w.sg_list=&g;w.num_sge=1;w.opcode=IBV_WR_SEND;w.send_flags=IBV_SEND_SIGNALED;
++        int e=ibv_post_send(qp,&w,&bad);
++        if(e)return fail("post send",e);
++        if(overlap){tx+=len;return true;}
++        ibv_wc wc{};
++        if(!completion(sc,wc,true)||wc.wr_id!=send_id||wc.opcode!=IBV_WC_SEND)return fail("send ID");
++        tx+=len;return true;
++    }
++    bool refill(){
++        BIO *bio=SSL_get_rbio(session);
++        if(hybrid){
++            uint32_t wire=0;
++            if(!raw(&wire,4,false))return false;
++            uint32_t n=ntohl(wire);
++            if(n){
++                if(n>size||n>hybrid+1024)return fail("LAN frame length");
++                if(!raw(mem,n,false)||BIO_write(bio,mem,(int)n)!=(int)n)return fail("LAN frame");
++                rx_lan+=n;return true;
++            }
++        }
++        ibv_wc wc{};
++        if(!completion(rc,wc,false))return false;
++        if(wc.opcode!=IBV_WC_RECV||wc.wr_id>=depth||!wc.byte_len||wc.byte_len>size)return fail("receive ID");
++        unsigned char *src=mem+(1+wc.wr_id)*size;
++        if(BIO_write(bio,src,(int)wc.byte_len)!=(int)wc.byte_len)return fail("TLS input");
++        rx+=wc.byte_len;return arm((unsigned)wc.wr_id);
++    }
++    bool take(void *dst,size_t bytes){
++        if(broken)return false;
++        unsigned char *p=static_cast<unsigned char*>(dst);
++        while(bytes){
++            if(!SSL_pending(session)&&!BIO_ctrl_pending(SSL_get_rbio(session))&&!refill())return false;
++            int n=SSL_read(session,p,(int)std::min(bytes,(size_t)size));
++            if(n<=0)return fail("TLS verify",SSL_get_error(session,n));
++            p+=n;bytes-=n;
++        }
++        return true;
++    }
++};
+--- /dev/null
++++ b/ggml/src/ggml-rpc/pairwire.hpp
+@@ -0,0 +1,352 @@
++// Pair transport for Linux only. One serialized GGML RPC dispatcher per connection.
++// Bind every listener to the configured scoped link-local address and verify the
++// opposite identity twice (the dedicated trust anchor and the exact X509 peer).
++#include <openssl/ssl.h>
++#include <openssl/pem.h>
++#include <openssl/rand.h>
++#include <net/if.h>
++#include <sys/time.h>
++#include <sys/stat.h>
++#include <sys/socket.h>
++#include <arpa/inet.h>
++#include <sys/poll.h>
++#include <unistd.h>
++#include <ctime>
++#include <chrono>
++#include <array>
++#include <cstdlib>
++#include <memory>
++#include <mutex>
++#include <sstream>
++#include <fstream>
++#include <vector>
++#include <string>
++#include <cstring>
++#include <algorithm>
++#include <csignal>
++#include <cerrno>
++
++#include "duplex_window.hpp"
++#include "pairverbs.hpp"
++struct pairwire {
++    static constexpr uint32_t cap=262144;
++    struct path {
++        sockaddr_in6 local{}, remote{};
++        int fd=-1;
++        SSL *ssl=nullptr;
++        std::unique_ptr<ms_verbs> verbs;
++        uint64_t tx=0,rx=0;
++        int idx=0;
++        ~path(){if(ssl) SSL_free(ssl);if(fd>=0) ::close(fd);}
++        static bool init_ip(sockaddr_in6 &a, unsigned id, const std::string &ip) {
++            a.sin6_family=AF_INET6;a.sin6_scope_id=id;
++            return id && inet_pton(AF_INET6,ip.c_str(),&a.sin6_addr)==1 && IN6_IS_ADDR_LINKLOCAL(&a.sin6_addr);
++        }
++        void timeout(int n) {
++            timeval tv{n,0};
++            setsockopt(fd,SOL_SOCKET,SO_SNDTIMEO,&tv,sizeof(tv));
++            setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&tv,sizeof(tv));
++        }
++        bool setup(){
++            int on=1, idle=28, cnt=4, intvl=6;
++            // Keep Linux autotuning for bulk transfer.
++            setsockopt(fd,SOL_SOCKET,SO_KEEPALIVE,&on,sizeof(on));
++            setsockopt(fd,IPPROTO_TCP,TCP_KEEPIDLE,&idle,sizeof(idle));
++            setsockopt(fd,IPPROTO_TCP,TCP_KEEPCNT,&cnt,sizeof(cnt));
++            setsockopt(fd,IPPROTO_TCP,TCP_KEEPINTVL,&intvl,sizeof(intvl));
++            unsigned int bound=30000;
++            setsockopt(fd,IPPROTO_TCP,TCP_USER_TIMEOUT,&bound,sizeof(bound));
++            return setsockopt(fd,IPPROTO_TCP,TCP_NODELAY,&on,sizeof(on))==0;
++        }
++        bool open_link(int port,bool server){
++            fd=::socket(AF_INET6,SOCK_STREAM|SOCK_CLOEXEC,0);
++            if(fd<0) return false;
++            int one=1;
++            setsockopt(fd,IPPROTO_IPV6,IPV6_V6ONLY,&one,sizeof(one));
++            if(server) setsockopt(fd,SOL_SOCKET,SO_REUSEADDR,&one,sizeof(one));
++            local.sin6_port=htons(server?port:0);
++            remote.sin6_port=htons(server?0:port);
++            if(::bind(fd,(sockaddr*)&local,sizeof(local))<0) return false;
++            if(server) return ::listen(fd,16)==0;
++            timeout(2);
++            return setup() && ::connect(fd,(sockaddr*)&remote,sizeof(remote))==0;
++        }
++        bool get_link(path &srv, bool first) {
++            if(!first){pollfd q{srv.fd,POLLIN,0};if(::poll(&q,1,4000)<=0) return false;}
++            sockaddr_in6 src{};socklen_t n=sizeof(src);
++            fd=accept4(srv.fd,(sockaddr*)&src,&n,SOCK_CLOEXEC);
++            return fd>=0 && src.sin6_scope_id==remote.sin6_scope_id &&
++              !memcmp(&src.sin6_addr,&remote.sin6_addr,sizeof(in6_addr)) && setup();
++        }
++        bool auth(SSL_CTX *ctx,X509 *pinned,bool server){
++            timeout(4);
++            ssl=SSL_new(ctx);
++            if(!ssl||SSL_set_fd(ssl,fd)!=1) return false;
++            if((server?SSL_accept(ssl):SSL_connect(ssl))!=1) return false;
++            X509 *peer=SSL_get0_peer_certificate(ssl);
++            return SSL_get_verify_result(ssl)==X509_V_OK && peer && X509_cmp(peer,pinned)==0;
++        }
++        bool put(const void *p,size_t n){
++            if(verbs)return verbs->put(p,n);
++            if(!n)return true;
++            return SSL_write(ssl,p,(int)n)==(int)n;
++        }
++        bool take(void *p,size_t n){
++            if(verbs)return verbs->take(p,n);
++            while(n){
++                int got=SSL_read(ssl,p,(int)n);
++                if(got<=0)return false;
++                p=(uint8_t*)p+got;n-=(size_t)got;
++            }
++            return true;
++        }
++    };
++    path lanes[3]; int count=0;
++    uint64_t sent=0,received=0;
++    size_t packet=cap, rd=0,wr=0,left=0,pending=0;
++    unsigned order[12]={0},cycle=0;
++    int stripe=0;
++    SSL_CTX *ctx=nullptr; X509 *peer=nullptr;
++    unsigned char auth_id[20]={};
++    std::array<unsigned char,cap+4> tx_buf;
++    std::string stats;
++    int port=0;
++    bool listener=false,ready=false;
++    long long next=0;
++    static const char *role(){return std::getenv("MS_PAIR_ROLE");}
++    static bool routing(int num){
++        return num==51373 || num==52373;
++    }
++    static bool role_is(const char *s){return role() && std::strcmp(role(),s)==0;}
++    void snapshot(bool final){
++        if(!ready||stats.empty())return;
++        auto ns=std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
++        if(!final&&ns<next)return;
++        next=ns+500000000;
++        char s[400]; int m=std::snprintf(s,sizeof(s),"%lld %d %d %02x%02x%02x%02x %d %lu %lu %lu %lu %lu %lu\n",
++            (long long)ns,(int)getpid(),port,auth_id[0],auth_id[1],auth_id[2],auth_id[3],(int)final,
++            lanes[0].tx,lanes[0].rx,lanes[1].tx,lanes[1].rx,lanes[2].tx,lanes[2].rx);
++        if(lanes[0].verbs){
++            const auto &v=*lanes[0].verbs;
++            char line[256];
++            int len=std::snprintf(line,sizeof(line),"%lld %d %d %02x%02x%02x%02x %d %llu %llu %llu %llu\n",
++                (long long)ns,(int)getpid(),port,auth_id[0],auth_id[1],auth_id[2],auth_id[3],(int)final,
++                (unsigned long long)v.tx,(unsigned long long)v.rx,(unsigned long long)v.tx_lan,(unsigned long long)v.rx_lan);
++            if(len>0 && len<(int)sizeof(line)){
++                FILE *f=fopen((stats+".rd").c_str(),"a");if(f){std::fwrite(line,1,(size_t)len,f);fclose(f);}
++            }
++        }
++        if(m>0 && m<(int)sizeof(s)){
++            FILE *f=fopen(stats.c_str(),"a");if(f){std::fwrite(s,1,(size_t)m,f);fclose(f);}
++        }
++    }
++    ~pairwire(){
++        snapshot(true);
++        if(ctx)SSL_CTX_free(ctx);
++        if(peer)X509_free(peer);
++    }
++    bool configure(int num, bool server){
++        port=num;
++        if(!routing(port)||!role_is(server?"remote":"local"))return false;
++        if(!std::getenv("MS_PAIR_ROOT") || !std::getenv("MS_PAIR_PATHS"))return false;
++        std::string root=std::getenv("MS_PAIR_ROOT");
++        if(root.empty()||root[0]!='/')return false;
++        if(const char *stat=std::getenv("MS_PAIR_STATS"))stats=stat;
++        std::istringstream links(std::getenv("MS_PAIR_PATHS"));
++        std::string dev,a,b;
++        while(links>>dev){
++            if(count>=3||!(links>>a>>b))return false;
++            const char *allowed = std::getenv("STRIX_TP_NET_INTERFACE");
++            if (!allowed || dev != allowed) return false;
++            const unsigned id = if_nametoindex(dev.c_str());
++            if (!id) return false;
++            path& l=lanes[count];
++            if(!path::init_ip(l.local,id,a)||!path::init_ip(l.remote,id,b))return false;
++            l.idx=count;count++;
++        }
++        if(!count)return false;
++        if(const char *q=std::getenv("MS_PAIR_FRAME"))packet=std::max(4096,std::min((int)cap,std::atoi(q)));
++        if(port==52373 && std::getenv("MS_REDUCE_FRAME"))packet=std::max(4096,std::min((int)cap,std::atoi(std::getenv("MS_REDUCE_FRAME"))));
++        if(const char *q=std::getenv("MS_PAIR_ORDER")){
++            while(*q){
++                if(cycle>=12||*q<'0'||*q>='0'+count)return false;
++                order[cycle++]=*q++-'0';
++            }
++        }
++        if(!cycle)for(int j=0;j<count;j++)order[cycle++]=(unsigned)j;
++        // Only the two authenticated rank processes carry reductions. Control traffic keeps its three-link order.
++        if(port==52373 && count==3 && std::getenv("GGML_MS_STRIPE")){
++            stripe=std::atoi(std::getenv("GGML_MS_STRIPE"));
++            if(stripe<1||stripe>5)return false;
++            for(unsigned &lane:order)lane=0;
++            if(stripe==1){order[0]=2;cycle=1;}
++            if(stripe==2){order[0]=0;order[1]=1;cycle=2;}
++            if(stripe==3){order[0]=0;order[1]=1;order[2]=2;cycle=3;}
++            if(stripe==4){order[0]=0;order[1]=1;order[2]=2;cycle=3;}
++            if(stripe==5){order[0]=2;order[1]=0;order[2]=1;cycle=3;}
++        }
++        ctx=SSL_CTX_new(server?TLS_server_method():TLS_client_method());
++        if(!ctx||SSL_CTX_set_min_proto_version(ctx,TLS1_3_VERSION)!=1)return false;
++        SSL_CTX_set_verify(ctx,SSL_VERIFY_PEER|SSL_VERIFY_FAIL_IF_NO_PEER_CERT,nullptr);
++        SSL_CTX_set_options(ctx,SSL_OP_NO_TICKET|SSL_OP_NO_COMPRESSION|SSL_OP_NO_RENEGOTIATION);
++        SSL_CTX_set_session_cache_mode(ctx,SSL_SESS_CACHE_OFF);
++        if(server)SSL_CTX_set_num_tickets(ctx,0);
++        SSL_CTX_set_verify_depth(ctx,1);
++        std::string remote=root+"/conf/peer.pem";
++        if(SSL_CTX_use_certificate_file(ctx,(root+"/conf/host.pem").c_str(),SSL_FILETYPE_PEM)!=1 ||
++           SSL_CTX_use_PrivateKey_file(ctx,(root+"/conf/host.key").c_str(),SSL_FILETYPE_PEM)!=1 ||
++           SSL_CTX_check_private_key(ctx)!=1||SSL_CTX_load_verify_locations(ctx,remote.c_str(),nullptr)!=1 ||
++           X509_VERIFY_PARAM_set_flags(SSL_CTX_get0_param(ctx),X509_V_FLAG_PARTIAL_CHAIN)!=1)return false;
++        FILE*f=fopen(remote.c_str(),"r"); if(!f)return false;peer=PEM_read_X509(f,nullptr,nullptr,nullptr);fclose(f);
++        return peer!=nullptr;
++    }
++    bool listen_on(int num){
++        if(!configure(num,true))return false;
++        listener=true;
++        for(int i=0;i<count;++i)if(!lanes[i].open_link(port,true))return false;
++        return true;
++    }
++    bool open(int num,pairwire *srv){
++        bool server=srv!=nullptr;
++        if(!configure(num,server))return false;
++        if(!server){
++            if(RAND_bytes(auth_id,16)!=1)return false;
++            auth_id[16]=(unsigned char)count;auth_id[17]=(unsigned char)cycle;
++            auth_id[18]=(uint8_t)(port>>8);auth_id[19]=(uint8_t)port;
++        }
++        // Every stream must have the same nonce, service and scheduling policy.
++        for(int i=0;i<count;++i){
++            auto &l=lanes[i];
++            if(!(server?l.get_link(srv->lanes[i],i==0):l.open_link(port,false))||
++                !l.auth(ctx,peer,server))return false;
++            if(server){
++                unsigned char nonce[20];unsigned map[12]={};
++                if(!l.take(nonce,20)||!l.take(map,sizeof(map))||memcmp(map,order,sizeof(map)))return false;
++                if(i==0)std::memcpy(auth_id,nonce,20);
++                if(memcmp(nonce,auth_id,20)||nonce[16]!=count||nonce[17]!=cycle||
++                   nonce[18]!=(uint8_t)(port>>8)||nonce[19]!=(uint8_t)port||!l.put(nonce,20))return false;
++            }else{
++                unsigned char reply[20];
++                if(!l.put(auth_id,20)||!l.put(order,sizeof(order))||!l.take(reply,20)||memcmp(reply,auth_id,20))return false;
++            }
++            if(const char *vms=std::getenv("GGML_MS_VERBS")){
++                auto mask=std::atoi(vms);
++                if(count!=1 || mask<0 || mask>3)return false;
++                // A versioned pair can request either control over RDMA for layers
++                // or an independent RDMA collective for tensor mode. Select within
++                // the existing authenticated channel, after verifying the peer.
++                if (std::getenv("GGML_MS_SELECT63")) {
++                    if (mask!=1 && mask!=2) return false;
++                    if (port==51373) {
++                        uint32_t policy = htonl(0x4D533F00u | (uint32_t)mask);
++                        if (server) {
++                            if(!l.take(&policy,sizeof policy)) return false;
++                            uint32_t value=ntohl(policy);
++                            if (value!=0x4D533F01u && value!=0x4D533F02u) return false;
++                            mask=(int)(value & 3u);
++                            if (!l.put(&policy,sizeof policy)) return false;
++                        } else {
++                            uint32_t response=0;
++                            if (!l.put(&policy,sizeof policy) || !l.take(&response,sizeof response) || response!=policy) return false;
++                        }
++                        std::fprintf(stderr,"MS_POLICY63 control=%d\n",mask);
++                    } else if (port==52373 && mask!=2) return false;
++                }
++                if(mask & (port==52373 ? 2 : 1)){
++                    const char *name=std::getenv("GGML_MS_DEVICE");
++                    unsigned threshold=0;
++                    if(const char *cut=std::getenv(port==51373 ? "GGML_MS_CTL_CUT" : "GGML_MS_TP_CUT"))
++                        threshold=std::min(131072,std::max(0,std::atoi(cut)));
++                    auto chan=std::unique_ptr<ms_verbs>(new ms_verbs());
++                    l.timeout(12);
++                    if(!chan->start(l,server,name,threshold))return false;
++                    l.verbs=std::move(chan);
++                    std::fprintf(stderr,"MS-RDMA ready service=%d threshold=%u\n",port,threshold);
++                }
++            }
++            if(port==52373 && std::getenv("GGML_MS_DUPLEX_MAX")){
++                int sz=524288; socklen_t sl=sizeof(sz);
++                for(const int opt:{SO_SNDBUF,SO_RCVBUF}) {
++                    if(setsockopt(l.fd,SOL_SOCKET,opt,&sz,sizeof(sz))!=0 ||
++                       getsockopt(l.fd,SOL_SOCKET,opt,&sz,&sl)!=0 || sz<262144)return false;
++                    sz=524288;
++                }
++                l.timeout(40);
++            } else l.timeout(0);
++        }
++        ready=true;snapshot(false);return true;
++    }
++    bool flush(){
++        if(!pending)return true;
++        path &l=lanes[order[wr]];
++        uint32_t msg=(uint32_t)pending;
++        std::memcpy(tx_buf.data(),&msg,sizeof(msg));
++        if(!l.put(tx_buf.data(),pending+4))return false;
++        l.tx+=pending;sent+=pending;pending=0;
++        wr=(wr+1)%cycle;snapshot(false);return true;
++    }
++    bool exchange_frames(const void *src, void *dst, size_t n) {
++        if (!ready || !src || !dst || src == dst || port != 52373 || !strix_frames::eligible(n) ||
++            packet != strix_frames::frame || count != 1 || cycle != 1 || stripe || order[0] ||
++            wr || rd || left || pending) return false;
++        auto& link = lanes[0];
++        auto *v = link.verbs.get();
++        if (!v || v->hybrid || v->broken || !v->session || !v->mem || !v->mr || !v->qp) return false;
++        static_assert(ms_verbs::depth >= 8 && ms_verbs::size / 2 >= strix_frames::frame + 4096,
++                      "insufficient RDMA buffers");
++        auto issue = [&](unsigned slot, size_t offset, size_t len) {
++            uint32_t msg = static_cast<uint32_t>(len);
++            std::memcpy(tx_buf.data(), &msg, sizeof(msg));
++            std::memcpy(tx_buf.data()+4, static_cast<const uint8_t *>(src)+offset, len);
++            return v->put(tx_buf.data(), len+4, int(slot));
++        };
++        auto finish = [&](unsigned slot) { return v->finish_frame(slot); };
++        auto read = [&](size_t offset, size_t len) {
++            uint32_t msg = 0;
++            return link.take(&msg, sizeof(msg)) && msg == len &&
++                   link.take(static_cast<uint8_t *>(dst)+offset, len);
++        };
++        // Any partial exchange terminates this connection. Never retry a frame.
++        if (!strix_frames::exchange(n, issue, finish, read)) return v->fail("frame exchange");
++        link.tx+=n; link.rx+=n; sent+=n; received+=n;
++        snapshot(false);
++        return true;
++    }
++    bool send(const void *p,size_t n){
++        if(!ready)return false;
++        const unsigned char *src=(const unsigned char*)p;
++        // Preserve the existing length prefix and ordering across partial reads and arbitrary segment sizes.
++        if(stripe>=2 && n>=8192 && n<=packet && !pending && wr==0){
++            size_t total=n;
++            for(unsigned i=0;i<cycle;++i){
++                size_t k= i+1==cycle ? n : (stripe==4 ? total/4 : total/cycle);
++                std::memcpy(tx_buf.data()+4,src,k);src+=k;n-=k;pending=k;
++                if(!flush())return false;
++            }
++            return n==0;
++        }
++        while(n){
++            size_t k=std::min(packet-pending,n);
++            std::memcpy(tx_buf.data()+pending+4,src,k);src+=k;n-=k;pending+=k;
++            if(pending>=packet && !flush())return false;
++        }
++        return true;
++    }
++    bool recv(void *p,size_t n){
++        if(!ready||!flush())return false;
++        auto *dst=static_cast<uint8_t*>(p);
++        while(n){
++            path &l=lanes[order[rd]];
++            if(!left){
++                uint32_t msg=0;
++                if(!l.take(&msg,4)||!msg||msg>cap)return false;
++                left=msg;
++            }
++            size_t k=std::min(n,left);
++            if(!l.take(dst,k))return false;
++            dst+=k;n-=k;left-=k;l.rx+=k;received+=k;
++            if(!left)rd=(rd+1)%cycle;
++        }
++        snapshot(false);return true;
++    }
++};
+--- a/ggml/src/ggml-rpc/transport.cpp
++++ b/ggml/src/ggml-rpc/transport.cpp
+@@ -205,7 +205,9 @@
+ 
+ #endif // GGML_RPC_RDMA && !GGML_RPC_RDMA_APPLE
+ 
++#include "pairwire.hpp"
+ struct socket_t::impl {
++    std::unique_ptr<pairwire> pair;
+     impl(sockfd_t fd, bool listen_side = false) : use_rdma(false), listen_side(listen_side), fd(fd) {}
+     ~impl();
+     bool send_data(const void * data, size_t size);
+@@ -960,14 +962,21 @@
+ socket_t::~socket_t() = default;
+ 
+ bool socket_t::send_data(const void * data, size_t size) {
++    if(pimpl->pair)return pimpl->pair->send(data,size);
+     return pimpl->send_data(data, size);
+ }
+ 
+ bool socket_t::recv_data(void * data, size_t size) {
++    if(pimpl->pair)return pimpl->pair->recv(data,size);
+     return pimpl->recv_data(data, size);
+ }
+ 
++bool socket_t::exchange_frames(const void *src, void *dst, size_t size) {
++    return pimpl->pair && pimpl->pair->exchange_frames(src, dst, size);
++}
++
+ bool socket_t::flush() {
++    if(pimpl->pair)return pimpl->pair->flush();
+     return pimpl->flush();
+ }
+ 
+@@ -980,6 +989,7 @@
+ }
+ 
+ const char * socket_t::transport_name() const {
++    if(pimpl->pair)return "MS-PAIR-mTLS";
+     return pimpl->use_rdma ? "RDMA" : "TCP";
+ }
+ 
+@@ -1005,6 +1015,12 @@
+ }
+ 
+ socket_ptr socket_t::accept() {
++    if(pimpl->pair){
++        auto x=std::make_unique<impl>(-1,true);
++        x->pair=std::make_unique<pairwire>();
++        if(!x->pair->open(pimpl->pair->port,pimpl->pair.get()))return nullptr;
++        return socket_ptr(new socket_t(std::move(x)));
++    }
+     auto client_socket_fd = ::accept(pimpl->fd, NULL, NULL);
+     if (!is_valid_fd(client_socket_fd)) {
+         return nullptr;
+@@ -1018,6 +1034,14 @@
+ }
+ 
+ socket_ptr socket_t::create_server(const char * host, int port) {
++    if(pairwire::routing(port)){
++        if(!pairwire::role_is("remote"))return nullptr;
++        auto x=std::make_unique<impl>(-1);
++        x->pair=std::make_unique<pairwire>();
++        if(!x->pair->listen_on(port))return nullptr;
++        return socket_ptr(new socket_t(std::move(x)));
++    }
++    if(!host||strcmp(host,"127.0.0.1")||port!=51372||!pairwire::role_is("local")) return nullptr;
+     auto sockfd = socket(AF_INET, SOCK_STREAM, 0);
+     if (!is_valid_fd(sockfd)) {
+         return nullptr;
+@@ -1046,6 +1070,14 @@
+ }
+ 
+ socket_ptr socket_t::connect(const char * host, int port) {
++    if(!host||strcmp(host,"127.0.0.1")||!pairwire::role_is("local")) return nullptr;
++    if(pairwire::routing(port)) {
++        auto x=std::make_unique<impl>(-1);
++        x->pair=std::make_unique<pairwire>();
++        if(!x->pair->open(port,nullptr))return nullptr;
++        return socket_ptr(new socket_t(std::move(x)));
++    }
++    if(port!=51372)return nullptr;
+     auto sockfd = socket(AF_INET, SOCK_STREAM, 0);
+     if (!is_valid_fd(sockfd)) {
+         return nullptr;
+@@ -1076,6 +1108,7 @@
+ #endif
+ 
+ bool rpc_transport_init() {
++    std::signal(SIGPIPE,SIG_IGN);
+ #ifdef _WIN32
+     std::lock_guard<std::mutex> lock(g_rpc_transport_mu);
+     if (g_rpc_transport_wsa_started) {
+--- a/ggml/src/ggml-rpc/transport.h
++++ b/ggml/src/ggml-rpc/transport.h
+@@ -14,6 +14,7 @@
+     ~socket_t();
+ 
+     bool send_data(const void * data, size_t size);
++    bool exchange_frames(const void *src, void *dst, size_t size);
+     bool recv_data(void * data, size_t size);
+     // Must be called at every message boundary: the RDMA transport coalesces
+     // writes into fixed-size frames and posts the trailing partial frame only
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-buffers.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-buffers.cpp
+@@ -1,4 +1,41 @@
++#include <cstdio>
++#include <cstring>
++#include <cstdlib>
+ #include "ggml-vulkan-common.h"
++bool ggml_vk_host_barrier_enabled();
++bool ggml_vk_spin_wait_enabled();
++#if defined(__SSE4_1__)
++#include <smmintrin.h>
++#endif
++
++// read uncached (write-combined) UMA memory with streaming loads (GGML_VK_UMA_READ_STREAM=1)
++static void ggml_vk_uma_read(void * dst, const void * src, size_t n, bool uncached) {
++#if defined(__SSE4_1__)
++    static const bool stream = getenv("GGML_VK_UMA_READ_STREAM") != nullptr;
++    if (stream && uncached && n >= 64 && ((uintptr_t) src % 16) == ((uintptr_t) dst % 16)) {
++        uint8_t * d = (uint8_t *) dst;
++        const uint8_t * s = (const uint8_t *) src;
++        const size_t head = (16 - ((uintptr_t) s % 16)) % 16;
++        memcpy(d, s, head); d += head; s += head; n -= head;
++        size_t i = 0;
++        for (; i + 64 <= n; i += 64) {
++            __m128i a = _mm_stream_load_si128((__m128i *) (s + i));
++            __m128i b = _mm_stream_load_si128((__m128i *) (s + i + 16));
++            __m128i c = _mm_stream_load_si128((__m128i *) (s + i + 32));
++            __m128i e = _mm_stream_load_si128((__m128i *) (s + i + 48));
++            _mm_store_si128((__m128i *) (d + i), a);
++            _mm_store_si128((__m128i *) (d + i + 16), b);
++            _mm_store_si128((__m128i *) (d + i + 32), c);
++            _mm_store_si128((__m128i *) (d + i + 48), e);
++        }
++        memcpy(d + i, s + i, n - i);
++        return;
++    }
++#else
++    (void) uncached;
++#endif
++    memcpy(dst, src, n);
++}
+ 
+ #include <cstdint>
+ #include <cstdlib>
+@@ -219,7 +256,17 @@
+ vk_buffer ggml_vk_create_buffer_device(vk_device& device, size_t size) {
+     vk_buffer buf;
+     try {
+-        if (device->prefer_host_memory) {
++        // A short-lived UMA compute arena can land in host-uncached memory
++        // below the local heap size. The CPU reads each partial before the
++        // peer sum. Prefer cached coherent mappings, keep normal fallback.
++        if (device->uma && size<=size_t(1024)*1024*1024 && size>=size_t(1024)*1024 &&
++              std::getenv("GGML_MS_CACHED129") && std::strcmp(std::getenv("GGML_MS_CACHED129"),"on")==0) {
++            using F=vk::MemoryPropertyFlagBits;
++            auto visible=F::eHostVisible|F::eHostCoherent;
++            buf=ggml_vk_create_buffer(device,size,{visible|F::eHostCached,visible|F::eDeviceLocal,visible,F::eDeviceLocal});
++            static unsigned n=0;
++            if (std::getenv("GGML_MS_TIME118") && ++n<=18) std::fprintf(stderr,"MS129 map %zu %u\n",size,unsigned(VkMemoryPropertyFlags(buf->memory_property_flags)));
++        } else if (device->prefer_host_memory) {
+             buf = ggml_vk_create_buffer(device, size, {vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent,
+                                                        vk::MemoryPropertyFlagBits::eDeviceLocal});
+         } else if (device->uma) {
+@@ -720,10 +767,21 @@
+ void ggml_vk_buffer_read_2d(vk_buffer& src, size_t offset, void * dst, size_t spitch, size_t dpitch, size_t width, size_t height) {
+     VK_LOG_DEBUG("ggml_vk_buffer_read_2d(" << src->buffer << ", " << offset << ", " << width << ", " << height << ")");
+ 
+-    if (ggml_vk_buffer_host_read_direct(src)) {
++    static const size_t direct_max = [] { const char * e = getenv("GGML_VK_UMA_DIRECT_READ_MAX"); return e ? (size_t) atoll(e) : (size_t) 0; }();
++    const bool small = direct_max && width * height <= direct_max && src->device->uma &&
++        (src->memory_property_flags & vk::MemoryPropertyFlagBits::eHostVisible) &&
++        (src->memory_property_flags & vk::MemoryPropertyFlagBits::eHostCoherent);
++    if (std::getenv("GGML_MS_CACHED129") && height==1 && width%16384==0 && width>=32768 && width<=131072) {
++        static unsigned samples[9]{};
++        auto & c=samples[width/16384];
++        if (std::getenv("GGML_MS_TIME118") && (++c<=3 || c%32768==0)) std::fprintf(stderr,"MS129 read %zu %u %u %u\n",width,
++              unsigned(VkMemoryPropertyFlags(src->memory_property_flags)),unsigned(small),c);
++    }
++    if (ggml_vk_buffer_host_read_direct(src) || small) {
+         GGML_ASSERT(src->memory_property_flags & vk::MemoryPropertyFlagBits::eHostCoherent);
+ 
+         std::lock_guard<std::recursive_mutex> guard(src->device->mutex);
++        if (!(ggml_vk_host_barrier_enabled() && src->device->host_visible_ready)) {
+         vk_context subctx = ggml_vk_begin_sync_ctx(src->device, src->device->compute_queue->cmd_pool);
+         subctx->s->buffer->buf.pipelineBarrier(
+             vk::PipelineStageFlagBits::eComputeShader | vk::PipelineStageFlagBits::eTransfer,
+@@ -733,12 +791,15 @@
+                 vk::AccessFlagBits::eHostRead } },
+             {}, {});
+         ggml_vk_submit_sync(src->device, subctx);
++        src->device->host_visible_ready = true;
++        }
++        const bool uncached = !(src->memory_property_flags & vk::MemoryPropertyFlagBits::eHostCached);
+ 
+         if (width == spitch && width == dpitch) {
+-            memcpy(dst, (const uint8_t *) src->ptr + offset, width * height);
++            ggml_vk_uma_read(dst, (const uint8_t *) src->ptr + offset, width * height, uncached);
+         } else {
+             for (size_t i = 0; i < height; i++) {
+-                memcpy((uint8_t *) dst + i * dpitch, (const uint8_t *) src->ptr + offset + i * spitch, width);
++                ggml_vk_uma_read((uint8_t *) dst + i * dpitch, (const uint8_t *) src->ptr + offset + i * spitch, width, uncached);
+             }
+         }
+     } else {
+@@ -1086,4 +1147,3 @@
+ 
+     return buf;
+ }
+-
+--- a/ggml/src/ggml-vulkan/ggml-vulkan-types.h
++++ b/ggml/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -755,6 +755,10 @@
+ class vk_memory_logger;
+ 
+ struct vk_device_struct {
++    // (GGML_VK_HOST_BARRIER): the last submitted command buffer ended with a device->host memory barrier,
++    // and the host has waited for it, so host-visible memory written by the device can be read without a new submit
++    bool last_submit_host_barrier = false;
++    bool host_visible_ready = false;
+     std::recursive_mutex mutex;
+     std::mutex queue_submit_mutex;
+ 
+@@ -1297,6 +1301,8 @@
+     std::vector<std::string> debug_labels;
+ 
+     vk_command_pool * p {};
++
++    bool host_barrier = false;   // this context ends with a device->host memory barrier
+ };
+ 
+ typedef std::shared_ptr<vk_context_struct> vk_context;
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -1,4 +1,13 @@
++#include <atomic>
++#include <cstring>
++#include <unordered_map>
++#include <memory>
++#include <mutex>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
+ #include "ggml-vulkan-common.h"
++#include "route_tiles.hpp"
+ 
+ #include <numeric>
+ 
+@@ -375,10 +384,39 @@
+     return range;
+ }
+ 
++// environment switches for the cluster experiments (dev machines only)
++bool ggml_vk_host_barrier_enabled() {
++    static const bool v = getenv("GGML_VK_HOST_BARRIER") != nullptr;
++    return v;
++}
++bool ggml_vk_spin_wait_enabled() {
++    static const bool v = getenv("GGML_VK_SPIN_WAIT") != nullptr;
++    return v;
++}
++
++// Pair-only experiment for short, host-visible subgraphs that immediately go
++// into an allreduce. Keep the memory barriers and always observe the GPU fence.
++static int ms_vk65_mode() {
++    static const int mode=[] {
++        const char *s = std::getenv("GGML_MS_TP65");
++        return s && std::strcmp(s,"short")==0 ? 2 : s && std::strcmp(s,"spin")==0 ? 1 : 0;
++    }();
++    return mode;
++}
++
++static bool ms_vk65_eligible(ggml_backend_vk_context * ctx, const ggml_cgraph * g) {
++    if (!ms_vk65_mode() || !ctx->device->uma || ctx->device->serialize_submissions ||
++        !g || g->n_nodes<=0 || g->n_nodes>192 || vk_perf_logger_enabled) return false;
++    auto * t=g->nodes[g->n_nodes-1];
++    return t && t->type==GGML_TYPE_F32 && t->ne[1]>0 &&
++           ((t->ne[0]==6144 && t->ne[1]<=5) || (t->ne[0]==4096 && t->ne[1]<=7)) && t->ne[2]==1 && t->ne[3]==1;
++}
++
+ void ggml_vk_wait_for_fence(ggml_backend_vk_context * ctx) {
+     // Use waitForFences while most of the graph executes. Hopefully the CPU can sleep
+     // during this wait.
+-    if (ctx->almost_ready_fence_pending) {
++    // (GGML_VK_SPIN_WAIT): spin for the whole wait instead (small graphs, latency matters)
++    if (ctx->almost_ready_fence_pending && !ggml_vk_spin_wait_enabled()) {
+         VK_CHECK(ctx->device->device.waitForFences({ ctx->almost_ready_fence }, true, UINT64_MAX), "almost_ready_fence", ctx->device);
+         ctx->device->device.resetFences({ ctx->almost_ready_fence });
+         ctx->almost_ready_fence_pending = false;
+@@ -401,7 +439,7 @@
+             GGML_LOG_ERROR("ggml_vulkan: error %s at %s:%d\n", to_string(result).c_str(), __FILE__, __LINE__);
+             throw vk::SystemError(vk::make_error_code(result), "ggml_vulkan: getFenceStatus");
+         }
+-        for (uint32_t i = 0; i < 100; ++i) {
++        for (uint32_t i = 0; i < (ms_vk65_mode() ? 3u : 100u); ++i) {
+             YIELD();
+             YIELD();
+             YIELD();
+@@ -415,6 +453,14 @@
+         }
+     }
+     ctx->device->device.resetFences({ ctx->fence });
++    if (ctx->almost_ready_fence_pending) {
++        // spin mode: the almost-ready fence was submitted earlier on the same queue, so it is signaled by now
++        while (ctx->device->device.getFenceStatus(ctx->almost_ready_fence) == vk::Result::eNotReady) {
++            YIELD();
++        }
++        ctx->device->device.resetFences({ ctx->almost_ready_fence });
++        ctx->almost_ready_fence_pending = false;
++    }
+ }
+ 
+ static bool ggml_vk_strip_decode_vector(const uint32_t * code, size_t word_count, std::vector<uint32_t> & out) {
+@@ -1010,12 +1056,121 @@
+     return &p.cmd_buffers[p.cmd_buffers.size()-1];
+ }
+ 
++// Isolated Vulkan recordings for immutable server-side RPC graphs. The allocation
++// epoch is checked separately from the graph serial. Each entry has its own
++// frozen descriptor sets. Never begin a second execution while a fence is live.
++struct ms67_entry {
++    vk_command_pool pool{};
++    std::vector<vk::DescriptorPool> pools;
++    std::vector<vk::DescriptorSet> sets;
++    std::vector<std::vector<vk::DescriptorBufferInfo>> bindings;
++    uint64_t binding_epoch=0, epoch=0, flops=0, use=0;
++    vk::CommandBuffer cb{};
++    const ggml_cgraph * graph=nullptr;
++    vk_command_pool * recording_pool=nullptr;
++    int submitted=0;
++    bool valid=true;
++    void *zero_at=nullptr;
++    size_t zero_size=0;
++    const void *scratch[4]{};
++    void swap_with(ggml_backend_vk_context *c) {
++        std::swap(pool, c->compute_cmd_pool);
++        pools.swap(c->descriptor_pools);
++        sets.swap(c->descriptor_sets);
++        bindings.swap(c->descriptor_set_bindings);
++        std::swap(binding_epoch,c->descriptor_set_bindings_destroy_count);
++    }
++    void release(ggml_backend_vk_context *c) {
++        auto &d=c->device->device;
++        pool.destroy(d);
++        for (auto v:pools) d.destroyDescriptorPool(v);
++        pools.clear();
++    }
++    bool stable(ggml_backend_vk_context *c, const ggml_cgraph *g) const {
++        return graph==g && (!zero_size || (c->prealloc_add_rms_partials &&
++               zero_at==c->prealloc_add_rms_partials->ptr &&
++               zero_size==c->prealloc_size_add_rms_partials && zero_size<=c->prealloc_add_rms_partials->size)) &&
++               epoch==c->device->buffer_destroy_count.load(std::memory_order_acquire) &&
++               scratch[0]==c->prealloc_x.get() && scratch[1]==c->prealloc_y.get() &&
++               scratch[2]==c->prealloc_split_k.get() && scratch[3]==c->prealloc_add_rms_partials.get();
++    }
++};
++static thread_local ms67_entry *ms67_capture=nullptr;
++
++static bool ms67_enabled() {
++    static const char *s = std::getenv("GGML_MS_REPLAY67");
++    static const bool yes = s && std::strcmp(s,"1")==0;
++    return yes;
++}
++struct ms67_bank {
++    std::unordered_map<uint64_t,std::unique_ptr<ms67_entry>> saved;
++    uint64_t attempts=0,hits=0,misses=0,rejected=0,invalid=0,busy=0,evicted=0;
++    void stat() {
++        if (attempts && (attempts==1 || attempts==512 || attempts%4096==0)) {
++            std::fprintf(stderr,"MS67 R n=%llu hit=%llu add=%llu reject=%llu invalidate=%llu busy=%llu size=%zu evict=%llu\n",
++              (unsigned long long)attempts,(unsigned long long)hits,(unsigned long long)misses,
++              (unsigned long long)rejected,(unsigned long long)invalid,(unsigned long long)busy,saved.size(),
++              (unsigned long long)evicted);
++        }
++    }
++};
++// Calls on each backend run on one RPC executor. Protect lookup/teardown for other backends.
++static std::mutex ms67_mutex;
++static std::unordered_map<ggml_backend_vk_context *,std::unique_ptr<ms67_bank>> ms67_banks;
++static ms67_bank &ms67_get(ggml_backend_vk_context *c) {
++    std::lock_guard<std::mutex> hold(ms67_mutex);
++    auto &b=ms67_banks[c];
++    if (!b) b.reset(new ms67_bank{});
++    return *b;
++}
++static void ms67_drop(ggml_backend_vk_context *c) {
++    std::lock_guard<std::mutex> hold(ms67_mutex);
++    auto it=ms67_banks.find(c);
++    if (it==ms67_banks.end()) return;
++    auto &b=*it->second;
++    for (auto &p:b.saved) p.second->release(c);
++    std::fprintf(stderr,"MS67 Done %llu %llu %llu %llu %llu %llu %llu\n",
++       (unsigned long long)b.attempts,(unsigned long long)b.hits,(unsigned long long)b.misses,
++       (unsigned long long)b.rejected,(unsigned long long)b.invalid,(unsigned long long)b.busy,(unsigned long long)b.evicted);
++    ms67_banks.erase(it);
++}
++
++static void ms67_note(vk_context &s, vk::Fence f) {
++    auto &e=*ms67_capture;
++    ++e.submitted;
++    if (std::getenv("GGML_MS_DEBUG74")) {
++        static thread_local unsigned n=0;
++        if (++n<=18) std::fprintf(stderr,"MS74 submit %d %d %d %d %zu %zu %zu %zu %zu %zu %zu\n",e.submitted,!!f,s->p==e.recording_pool,int(s->host_barrier),s->in_memcpys.size(),s->out_memcpys.size(),s->memsets.size(),s->seqs.size(),s->seqs.empty()?0:s->seqs[0].size(),s->seqs.empty()||s->seqs[0].empty()?0:s->seqs[0][0].wait_semaphores.size(),s->seqs.empty()||s->seqs[0].empty()?0:s->seqs[0][0].signal_semaphores.size());
++    }
++    if (e.submitted!=1 || !f || s->p!=e.recording_pool || !s->host_barrier ||
++        !s->in_memcpys.empty() || !s->out_memcpys.empty() || s->memsets.size()>1 ||
++        s->seqs.size()!=1 || s->seqs[0].size()!=1) { e.valid=false; return; }
++    if (!s->memsets.empty()) {
++        const auto &m=s->memsets[0];
++        if (!m.dst || m.val || !m.n) { e.valid=false; return; }
++        e.zero_at=m.dst; e.zero_size=m.n;
++    }
++    const auto &sub=s->seqs[0][0];
++    if (!sub.wait_semaphores.empty() || !sub.signal_semaphores.empty() || !sub.buffer) {
++        e.valid=false; return;
++    }
++    e.cb=sub.buffer->buf;
++}
++
+ void ggml_vk_submit(vk_context& ctx, vk::Fence fence) {
++    if (ms67_capture) ms67_note(ctx,fence);
+     if (ctx->seqs.empty()) {
+         if (fence) {
+             ctx->p->q->handle->submit({}, fence);
+         }
+         return;
++    }
++    // remember whether this submission ends with a device->host barrier
++    if (ctx->p && ctx->p->q && ctx->p->q->handle) {
++        if (auto dev = ctx->p->q->handle->device.lock()) {
++            dev->host_visible_ready       = false;
++            dev->last_submit_host_barrier = ctx->host_barrier;
++        }
+     }
+     VK_LOG_DEBUG("ggml_vk_submit(" << ctx << ", " << fence << ")");
+ 
+@@ -2882,7 +3037,7 @@
+         const bool first_call = vec.empty();
+         for (size_t i = 0; i < tile_configs.size(); i++) {
+             const auto& tc = tile_configs[i];
+-            if (tc.narrow_n_max != 0 && (key.mul_mat_id || device->disable_narrow_mul_mat)) {
++            if (tc.narrow_n_max != 0 && ((key.mul_mat_id && !(tc.narrow_n_max<=2 && (std::getenv("GGML_MS_CM146") || strix_tiles::mode() != strix_tiles::Mode::off))) || device->disable_narrow_mul_mat)) {
+                 continue;
+             }
+ 
+@@ -3006,6 +3161,29 @@
+         }
+     };
+     auto add_narrow_n_cm1 = [&](std::vector<vk_tile_config>& configs, ggml_type type, bool is_id) {
++// Narrow workgroups for sparse ID batches on the AMD KHR cooperative-matrix backend.
++            const bool extra = strix_tiles::mode() != strix_tiles::Mode::off && strix_tiles::supports(type);
++            const bool legacy = std::getenv("GGML_MS_CM146") &&
++                (type==GGML_TYPE_IQ1_M||type==GGML_TYPE_IQ1_S||type==GGML_TYPE_IQ2_XXS);
++            if (is_id && !configs.empty() && (legacy || extra) &&
++                device->vendor_id==VK_VENDOR_ID_AMD && device->uma && device->coopmat_support && !device->coopmat2 &&
++                !device->disable_narrow_mul_mat && device->subgroup_size_control &&
++                device->subgroup_min_size<=32 && device->subgroup_max_size>=32 &&
++                device->coopmat_m==16 && device->coopmat_n==16 && device->coopmat_k==16 &&
++                device->properties.limits.maxComputeWorkGroupInvocations>=64 &&
++                device->properties.limits.maxComputeWorkGroupSize[0]>=64) {
++                const bool wide = extra && strix_tiles::wider(strix_tiles::mode());
++                for (uint32_t m:{16u,32u,64u}) {
++                    if (extra ? m != (wide ? 64u : 32u) : m == 64) continue;
++                    if (wide && (device->properties.limits.maxComputeWorkGroupInvocations < 128 ||
++                                 device->properties.limits.maxComputeWorkGroupSize[0] < 128)) continue;
++                    constexpr uint32_t n=16, k=32;
++                    const std::vector<uint32_t> w{m*2,m,n,k,16,16,2,16,16,16,32};
++                    if (ggml_vk_matmul_shmem_support(device,w,true,type)) {
++                        configs.push_back({w,{m,n,1},k,wide ? 2u : m/16});
++                    }
++                }
++            }
+         if (is_id || configs.empty()) {
+             return;
+         }
+@@ -3928,6 +4106,8 @@
+             ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_id_q8_1_f32[w][GGML_TYPE_IQ1_S], "mul_mat_vec_id_iq1_s_q8_1_f32", arr_dmmv_id_iq1_s_q8_1_f32_len[reduc], arr_dmmv_id_iq1_s_q8_1_f32_data[reduc], "main", mul_mat_vec_id_num_bindings, sizeof(vk_mat_vec_id_push_constants), {1*rm_iq_int(0), 1, 1}, {wg_size_subgroup_int, 1*rm_iq_int(0)}, 1, true, use_subgroups, subgroup_size_int);
+             ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_id_q8_1_f32[w][GGML_TYPE_IQ1_M], "mul_mat_vec_id_iq1_m_q8_1_f32", arr_dmmv_id_iq1_m_q8_1_f32_len[reduc], arr_dmmv_id_iq1_m_q8_1_f32_data[reduc], "main", mul_mat_vec_id_num_bindings, sizeof(vk_mat_vec_id_push_constants), {1*rm_iq_int(0), 1, 1}, {wg_size_subgroup_int, 1*rm_iq_int(0)}, 1, true, use_subgroups, subgroup_size_int);
+             ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_id_q8_1_f32[w][GGML_TYPE_IQ4_XS], "mul_mat_vec_id_iq4_xs_q8_1_f32", arr_dmmv_id_iq4_xs_q8_1_f32_len[reduc], arr_dmmv_id_iq4_xs_q8_1_f32_data[reduc], "main", mul_mat_vec_id_num_bindings, sizeof(vk_mat_vec_id_push_constants), {rm_id(1*rm_stdq_int), 1, 1}, {wg_size_subgroup_int, rm_id(1*rm_stdq_int)}, 1, true, use_subgroups, subgroup_size_int);
++            ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_id_q8_1_f32[w][GGML_TYPE_IQ2_XXS], "mul_mat_vec_id_iq2_xxs_q8_1_f32", arr_dmmv_id_iq2_xxs_q8_1_f32_len[reduc], arr_dmmv_id_iq2_xxs_q8_1_f32_data[reduc], "main", mul_mat_vec_id_num_bindings, sizeof(vk_mat_vec_id_push_constants), {rm_id(1*rm_stdq_int), 1, 1}, {wg_size_subgroup_int, rm_id(1*rm_stdq_int)}, 1, true, use_subgroups, subgroup_size_int);
++            ggml_vk_create_pipeline(device, device->pipeline_dequant_mul_mat_vec_id_q8_1_f32[w][GGML_TYPE_IQ3_XXS], "mul_mat_vec_id_iq3_xxs_q8_1_f32", arr_dmmv_id_iq3_xxs_q8_1_f32_len[reduc], arr_dmmv_id_iq3_xxs_q8_1_f32_data[reduc], "main", mul_mat_vec_id_num_bindings, sizeof(vk_mat_vec_id_push_constants), {rm_id(1*rm_stdq_int), 1, 1}, {wg_size_subgroup_int, rm_id(1*rm_stdq_int)}, 1, true, use_subgroups, subgroup_size_int);
+         }
+     }
+ 
+@@ -7028,6 +7208,15 @@
+             case GGML_TYPE_Q6_K:
+             case GGML_TYPE_IQ1_S:
+             case GGML_TYPE_IQ1_M:
++            case GGML_TYPE_IQ2_XXS:
++            case GGML_TYPE_IQ3_XXS: {
++                static const bool allow_xxs = std::getenv("STATION_VK_EXPERT_DOT") &&
++                    std::string(std::getenv("STATION_VK_EXPERT_DOT")) == "1";
++                if (!allow_xxs || ctx->device->vendor_id != VK_VENDOR_ID_AMD) {
++                    return nullptr;
++                }
++                break;
++            }
+             case GGML_TYPE_IQ4_XS:
+                 break;
+             default:
+@@ -7139,6 +7328,7 @@
+ static vk_submission ggml_vk_begin_submission(vk_device& device, vk_command_pool& p, bool one_time = true) {
+     vk_submission s;
+     s.buffer = ggml_vk_get_or_create_cmd_buffer(device, p);
++    if (ms67_capture && ms67_capture->recording_pool==&p) one_time=false;
+     if (one_time) {
+         s.buffer->buf.begin({ vk::CommandBufferUsageFlagBits::eOneTimeSubmit });
+     } else {
+@@ -9429,6 +9619,29 @@
+     }
+ }
+ 
++// Limit these prefill experiments to tested MoE shard geometries.
++static int ms_sparse144(const ggml_tensor * w, const ggml_tensor * x, const ggml_tensor * i) {
++    if(!w||!x||!i||i->ne[1]<=8||i->ne[1]>256||i->ne[2]!=1||i->ne[3]!=1||
++       i->type!=GGML_TYPE_I32||i->nb[0]!=4||i->nb[1]<size_t(i->ne[0])*4||i->nb[1]>65535*4||
++       i->nb[1]%4!=0 || w->ne[3]!=1||x->ne[3]!=1||x->type!=GGML_TYPE_F32||
++       x->ne[2]!=i->ne[1]||x->ne[0]!=w->ne[0]||
++       (x->ne[1]!=i->ne[0]&&x->ne[1]!=1)||!ggml_vk_dim01_contiguous(w)||!ggml_vk_dim01_contiguous(x))return 0;
++    const char* p=std::getenv("GGML_MS_SPARSE144");
++    if(!p||!*p||p[1])return 0;
++    bool g=w->ne[2]==256&&i->ne[0]==8&&
++       ((w->ne[0]==6144&&w->ne[1]==1024&&x->ne[1]==1&&(w->type==GGML_TYPE_IQ1_M||w->type==GGML_TYPE_IQ1_S))
++        || (w->ne[0]==1024&&w->ne[1]==6144&&x->ne[1]==8&&(w->type==GGML_TYPE_IQ1_M||w->type==GGML_TYPE_IQ2_XXS)));
++    bool q=w->ne[2]==512&&i->ne[0]==10&&
++       ((w->ne[0]==4096&&w->ne[1]==512&&x->ne[1]==1&&w->type==GGML_TYPE_IQ3_S)||
++        (w->ne[0]==512&&w->ne[1]==4096&&x->ne[1]==10&&w->type==GGML_TYPE_IQ4_XS));
++    bool m=w->ne[2]==128&&i->ne[0]==8&&
++       ((w->ne[0]==6144&&w->ne[1]==1536&&x->ne[1]==1)||
++        (w->ne[0]==1536&&w->ne[1]==6144&&x->ne[1]==8))&&(w->type==GGML_TYPE_IQ3_XXS||w->type==GGML_TYPE_IQ4_XS);
++    if(!(g||q||m))return 0;
++    if(g&&(*p=='l'||*p=='h') && std::getenv("GGML_MS_CM146"))return int(*p);
++    if(g&&(*p=='v'||*p=='p'||*p=='u'))return int(*p);
++    return (*p=='t'||*p=='s'||*p=='m')?int(*p):0;
++}
+ static bool ggml_vk_mul_mat_id_q_f16(ggml_backend_vk_context * ctx, vk_context& subctx, const ggml_tensor * src0, const ggml_tensor * src1, const ggml_tensor * ids, ggml_tensor * dst) {
+     VK_LOG_DEBUG("ggml_vk_mul_mat_id_q_f16((" << src0 << ", name=" << src0->name << ", type=" << src0->type << ", ne0=" << src0->ne[0] << ", ne1=" << src0->ne[1] << ", ne2=" << src0->ne[2] << ", ne3=" << src0->ne[3] << ", nb0=" << src0->nb[0] << ", nb1=" << src0->nb[1] << ", nb2=" << src0->nb[2] << ", nb3=" << src0->nb[3];
+     std::cerr << "), (" << src1 << ", name=" << src1->name << ", type=" << src1->type << ", ne0=" << src1->ne[0] << ", ne1=" << src1->ne[1] << ", ne2=" << src1->ne[2] << ", ne3=" << src1->ne[3] << ", nb0=" << src1->nb[0] << ", nb1=" << src1->nb[1] << ", nb2=" << src1->nb[2] << ", nb3=" << src1->nb[3];
+@@ -9450,6 +9663,11 @@
+ 
+     const uint64_t nei0 = ids->ne[0];
+     const uint64_t nei1 = ids->ne[1];
++    const int sparse144=ms_sparse144(src0,src1,ids);
++    // Pick a workgroup tile by the expected rows per expert; preserve the real row map.
++    const uint32_t nd144 = sparse144=='l'?1u:sparse144=='h'?2u:
++                            sparse144=='s' ? uint32_t(std::max<uint64_t>(3, (nei1*uint64_t(ids->ne[0])+uint64_t(src0->ne[2])-1)/uint64_t(src0->ne[2]))) :
++                            sparse144=='m' ? 33u : uint32_t(nei1);
+ 
+     const uint32_t nbi0 = ids->nb[0];
+     const uint32_t nbi1 = ids->nb[1];
+@@ -9541,13 +9759,41 @@
+                                                   y_decode_vector_staging || y_needs_k_padding);
+     const bool qy_needs_dequant = y_needs_reformat;
+ 
+-    const uint32_t kpad = quantize_y ? 0 : ggml_vk_align_size(ne10, ggml_vk_guess_matmul_pipeline_align_map(ctx, *mmp_map, ne01, nei1, true));
++    const auto expert_mode = strix_tiles::mode();
++    const bool use_wide = strix_tiles::wider(expert_mode);
++    const bool registered = expert_mode != strix_tiles::Mode::off &&
++        !mmp_map->empty() && mmp_map->back().narrow_n_max == 2;
++    const bool compact = registered && !quantize_y && !qx_needs_dequant &&
++        strix_tiles::eligible(src0, src1, ids, use_wide) && ggml_vk_dim01_contiguous(src0) &&
++        ggml_vk_dim01_contiguous(src1) && strix_tiles::available(*mmp_map, use_wide);
++    const uint32_t width = strix_tiles::ordinary_width(nd144, registered);
++    const uint32_t kpad = quantize_y ? 0 : ggml_vk_align_size(ne10, compact ? mmp_map->back().align :
++        ggml_vk_guess_matmul_pipeline_align_map(ctx, *mmp_map, ne01, width, true));
+     const bool aligned = quantize_y_fp8 ? ggml_vk_fp8_a_aligned(ctx->device, src0, fp8_a_index_size) :
+                                         !quantize_y && ne10 == kpad && ne01 > 8 && nei1 > 8;
+ 
+-    vk_pipeline pipeline = ggml_vk_guess_matmul_pipeline_map(ctx, *mmp_map, ne01, nei1, aligned, true);
++    vk_pipeline pipeline = compact && aligned ? mmp_map->back().aligned :
++        ggml_vk_guess_matmul_pipeline_map(ctx, *mmp_map, ne01, width, aligned, true);
++
++    if (strix_tiles::log_mode(expert_mode) && nei1 >= 32 && ne02 == 256 && nei0 == 8) {
++        static std::atomic<uint64_t> printed[512]{};
++        const unsigned key = (unsigned(src0->type) % 64) * 8 + (ne01 > 2048 ? 4 : 0) +
++                             (nei1 > 256 ? 2 : 0) + (compact && aligned ? 1 : 0);
++        if (printed[key].fetch_add(1, std::memory_order_relaxed) == 0) {
++            std::fprintf(stderr, "STRIX_TILE %u %u %u %u %u %u %u %u\n",
++                unsigned(src0->type), unsigned(ne00), unsigned(ne01), unsigned(nei1), unsigned(ne11),
++                unsigned(compact && aligned), unsigned(pipeline->wg_denoms[0]), unsigned(pipeline->wg_denoms[1]));
++        }
++    }
+ 
+     const uint32_t bn = pipeline->wg_denoms[1];
++    if(sparse144) {
++        static std::atomic<uint64_t> freq144[256]{};
++        if(freq144[(unsigned(src0->type)%64)*4+(ne01>2048?2:0)+(nei1>64?1:0)].fetch_add(1,std::memory_order_relaxed)<2) {
++            std::fprintf(stderr,"MS144 %c %d %u %u %u %u %u %u %u\n",sparse144,int(src0->type),unsigned(ne01),unsigned(nei1),
++                unsigned(ne00),nd144,unsigned(pipeline->wg_denoms[0]),bn,unsigned(mmp_map->size()));
++        }
++    }
+     const uint64_t max_tiles = ggml_vk_mul_mat_id_max_tiles(n_as, nei0 * nei1, bn);
+     const uint64_t row_ids_offset = 1 + 2 * max_tiles;
+     const uint64_t row_map_words = row_ids_offset + max_tiles * bn;
+@@ -10025,13 +10271,38 @@
+         }
+     }
+ 
++    // Combine token rows only for the GLM-5.4 256-expert projection halves.
++    const char* tile79 = std::getenv("GGML_MS_TILE142");
++    const int sparse144=ms_sparse144(src0,src1,ids);
++    if (sparse144=='v'||sparse144=='p'||sparse144=='u')tile79=(sparse144=='v'?"grid":sparse144=='p'?"pair":"off");
++    int log79=-1;
++    bool pair80=false, pack87=false;
++    if(tile79 && !quantize_y && groups_z==1 && nei0==8 && nei1>=2 && (nei1<=7 || (nei1>8 && sparse144)) &&
++         ids->type==GGML_TYPE_I32 && ids->nb[0]==4 && ids->nb[1]==size_t(nbi1)*4 && nbi1>=8 && nbi1<=65535 &&
++         src0->ne[2]==256 && src0->ne[3]==1 && (ne11==1 || ne11==8)) {
++       const bool g=src0->type==GGML_TYPE_IQ1_M && ne00==6144 && ne01==1024 && ne11==1;
++       const bool e=(src0->type==GGML_TYPE_IQ1_M || src0->type==GGML_TYPE_IQ2_XXS) && ne00==1024 && ne01==6144 && ne11==8;
++       if ((g||e) && std::strcmp(tile79,"grid")==0) log79=15;
++       pack87=(std::strcmp(tile79,"group")==0 || (g&&std::strcmp(tile79,"ggate")==0) || (e&&std::strcmp(tile79,"gdown")==0));
++       if ((g||e) && (pack87 || std::strcmp(tile79,"pair")==0 || (g&&std::strcmp(tile79,"gate")==0)
++                        ||(e&&std::strcmp(tile79,"down")==0))) {pair80=true;log79=15;}
++    }
++    if(log79>=0) {
++        static std::atomic<uint64_t> used79[2]{};
++        const int idx79=ne00==6144?0:1;
++        const auto count79=used79[idx79].fetch_add(1, std::memory_order_relaxed)+1;
++        if (count79==1 || count79%8192==0) {
++            std::fprintf(stderr,"MS142 %d %d %u %llu %u %d\n",idx79,log79,unsigned(nei1),
++                         (unsigned long long)count79,unsigned(nbi1),int(quantize_y));
++        }
++    }
+     // Loop over the batch dimension
+-    for (uint32_t expert_i1 = 0; expert_i1 < nei1; ++expert_i1) {
++    for (uint32_t expert_i1 = 0; expert_i1 < (log79>=0?1u:nei1); ++expert_i1) {
+         const vk_mat_vec_id_push_constants pc = {
+             (uint32_t)ne00, (uint32_t)ne10, (uint32_t)ne10, (uint32_t)ne01,
+             stride_batch_x, stride_batch_y, (uint32_t)(ne20 * ne21),
+             fusion_flags,
+-            (uint32_t)nei0, (uint32_t)ne11, expert_i1, ids_offset + expert_i1 * nbi1
++            (uint32_t)nei0, (uint32_t)ne11, (log79>=0 ? (0x80000000u|(pair80?0x40000000u:0u)|(pack87?0x20000000u:0u)|(uint32_t(log79)<<16)|nbi1) : expert_i1), ids_offset + expert_i1 * nbi1
+         };
+         ggml_vk_dispatch_pipeline(ctx, subctx, dmmv,
+             {
+@@ -10042,7 +10313,7 @@
+                 d_F1,
+                 d_ids,
+             },
+-            pc, { groups_x, (uint32_t)nei0, groups_z });
++            pc, { groups_x, (uint32_t)nei0, (log79>=0?uint32_t(nei1):groups_z) });
+     }
+ 
+     if (x_non_contig) {
+@@ -10056,6 +10327,8 @@
+ static bool ggml_vk_use_mul_mat_vec_id(const ggml_tensor * dst) {
+     const ggml_tensor * src0 = dst->src[0];
+     const ggml_tensor * ids = dst->src[2];
++    const int sparse144=ms_sparse144(src0,dst->src[1],ids);
++    if (sparse144=='v'||sparse144=='p'||sparse144=='u')return true;
+     return ids->ne[1] <= 8 && (src0->type == GGML_TYPE_F32 || src0->type == GGML_TYPE_F16 || src0->type == GGML_TYPE_F8_E4M3 || ggml_is_quantized(src0->type));
+ }
+ 
+@@ -15806,6 +16079,18 @@
+ #endif
+ 
+     if (submit || last_node) {
++        // (GGML_VK_HOST_BARRIER): end the graph with a device->host barrier, so that after the fence
++        // the host may read the results without another submit (Vulkan memory model: barrier + fence wait)
++        if (last_node && ggml_vk_host_barrier_enabled() && ctx->device->uma && compute_ctx->s) {
++            compute_ctx->s->buffer->buf.pipelineBarrier(
++                vk::PipelineStageFlagBits::eComputeShader | vk::PipelineStageFlagBits::eTransfer,
++                vk::PipelineStageFlagBits::eHost,
++                {},
++                { { vk::AccessFlagBits::eShaderWrite | vk::AccessFlagBits::eTransferWrite,
++                    vk::AccessFlagBits::eHostRead } },
++                {}, {});
++            compute_ctx->host_barrier = true;
++        }
+         ggml_vk_ctx_end(compute_ctx);
+ 
+         // TODO probably it'd be better to pass a exit_node flag to ggml_vk_compute_forward
+@@ -15846,7 +16131,13 @@
+             memset(mset.dst, mset.val, mset.n);
+         }
+ 
+-        if (ctx->device->serialize_submissions) {
++        // A host barrier is emitted only for the final command buffer.
++        const bool wait_now = ms_vk65_mode()==2 && ms_vk65_eligible(ctx,cgraph) &&
++                tensor_idx==subctx->exit_tensor_idx && subctx->host_barrier &&
++                ctx->compute_ctx.expired() && ctx->transfer_ctx.expired() &&
++                (!ctx->device->async_use_transfer_queue ||
++                 ctx->transfer_semaphore_last_submitted==ctx->transfer_semaphore.value);
++        if (wait_now || ctx->device->serialize_submissions) {
+             ggml_vk_submit(subctx, ctx->fence);
+         } else if (almost_ready && !ctx->almost_ready_fence_pending) {
+             ggml_vk_submit(subctx, ctx->almost_ready_fence);
+@@ -15854,7 +16145,14 @@
+         } else {
+             ggml_vk_submit(subctx, {});
+         }
+-        ctx->submit_pending = true;
++        ctx->submit_pending = !wait_now;
++        if (wait_now) {
++            ggml_vk_wait_for_fence(ctx);
++            if (ctx->device->last_submit_host_barrier) ctx->device->host_visible_ready=true;
++            static thread_local uint64_t count=0;
++            if (++count==1 || count%65536==0)
++                std::fprintf(stderr,"MS65 fused waits: %llu nodes=%d\n",(unsigned long long) count,cgraph->n_nodes);
++        }
+ 
+ #ifdef GGML_VULKAN_CHECK_RESULTS
+         ggml_vk_synchronize(ctx);
+@@ -15919,6 +16217,7 @@
+     ggml_vk_synchronize(ctx);
+ 
+     ggml_vk_graph_cleanup(ctx);
++    if (ms67_enabled()) ms67_drop(ctx);
+ 
+     ggml_vk_destroy_buffer(ctx->prealloc_x);
+     ggml_vk_destroy_buffer(ctx->prealloc_y);
+@@ -16533,6 +16832,9 @@
+         }
+         if (!ctx->device->serialize_submissions) {
+             ggml_vk_wait_for_fence(ctx);
++            if (ctx->device->last_submit_host_barrier) {
++                ctx->device->host_visible_ready = true;
++            }
+         }
+         ctx->submit_pending = false;
+         if (cmd_buf) {
+@@ -17403,7 +17705,115 @@
+     return ret;
+ }
+ 
+-static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cgraph * cgraph) {
++static ggml_status ms67_base_compute(ggml_backend_t, ggml_cgraph *);
++
++static bool ms67_quiet(ggml_backend_vk_context *c) {
++    return !ms67_capture && !c->submit_pending && !c->almost_ready_fence_pending &&
++        c->compute_ctx.expired() && c->transfer_ctx.expired() &&
++        (!c->device->async_use_transfer_queue || c->transfer_semaphore_last_submitted==c->transfer_semaphore.value) &&
++        c->gc.contexts.empty() && c->gc.tl_semaphores.empty() && !c->semaphore_idx && !c->event_idx &&
++        !c->descriptor_set_idx && !c->pipeline_descriptor_set_requirements &&
++        c->unsynced_nodes_read.empty() && c->unsynced_nodes_written.empty() &&
++        c->unsynced_nodes_written_expensive.empty() && !c->prealloc_y_last_tensor_used &&
++        !c->prealloc_x_need_sync && !c->prealloc_y_need_sync && !c->prealloc_split_k_need_sync;
++}
++
++static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cgraph *g) {
++    auto *c=static_cast<ggml_backend_vk_context *>(backend->context);
++    if (!ms67_enabled() || !g || (g->uid>>48)!=0x6d67 || ms_vk65_mode()!=2 ||
++            !ms_vk65_eligible(c,g)) return ms67_base_compute(backend,g);
++    ms67_bank &b=ms67_get(c);
++    ++b.attempts;
++    if (!ms67_quiet(c)) {
++        ++b.busy; b.stat();
++        return ms67_base_compute(backend,g);
++    }
++    const auto id=g->uid;
++    auto it=b.saved.find(id);
++    if (it!=b.saved.end()) {
++        auto &e=*it->second;
++        if (e.stable(c,g)) {
++            // The UMA implementation defers one zero fill to the submitting CPU.
++            // Reproduce it for every submission, after the previous host fence.
++            if (e.zero_size) std::memset(e.zero_at,0,e.zero_size);
++            vk::SubmitInfo si{};
++            si.commandBufferCount=1;
++            si.pCommandBuffers=&e.cb;
++            c->device->host_visible_ready=false;
++            c->device->last_submit_host_barrier=true;
++            c->device->compute_queue->handle->submit({si}, c->fence);
++            ggml_vk_wait_for_fence(c);
++            c->device->host_visible_ready=true;
++            c->last_total_flops=e.flops;
++            e.use=b.attempts;
++            ++b.hits; b.stat();
++            return GGML_STATUS_SUCCESS;
++        }
++        e.release(c);
++        b.saved.erase(it);
++        ++b.invalid;
++    }
++    // Leave the normal command pool and all normal descriptors untouched.
++    // The eligibility guard requires an empty, fully synchronized context.
++    std::unique_ptr<ms67_entry> ptr(new ms67_entry{});
++    ms67_entry &e=*ptr;
++    e.pool.init(c->device,c->device->compute_queue.get());
++    e.swap_with(c);
++    e.recording_pool=&c->compute_cmd_pool;
++    e.epoch=c->device->buffer_destroy_count.load(std::memory_order_acquire);
++    ms67_capture=&e;
++    ggml_status status;
++    try {
++        status=ms67_base_compute(backend,g);
++        if (c->submit_pending || !c->compute_ctx.expired() || !c->transfer_ctx.expired()) {
++            e.valid=false;
++            ggml_vk_synchronize(c);
++        }
++    } catch (...) {
++        // The context keeps ownership of the failed submission exactly as
++        // in the regular path. The detached, fully idle arena can be freed.
++        ms67_capture=nullptr;
++        e.release(c);
++        throw;
++    }
++    ms67_capture=nullptr;
++    if (std::getenv("GGML_MS_DEBUG74") && b.attempts<19) {
++        std::fprintf(stderr, "MS74 ready %d %d %d %d %d %d %d %d %d %zu %d %d %zu %d %d %d gid=%llu\n",int(e.valid),e.submitted,!!e.cb,int(c->device->last_submit_host_barrier),int(c->device->host_visible_ready),int(c->submit_pending),int(c->almost_ready_fence_pending),int(c->event_idx),int(c->semaphore_idx),c->gc.tl_semaphores.size(),int(c->compute_ctx.expired()),int(c->transfer_ctx.expired()),c->gc.contexts.size(),int(c->descriptor_set_idx),int(status),int(e.epoch==c->device->buffer_destroy_count.load(std::memory_order_acquire)),(unsigned long long)id);
++    }
++    if (e.zero_size && (!c->prealloc_add_rms_partials ||
++        e.zero_at!=c->prealloc_add_rms_partials->ptr || e.zero_size!=c->prealloc_size_add_rms_partials ||
++        e.zero_size>c->prealloc_add_rms_partials->size)) e.valid=false;
++    e.valid = e.valid && e.submitted==1 && e.cb && c->device->last_submit_host_barrier &&
++        c->device->host_visible_ready && !c->submit_pending && !c->almost_ready_fence_pending &&
++        !c->event_idx && !c->semaphore_idx && c->gc.tl_semaphores.empty() &&
++        c->compute_ctx.expired() && c->transfer_ctx.expired() && c->gc.contexts.size()==1 &&
++        c->descriptor_set_idx<=512 && status==GGML_STATUS_SUCCESS &&
++        e.epoch==c->device->buffer_destroy_count.load(std::memory_order_acquire);
++    e.swap_with(c);
++    e.recording_pool=nullptr;
++    ggml_vk_graph_cleanup(c);
++    if (!e.valid) {
++        ++b.rejected;
++        e.release(c);
++    } else {
++        e.graph=g;
++        e.scratch[0]=c->prealloc_x.get(); e.scratch[1]=c->prealloc_y.get();
++        e.scratch[2]=c->prealloc_split_k.get(); e.scratch[3]=c->prealloc_add_rms_partials.get();
++        e.flops=c->last_total_flops;
++        e.use=b.attempts;
++        if (b.saved.size()>=472) {
++            auto old=std::min_element(b.saved.begin(),b.saved.end(),
++                 [](const auto &x,const auto &y){return x.second->use<y.second->use;});
++            old->second->release(c); b.saved.erase(old); ++b.evicted;
++        }
++        b.saved.emplace(id,std::move(ptr));
++        ++b.misses;
++    }
++    b.stat();
++    return status;
++}
++
++static ggml_status ms67_base_compute(ggml_backend_t backend, ggml_cgraph * cgraph) {
+     VK_LOG_DEBUG("ggml_backend_vk_graph_compute(" << cgraph->n_nodes << " nodes)");
+     ggml_backend_vk_context * ctx = (ggml_backend_vk_context *)backend->context;
+ 
+@@ -17549,7 +17959,7 @@
+             total_flops += node_flops;
+ 
+             // Flush the current batch before recording a node that would push it over the flop threshold
+-            if (flops_per_submit != 0 && submitted_nodes > 0 && batch_flops + node_flops >= flops_per_submit) {
++            if (!ms67_capture && flops_per_submit != 0 && submitted_nodes > 0 && batch_flops + node_flops >= flops_per_submit) {
+                 vk_context flush_ctx = ggml_vk_get_compute_ctx(ctx);
+                 ggml_vk_ctx_end(flush_ctx);
+                 flush_ctx->exit_tensor_idx = -1;
+@@ -17833,12 +18243,13 @@
+         }
+ 
+         // Signal the almost_ready fence when the graph is mostly complete (< 20% remaining)
+-        bool almost_ready = (cgraph->n_nodes - i) < cgraph->n_nodes / 5;
++        bool almost_ready = !ms_vk65_eligible(ctx,cgraph) && (cgraph->n_nodes - i) < cgraph->n_nodes / 5;
+         bool submit = (submitted_nodes >= ctx->device->max_nodes_per_submit) ||
+                       (flops_per_submit != 0 && batch_flops >= flops_per_submit) ||
+                       (i + ctx->num_additional_fused_ops >= last_node) ||
+                       (almost_ready && !ctx->almost_ready_fence_pending);
+ 
++        if (ms67_capture) submit = (i + ctx->num_additional_fused_ops >= last_node);
+         bool enqueued = ggml_vk_build_graph(ctx, cgraph, i, cgraph->nodes[submit_node_idx], submit_node_idx, i + ctx->num_additional_fused_ops >= last_node, almost_ready, submit);
+ 
+         if (vk_perf_logger_enabled && enqueued) {
+--- /dev/null
++++ b/ggml/src/ggml-vulkan/route_tiles.hpp
+@@ -0,0 +1,65 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++#include "ggml.h"
++#include <cstdint>
++#include <cstdlib>
++#include <cstring>
++
++namespace strix_tiles {
++
++enum class Mode { off, on, trace, wide, wide_trace };
++inline bool wider(Mode mode) { return mode == Mode::wide || mode == Mode::wide_trace; }
++inline bool log_mode(Mode mode) { return mode == Mode::trace || mode == Mode::wide_trace; }
++inline Mode parse(const char * value, bool other) {
++    if (!value || other) return Mode::off;
++    if (std::strcmp(value, "wide") == 0) return Mode::wide;
++    if (std::strcmp(value, "widetrace") == 0) return Mode::wide_trace;
++    if (std::strcmp(value, "1") == 0) return Mode::on;
++    if (std::strcmp(value, "trace") == 0) return Mode::trace;
++    return Mode::off;
++}
++// Match the lifetime of the pipeline cache. Keep legacy experiments independent.
++inline Mode mode() {
++    static const Mode value = parse(std::getenv("STRIX_EXPERT_TILES"),
++        std::getenv("GGML_MS_CM146") || std::getenv("GGML_MS_SPARSE144"));
++    return value;
++}
++inline bool supports(ggml_type t) {
++    return t == GGML_TYPE_IQ1_M || t == GGML_TYPE_IQ1_S || t == GGML_TYPE_IQ2_XXS ||
++           t == GGML_TYPE_IQ2_XS || t == GGML_TYPE_IQ2_S;
++}
++// Eight routes for 256 experts yield four rows per expert at N=128.
++// Changing the tile never changes the routing IDs or the reduction length.
++inline bool eligible(const ggml_tensor * w, const ggml_tensor * x, const ggml_tensor * ids, bool large = false) {
++    if (!w || !x || !ids || !supports(w->type) || x->type != GGML_TYPE_F32 ||
++        ids->type != GGML_TYPE_I32 || w->ne[2] != 256 || w->ne[3] != 1 ||
++        x->ne[0] != w->ne[0] || x->ne[2] != ids->ne[1] || x->ne[3] != 1 ||
++        ids->ne[0] != 8 || ids->ne[1] < 32 || ids->ne[1] > 512 ||
++        ids->ne[2] != 1 || ids->ne[3] != 1 || ids->nb[0] != 4 ||
++        ids->nb[1] < 32 || ids->nb[1] % 4 != 0 || ids->nb[1] / 4 > 65535) return false;
++
++    if (w->ne[0] == 6144 && w->ne[1] == 1024 && x->ne[1] == 1) {
++        return w->type != GGML_TYPE_IQ2_S;
++    }
++    if (w->ne[0] == 1024 && w->ne[1] == 6144 && x->ne[1] == 8) {
++        // IQ2_S down loses its consistent margin on larger batches.
++        return w->type != GGML_TYPE_IQ1_S && (large || w->type != GGML_TYPE_IQ2_S || ids->ne[1] <= 256);
++    }
++    return false;
++}
++// The optional KHR tile is appended to the normal set. Its selector tag is
++// used solely to keep it out of the default selector's large-tile search.
++template <class Pipelines>
++inline bool available(const Pipelines & options, bool large = false) {
++    if (options.size() < 2) return false;
++    const auto & p = options.back();
++    return p.align == 32 && p.narrow_n_max == 2 && p.aligned &&
++           p.aligned->wg_denoms[0] == (large ? 64u : 32u) && p.aligned->wg_denoms[1] == 16 &&
++           p.aligned->wg_denoms[2] == 1;
++}
++inline uint32_t ordinary_width(uint32_t n, bool added) {
++    // When the prefill tile is registered, tiny operations must keep using
++    // the same standard pipeline they used before registration.
++    return added && n <= 2 ? 3 : n;
++}
++} // namespace strix_tiles
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_base.glsl
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_base.glsl
+@@ -53,9 +53,40 @@
+ bool expert_skip; // an id of -1 skips the slot, the result row is zeroed
+ #endif
+ 
++
++#if defined(MUL_MAT_ID) && defined(MS_VK_GRID79)
++// x is the original output row group. y is a top-k index. z now spans
++// verified tokens. Group entire tiles of each projection next to each other
++// without changing the order of the operations within any workgroup.
++uvec3 ms_grid79() {
++    if ((p.expert_i1 & 0x80000000u)==0u) {
++        return uvec3(gl_WorkGroupID.x + gl_NumWorkGroups.x * gl_WorkGroupID.z,
++                     gl_WorkGroupID.y,p.expert_i1);
++    }
++    const uint pow79=(p.expert_i1>>16)&15u;
++    if(pow79==15u)return gl_WorkGroupID;
++    const uint tile0=1u<<pow79;
++    const uint tile=(gl_NumWorkGroups.x%tile0)==0u ? tile0 : 1u;
++    const uint k=gl_NumWorkGroups.y;
++    const uint t=gl_NumWorkGroups.z;
++    const uint linear=gl_WorkGroupID.x + gl_NumWorkGroups.x*(gl_WorkGroupID.y+k*gl_WorkGroupID.z);
++    const uint index=linear/tile;
++    return uvec3(index/(k*t)*tile+linear%tile, index%k, (index/k)%t);
++}
++#define MS_START79 ms_grid79().x
++#else
++#define MS_START79 (gl_WorkGroupID.x + gl_NumWorkGroups.x * gl_WorkGroupID.z)
++#endif
++
+ void get_offsets(out uint a_offset, out uint b_offset, out uint d_offset) {
+ #ifdef MUL_MAT_ID
+-    const uint expert_i0 = gl_WorkGroupID.y;
++#ifdef MS_VK_GRID79
++    const uvec3 grid79=ms_grid79();
++    const uint expert_i0=grid79.y, expert_i179=grid79.z;
++    const uint off79 = ((p.expert_i1&0x80000000u)!=0u) ? expert_i179*(p.expert_i1&65535u) : 0u;
++#else
++    const uint expert_i0=gl_WorkGroupID.y, expert_i179=p.expert_i1, off79=0u;
++#endif
+ #else
+     const uint batch_idx = gl_WorkGroupID.y + p.base_work_group_y;
+ #endif
+@@ -72,7 +103,7 @@
+         batch_idx_a = i03 * p.ne02 + i02;
+     }
+ #else
+-    const int expert = data_ids[p.ids_row_offset + expert_i0];
++    const int expert = data_ids[p.ids_row_offset + off79 + expert_i0];
+     expert_skip = expert == -1;
+     expert_id   = expert_skip ? 0 : uint(expert); // clamp, so that the offsets below stay in range
+ #endif
+@@ -85,13 +116,13 @@
+ #endif
+     b_offset =
+ #ifdef MUL_MAT_ID
+-            (expert_i0 % p.ne11) * p.stride_b + p.expert_i1 * p.batch_stride_b;
++            (expert_i0 % p.ne11) * p.stride_b + expert_i179 * p.batch_stride_b;
+ #else
+             batch_idx * p.batch_stride_b;
+ #endif
+     d_offset =
+ #ifdef MUL_MAT_ID
+-            expert_i0 * p.stride_d + p.expert_i1 * p.batch_stride_d;
++            expert_i0 * p.stride_d + expert_i179 * p.batch_stride_d;
+ #else
+             batch_idx * p.batch_stride_d;
+ #endif
+@@ -119,11 +150,21 @@
+         value += FLOAT_TYPE(data_fuse0[expert_id*p.stride_d + first_row + n]);
+     }
+     if ((p.fusion_flags & MAT_VEC_FUSION_FLAGS_SCALE0) != 0) {
+-        const uint expert_i0 = gl_GlobalInvocationID.y;
++
++#ifdef MS_VK_GRID79
++        const uint expert_i0=ms_grid79().y;
++#else
++        const uint expert_i0=gl_GlobalInvocationID.y;
++#endif
+         value *= FLOAT_TYPE(data_fuse0[expert_i0]);
+     }
+     if ((p.fusion_flags & MAT_VEC_FUSION_FLAGS_SCALE1) != 0) {
+-        const uint expert_i0 = gl_GlobalInvocationID.y;
++
++#ifdef MS_VK_GRID79
++        const uint expert_i0=ms_grid79().y;
++#else
++        const uint expert_i0=gl_GlobalInvocationID.y;
++#endif
+         value *= FLOAT_TYPE(data_fuse1[expert_i0]);
+     }
+     if (expert_skip) {
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq1_m.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq1_m.comp
+@@ -1,6 +1,7 @@
+ #version 450
+ #extension GL_EXT_shader_explicit_arithmetic_types_int32 : require
+ 
++#define MS_VK_GRID79 1
+ #include "mul_mat_vec_base.glsl"
+ 
+ layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
+@@ -115,11 +116,228 @@
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+ 
++#if defined(MUL_MAT_ID)
++
++// One projection job can cover any two matching expert IDs in a group.
++// Masked IDs and duplicate IDs within a single token take the independent path.
++// Rows are paired by rank among the matches, so exactly one job writes each result.
++uint slot80b;
++uint row87b;
++bool find80() {
++    if ((p.expert_i1 & 0x40000000u)==0u || NUM_COLS!=1u ||
++        (p.fusion_flags & (MAT_VEC_FUSION_FLAGS_SCALE0|MAT_VEC_FUSION_FLAGS_SCALE1))!=0u) return false;
++    const uint t=gl_WorkGroupID.z;
++    const uint stride=p.expert_i1&65535u;
++    const uint row=p.ids_row_offset+t*stride;
++    const int id=data_ids[row+gl_WorkGroupID.y];
++    if (id<0) return false;
++    if ((p.expert_i1&0x20000000u)==0u) {
++        const uint u=t^1u;
++        if (u>=gl_NumWorkGroups.z) return false;
++        const uint off=p.ids_row_offset+u*stride;
++        uint mine=0u,peer=0u,slot=0u;
++        [[unroll]] for(uint i=0u;i<8u;i++) {
++            mine+=uint(data_ids[row+i]==id);
++            const bool same=data_ids[off+i]==id;
++            peer+=uint(same);slot=same?i:slot;
++        }
++        slot80b=slot;row87b=u;
++        return mine==1u && peer==1u;
++    }
++    uint mask=0u, slots=0u;
++    for(uint r=0u;r<gl_NumWorkGroups.z;++r){
++        uint row_id=p.ids_row_offset+r*stride, bits=0u;
++        [[unroll]] for(uint j=0u;j<8u;j++){
++            bits|=uint(data_ids[row_id+j]==id)<<j;
++        }
++        if(bitCount(bits)==1){
++            mask|=1u<<r;
++            slots|=uint(findLSB(bits))<<(4u*r);
++        }
++    }
++    if ((mask&(1u<<t))==0u) return false;
++    uint left=mask&((1u<<t)-1u);
++    uint right=mask&(~((2u<<t)-1u));
++    bool other=(bitCount(left)&1)!=0;
++    if (!other && right==0u) return false;
++    row87b=uint(other?findMSB(left):findLSB(right));
++    slot80b=(slots>>(4u*row87b))&15u;
++    return true;
++}
++uint boff80(){return (slot80b%p.ne11)*p.stride_b+row87b*p.batch_stride_b;}
++uint doff80(){return slot80b*p.stride_d+row87b*p.batch_stride_d;}
++
++uint b80;
++FLOAT_TYPE t80[NUM_COLS][NUM_ROWS];
++void calc_pair80(const uint a_offset, const uint b_offset, const uint ib32, const uint i,
++                               const uint num_blocks_per_row, const uint first_row, const uint num_rows) {
++    // Compute starting index in matrix B for this superblock
++    const uint y_idx = i * QUANT_K + 32 * ib32;
++    uint ibi = a_offset + first_row * num_blocks_per_row + i;
++
++    // Precompute indices for quantization lookup tables
++    const uint qh_base = 2 * ib32;
++    const uint qs_base = 4 * ib32;
++    const uint sc_index = ib32 / 2;
++    const uint sc_shift = 6 * (ib32 & 1);
++
++    // Loop over rows in the superblock
++    [[unroll]] for (uint n = 0; n < num_rows; ++n) {
++        // Load per-block scales and shift for quantization
++        const uint16_t[4] scales = data_a[ibi].scales;
++        const u16vec4 s = u16vec4(scales[0], scales[1], scales[2], scales[3]) >> 12;
++        const float d = float(unpackHalf2x16(s.x | (s.y << 4) | (s.z << 8) | (s.w << 12)).x);
++        const uint sc = data_a[ibi].scales[sc_index] >> sc_shift;
++
++        // Temporary caches for decoding
++        FLOAT_TYPE dl_cache[4];
++        uint16_t gvf_cache[4];
++        float delta_cache[4];
++
++        // Precompute the multiplier and lookup values for 4 sub-blocks
++        [[unroll]] for (uint l = 0; l < 4; ++l) {
++            dl_cache[l] = FLOAT_TYPE(d * (2 * bitfieldExtract(sc, 3 * int(l / 2), 3) + 1));
++            const uint qh = data_a[ibi].qh[qh_base + l / 2] >> (4 * (l & 1));
++            const uint qs = data_a[ibi].qs[qs_base + l];
++            gvf_cache[l] = iq1s_grid[qs | ((qh & 7) << 8)];
++            delta_cache[l] = ((qh & 8) != 0) ? -IQ1M_DELTA : IQ1M_DELTA;
++        }
++
++        // Loop over columns of the output
++        [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++            // Compute base index for matrix B
++            const uint base_b_idx = (j * p.batch_stride_b + b_offset + y_idx) / 4;
++            vec4 b_vals[8];
++
++            // Load 8 vec4 values from matrix B
++            [[unroll]] for (int idx = 0; idx < 8; ++idx) {
++                b_vals[idx] = vec4(data_b_v4[base_b_idx + idx]);
++            }
++
++            FLOAT_TYPE col_sum = FLOAT_TYPE(0.0);
++
++            // Loop over sub-blocks
++            [[unroll]] for (uint l = 0; l < 4; ++l) {
++                const uint16_t grid = gvf_cache[l];
++                const float dl = dl_cache[l];
++
++                // Decode 8 2-bit fbits from gvf_cache
++                float f0 = float(bitfieldExtract(grid, 0, 2));
++                float f1 = float(bitfieldExtract(grid, 2, 2));
++                float f2 = float(bitfieldExtract(grid, 4, 2));
++                float f3 = float(bitfieldExtract(grid, 6, 2));
++                float f4 = float(bitfieldExtract(grid, 8, 2));
++                float f5 = float(bitfieldExtract(grid, 10, 2));
++                float f6 = float(bitfieldExtract(grid, 12, 2));
++                float f7 = float(bitfieldExtract(grid, 14, 2));
++
++                // Pack into vec4 for vectorized FMA
++                const vec4 fbits_v0 = vec4(f0, f1, f2, f3);
++                const vec4 fbits_v1 = vec4(f4, f5, f6, f7);
++                const vec4 delta_v = vec4(delta_cache[l]);
++
++                // Vectorized fused multiply-add
++                vec4 sum_v = fma(b_vals[2*l + 0], fbits_v0 + delta_v, vec4(0.0));
++                sum_v      = fma(b_vals[2*l + 1], fbits_v1 + delta_v, sum_v);
++
++                // Horizontal add to get scalar sum
++                FLOAT_TYPE sum = sum_v.x + sum_v.y + sum_v.z + sum_v.w;
++
++                // Accumulate to column sum
++                col_sum = fma(dl, sum, col_sum);
++            }
++            // Write result to temporary buffer
++            temp[j][n] += col_sum;
++        }
++        [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++            // Compute base index for matrix B
++            const uint base_b_idx = (j * p.batch_stride_b + b80 + y_idx) / 4;
++            vec4 b_vals[8];
++
++            // Load 8 vec4 values from matrix B
++            [[unroll]] for (int idx = 0; idx < 8; ++idx) {
++                b_vals[idx] = vec4(data_b_v4[base_b_idx + idx]);
++            }
++
++            FLOAT_TYPE col_sum = FLOAT_TYPE(0.0);
++
++            // Loop over sub-blocks
++            [[unroll]] for (uint l = 0; l < 4; ++l) {
++                const uint16_t grid = gvf_cache[l];
++                const float dl = dl_cache[l];
++
++                // Decode 8 2-bit fbits from gvf_cache
++                float f0 = float(bitfieldExtract(grid, 0, 2));
++                float f1 = float(bitfieldExtract(grid, 2, 2));
++                float f2 = float(bitfieldExtract(grid, 4, 2));
++                float f3 = float(bitfieldExtract(grid, 6, 2));
++                float f4 = float(bitfieldExtract(grid, 8, 2));
++                float f5 = float(bitfieldExtract(grid, 10, 2));
++                float f6 = float(bitfieldExtract(grid, 12, 2));
++                float f7 = float(bitfieldExtract(grid, 14, 2));
++
++                // Pack into vec4 for vectorized FMA
++                const vec4 fbits_v0 = vec4(f0, f1, f2, f3);
++                const vec4 fbits_v1 = vec4(f4, f5, f6, f7);
++                const vec4 delta_v = vec4(delta_cache[l]);
++
++                // Vectorized fused multiply-add
++                vec4 sum_v = fma(b_vals[2*l + 0], fbits_v0 + delta_v, vec4(0.0));
++                sum_v      = fma(b_vals[2*l + 1], fbits_v1 + delta_v, sum_v);
++
++                // Horizontal add to get scalar sum
++                FLOAT_TYPE sum = sum_v.x + sum_v.y + sum_v.z + sum_v.w;
++
++                // Accumulate to column sum
++                col_sum = fma(dl, sum, col_sum);
++            }
++            // Write result to temporary buffer
++            t80[j][n] += col_sum;
++        }
++        ibi += num_blocks_per_row;
++    }
++}
++
++void compute_pair80(const uint32_t first_row, const uint32_t num_rows) {
++    uint a_offset, b_offset, d_offset;
++    get_offsets(a_offset, b_offset, d_offset);
++    b80=boff80();
++
++    const uint num_blocks_per_row = p.ncols / QUANT_K;
++
++    // 8 threads are used to process each block
++    const uint blocks_per_wg = gl_WorkGroupSize.x/8;
++    const uint tid = gl_LocalInvocationID.x;
++    const uint itid = tid % 8;  // 0...7
++    const uint ix = tid / 8;
++
++    [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++        [[unroll]] for (uint i = 0; i < NUM_ROWS; ++i) {
++            t80[j][i] = temp[j][i] = FLOAT_TYPE(0);
++        }
++    }
++
++    [[unroll]] for (uint i = ix; i < num_blocks_per_row; i += blocks_per_wg)
++        calc_pair80(a_offset, b_offset, itid, i, num_blocks_per_row, first_row, num_rows);
++
++    reduce_result(temp, d_offset, first_row, num_rows, tid);
++    barrier();
++    reduce_result(t80, doff80(), first_row, num_rows, tid);
++}
++
++
++#endif
+ void main() {
+-    const uint first_row = NUM_ROWS * (gl_WorkGroupID.x + gl_NumWorkGroups.x * gl_WorkGroupID.z);
++    const uint first_row = NUM_ROWS * MS_START79;
+ 
+     init_iq_shmem(gl_WorkGroupSize);
+ 
++#if defined(MUL_MAT_ID)
++    if(first_row+NUM_ROWS<=p.stride_d && find80()) {
++        if(gl_WorkGroupID.z<row87b) compute_pair80(first_row,NUM_ROWS);
++        return;
++    }
++#endif
+     // do NUM_ROWS at a time, unless there aren't enough remaining rows
+     if (first_row + NUM_ROWS <= p.stride_d) {
+         compute_outputs(first_row, NUM_ROWS);
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_xxs.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vec_iq2_xxs.comp
+@@ -1,6 +1,7 @@
+ #version 450
+ #extension GL_EXT_shader_explicit_arithmetic_types_int32 : require
+ 
++#define MS_VK_GRID79 1
+ #include "mul_mat_vec_base.glsl"
+ 
+ layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
+@@ -70,11 +71,154 @@
+     reduce_result(temp, d_offset, first_row, num_rows, tid);
+ }
+ 
++#if defined(MUL_MAT_ID)
++
++// One projection job can cover any two matching expert IDs in a group.
++// Masked IDs and duplicate IDs within a single token take the independent path.
++// Rows are paired by rank among the matches, so exactly one job writes each result.
++uint slot80b;
++uint row87b;
++bool find80() {
++    if ((p.expert_i1 & 0x40000000u)==0u || NUM_COLS!=1u ||
++        (p.fusion_flags & (MAT_VEC_FUSION_FLAGS_SCALE0|MAT_VEC_FUSION_FLAGS_SCALE1))!=0u) return false;
++    const uint t=gl_WorkGroupID.z;
++    const uint stride=p.expert_i1&65535u;
++    const uint row=p.ids_row_offset+t*stride;
++    const int id=data_ids[row+gl_WorkGroupID.y];
++    if (id<0) return false;
++    if ((p.expert_i1&0x20000000u)==0u) {
++        const uint u=t^1u;
++        if (u>=gl_NumWorkGroups.z) return false;
++        const uint off=p.ids_row_offset+u*stride;
++        uint mine=0u,peer=0u,slot=0u;
++        [[unroll]] for(uint i=0u;i<8u;i++) {
++            mine+=uint(data_ids[row+i]==id);
++            const bool same=data_ids[off+i]==id;
++            peer+=uint(same);slot=same?i:slot;
++        }
++        slot80b=slot;row87b=u;
++        return mine==1u && peer==1u;
++    }
++    uint mask=0u, slots=0u;
++    for(uint r=0u;r<gl_NumWorkGroups.z;++r){
++        uint row_id=p.ids_row_offset+r*stride, bits=0u;
++        [[unroll]] for(uint j=0u;j<8u;j++){
++            bits|=uint(data_ids[row_id+j]==id)<<j;
++        }
++        if(bitCount(bits)==1){
++            mask|=1u<<r;
++            slots|=uint(findLSB(bits))<<(4u*r);
++        }
++    }
++    if ((mask&(1u<<t))==0u) return false;
++    uint left=mask&((1u<<t)-1u);
++    uint right=mask&(~((2u<<t)-1u));
++    bool other=(bitCount(left)&1)!=0;
++    if (!other && right==0u) return false;
++    row87b=uint(other?findMSB(left):findLSB(right));
++    slot80b=(slots>>(4u*row87b))&15u;
++    return true;
++}
++uint boff80(){return (slot80b%p.ne11)*p.stride_b+row87b*p.batch_stride_b;}
++uint doff80(){return slot80b*p.stride_d+row87b*p.batch_stride_d;}
++
++uint b80;
++FLOAT_TYPE t80[NUM_COLS][NUM_ROWS];
++void calc_pair80(const uint a_offset, const uint b_offset, const uint itid, const uint i, const uint num_blocks_per_row, const uint first_row, const uint num_rows) {
++    const uint y_idx = i * QUANT_K + 16 * itid;
++    const uint ib32 = itid / 2; // 0..7
++
++    uint ibi = a_offset + first_row * num_blocks_per_row + i;
++    [[unroll]] for (uint n = 0; n < num_rows; ++n) {
++        const float d = float(data_a[ibi].d);
++        const uint signscale = pack32(u16vec2(
++            data_a_packed16[ibi].qs[4 * ib32 + 2],
++            data_a_packed16[ibi].qs[4 * ib32 + 3]));
++        const float db = d * 0.25 * (0.5 + (signscale >> 28));
++        [[unroll]] for (uint l = 0; l < 2; ++l) {
++            const uint qs = data_a[ibi].qs[8 * ib32 + 2 * (itid & 1) + l];
++            const uint sign = bitfieldExtract(signscale, 7 * int(2 * (itid & 1) + l), 7);
++            const uint sign7 = bitCount(sign);
++            const vec4 grid0 = vec4(unpack8(iq2xxs_grid[qs].x));
++            const vec4 grid1 = vec4(unpack8(iq2xxs_grid[qs].y));
++
++            [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++                const vec4 b0 = vec4(data_b_v4[(j*p.batch_stride_b + b_offset + y_idx) / 4 + 2*l + 0]);
++                const vec4 b4 = vec4(data_b_v4[(j*p.batch_stride_b + b_offset + y_idx) / 4 + 2*l + 1]);
++
++                FLOAT_TYPE sum =
++                      fma(FLOAT_TYPE(b0.x), FLOAT_TYPE((sign &   1) != 0 ? -grid0.x : grid0.x),
++                      fma(FLOAT_TYPE(b0.y), FLOAT_TYPE((sign &   2) != 0 ? -grid0.y : grid0.y),
++                      fma(FLOAT_TYPE(b0.z), FLOAT_TYPE((sign &   4) != 0 ? -grid0.z : grid0.z),
++                      fma(FLOAT_TYPE(b0.w), FLOAT_TYPE((sign &   8) != 0 ? -grid0.w : grid0.w),
++                      fma(FLOAT_TYPE(b4.x), FLOAT_TYPE((sign &  16) != 0 ? -grid1.x : grid1.x),
++                      fma(FLOAT_TYPE(b4.y), FLOAT_TYPE((sign &  32) != 0 ? -grid1.y : grid1.y),
++                      fma(FLOAT_TYPE(b4.z), FLOAT_TYPE((sign &  64) != 0 ? -grid1.z : grid1.z),
++                      fma(FLOAT_TYPE(b4.w), FLOAT_TYPE((sign7 &  1) != 0 ? -grid1.w : grid1.w),
++                      FLOAT_TYPE(0.0)))))))));
++                temp[j][n] = fma(db, sum, temp[j][n]);
++            }
++            [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++                const vec4 b0 = vec4(data_b_v4[(j*p.batch_stride_b + b80 + y_idx) / 4 + 2*l + 0]);
++                const vec4 b4 = vec4(data_b_v4[(j*p.batch_stride_b + b80 + y_idx) / 4 + 2*l + 1]);
++
++                FLOAT_TYPE sum =
++                      fma(FLOAT_TYPE(b0.x), FLOAT_TYPE((sign &   1) != 0 ? -grid0.x : grid0.x),
++                      fma(FLOAT_TYPE(b0.y), FLOAT_TYPE((sign &   2) != 0 ? -grid0.y : grid0.y),
++                      fma(FLOAT_TYPE(b0.z), FLOAT_TYPE((sign &   4) != 0 ? -grid0.z : grid0.z),
++                      fma(FLOAT_TYPE(b0.w), FLOAT_TYPE((sign &   8) != 0 ? -grid0.w : grid0.w),
++                      fma(FLOAT_TYPE(b4.x), FLOAT_TYPE((sign &  16) != 0 ? -grid1.x : grid1.x),
++                      fma(FLOAT_TYPE(b4.y), FLOAT_TYPE((sign &  32) != 0 ? -grid1.y : grid1.y),
++                      fma(FLOAT_TYPE(b4.z), FLOAT_TYPE((sign &  64) != 0 ? -grid1.z : grid1.z),
++                      fma(FLOAT_TYPE(b4.w), FLOAT_TYPE((sign7 &  1) != 0 ? -grid1.w : grid1.w),
++                      FLOAT_TYPE(0.0)))))))));
++                t80[j][n] = fma(db, sum, t80[j][n]);
++            }
++        }
++        ibi += num_blocks_per_row;
++    }
++}
++
++void compute_pair80(const uint32_t first_row, const uint32_t num_rows) {
++    uint a_offset, b_offset, d_offset;
++    get_offsets(a_offset, b_offset, d_offset);
++    b80=boff80();
++
++    const uint num_blocks_per_row = p.ncols / QUANT_K;
++
++    // 16 threads are used to process each block
++    const uint blocks_per_wg = gl_WorkGroupSize.x/16;
++    const uint tid = gl_LocalInvocationID.x;
++    const uint itid = tid % 16;  // 0...15
++    const uint ix = tid / 16;
++
++    [[unroll]] for (uint j = 0; j < NUM_COLS; ++j) {
++        [[unroll]] for (uint i = 0; i < NUM_ROWS; ++i) {
++            t80[j][i] = temp[j][i] = FLOAT_TYPE(0);
++        }
++    }
++
++    [[unroll]] for (uint i = ix; i < num_blocks_per_row; i += blocks_per_wg)
++        calc_pair80(a_offset, b_offset, itid, i, num_blocks_per_row, first_row, num_rows);
++
++    reduce_result(temp, d_offset, first_row, num_rows, tid);
++    barrier();
++    reduce_result(t80, doff80(), first_row, num_rows, tid);
++}
++
++
++#endif
+ void main() {
+-    const uint first_row = NUM_ROWS * (gl_WorkGroupID.x + gl_NumWorkGroups.x * gl_WorkGroupID.z);
++    const uint first_row = NUM_ROWS * MS_START79;
+ 
+     init_iq_shmem(gl_WorkGroupSize);
+ 
++#if defined(MUL_MAT_ID)
++    if(first_row+NUM_ROWS<=p.stride_d && find80()) {
++        if(gl_WorkGroupID.z<row87b) compute_pair80(first_row,NUM_ROWS);
++        return;
++    }
++#endif
+     // do NUM_ROWS at a time, unless there aren't enough remaining rows
+     if (first_row + NUM_ROWS <= p.stride_d) {
+         compute_outputs(first_row, NUM_ROWS);
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp
+@@ -16,7 +16,7 @@
+ #define K_PER_ITER 16
+ #elif defined(DATA_A_QUANT_LEGACY) || defined(DATA_A_MXFP4)
+ #define K_PER_ITER 8
+-#elif defined(DATA_A_IQ1_S) || defined(DATA_A_IQ1_M) || defined(DATA_A_IQ4_XS)
++#elif defined(DATA_A_IQ1_S) || defined(DATA_A_IQ1_M) || defined(DATA_A_IQ4_XS) || defined(DATA_A_IQ2_XXS) || defined(DATA_A_IQ3_XXS)
+ #define K_PER_ITER 32
+ #else
+ #error unimplemented
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq_funcs.glsl
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq_funcs.glsl
+@@ -681,6 +681,56 @@
+ }
+ #endif
+ 
++
++// Indexed GLM experts. Each lane unpacks one 32-value group. The high bit of
++// each sign byte is reconstructed from the transmitted seven parity bits.
++#if defined(DATA_A_IQ2_XXS) || defined(DATA_A_IQ3_XXS)
++struct a_tile {
++    i32vec2 values[4];
++    float scale;
++};
++int station_i8(uint x, uint flags) {
++    // All four magnitudes in either codebook are positive and smaller than 128.
++    // Negation never carries between byte lanes.
++    uint ones = ((flags & 15u) * 0x00204081u) & 0x01010101u;
++    return int((x ^ (ones * 255u)) + ones);
++}
++a_tile load_a_tile(const uint ib_a, const uint iqs) {
++    const uint block = ib_a >> 3;
++    const uint group_i = ib_a & 7u;
++    a_tile t;
++#if defined(DATA_A_IQ2_XXS)
++    const uint si = 4u * group_i + 2u;
++    const float unit = 0.25;
++#else
++    const uint si = 32u + 2u * group_i;
++    const float unit = 0.5;
++#endif
++    const uint d = pack32(u16vec2(data_a_packed16[block].qs[si],data_a_packed16[block].qs[si+1u]));
++    t.scale = float(data_a_packed16[block].d) * (0.5 + float(d >> 28)) * unit;
++    [[unroll]] for (uint j=0; j<4; j++) {
++        const uint bits = (d >> (7u * j)) & 127u;
++        const uint signs = bits | ((uint(bitCount(bits)) & 1u) << 7u);
++#if defined(DATA_A_IQ2_XXS)
++        const uvec2 g = iq2xxs_grid[uint(data_a[block].qs[8u*group_i+j])];
++#else
++        const uint i = 8u*group_i+2u*j;
++        const uvec2 g = uvec2(iq3xxs_grid[uint(data_a[block].qs[i])], iq3xxs_grid[uint(data_a[block].qs[i+1u])]);
++#endif
++        t.values[j] = i32vec2(station_i8(g.x,signs),station_i8(g.y,signs >> 4));
++    }
++    return t;
++}
++FLOAT_TYPE dot_a_tile(const a_tile t) {
++    int value=0;
++    [[unroll]] for (int j=0; j<4; j++) {
++        value += dotPacked4x8EXT(t.values[j].x,cache_b_qs[2*j]);
++        value += dotPacked4x8EXT(t.values[j].y,cache_b_qs[2*j+1]);
++    }
++    return FLOAT_TYPE(float(value) * (t.scale * float(cache_b_ds.x)));
++}
++#endif
++
+ // Non-hoisted path (legacy 4/8-bit types): reproduce the base per-column
+ // load+dot without an indexed a_tile array.
+ FLOAT_TYPE mmvq_dot_product(const uint ib_a, const uint iqs) {
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp
+@@ -492,7 +492,7 @@
+         }
+ 
+         // mul mat vec with integer dot product
+-        if (is_legacy_quant(tname) || tname == "mxfp4" || is_k_quant(tname) || tname == "iq1_s" || tname == "iq1_m" || tname == "iq4_xs") {
++        if (is_legacy_quant(tname) || tname == "mxfp4" || is_k_quant(tname) || tname == "iq1_s" || tname == "iq1_m" || tname == "iq4_xs" || tname == "iq2_xxs" || tname == "iq3_xxs") {
+             string_to_spv("mul_mat_vec_" + tname + "_q8_1_f32", "mul_mat_vecq.comp", merge_maps(base_dict, {{data_a_key, "1"}, {"D_TYPE", "float"}, {"FLOAT_TYPE", "float"}, {"FLOAT_TYPEV2", "vec2"}, {"ACC_TYPE", "float"}}));
+             string_to_spv("mul_mat_vec_" + tname + "_q8_1_f32_subgroup", "mul_mat_vecq.comp", merge_maps(base_dict, {{data_a_key, "1"}, {"D_TYPE", "float"}, {"FLOAT_TYPE", "float"}, {"FLOAT_TYPEV2", "vec2"}, {"ACC_TYPE", "float"}, {"USE_SUBGROUP_ADD", "1"}}));
+             string_to_spv("mul_mat_vec_" + tname + "_q8_1_f32_subgroup_no_shmem", "mul_mat_vecq.comp", merge_maps(base_dict, {{data_a_key, "1"}, {"D_TYPE", "float"}, {"FLOAT_TYPE", "float"}, {"FLOAT_TYPEV2", "vec2"}, {"ACC_TYPE", "float"}, {"USE_SUBGROUP_ADD_NO_SHMEM", "1"}}));
+@@ -1009,7 +1009,7 @@
+ 
+     for (const std::string btype : {"f16", "f32", "q8_1"}) {
+         for (const auto & type : type_names) {
+-            if (btype == "q8_1" && !is_legacy_quant(type) && type != "mxfp4" && !is_k_quant(type) && type != "iq1_s" && type != "iq1_m" && type != "iq4_xs") {
++            if (btype == "q8_1" && !is_legacy_quant(type) && type != "mxfp4" && !is_k_quant(type) && type != "iq1_s" && type != "iq1_m" && type != "iq4_xs" && type != "iq2_xxs" && type != "iq3_xxs") {
+                 continue;
+             }
+             write_dmmv(type, btype, false, "");

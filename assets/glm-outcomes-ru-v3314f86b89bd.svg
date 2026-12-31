@@ -1,0 +1,508 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1000" height="2367" viewBox="0 0 1000 2367" aria-labelledby="head desc" font-family="Arial,Helvetica,sans-serif"><title id="head">GLM · инструменты и повторы</title><desc id="desc">Одна задача на столбец в порядке файла. Цветные ячейки показывают зафиксированные исходы.</desc>
+<rect x="0" y="0" width="1000" height="2367" rx="30" fill="#101426"/>
+<text x="32" y="45" fill="#f5f7ff" font-size="32" font-weight="700" text-anchor="start">GLM · инструменты и повторы</text>
+<text x="32" y="82" fill="#bac8e3" font-size="21" font-weight="500" text-anchor="start">В каждом столбце одна задача. Цветом отмечено то, что произошло.</text>
+<rect x="32" y="114" width="936" height="204" rx="16" fill="#1a223a"/>
+<text x="58" y="148" fill="#f5f7ff" font-size="24" font-weight="700" text-anchor="start">GLM-5.3 Flash</text>
+<g role="group"><title>loops</title>
+<text x="942" y="148" fill="#bac8e3" font-size="20" font-weight="600" text-anchor="end">Диалог</text>
+<text x="58" y="187" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Верно</text>
+<text x="942" y="187" fill="#54e3cf" font-size="22" font-weight="700" text-anchor="end">15/21</text>
+<rect x="274" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="301" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="328" y="171" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="355" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="382" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="409" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="436" y="171" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="463" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="490" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="517" y="171" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="544" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="571" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="598" y="171" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="652" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="679" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="706" y="171" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="733" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="760" y="171" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="787" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="814" y="171" width="21" height="19" rx="4" fill="#54e3cf"/>
+<text x="58" y="223" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Повтор</text>
+<text x="942" y="223" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/21</text>
+<rect x="274" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="301" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="328" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="355" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="382" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="409" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="436" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="463" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="490" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="517" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="544" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="571" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="598" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="652" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="679" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="706" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="733" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="760" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="787" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="814" y="207" width="21" height="19" rx="4" fill="#334059"/>
+<text x="58" y="259" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Лимит без ответа</text>
+<text x="942" y="259" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/21</text>
+<rect x="274" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="301" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="328" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="355" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="382" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="409" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="436" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="463" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="490" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="517" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="544" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="571" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="598" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="652" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="679" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="706" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="733" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="760" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="787" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="814" y="243" width="21" height="19" rx="4" fill="#334059"/>
+<text x="58" y="295" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Ошибка вызова</text>
+<text x="942" y="295" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/21</text>
+<rect x="274" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="301" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="328" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="355" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="382" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="409" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="436" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="463" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="490" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="517" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="544" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="571" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="598" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="652" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="679" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="706" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="733" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="760" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="787" y="279" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="814" y="279" width="21" height="19" rx="4" fill="#334059"/>
+</g>
+<rect x="32" y="332" width="936" height="204" rx="16" fill="#1a223a"/>
+<text x="58" y="366" fill="#f5f7ff" font-size="24" font-weight="700" text-anchor="start">GLM-5.3 Flash</text>
+<g role="group"><title>loopcarry</title>
+<text x="942" y="366" fill="#bac8e3" font-size="20" font-weight="600" text-anchor="end">История</text>
+<text x="58" y="405" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Верно</text>
+<text x="942" y="405" fill="#54e3cf" font-size="22" font-weight="700" text-anchor="end">12/12</text>
+<rect x="287" y="389" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="332" y="389" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="377" y="389" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="422" y="389" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="467" y="389" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="512" y="389" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="557" y="389" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="602" y="389" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="647" y="389" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="692" y="389" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="737" y="389" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="782" y="389" width="39" height="19" rx="4" fill="#54e3cf"/>
+<text x="58" y="441" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Повтор</text>
+<text x="942" y="441" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/12</text>
+<rect x="287" y="425" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="332" y="425" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="377" y="425" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="422" y="425" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="425" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="425" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="425" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="425" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="425" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="692" y="425" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="737" y="425" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="782" y="425" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="477" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Лимит без ответа</text>
+<text x="942" y="477" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/12</text>
+<rect x="287" y="461" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="332" y="461" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="377" y="461" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="422" y="461" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="461" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="461" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="461" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="461" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="461" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="692" y="461" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="737" y="461" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="782" y="461" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="513" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Ошибка вызова</text>
+<text x="942" y="513" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/12</text>
+<rect x="287" y="497" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="332" y="497" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="377" y="497" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="422" y="497" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="497" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="497" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="497" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="497" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="497" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="692" y="497" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="737" y="497" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="782" y="497" width="39" height="19" rx="4" fill="#334059"/>
+</g>
+<rect x="32" y="550" width="936" height="204" rx="16" fill="#1a223a"/>
+<text x="58" y="584" fill="#f5f7ff" font-size="24" font-weight="700" text-anchor="start">GLM-5.3 Flash</text>
+<g role="group"><title>loopcode</title>
+<text x="942" y="584" fill="#bac8e3" font-size="20" font-weight="600" text-anchor="end">Код</text>
+<text x="58" y="623" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Верно</text>
+<text x="942" y="623" fill="#54e3cf" font-size="22" font-weight="700" text-anchor="end">5/6</text>
+<rect x="422" y="607" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="467" y="607" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="512" y="607" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="557" y="607" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="602" y="607" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="647" y="607" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="659" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Повтор</text>
+<text x="942" y="659" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/6</text>
+<rect x="422" y="643" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="643" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="643" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="643" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="643" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="643" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="695" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Лимит без ответа</text>
+<text x="942" y="695" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/6</text>
+<rect x="422" y="679" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="679" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="679" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="679" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="679" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="679" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="731" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Ошибка вызова</text>
+<text x="942" y="731" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/6</text>
+<rect x="422" y="715" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="715" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="715" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="715" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="715" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="715" width="39" height="19" rx="4" fill="#334059"/>
+</g>
+<rect x="32" y="768" width="936" height="204" rx="16" fill="#1a223a"/>
+<text x="58" y="802" fill="#f5f7ff" font-size="24" font-weight="700" text-anchor="start">GLM-5.4 Compact IQ1M</text>
+<g role="group"><title>loopmini</title>
+<text x="942" y="802" fill="#bac8e3" font-size="20" font-weight="600" text-anchor="end">Короткий тест</text>
+<text x="58" y="841" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Верно</text>
+<text x="942" y="841" fill="#54e3cf" font-size="22" font-weight="700" text-anchor="end">4/5</text>
+<rect x="445" y="825" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="490" y="825" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="535" y="825" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="580" y="825" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="625" y="825" width="39" height="19" rx="4" fill="#54e3cf"/>
+<text x="58" y="877" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Повтор</text>
+<text x="942" y="877" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/5</text>
+<rect x="445" y="861" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="490" y="861" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="535" y="861" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="580" y="861" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="861" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="913" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Лимит без ответа</text>
+<text x="942" y="913" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/5</text>
+<rect x="445" y="897" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="490" y="897" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="535" y="897" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="580" y="897" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="897" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="949" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Ошибка вызова</text>
+<text x="942" y="949" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/5</text>
+<rect x="445" y="933" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="490" y="933" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="535" y="933" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="580" y="933" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="933" width="39" height="19" rx="4" fill="#334059"/>
+</g>
+<rect x="32" y="986" width="936" height="204" rx="16" fill="#1a223a"/>
+<text x="58" y="1020" fill="#f5f7ff" font-size="24" font-weight="700" text-anchor="start">GLM-5.4 LoopAware IQ2</text>
+<g role="group"><title>loopmini</title>
+<text x="942" y="1020" fill="#bac8e3" font-size="20" font-weight="600" text-anchor="end">Короткий тест</text>
+<text x="58" y="1059" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Верно</text>
+<text x="942" y="1059" fill="#54e3cf" font-size="22" font-weight="700" text-anchor="end">4/5</text>
+<rect x="445" y="1043" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="490" y="1043" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="535" y="1043" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="580" y="1043" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="625" y="1043" width="39" height="19" rx="4" fill="#54e3cf"/>
+<text x="58" y="1095" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Повтор</text>
+<text x="942" y="1095" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/5</text>
+<rect x="445" y="1079" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="490" y="1079" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="535" y="1079" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="580" y="1079" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="1079" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="1131" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Лимит без ответа</text>
+<text x="942" y="1131" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/5</text>
+<rect x="445" y="1115" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="490" y="1115" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="535" y="1115" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="580" y="1115" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="1115" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="1167" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Ошибка вызова</text>
+<text x="942" y="1167" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/5</text>
+<rect x="445" y="1151" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="490" y="1151" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="535" y="1151" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="580" y="1151" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="1151" width="39" height="19" rx="4" fill="#334059"/>
+</g>
+<rect x="32" y="1204" width="936" height="280" rx="16" fill="#1a223a"/>
+<text x="58" y="1238" fill="#f5f7ff" font-size="24" font-weight="700" text-anchor="start">GLM-5.4 LoopAware IQ2</text>
+<g role="group"><title>loops</title>
+<text x="942" y="1238" fill="#bac8e3" font-size="20" font-weight="600" text-anchor="end">Диалог</text>
+<text x="58" y="1277" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Верно</text>
+<text x="942" y="1277" fill="#54e3cf" font-size="22" font-weight="700" text-anchor="end">18/21</text>
+<rect x="274" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="301" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="328" y="1261" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="355" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="382" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="409" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="436" y="1261" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="463" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="490" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="517" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="544" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="571" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="598" y="1261" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="652" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="679" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="706" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="733" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="760" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="787" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<rect x="814" y="1261" width="21" height="19" rx="4" fill="#54e3cf"/>
+<text x="58" y="1313" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Повтор</text>
+<text x="942" y="1313" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/21</text>
+<rect x="274" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="301" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="328" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="355" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="382" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="409" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="436" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="463" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="490" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="517" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="544" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="571" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="598" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="652" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="679" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="706" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="733" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="760" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="787" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="814" y="1297" width="21" height="19" rx="4" fill="#334059"/>
+<text x="58" y="1349" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Лимит без ответа</text>
+<text x="942" y="1349" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/21</text>
+<rect x="274" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="301" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="328" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="355" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="382" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="409" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="436" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="463" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="490" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="517" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="544" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="571" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="598" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="652" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="679" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="706" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="733" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="760" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="787" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="814" y="1333" width="21" height="19" rx="4" fill="#334059"/>
+<text x="58" y="1385" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Ошибка вызова</text>
+<text x="942" y="1385" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/21</text>
+<rect x="274" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="301" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="328" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="355" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="382" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="409" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="436" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="463" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="490" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="517" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="544" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="571" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="598" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="625" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="652" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="679" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="706" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="733" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="760" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="787" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+<rect x="814" y="1369" width="21" height="19" rx="4" fill="#334059"/>
+</g>
+<text x="58" y="1428" fill="#bac8e3" font-size="19" font-weight="600" text-anchor="start">Те же задачи · профиль API</text>
+<text x="942" y="1428" fill="#f5f7ff" font-size="22" font-weight="700" text-anchor="end">1046,2 с → 517,6 с</text>
+<text x="58" y="1463" fill="#ffa575" font-size="19" font-weight="600" text-anchor="start">Верно 18 → 18 · Повторы 0 → 0 · Потери 1</text>
+<rect x="32" y="1498" width="936" height="280" rx="16" fill="#1a223a"/>
+<text x="58" y="1532" fill="#f5f7ff" font-size="24" font-weight="700" text-anchor="start">GLM-5.4 LoopAware IQ2</text>
+<g role="group"><title>loopcarry</title>
+<text x="942" y="1532" fill="#bac8e3" font-size="20" font-weight="600" text-anchor="end">История</text>
+<text x="58" y="1571" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Верно</text>
+<text x="942" y="1571" fill="#54e3cf" font-size="22" font-weight="700" text-anchor="end">12/12</text>
+<rect x="287" y="1555" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="332" y="1555" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="377" y="1555" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="422" y="1555" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="467" y="1555" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="512" y="1555" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="557" y="1555" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="602" y="1555" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="647" y="1555" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="692" y="1555" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="737" y="1555" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="782" y="1555" width="39" height="19" rx="4" fill="#54e3cf"/>
+<text x="58" y="1607" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Повтор</text>
+<text x="942" y="1607" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/12</text>
+<rect x="287" y="1591" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="332" y="1591" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="377" y="1591" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="422" y="1591" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="1591" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="1591" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="1591" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="1591" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="1591" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="692" y="1591" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="737" y="1591" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="782" y="1591" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="1643" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Лимит без ответа</text>
+<text x="942" y="1643" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/12</text>
+<rect x="287" y="1627" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="332" y="1627" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="377" y="1627" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="422" y="1627" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="1627" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="1627" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="1627" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="1627" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="1627" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="692" y="1627" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="737" y="1627" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="782" y="1627" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="1679" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Ошибка вызова</text>
+<text x="942" y="1679" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/12</text>
+<rect x="287" y="1663" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="332" y="1663" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="377" y="1663" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="422" y="1663" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="1663" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="1663" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="1663" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="1663" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="1663" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="692" y="1663" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="737" y="1663" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="782" y="1663" width="39" height="19" rx="4" fill="#334059"/>
+</g>
+<text x="58" y="1722" fill="#bac8e3" font-size="19" font-weight="600" text-anchor="start">Те же задачи · профиль API</text>
+<text x="942" y="1722" fill="#f5f7ff" font-size="22" font-weight="700" text-anchor="end">465,2 с → 213,8 с</text>
+<text x="58" y="1757" fill="#54e3cf" font-size="19" font-weight="600" text-anchor="start">Верно 12 → 12 · Повторы 0 → 0 · Потери 0</text>
+<rect x="32" y="1792" width="936" height="204" rx="16" fill="#1a223a"/>
+<text x="58" y="1826" fill="#f5f7ff" font-size="24" font-weight="700" text-anchor="start">GLM-5.4 Compact IQ1M</text>
+<g role="group"><title>loopcode</title>
+<text x="942" y="1826" fill="#bac8e3" font-size="20" font-weight="600" text-anchor="end">Код</text>
+<text x="58" y="1865" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Верно</text>
+<text x="942" y="1865" fill="#54e3cf" font-size="22" font-weight="700" text-anchor="end">6/6</text>
+<rect x="422" y="1849" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="467" y="1849" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="512" y="1849" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="557" y="1849" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="602" y="1849" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="647" y="1849" width="39" height="19" rx="4" fill="#54e3cf"/>
+<text x="58" y="1901" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Повтор</text>
+<text x="942" y="1901" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/6</text>
+<rect x="422" y="1885" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="1885" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="1885" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="1885" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="1885" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="1885" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="1937" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Лимит без ответа</text>
+<text x="942" y="1937" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/6</text>
+<rect x="422" y="1921" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="1921" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="1921" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="1921" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="1921" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="1921" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="1973" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Ошибка вызова</text>
+<text x="942" y="1973" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/6</text>
+<rect x="422" y="1957" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="1957" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="1957" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="1957" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="1957" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="1957" width="39" height="19" rx="4" fill="#334059"/>
+</g>
+<rect x="32" y="2010" width="936" height="280" rx="16" fill="#1a223a"/>
+<text x="58" y="2044" fill="#f5f7ff" font-size="24" font-weight="700" text-anchor="start">GLM-5.4 LoopAware IQ2</text>
+<g role="group"><title>loopcode</title>
+<text x="942" y="2044" fill="#bac8e3" font-size="20" font-weight="600" text-anchor="end">Код</text>
+<text x="58" y="2083" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Верно</text>
+<text x="942" y="2083" fill="#54e3cf" font-size="22" font-weight="700" text-anchor="end">6/6</text>
+<rect x="422" y="2067" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="467" y="2067" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="512" y="2067" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="557" y="2067" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="602" y="2067" width="39" height="19" rx="4" fill="#54e3cf"/>
+<rect x="647" y="2067" width="39" height="19" rx="4" fill="#54e3cf"/>
+<text x="58" y="2119" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Повтор</text>
+<text x="942" y="2119" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/6</text>
+<rect x="422" y="2103" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="2103" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="2103" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="2103" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="2103" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="2103" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="2155" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Лимит без ответа</text>
+<text x="942" y="2155" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/6</text>
+<rect x="422" y="2139" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="2139" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="2139" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="2139" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="2139" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="2139" width="39" height="19" rx="4" fill="#334059"/>
+<text x="58" y="2191" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">Ошибка вызова</text>
+<text x="942" y="2191" fill="#8597bc" font-size="22" font-weight="700" text-anchor="end">0/6</text>
+<rect x="422" y="2175" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="467" y="2175" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="512" y="2175" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="557" y="2175" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="602" y="2175" width="39" height="19" rx="4" fill="#334059"/>
+<rect x="647" y="2175" width="39" height="19" rx="4" fill="#334059"/>
+</g>
+<text x="58" y="2234" fill="#bac8e3" font-size="19" font-weight="600" text-anchor="start">Те же задачи · профиль API</text>
+<text x="942" y="2234" fill="#f5f7ff" font-size="22" font-weight="700" text-anchor="end">1646,2 с → 543,9 с</text>
+<text x="58" y="2269" fill="#54e3cf" font-size="19" font-weight="600" text-anchor="start">Верно 6 → 6 · Повторы 0 → 0 · Потери 0</text>
+<text x="32" y="2329" fill="#bac8e3" font-size="19" font-weight="500" text-anchor="start">Учитываем повторы вызовов, рассуждений и текста. Признаки могут сочетаться.</text>
+</svg>

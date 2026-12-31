@@ -227,12 +227,13 @@ Text profile_chart(const Entry& previous,const Entry& live,bool small){
            live.id==muse?"One measured response per prompt":"Two measured responses per prompt");
     return s.finish();
 }
-// The same eight API medians and gains as overview, with two more measured
+// The same API medians and gains as overview, with two more measured
 // timestamps. A median completion time cannot be inferred from a median rate.
 Text response_chart(const List& list,bool ru,bool narrow){
-    require(list.size()==8,"expected the complete API table");
+    require(list.size()==8 || list.size()==9,"expected the complete API table");
     const auto title=tr(ru,"Response time on two hosts","Время ответа на двух станциях");
-    Svg svg(narrow?560:1120,narrow?1048:614,title,
+    const int more=(static_cast<int>(list.size())-8)*(narrow?114:55);
+    Svg svg(narrow?560:1120,(narrow?1048:614)+more,title,
         tr(ru,"Same API medians as the speed chart. Each bar ends at the 320th token.",
               "Те же медианы API, что на графике скорости. Полоса заканчивается на 320-м токене."));
     std::vector<double> ends;
@@ -298,17 +299,17 @@ Text response_chart(const List& list,bool ru,bool narrow){
         }
     }
     if(narrow){
-        svg.text(24,1030,18,grey,false,tr(ru,"Bars show total time, including the first token.",
+        svg.text(24,1030+more,18,grey,false,tr(ru,"Bars show total time, including the first token.",
                                              "Полоса показывает полное время ответа."));
     }else{
-        svg.text(32,590,19,grey,false,tr(ru,"Shorter bars mean less time from request to final token.",
+        svg.text(32,590+more,19,grey,false,tr(ru,"Shorter bars mean less time from request to final token.",
                                              "Чем короче полоса, тем быстрее готов весь ответ."));
-        svg.text(1085,590,19,grey,true,tr(ru,"Gain vs one host","Прирост к одной станции"));
+        svg.text(1085,590+more,19,grey,true,tr(ru,"Gain vs one host","Прирост к одной станции"));
     }
     return svg.finish();
 }
 Text overview(const List& list,bool ru,bool narrow){
-    require(list.size()==8,"unexpected model count");
+    require(list.size()==8 || list.size()==9,"unexpected model count");
     const auto& mixed=task_speeds();
     auto label=[&](View en,View local){return Text(tr(ru,en,local));};
     const int w=narrow?640:1280,left=narrow?24:40,right=w-left;

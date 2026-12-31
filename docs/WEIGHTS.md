@@ -6,7 +6,7 @@ Build the [native tools](BUILD.md#build-the-local-tools) first. Run the examples
 
 ## Directory layout
 
-Pick a private data root on each host. Each entry belongs at `ROOT/large/<directory>/<path>` using the two fields in the manifest. The same names can refer to different bytes across publishers. In particular, keep the 35B and 35B Uncensored targets separate. Use the same files on both ranks.
+Pick a private data root on each host. Each entry belongs at `ROOT/large/<directory>/<path>` using the two fields in the manifest. The same names can refer to different bytes across publishers. In particular, keep the 35B and 35B Uncensored targets separate. Use the same files on both ranks except where the model page specifies inputs for A alone.
 
 For GGUF and safetensors, compare the SHA-256 digest. For small files with a `git_blob` identifier use `git hash-object --no-filters FILE`. For the two Muse directories, retain the supporting configuration and tokenizer files alongside the weights.
 
@@ -20,6 +20,7 @@ For GGUF and safetensors, compare the SHA-256 digest. For small files with a `gi
 | [Flash Next Q4](../models/qwen38-flash-next-q4/) | All four UD-Q4_K_XL shards plus DFlash2 Q4_K_M |
 | [Qwen3.8 27B](../models/qwen38-27b/) | UD-Q4_K_XL plus DFlash2 Q4_K_M |
 | [DeepSeek V4.1 Flash](../models/deepseek-v41-flash/) | Seven UD-Q2_K_XL shards, DSpark draft and BF16 projector. The [manifest](../models/deepseek-v41-flash/weights.json) lists 340,688,805,085 bytes per host. |
+| [GLM-5.4](../models/glm54-pair/) | On A only, 19 [Compact IQ1M](../models/glm54-pair/weights.json) or [LoopAware IQ2](../models/glm54-pair/loop-iq2.json) shards, with an optional [DFlash2](../models/glm54-pair/dflash2.json) |
 | [GLM-5.3 Flash](../models/glm53-flash/) | Both AJ-IQ2_XXS shards and DFlash2 Q4_K_M |
 | [Muse Glimmer](../models/muse-glimmer-15-30b/) | INT4 target directory and matching INT4 assistant directory |
 | [Qwen3.5 397B](../models/qwen35-397b-a17b/) | Five target shards plus a standalone draft with the output and embedding tensors copied from target shard 2 |

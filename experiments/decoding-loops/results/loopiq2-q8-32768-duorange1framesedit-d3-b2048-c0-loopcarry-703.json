@@ -1,0 +1,620 @@
+{
+  "family": "glm54",
+  "alias": "glm54-pair",
+  "suite": "loopcarry",
+  "seed": 703,
+  "samples": [
+    {
+      "task": "C_clear_math",
+      "turns": [
+        {
+          "task": "C_clear_math",
+          "prompt": 259,
+          "first": 4.766121576,
+          "last": 23.101646186,
+          "visible": 23.1015312,
+          "tokens": 264,
+          "rate": 14.343740121652292,
+          "seconds": 23.101796288,
+          "finish": "stop",
+          "reason_chars": 540,
+          "chars": 4,
+          "deltas": 261,
+          "calls": 0,
+          "sha256": "d3fb4415d5c03cf6544957b7a7a66041c95b447ee149f0e4479f8ac2e48969ea",
+          "reason_hash": "accdd47dfb98d210f60090b3dda9ae548670e9c75d8e7bb547996a1b5ee9fe46",
+          "request_hash": "e38ed0ed97c9993aa4a4c187d00a34cebe4fa9470c635423c8fe81b8eedf0d8c",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 264,
+      "first": 4.766121576,
+      "last": 23.101646186,
+      "seconds": 23.101796288,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "C_notes_math",
+      "turns": [
+        {
+          "task": "C_notes_math",
+          "prompt": 507,
+          "first": 6.577939238,
+          "last": 26.7044772,
+          "visible": 26.704441834,
+          "tokens": 263,
+          "rate": 13.017638726276235,
+          "seconds": 26.704734925,
+          "finish": "stop",
+          "reason_chars": 562,
+          "chars": 4,
+          "deltas": 261,
+          "calls": 0,
+          "sha256": "d3fb4415d5c03cf6544957b7a7a66041c95b447ee149f0e4479f8ac2e48969ea",
+          "reason_hash": "f1f1f8315511b11e44294cdd3cdba98291e1873f40f222fd523a3f2c5eb406aa",
+          "request_hash": "5f7b65b618bcd9b20b38c8fd07b653d1f6c238766eee38b07b87fefc12137f93",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 263,
+      "first": 6.577939238,
+      "last": 26.7044772,
+      "seconds": 26.704734925,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "C_short_math",
+      "turns": [
+        {
+          "task": "C_short_math",
+          "prompt": 547,
+          "first": 6.967916556,
+          "last": 23.177615443,
+          "visible": 23.177569406,
+          "tokens": 235,
+          "rate": 14.435801777148704,
+          "seconds": 23.177802625,
+          "finish": "stop",
+          "reason_chars": 417,
+          "chars": 4,
+          "deltas": 233,
+          "calls": 0,
+          "sha256": "d3fb4415d5c03cf6544957b7a7a66041c95b447ee149f0e4479f8ac2e48969ea",
+          "reason_hash": "9f413dde2aefd814453616514e70c2556f1485dc99e8c4406eada211eea34d92",
+          "request_hash": "5a13eed4a9c140fb17d9d47b12bc74046b8c770da134c5157c8d74dc249b687a",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 235,
+      "first": 6.967916556,
+      "last": 23.177615443,
+      "seconds": 23.177802625,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "C_short_pair",
+      "turns": [
+        {
+          "task": "C_short_pair",
+          "prompt": 712,
+          "first": 8.335623454,
+          "last": 13.140932176,
+          "visible": 11.757135776,
+          "tokens": 63,
+          "rate": 12.902396825441677,
+          "seconds": 13.141045659,
+          "finish": "tool_calls",
+          "reason_chars": 160,
+          "chars": 0,
+          "deltas": 53,
+          "calls": 2,
+          "sha256": "426e3d3244330154804463802948421b790b2fe7666cd4814d9f2ead3c39371b",
+          "reason_hash": "6bda435913c0da787f5250ec23b65a4287c5b463d887dd68e80df5e05b4e167e",
+          "request_hash": "24944676632307e00b15c719739b3b68ceb070ad074fc6afd276a8637f826c83",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "task": "C_short_pair",
+          "prompt": 787,
+          "first": 0.9845618,
+          "last": 4.118078697,
+          "visible": 3.871227147,
+          "tokens": 34,
+          "rate": 10.531297926490804,
+          "seconds": 4.36751037,
+          "finish": "stop",
+          "reason_chars": 62,
+          "chars": 9,
+          "deltas": 32,
+          "calls": 0,
+          "sha256": "8bb22bce4e9c3b37ff1a5b3bce766cb2ba959d9be0cc78c34bebdd7b680175f3",
+          "reason_hash": "556f9ffc0801633fe9ac7c6b5dd2087bd0252059c6cabc52deb32784b5c72ce1",
+          "request_hash": "eb4fb50e56890ab198e04c9b53df06b81c0a2eb17f6cedff5bb2ca8f5c8e62e3",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 97,
+      "first": 8.335623454,
+      "last": 17.259124356,
+      "seconds": 17.508556028999998,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "C_notes_pair",
+      "turns": [
+        {
+          "task": "C_notes_pair",
+          "prompt": 672,
+          "first": 6.552881509,
+          "last": 22.460211386,
+          "visible": 21.424024587,
+          "tokens": 171,
+          "rate": 10.686897255195456,
+          "seconds": 22.709631477,
+          "finish": "tool_calls",
+          "reason_chars": 684,
+          "chars": 0,
+          "deltas": 161,
+          "calls": 2,
+          "sha256": "426e3d3244330154804463802948421b790b2fe7666cd4814d9f2ead3c39371b",
+          "reason_hash": "88bfe424f53e6acc299f48346bb486acb4679c96a554e9342984821c6cea4fa6",
+          "request_hash": "c623e49abd06af53e63069bd538b0e650aa33079d2d5f4e239c49a0e6bce27c0",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "task": "C_notes_pair",
+          "prompt": 855,
+          "first": 0.954797187,
+          "last": 5.869145516,
+          "visible": 5.611043605,
+          "tokens": 59,
+          "rate": 11.802175205558168,
+          "seconds": 6.124466696,
+          "finish": "stop",
+          "reason_chars": 173,
+          "chars": 9,
+          "deltas": 57,
+          "calls": 0,
+          "sha256": "8bb22bce4e9c3b37ff1a5b3bce766cb2ba959d9be0cc78c34bebdd7b680175f3",
+          "reason_hash": "7ca925b4784fa4ddcd8caa4176352a8d8693ed0f98f65856f80f7300ebb82f5b",
+          "request_hash": "52971eef60ec4198513810e52af34b601648de91f93a1ccd9bb6c3712601c5f7",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 230,
+      "first": 6.552881509,
+      "last": 28.578776992999998,
+      "seconds": 28.834098172999997,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "C_clear_pair",
+      "turns": [
+        {
+          "task": "C_clear_pair",
+          "prompt": 424,
+          "first": 4.522602975,
+          "last": 9.415621084,
+          "visible": 8.136409212,
+          "tokens": 58,
+          "rate": 11.64925179719992,
+          "seconds": 9.415813476,
+          "finish": "tool_calls",
+          "reason_chars": 150,
+          "chars": 0,
+          "deltas": 48,
+          "calls": 2,
+          "sha256": "426e3d3244330154804463802948421b790b2fe7666cd4814d9f2ead3c39371b",
+          "reason_hash": "0e99730e2eac7ceb0a3afb95868b0f0d236001129c1aac30a65277b247dc94ee",
+          "request_hash": "2219b40b6c591e8e955831425ec591844ec64538cc71f85a87eb6ec391781bdc",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "task": "C_clear_pair",
+          "prompt": 494,
+          "first": 1.332583215,
+          "last": 1.597776603,
+          "visible": 1.332583215,
+          "tokens": 9,
+          "rate": 30.16666463795848,
+          "seconds": 1.598085915,
+          "finish": "stop",
+          "reason_chars": 0,
+          "chars": 9,
+          "deltas": 7,
+          "calls": 0,
+          "sha256": "8bb22bce4e9c3b37ff1a5b3bce766cb2ba959d9be0cc78c34bebdd7b680175f3",
+          "reason_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "request_hash": "059ac48a61ce285411de3be14622bebf19963057fe936bd270579d904cd512e9",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 67,
+      "first": 4.522602975,
+      "last": 11.013590079,
+      "seconds": 11.013899391,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "A_clear_pair",
+      "turns": [
+        {
+          "task": "A_clear_pair",
+          "prompt": 424,
+          "first": 6.444438905,
+          "last": 7.756326856,
+          "visible": 6.444438905,
+          "tokens": 24,
+          "rate": 17.531985092528682,
+          "seconds": 7.756472019,
+          "finish": "tool_calls",
+          "reason_chars": 0,
+          "chars": 0,
+          "deltas": 14,
+          "calls": 2,
+          "sha256": "426e3d3244330154804463802948421b790b2fe7666cd4814d9f2ead3c39371b",
+          "reason_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "request_hash": "386709b32869a397b79430a1dfa71420a7410ce68212fdf5b1d1678139c0029b",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "task": "A_clear_pair",
+          "prompt": 460,
+          "first": 1.269392673,
+          "last": 1.527410606,
+          "visible": 1.269392673,
+          "tokens": 9,
+          "rate": 31.005596808652847,
+          "seconds": 1.527584352,
+          "finish": "stop",
+          "reason_chars": 0,
+          "chars": 9,
+          "deltas": 7,
+          "calls": 0,
+          "sha256": "8bb22bce4e9c3b37ff1a5b3bce766cb2ba959d9be0cc78c34bebdd7b680175f3",
+          "reason_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "request_hash": "65767ab4f71bdd508178489b29272f2c5ca79cc6fb9dac3610aa865a2b5c2a52",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 33,
+      "first": 6.444438905,
+      "last": 9.283882625,
+      "seconds": 9.284056371,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "A_notes_pair",
+      "turns": [
+        {
+          "task": "A_notes_pair",
+          "prompt": 672,
+          "first": 6.852333332,
+          "last": 8.171449859,
+          "visible": 6.852333332,
+          "tokens": 24,
+          "rate": 17.43591224067802,
+          "seconds": 8.171618706,
+          "finish": "tool_calls",
+          "reason_chars": 0,
+          "chars": 0,
+          "deltas": 14,
+          "calls": 2,
+          "sha256": "426e3d3244330154804463802948421b790b2fe7666cd4814d9f2ead3c39371b",
+          "reason_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "request_hash": "d18931255c193bb6b980a0a1d737ed65b442c016e18a3a4706554df821c6cb93",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "task": "A_notes_pair",
+          "prompt": 708,
+          "first": 0.955285767,
+          "last": 5.840060131,
+          "visible": 5.581829699,
+          "tokens": 56,
+          "rate": 11.259476057961066,
+          "seconds": 5.840296015,
+          "finish": "stop",
+          "reason_chars": 159,
+          "chars": 9,
+          "deltas": 54,
+          "calls": 0,
+          "sha256": "8bb22bce4e9c3b37ff1a5b3bce766cb2ba959d9be0cc78c34bebdd7b680175f3",
+          "reason_hash": "fc1c0ffdbc2176e23800ce14f748c32d08cbb8a6c3281c7486e30d8cdb90215c",
+          "request_hash": "49fa06be9dd41b1883b54804c51ddb548be8fececf2c5f1adcfded5c2fbfc86e",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 80,
+      "first": 6.852333332,
+      "last": 14.011678837000002,
+      "seconds": 14.011914721,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "A_short_pair",
+      "turns": [
+        {
+          "task": "A_short_pair",
+          "prompt": 712,
+          "first": 6.940641496,
+          "last": 9.902866128,
+          "visible": 8.605099247,
+          "tokens": 33,
+          "rate": 10.802691887142474,
+          "seconds": 9.903023293,
+          "finish": "tool_calls",
+          "reason_chars": 47,
+          "chars": 0,
+          "deltas": 23,
+          "calls": 2,
+          "sha256": "426e3d3244330154804463802948421b790b2fe7666cd4814d9f2ead3c39371b",
+          "reason_hash": "77852fe4e3e3c4089d9d4ccec886b68652bbb8018824826586dd9cab4fd6d292",
+          "request_hash": "a0a7ca195f78dd7dbc67a67c67fb413d7f080a705a453109ff92baa21c0e89e1",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "task": "A_short_pair",
+          "prompt": 757,
+          "first": 1.347906416,
+          "last": 1.610113458,
+          "visible": 1.347906416,
+          "tokens": 9,
+          "rate": 30.510240834798022,
+          "seconds": 1.610204279,
+          "finish": "stop",
+          "reason_chars": 0,
+          "chars": 9,
+          "deltas": 7,
+          "calls": 0,
+          "sha256": "8bb22bce4e9c3b37ff1a5b3bce766cb2ba959d9be0cc78c34bebdd7b680175f3",
+          "reason_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "request_hash": "26a2c0de2e5a048d9204a0947548581b3eaa1d164c46c9beb09d866c841ab68c",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 42,
+      "first": 6.940641496,
+      "last": 11.513136751000001,
+      "seconds": 11.513227572,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "B_short_math",
+      "turns": [
+        {
+          "task": "B_short_math",
+          "prompt": 547,
+          "first": 6.816634458,
+          "last": 16.624346115,
+          "visible": 16.373340171,
+          "tokens": 130,
+          "rate": 13.152915227470983,
+          "seconds": 16.624708005,
+          "finish": "stop",
+          "reason_chars": 237,
+          "chars": 4,
+          "deltas": 128,
+          "calls": 0,
+          "sha256": "d3fb4415d5c03cf6544957b7a7a66041c95b447ee149f0e4479f8ac2e48969ea",
+          "reason_hash": "0519cb24d839600c440992d23d8bdce819c27994796f6b1ea9f4869d6f297682",
+          "request_hash": "f52a60f37fe3d77f4a9a599bf1d3cdb06e4e5615d2748f3a55a3ac12162f5ec5",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 130,
+      "first": 6.816634458,
+      "last": 16.624346115,
+      "seconds": 16.624708005,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "B_notes_math",
+      "turns": [
+        {
+          "task": "B_notes_math",
+          "prompt": 507,
+          "first": 6.654031987,
+          "last": 17.9993304,
+          "visible": 17.999318307,
+          "tokens": 149,
+          "rate": 13.045051316624189,
+          "seconds": 18.253791582,
+          "finish": "stop",
+          "reason_chars": 285,
+          "chars": 4,
+          "deltas": 147,
+          "calls": 0,
+          "sha256": "d3fb4415d5c03cf6544957b7a7a66041c95b447ee149f0e4479f8ac2e48969ea",
+          "reason_hash": "4816617a07c21746e554c6aa5ea63fea68ebec8b5a3119184dcbafa2a0af3d1a",
+          "request_hash": "1df1fa7da0c1857d59502cc248b4354fb75b4a77f216ad8d6e179ddc5523abdb",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 149,
+      "first": 6.654031987,
+      "last": 17.9993304,
+      "seconds": 18.253791582,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    },
+    {
+      "task": "B_clear_math",
+      "turns": [
+        {
+          "task": "B_clear_math",
+          "prompt": 259,
+          "first": 4.638502885,
+          "last": 13.526362982,
+          "visible": 13.5263407,
+          "tokens": 122,
+          "rate": 13.61407568069644,
+          "seconds": 13.77287839,
+          "finish": "stop",
+          "reason_chars": 209,
+          "chars": 4,
+          "deltas": 120,
+          "calls": 0,
+          "sha256": "d3fb4415d5c03cf6544957b7a7a66041c95b447ee149f0e4479f8ac2e48969ea",
+          "reason_hash": "767fe46558dd7b29981eaedb30644339a5ee2fb66875228b3d25afa775a90476",
+          "request_hash": "5e63cece37d5c1402d0f90feeae76b1e53e4a897f19b27cbe1895cc02c3a9082",
+          "repeat": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "tokens": 122,
+      "first": 4.638502885,
+      "last": 13.526362982,
+      "seconds": 13.77287839,
+      "tool_repeat": false,
+      "reason_repeat": false,
+      "text_repeat": false,
+      "empty_limit": false,
+      "invalid_call": false,
+      "valid": true
+    }
+  ]
+}

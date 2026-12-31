@@ -14,7 +14,19 @@ struct Entry:Label{
         if(!single)return {};
         return 100*(pair.central()/ *single-1);
     }
-    const char* window()const{return context==1048576?"1M":"256K";}
+    const char* window()const{
+        switch(context){
+            case 8192:return "8K";
+            case 32768:return "32K";
+            case 65536:return "64K";
+            case 131072:return "128K";
+            case 262144:return "256K";
+            case 393216:return "384K";
+            case 524288:return "512K";
+            case 1048576:return "1M";
+            default:throw std::runtime_error("unknown chart window");
+        }
+    }
 };
 using List=std::vector<Entry>;
 struct Focus{
@@ -31,6 +43,8 @@ inline Text gain(const Entry& m,bool ru){
 Measurements decode(const Json& rows,bool reverse=false);
 Measurements deployment(const Json& data);
 List models();
+Entry glm54_api(const Json& record);
+List add_glm54(List list);
 Json api_snapshots();
 Text deep_orders(const Json& ab,const Json& ba,bool ru);
 Text deep_pairs(const Json& previous,const Json& current,bool ru,const Json* loader=nullptr);

@@ -1,0 +1,140 @@
+{
+  "model": {
+    "directory": "glm54",
+    "files": [
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00001-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 10673133120,
+        "sha256": "353eae00d42407b841daad9c459e4d3ba04c05da87812730e19d8924bf9f6b5a"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00002-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 8771210464,
+        "sha256": "f80e6a092d69f48079e8922d1b8ac05df14131dd8fffff82d552e29cc7e15124"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00003-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 9059507840,
+        "sha256": "7f4751a8104c71b91c13aff5a5f2cd4d1f75fc073d03862f15507bcf3f60c1b0"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00004-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 8771210464,
+        "sha256": "3aa7ef71f5d895f1d7dc1a1df96e72f6f535b6ce17c59d034808ed755f2db1cc"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00005-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 9576516832,
+        "sha256": "7694315d07480512e610a37cd63999ffd418cf2145bd782c31ce43ea7187a7ca"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00006-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 9576516832,
+        "sha256": "497c8a368adbe8fbe8f67b3b7e926307a8d135ba2653accb49e44cb74c43b142"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00007-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 9576516832,
+        "sha256": "e59c490d9ed49f11781f4a9741ec8a092d322f6169e8eec164e36303fb3bdec9"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00008-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 9576516832,
+        "sha256": "0f3161bd871412f69b7ec03ac2fe57ebef4b73f011d348937bdec8c3fa1f9adc"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00009-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 9576516832,
+        "sha256": "a449d17cacc9c40341a31c1bfbb90728170ba7ee1b80fa0bb88e72982a6970ee"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00010-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 9576516832,
+        "sha256": "e8eed8ce810a5dec5a525b3784f6a35fd581de24c24b5a14fce3761fc123efbd"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00011-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 9576516832,
+        "sha256": "f30cd7f7a9feddeabcec12f512255b819e1e8a474433040da20146e3b5b6c0a6"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00012-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 9375190240,
+        "sha256": "e9d20432a9d0b21aee7a163450321961923a23e4250a4104811d5290014cea02"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00013-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 8771210464,
+        "sha256": "4e02619d5aeaade3d2799b53f69accd4b69e1c4cfb0bee63d923a8151e86f7b1"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00014-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 8972537024,
+        "sha256": "8051ae0c4c814daebeaa2dbb9c8144b99d7cd89e68ce9d0a3bc2f689cc17b58a"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00015-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 8771210464,
+        "sha256": "cc5a3bb13919eb98c49220dd59c9ede1894590c5a8573216d3db93b9b8c2f3a8"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00016-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 8771210464,
+        "sha256": "2b43effb4b9b3e71c97fdf365ae2228b3d07fcf84ced7d5ea145bdfd0d6fbde0"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00017-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 8972537056,
+        "sha256": "f887ca33fd75ff40f91fad52721be09cc4f122582dfd7b6d28bf05ca481444ad"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00018-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 9576516832,
+        "sha256": "252d25864ebd3f9c477a4fd740171c7b8f6b0140a3be09e63c508d5028c4f6c3"
+      },
+      {
+        "path": "GLM-5.4-Compact-IQ1M/GLM-5.4-Compact-IQ1M-00019-of-00019.gguf",
+        "repo": "shardiolabs/GLM-5.4-GGUF",
+        "revision": "f454de29e89d310675aac0edbc0a18e380420ff9",
+        "size": 6976501088,
+        "sha256": "0aa3382ef5147f17bab95d2a814d916b8199c26c66798a0a134a41972f477efe"
+      }
+    ]
+  }
+}

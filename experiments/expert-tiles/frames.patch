@@ -1,0 +1,207 @@
+--- /dev/null
++++ b/ggml/src/ggml-rpc/duplex_window.hpp
+@@ -0,0 +1,42 @@
++// SPDX-License-Identifier: MIT
++#pragma once
++#include <algorithm>
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++
++namespace strix_frames {
++constexpr std::size_t frame = 131072;
++constexpr std::size_t hidden = 6144;
++constexpr std::size_t cap = hidden * 2 * 2048;
++enum class Mode { off, verify, run };
++inline Mode parse(const char * value) {
++    if (!value) return Mode::off;
++    if (std::strcmp(value, "verify") == 0) return Mode::verify;
++    if (std::strcmp(value, "on") == 0) return Mode::run;
++    return Mode::off;
++}
++inline bool eligible(std::size_t bytes) {
++    return bytes > frame && bytes <= cap && bytes % (hidden * 2) == 0;
++}
++
++// At most two posted sends. The receiving end already has eight posted buffers.
++// Both ranks execute exactly the same ordered schedule. The sole thread that
++// owns the stream encodes, consumes and validates every record in order.
++template<class Issue, class Finish, class Read>
++bool exchange(std::size_t bytes, Issue issue, Finish finish, Read read) {
++    if (!eligible(bytes)) return false;
++    const auto count = (bytes + frame - 1) / frame;
++    auto length = [bytes](std::size_t i) { return std::min(frame, bytes - i*frame); };
++    if (!issue(0, 0, length(0)) || !issue(1, frame, length(1))) return false;
++    for (std::size_t i = 0; i < count; ++i) {
++        const unsigned slot = unsigned(i % 2);
++        // Keep the NIC busy while the CPU processes a previously received frame.
++        // Reuse the slot only after observing the matching send completion.
++        if (!finish(slot)) return false;
++        if (i + 2 < count && !issue(slot, (i+2)*frame, length(i+2))) return false;
++        if (!read(i*frame, length(i))) return false;
++    }
++    return true;
++}
++} // namespace strix_frames
+--- a/ggml/src/ggml-rpc/ggml-rpc.cpp
++++ b/ggml/src/ggml-rpc/ggml-rpc.cpp
+@@ -10,6 +10,7 @@
+ #include "ggml-backend-impl.h"
+ #include "ggml-cpp.h"
+ #include "transport.h"
++#include "duplex_window.hpp"
+ #include "log.h"
+ 
+ #include <array>
+@@ -2835,7 +2836,36 @@
+         wire_bytes>duplex_max && wire_bytes<=size_t(6144)*2*2048 && ggml_is_contiguous(t_dst) &&
+         t_dst->type==GGML_TYPE_F32 && size_t(ne)*2==wire_bytes;
+ 
+-    if (big147 && !base147) {
++    static const auto frames = strix_frames::parse(std::getenv("STRIX_REDUCE_FRAMES"));
++    const bool frame_mode = frames != strix_frames::Mode::off && wire_bf16 &&
++        t_dst->ne[0] == 6144 && t_dst->ne[2] == 1 && t_dst->ne[3] == 1 &&
++        ggml_is_contiguous(t_dst) && strix_frames::eligible(wire_bytes);
++    if (frame_mode) {
++        if (mode147 || state.peers.size() != 1 || state.rank > 1 || duplex_max != strix_frames::frame ||
++            !std::getenv("MS_PAIR_DUPLEX") || wire_bytes != nbytes/2) return false;
++        auto& peer = state.peers[0];
++        if (!peer->exchange_frames(state.send_buf.data(), state.recv_buf.data(), wire_bytes)) return false;
++        const bool verify = frames == strix_frames::Mode::verify;
++        if (verify) {
++            std::vector<uint8_t> reference(wire_bytes);
++            const auto send = [&] { return peer->send_data(state.send_buf.data(), wire_bytes) && peer->flush(); };
++            const auto recv = [&] { return peer->recv_data(reference.data(), wire_bytes); };
++            if (!(state.rank == 0 ? (send() && recv()) : (recv() && send()))) return false;
++            if (std::memcmp(reference.data(), state.recv_buf.data(), wire_bytes)) {
++                std::fprintf(stderr,"STRIX_FRAMES mismatch\n");
++                return false;
++            }
++        }
++        static thread_local uint64_t runs = 0, bytes = 0;
++        ++runs;
++        bytes+=wire_bytes;
++        if (verify || runs==1 || runs%256==0) {
++            std::fprintf(stderr,"STRIX_FRAMES %u %u %llu %llu %llu\n",
++                unsigned(state.rank), unsigned(verify),
++                static_cast<unsigned long long>(runs),static_cast<unsigned long long>(bytes),
++                static_cast<unsigned long long>(wire_bytes));
++        }
++    } else if (big147 && !base147) {
+         const auto * f=std::getenv("MS_REDUCE_FRAME");
+         if (!f||!std::getenv("MS_PAIR_DUPLEX")||!(duplex_max==131072||duplex_max==196608)||
+             size_t(std::atoi(f))!=duplex_max || state.send_buf.size()<wire_bytes||state.recv_buf.size()<wire_bytes)return false;
+--- a/ggml/src/ggml-rpc/pairverbs.hpp
++++ b/ggml/src/ggml-rpc/pairverbs.hpp
+@@ -147,15 +147,26 @@
+         }
+         return true;
+     }
+-    bool put(const void*src,size_t bytes){
++    bool finish_frame(unsigned index){
++        ibv_wc wc{};
++        if(index>1 || !completion(sc,wc,true) || wc.wr_id!=send_id+1+index || wc.opcode!=IBV_WC_SEND)
++            return fail("frame completion");
++        return true;
++    }
++    bool put(const void*src,size_t bytes,int slot=-1){
++        const bool overlap=slot>=0;
++        if(!mem || slot < -1 || slot>1 || (overlap && (hybrid || bytes>131076)))return false;
++        // The two in-flight records use separate halves of the original TX region.
++        auto *output=mem+((slot==1) ? size/2 : 0);
++        const size_t limit=overlap ? size/2 : size;
+         if(broken||!bytes||bytes>262148)return false;
+         int n=SSL_write(session,src,(int)bytes);
+         if(n!=(int)bytes)return fail("TLS encode");
+         BIO *bio=SSL_get_wbio(session);
+         size_t len=BIO_ctrl_pending(bio);
+-        if(!len||len+4>size)return fail("TLS body size");
++        if(!len||len+4>limit)return fail("TLS body size");
+         unsigned prefix=(hybrid && bytes<=hybrid)?4u:0u;
+-        if(BIO_read(bio,mem+prefix,(int)len)!=(int)len)return fail("TLS output");
++        if(BIO_read(bio,output+prefix,(int)len)!=(int)len)return fail("TLS output");
+         if(hybrid){
+             uint32_t header=htonl(prefix?(uint32_t)len:0u);
+             if(prefix){
+@@ -165,11 +176,12 @@
+             }
+             if(!raw(&header,4,true))return false;
+         }
+-        ibv_sge g{};g.addr=(uintptr_t)mem;g.length=(uint32_t)len;g.lkey=mr->lkey;
++        ibv_sge g{};g.addr=(uintptr_t)output;g.length=(uint32_t)len;g.lkey=mr->lkey;
+         ibv_send_wr w{},*bad=nullptr;
+-        w.wr_id=send_id;w.sg_list=&g;w.num_sge=1;w.opcode=IBV_WR_SEND;w.send_flags=IBV_SEND_SIGNALED;
++        w.wr_id=overlap ? send_id+1+unsigned(slot) : send_id;w.sg_list=&g;w.num_sge=1;w.opcode=IBV_WR_SEND;w.send_flags=IBV_SEND_SIGNALED;
+         int e=ibv_post_send(qp,&w,&bad);
+         if(e)return fail("post send",e);
++        if(overlap){tx+=len;return true;}
+         ibv_wc wc{};
+         if(!completion(sc,wc,true)||wc.wr_id!=send_id||wc.opcode!=IBV_WC_SEND)return fail("send ID");
+         tx+=len;return true;
+--- a/ggml/src/ggml-rpc/pairwire.hpp
++++ b/ggml/src/ggml-rpc/pairwire.hpp
+@@ -26,6 +26,7 @@
+ #include <csignal>
+ #include <cerrno>
+ 
++#include "duplex_window.hpp"
+ #include "pairverbs.hpp"
+ struct pairwire {
+     static constexpr uint32_t cap=262144;
+@@ -284,6 +285,33 @@
+         l.tx+=pending;sent+=pending;pending=0;
+         wr=(wr+1)%cycle;snapshot(false);return true;
+     }
++    bool exchange_frames(const void *src, void *dst, size_t n) {
++        if (!ready || !src || !dst || src == dst || port != 52373 || !strix_frames::eligible(n) ||
++            packet != strix_frames::frame || count != 1 || cycle != 1 || stripe || order[0] ||
++            wr || rd || left || pending) return false;
++        auto& link = lanes[0];
++        auto *v = link.verbs.get();
++        if (!v || v->hybrid || v->broken || !v->session || !v->mem || !v->mr || !v->qp) return false;
++        static_assert(ms_verbs::depth >= 8 && ms_verbs::size / 2 >= strix_frames::frame + 4096,
++                      "insufficient RDMA buffers");
++        auto issue = [&](unsigned slot, size_t offset, size_t len) {
++            uint32_t msg = static_cast<uint32_t>(len);
++            std::memcpy(tx_buf.data(), &msg, sizeof(msg));
++            std::memcpy(tx_buf.data()+4, static_cast<const uint8_t *>(src)+offset, len);
++            return v->put(tx_buf.data(), len+4, int(slot));
++        };
++        auto finish = [&](unsigned slot) { return v->finish_frame(slot); };
++        auto read = [&](size_t offset, size_t len) {
++            uint32_t msg = 0;
++            return link.take(&msg, sizeof(msg)) && msg == len &&
++                   link.take(static_cast<uint8_t *>(dst)+offset, len);
++        };
++        // Any partial exchange terminates this connection. Never retry a frame.
++        if (!strix_frames::exchange(n, issue, finish, read)) return v->fail("frame exchange");
++        link.tx+=n; link.rx+=n; sent+=n; received+=n;
++        snapshot(false);
++        return true;
++    }
+     bool send(const void *p,size_t n){
+         if(!ready)return false;
+         const unsigned char *src=(const unsigned char*)p;
+--- a/ggml/src/ggml-rpc/transport.cpp
++++ b/ggml/src/ggml-rpc/transport.cpp
+@@ -971,6 +971,10 @@
+     return pimpl->recv_data(data, size);
+ }
+ 
++bool socket_t::exchange_frames(const void *src, void *dst, size_t size) {
++    return pimpl->pair && pimpl->pair->exchange_frames(src, dst, size);
++}
++
+ bool socket_t::flush() {
+     if(pimpl->pair)return pimpl->pair->flush();
+     return pimpl->flush();
+--- a/ggml/src/ggml-rpc/transport.h
++++ b/ggml/src/ggml-rpc/transport.h
+@@ -14,6 +14,7 @@
+     ~socket_t();
+ 
+     bool send_data(const void * data, size_t size);
++    bool exchange_frames(const void *src, void *dst, size_t size);
+     bool recv_data(void * data, size_t size);
+     // Must be called at every message boundary: the RDMA transport coalesces
+     // writes into fixed-size frames and posts the trailing partial frame only

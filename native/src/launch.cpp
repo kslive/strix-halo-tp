@@ -32,6 +32,7 @@ Text endpoints(View nic,View a,View b){
 }
 Launch::Launch(Words words,bool pair_format):
     args(std::move(words),{"--root","--build","--rocm","--rail","--nic","--local","--peer","--sockets",
+        "--glm54-set","--glm54-mode","--glm54-draft","--glm54-context","--glm54-ubatch","--glm54-cache","--glm54-kv","--glm54-wire","--glm54-exchange","--glm54-tiles","--glm54-routes","--glm54-edit","--glm54-upload",
         "--minimax-draft","--minimax-dspark-width","--minimax-graphs","--experimental-glm-q6","--experimental-glm-prefix",
         "--experimental-prefetch","--experimental-q8-rows","--experimental-cover","--experimental-width","--experimental-graphs","--read-ahead",
         "--q397-dense","--q397-draft","--q397-router","--q397-scope","--policy","--read-slice","--context","--ds-width","--ds-dense","--ds-experts","--ds-ahead","--ds-overlap","--ds-split","--ds-draw","--ds-batch","--ds-mass","--ds-books","--ds-vocab","--ds-mid","--ds-split-ahead","--ds-join"},
@@ -40,6 +41,8 @@ Launch::Launch(Words words,bool pair_format):
     model=args.positional[0];role=args.positional[1];
     require(!pair||model==q4||model==deep,"use launch for other presets");
     for(auto& [key,v]:args.flags){
+        if(key.starts_with("--glm54-"))
+            require(model==glm54&&((key=="--glm54-routes"&&role.starts_with("rpc"))||(key!="--glm54-routes"&&role=="http")||key=="--glm54-wire"||key=="--glm54-exchange"||key=="--glm54-tiles"),"invalid GLM 5.4 role or model");
         if(key.starts_with("--q397-"))require(model==big&&role=="http","397B options require its HTTP process");
         if(key.starts_with("--minimax-"))require(model==mini,"wrong MiniMax model");
         if(one_of(key,{"--read-slice","--context","--no-draft","--ds-width","--ds-dense","--ds-experts","--ds-ahead","--ds-overlap","--ds-split","--ds-draw","--ds-batch","--ds-mass","--ds-books","--ds-vocab","--ds-mid","--ds-split-ahead","--ds-join","--ds-profile"}))require(model==deep,"DeepSeek option");
@@ -48,7 +51,7 @@ Launch::Launch(Words words,bool pair_format):
     data=absolute_path(args.need("--root"));rail=args.need("--rail");require(identifier(rail),"invalid RDMA device");
     build=absolute_path(args.get("--build",(root()/"build").string()));rocm=absolute_path(args.get("--rocm",env("ROCM_PATH","/opt/rocm")));
     sockets=args.has("--sockets")?fs::absolute(args.need("--sockets")):data/"sockets";
-    Weights inputs(model,data,draft(args));
+    Weights inputs(model,data,model==glm54?glm54_inputs(args):draft(args));
     auto p=json(inputs.dir/"preset.json");
     require(p.at("alias")==model&&p.at("processes").contains(role),"preset model or role mismatch");
     auto& process=p.at("processes").at(role);engine=str(p.at("engine"));
@@ -61,8 +64,10 @@ Launch::Launch(Words words,bool pair_format):
     if(args.has("--read-ahead"))read_ahead();
     Env map={{"root",data.string()},{"token",(data/"conf/tp.token").string()},{"rail",rail}};
     for(auto& [key,value]:inputs.paths)map[key]=value.string();
-    if(one_of(engine,{"llama-qwen","llama-minimax"})){
-        binary=build/engine/"bin"/(role=="http"?"llama-server":"ggml-rpc-server");
+    require((model==glm54)==(engine=="llama-glm"),"GLM 5.4 requires its dedicated engine");
+    if(one_of(engine,{"llama-qwen","llama-minimax","llama-glm"})){
+        const auto target=(model==glm54&&role!="http")?"llama-glm-gpu":engine;
+        binary=build/target/"bin"/(role=="http"?"llama-server":"ggml-rpc-server");
         map["nic"]=args.need("--nic");map["paths"]=endpoints(map.at("nic"),args.need("--local"),args.need("--peer"));
     }else{
         require(one_of(engine,{"laguna","gufo","gufo-rx4","muse"}),"unsupported engine");
@@ -74,7 +79,7 @@ Launch::Launch(Words words,bool pair_format):
             std::find(argv.begin(),argv.end(),"0.0.0.0")==argv.end(),"expected loopback preset");
     for(auto& [key,value]:vars){
         require(identifier(key)&&(key.starts_with("GUFO_")||key.starts_with("STRIX_")||key.starts_with("GGML_")||
-            key.starts_with("MS_PAIR_")||one_of(key,{"HIP_VISIBLE_DEVICES","HF_HUB_OFFLINE","LLAMA_DFLASH_DEV","STATION_DIO_STAGE"})),"unexpected environment variable");
+            key.starts_with("MS_PAIR_")||(model==glm54&&role.starts_with("rpc")&&key=="MS_REDUCE_FRAME"&&value=="131072"&&args.get("--glm54-exchange","default")=="chunk")||one_of(key,{"HIP_VISIBLE_DEVICES","HF_HUB_OFFLINE","LLAMA_DFLASH_DEV","STATION_DIO_STAGE"})),"unexpected environment variable");
         value=render(value,map);
     }
     require(build.string().find(':')==Text::npos&&rocm.string().find(':')==Text::npos,"invalid library search path");
@@ -180,10 +185,81 @@ void Launch::overrides(){
         if(model==glm)vars["GUFO_MS_TP_TIMING"]="1";
     }
     if(args.has("--experimental-graphs"))require(model==big&&role=="http","397B HTTP graph setting");
-    if(model==big||model==mini)llama_options();
+    if(model==big||model==mini||model==glm54)llama_options();
 }
 void Launch::llama_options(){
     auto set=[&](View key,const Text& v){argv.at(value_index(argv,key))=v;};
+    if(model==glm54){
+        auto transport=args.get("--glm54-wire","default");
+        require(one_of(transport,{"default","f32"}),"invalid GLM 5.4 transport");
+        if(transport=="f32")vars["MS_PAIR_FP32"]="1";
+        auto tiles=args.get("--glm54-tiles","off");
+        require(one_of(tiles,{"off","routed","wide"}),"invalid GLM 5.4 Vulkan tile mode");
+        const auto channel=args.get("--glm54-exchange","default");
+        require(one_of(channel,{"default","chunk","frames","verify"}) &&
+                (channel=="default" || transport=="default"),"invalid GLM 5.4 exchange");
+        if(role!="http"){
+            const auto grouping=args.get("--glm54-routes","off");
+            require(one_of(grouping,{"off","group","twins"})&&!vars.contains("GGML_MS_TILE142")&&
+                    !vars.contains("STRIX_EXPERT_TWINS"),"invalid GLM 5.4 grouping");
+            if(grouping=="twins")vars["STRIX_EXPERT_TWINS"]="1";
+            if(grouping=="group")vars["GGML_MS_TILE142"]="group";
+            if(channel!="default"){
+                require(vars.at("GGML_MS_VERBS")=="2"&&vars.at("GGML_MS_TP_CUT")=="0"&&
+                        vars.at("MS_PAIR_ORDER")=="0"&&vars.at("MS_PAIR_DUPLEX")=="1"&&
+                        vars.at("MS_PAIR_FRAME")=="131072"&&vars.at("GGML_MS_DUPLEX_MAX")=="131072"&&
+                        !vars.contains("GGML_MS_CHUNK147")&&!vars.contains("STRIX_REDUCE_FRAMES"),
+                        "unexpected GLM transport settings");
+                if(channel=="chunk"){
+                    vars["GGML_MS_CHUNK147"]="fast";
+                    vars["MS_REDUCE_FRAME"]="131072";
+                }else vars["STRIX_REDUCE_FRAMES"]=channel=="verify"?"verify":"on";
+            }
+            if(tiles=="wide")vars["STRIX_EXPERT_TILES"]="wide";
+            if(tiles=="routed")vars["STRIX_EXPERT_TILES"]="1";
+            return;
+        }
+        auto upload=args.get("--glm54-upload","serial");
+        require(one_of(upload,{"serial","paired","original"}),"invalid GLM 5.4 upload setting");
+        if(upload=="paired")vars["STRIX_PAIRED_UPLOAD"]="on";
+        auto policy=args.get("--glm54-mode","base");
+        auto window=args.get("--glm54-context","8192"),kv=args.get("--glm54-kv","q8_0");
+        auto batch=args.get("--glm54-ubatch","128"),ram=args.get("--glm54-cache","0");
+        auto width=args.get("--glm54-draft","0");
+        require(one_of(policy,{"base","mask","join","range"}),"invalid GLM 5.4 graph");
+        require(one_of(window,{"8192","32768","65536","131072","262144","393216","524288","1048576"}),"invalid GLM 5.4 context");
+        require(one_of(batch,{"128","256","512","1024","2048"})&&one_of(ram,{"0","512","1024","2048"}),"invalid GLM 5.4 batch or memory cache");
+        require(one_of(kv,{"q8_0","f16"}),"unsupported GLM 5.4 KV type");
+        // Conservative per-host envelope in GiB. Free UMA and Vulkan allocation
+        // limits still need checking on both machines before starting the model.
+        const auto weights=args.get("--glm54-set","iq1-m")=="loop-iq2"?101.72:82.53;
+        const double cache=(kv=="q8_0"?49.42:92.99)*integer(window)/1048576.;
+        if(integer(batch)>512)require(integer(window)<=32768 && ram=="0" && kv=="q8_0" && tiles=="off",
+                                      "unsupported large GLM 5.4 microbatch");
+        const double staging=batch=="2048"?6.:batch=="1024"?2.:0.;
+        const double reserve=9.5+staging+integer(ram)/1024.+(width=="0"?0.:1.);
+        require(weights+cache+reserve<123.,"estimated GLM 5.4 memory exceeds the paired preset");
+        set("--ctx-size",window);set("--kv-unified-per-slot",window);
+        set("--cache-type-k",kv);set("--cache-type-v",kv);
+        set("--ubatch-size",batch);set("--cache-ram",ram);
+        if(policy!="base")vars["STRIX_LOOP_MASK"]="1";
+        if(policy=="join"||policy=="range")vars["STRIX_LOOP_TAIL"]="1";
+        if(policy=="range")vars["STRIX_LOOP_FULL_RANGE"]="1";
+        const auto edits=args.get("--glm54-edit","off");
+        require(one_of(edits,{"off","lookup","remap","remap-audit","growing","growing-audit","sampled","sampled-audit"})&&
+                !vars.contains("STRIX_SPLICE"),"invalid edit proposer");
+        if(edits!="off"){
+            require(width!="0"&&batch=="2048"&&kv=="q8_0"&&ram=="0","edit proposer needs DFlash2 and a 2048 microbatch");
+            const bool lookup=edits=="lookup", growing=edits.starts_with("growing");
+            argv.insert(argv.end(),{"--spec-ngram-simple-size-n",lookup?"3":"12",
+                        "--spec-ngram-simple-size-m",lookup?"4":edits.starts_with("sampled")?"1023":growing?"767":"96"});
+            if(!lookup)vars["STRIX_SPLICE"]=edits.ends_with("-audit")?"trace":"run";
+        }
+        if(width!="0")argv.insert(argv.end(),{"--spec-type",edits=="off"?"draft-dflash2":"ngram-simple,draft-dflash2",
+              "--spec-draft-n-max",width,
+              "--spec-draft-model","{draft}","--spec-draft-device","Vulkan0","--spec-draft-ngl","all"});
+        return;
+    }
     if(model==mini){
         auto choice=args.get("--minimax-draft","dspark");
         if(role=="http"&&choice=="target-only"){

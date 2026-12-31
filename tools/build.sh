@@ -9,18 +9,58 @@ jobs=${JOBS:-4}
 engine=${1:-help}
 if [[ ! "$jobs" =~ ^[1-9][0-9]*$ ]]; then echo "Invalid JOBS" >&2; exit 2; fi
 if [[ $engine == help || $engine == --help ]]; then
-    echo "Usage: tools/build.sh {llama-qwen|llama-minimax|gufo|gufo-rx4|laguna} [extra CMake options]"
+    echo "Usage: tools/build.sh {llama-qwen|llama-minimax|llama-glm|llama-glm-gpu|gufo|gufo-rx4|laguna} [extra CMake options]"
     exit 0
 fi
 shift
 case "$engine" in
-    llama-qwen|llama-minimax|gufo|gufo-rx4|laguna) ;;
+    llama-qwen|llama-minimax|llama-glm|llama-glm-gpu|gufo|gufo-rx4|laguna) ;;
     *) echo "Unknown engine" >&2; exit 2 ;;
 esac
 test -e "$src/$engine/CMakeLists.txt" || { echo "Run native/build/prepare first" >&2; exit 1; }
 mkdir -p "$W"
 W=$(cd "$W" && pwd -P)
 src=$(cd "$src" && pwd -P)
+if [[ $engine == llama-glm || $engine == llama-glm-gpu ]]; then
+    # Keep the coordinator and GPU libraries in distinct build directories.
+    # Only the dlopen modules cross the revision boundary.
+    options=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGGML_NATIVE=OFF
+        -DGGML_BACKEND_DL=ON -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF
+        -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON
+        -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_COMMON=ON -DCMAKE_DISABLE_FIND_PACKAGE_CURL=ON
+        -DFETCHCONTENT_FULLY_DISCONNECTED=ON -DGGML_OPENMP_FETCH=OFF)
+    card="$W/llama-glm-gpu"
+    host="$W/llama-glm"
+    test -f "$src/llama-glm-gpu/CMakeLists.txt" || { echo "Prepare llama-glm-gpu first" >&2; exit 1; }
+    cmake -S "$src/llama-glm-gpu" -B "$card" "${options[@]}" -DGGML_VULKAN=ON \
+        -DGGML_RPC=ON -DGGML_RPC_RDMA=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF \
+        -DLLAMA_BUILD_COMMIT=0c93da0d76cb -DLLAMA_BUILD_NUMBER=35700 "$@"
+    cmake --build "$card" -j "$jobs" --target ggml-rpc-server ggml-vulkan ggml-cpu
+    check_links(){
+        local file report
+        for file in "$@"; do
+            test -s "$file"
+            report=$(LD_LIBRARY_PATH="$(dirname "$file")" ldd -r "$file")
+            if grep -Eq 'not found|undefined symbol' <<< "$report"; then
+                printf '%s\n' "$report" >&2
+                return 1
+            fi
+        done
+    }
+    check_links "$card/bin/ggml-rpc-server" "$card/bin/"libggml-{rpc,vulkan,cpu}.so
+    if [[ $engine == llama-glm-gpu ]]; then exit 0; fi
+    cmake -S "$src/llama-glm" -B "$host" "${options[@]}" -DGGML_VULKAN=OFF \
+        -DGGML_RPC=OFF -DLLAMA_BUILD_TESTS=ON -DLLAMA_BUILD_COMMIT=29bf7a1b237 \
+        -DLLAMA_BUILD_NUMBER=35707 "$@"
+    cmake --build "$host" -j "$jobs" --target llama-server test-kv-cache
+    for module in libggml-vulkan.so libggml-rpc.so; do
+        install -m 755 "$card/bin/$module" "$host/bin/$module"
+        cmp "$card/bin/$module" "$host/bin/$module"
+    done
+    check_links "$host/bin/llama-server" "$host/bin/"libggml-{rpc,vulkan,cpu}.so
+    LD_LIBRARY_PATH="$host/bin" "$host/bin/test-kv-cache"
+    exit 0
+fi
 if [[ $engine == llama-* ]]; then
     cmake -S "$src/$engine" -B "$W/$engine" \
       -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DGGML_NATIVE=OFF \

@@ -9,7 +9,7 @@ int main(int argc,char** argv){return command([&]{
     Args a({argv+1,argv+argc},{"--model","--family","--port","--suite","--out","--budget","--temperature","--seed"},{"--help","--plan","--digests"});
     if(a.has("--help")){
         std::cout<<"bench --model ID --family qwen|glm|muse|minimax|deepseek [--port PORT] "
-                   "[--suite api|speed|holdout-forward|holdout-reverse|short-forward|short-reverse|edges|long-forward|long-reverse|cross-forward|cross-reverse|smoke|quality|budget|q397|q397-screen] [--digests] [--budget N] (--out NEW.jsonl | --plan)\n"
+                   "[--suite api|glm54-probe|glm54-boot|speed|holdout-forward|holdout-reverse|short-forward|short-reverse|edges|long-forward|long-reverse|cross-forward|cross-reverse|smoke|quality|budget|q397|q397-screen] [--digests] [--budget N] (--out NEW.jsonl | --plan)\n"
                    "For DeepSeek short, holdout, smoke and quality trials, add --temperature server|0|1 [--seed N].\n";
         return;
     }
@@ -17,7 +17,8 @@ int main(int argc,char** argv){return command([&]{
     auto family=a.need("--family"),model=a.need("--model"),suite=a.get("--suite","speed");
     auto port=parse_port(a.get("--port",family=="deepseek"?"19561":"8080"));
     const bool cross=one_of(suite,{"cross-forward","cross-reverse"});
-    auto budget=integer(a.get("--budget",cross||one_of(suite,{"api","edges","speed","long-forward","long-reverse","holdout-forward","holdout-reverse","short-forward","short-reverse"})?"0":"128"),UINT32_MAX);
+    auto budget=integer(a.get("--budget",cross||one_of(suite,{"api","glm54-probe","glm54-boot","edges","speed","long-forward","long-reverse","holdout-forward","holdout-reverse","short-forward","short-reverse"})?"0":"128"),UINT32_MAX);
+    const bool glm54=suite=="glm54-probe"||suite=="glm54-boot";
     Suite config;auto requests=config.plan(model,family,suite,budget);
     const bool edges=suite=="edges";
     const bool sampled=a.has("--temperature");
@@ -42,7 +43,17 @@ int main(int argc,char** argv){return command([&]{
         auto name=str(spec.at("task"));auto r=request(spec,port,model);
         // Hash visible output and tool calls locally. Keep unrounded timestamps
         // for paired runs without retaining completion text.
-        auto row=config.row(r.stream,spec,r.seconds,compare||sampled||edges||cross||suite=="api"||a.has("--digests"));
+        auto row=config.row(r.stream,spec,r.seconds,glm54||compare||sampled||edges||cross||suite=="api"||a.has("--digests"));
+        if(glm54){
+            const auto& t=r.stream.timings;
+            require(t.is_object() && count(t.at("predicted_n"))==count(row.at("tokens")),"missing model counters");
+            const auto n=t.contains("draft_n")?count(t.at("draft_n")):0;
+            const auto k=t.contains("draft_n_accepted")?count(t.at("draft_n_accepted")):0;
+            require(t.contains("draft_n")==t.contains("draft_n_accepted") && k<=n &&
+                    k<=count(row.at("tokens")),"invalid draft acceptance");
+            row["proposed"]=n;
+            row["accepted"]=k;
+        }
         if(edges){
             const auto& body=spec.at("body");
             for(auto field:{"seed","temperature"})row[field]=body.contains(field)?body.at(field):Json(nullptr);
@@ -75,7 +86,21 @@ int main(int argc,char** argv){return command([&]{
         if(name!="warm")rows.push_back(std::move(row));
     }
     Rows view(rows);
-    if(suite=="api"){
+    if(glm54){
+        const bool probe=suite=="glm54-probe";
+        require(view.size()==(probe?11U:3U),"missing GLM-5.4 rows");
+        if(probe){
+            const auto long_form=view.first(4);
+            std::cout<<summary(long_form).dump(2)<<'\n';
+            u64 a=0,d=0;
+            for(const auto& r:long_form){
+                a+=count(r.at("accepted"));
+                d+=count(r.at("proposed"));
+            }
+            if(d)std::cout<<"long answers, accepted / proposed = "<<a<<" / "<<d<<'\n';
+        }
+        group("checks",view.subspan(probe?4:0));
+    }else if(suite=="api"){
         const size_t n=family=="muse"?10:20;
         require(view.size()==n+52,"incomplete API retest");
         std::cout<<summary(view.first(n)).dump(2)<<'\n';

@@ -1,0 +1,1481 @@
+[
+  {
+    "mode": "dflash",
+    "seed": 703,
+    "tests": [
+      {
+        "task": "G_module",
+        "passed": true,
+        "wall_us": 81449415,
+        "turns": [
+          {
+            "request": "151136e3b8ce12cc2ce6d7dfc11ff78e3599cccde37aa51d8e603bec1d395750",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 12532254,
+            "last_us": 81449067,
+            "wall_us": 81449415,
+            "prefill_us": 12169390,
+            "decode_us": 69277270,
+            "accepted": 784,
+            "proposed": 786,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_segment",
+        "passed": true,
+        "wall_us": 146742961,
+        "turns": [
+          {
+            "request": "f4b79bbd7c031465f1287d5983a11c8ce3a50ebde89fc7324749ad5b67727e25",
+            "response": "be1f872cb38d8c5a5cae7740eea71816c12119885a85dcba941d796566e6c169",
+            "nt": 415,
+            "prompt": 7543,
+            "first_us": 108379351,
+            "last_us": 146742672,
+            "wall_us": 146742961,
+            "prefill_us": 107919030,
+            "decode_us": 38819880,
+            "accepted": 310,
+            "proposed": 312,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_route",
+        "passed": true,
+        "wall_us": 112933895,
+        "turns": [
+          {
+            "request": "5aac20b7b339ca452d07cbea561b35bdd8f93b63fa14549be077acccde00d7d0",
+            "response": "762d2f3ee6b4eab3da96741331a6c1a0e6e6a1c7611847385e129009dfb87d4e",
+            "nt": 13,
+            "prompt": 7694,
+            "first_us": 110991553,
+            "last_us": 111694875,
+            "wall_us": 111695029,
+            "prefill_us": 110533890,
+            "decode_us": 1156730,
+            "accepted": 9,
+            "proposed": 9,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          },
+          {
+            "request": "4a2071f178c8848fc90ccfef1eeef15e4b6f6c44c82d7f28d2976ade17d6f1bc",
+            "response": "fb3e213d7366e636e221f89fc35a57559ec7cb43657ff2ef7b9f9cfd87fdf978",
+            "nt": 5,
+            "prompt": 7714,
+            "first_us": 1238648,
+            "last_us": 1238711,
+            "wall_us": 1238866,
+            "prefill_us": 827260,
+            "decode_us": 407490,
+            "accepted": 3,
+            "proposed": 3,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "S_module",
+        "passed": true,
+        "wall_us": 81387030,
+        "turns": [
+          {
+            "request": "b20ff1b46b9289d02a508898f8298c6d65984d25583749de32729159ebdcae0b",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 12217064,
+            "last_us": 81386621,
+            "wall_us": 81387030,
+            "prefill_us": 11809280,
+            "decode_us": 69575350,
+            "accepted": 784,
+            "proposed": 786,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "O_route",
+        "passed": true,
+        "wall_us": 118435002,
+        "turns": [
+          {
+            "request": "4d29fa32c72e23bbccaffbec28d16ec76b93026358f62964af8527aaca78be43",
+            "response": "4b4248d5b42170a98b11cbe34f669b53e5e01d8e84d3336860a52716e516a599",
+            "nt": 58,
+            "prompt": 7694,
+            "first_us": 110909455,
+            "last_us": 117508519,
+            "wall_us": 117508746,
+            "prefill_us": 110905240,
+            "decode_us": 6599140,
+            "accepted": 39,
+            "proposed": 54,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          },
+          {
+            "request": "11c4b8881f6eaf172030d5abb463fa3e5f498fd2545cb176b526f1b459792c67",
+            "response": "fb3e213d7366e636e221f89fc35a57559ec7cb43657ff2ef7b9f9cfd87fdf978",
+            "nt": 5,
+            "prompt": 7759,
+            "first_us": 926080,
+            "last_us": 926126,
+            "wall_us": 926256,
+            "prefill_us": 530410,
+            "decode_us": 391020,
+            "accepted": 3,
+            "proposed": 3,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "L_segment",
+        "passed": true,
+        "wall_us": 146821699,
+        "turns": [
+          {
+            "request": "237acf4ed85707b4a3ce5e48f639349472da80930736c24ee7ee0c3388927ff3",
+            "response": "be1f872cb38d8c5a5cae7740eea71816c12119885a85dcba941d796566e6c169",
+            "nt": 415,
+            "prompt": 7543,
+            "first_us": 108648975,
+            "last_us": 146821433,
+            "wall_us": 146821699,
+            "prefill_us": 108178820,
+            "decode_us": 38639160,
+            "accepted": 310,
+            "proposed": 312,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "mode": "original",
+    "seed": 703,
+    "tests": [
+      {
+        "task": "G_module",
+        "passed": true,
+        "wall_us": 180229267,
+        "turns": [
+          {
+            "request": "151136e3b8ce12cc2ce6d7dfc11ff78e3599cccde37aa51d8e603bec1d395750",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 35383949,
+            "last_us": 180090930,
+            "wall_us": 180229267,
+            "prefill_us": 35124420,
+            "decode_us": 145102400,
+            "accepted": 0,
+            "proposed": 0,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_segment",
+        "passed": true,
+        "wall_us": 349034235,
+        "turns": [
+          {
+            "request": "f4b79bbd7c031465f1287d5983a11c8ce3a50ebde89fc7324749ad5b67727e25",
+            "response": "be1f872cb38d8c5a5cae7740eea71816c12119885a85dcba941d796566e6c169",
+            "nt": 415,
+            "prompt": 7543,
+            "first_us": 282877524,
+            "last_us": 348875565,
+            "wall_us": 349034235,
+            "prefill_us": 282583790,
+            "decode_us": 66447030,
+            "accepted": 0,
+            "proposed": 0,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_route",
+        "passed": true,
+        "wall_us": 290782368,
+        "turns": [
+          {
+            "request": "5aac20b7b339ca452d07cbea561b35bdd8f93b63fa14549be077acccde00d7d0",
+            "response": "762d2f3ee6b4eab3da96741331a6c1a0e6e6a1c7611847385e129009dfb87d4e",
+            "nt": 13,
+            "prompt": 7694,
+            "first_us": 287990974,
+            "last_us": 289124501,
+            "wall_us": 289283126,
+            "prefill_us": 287184660,
+            "decode_us": 2095300,
+            "accepted": 0,
+            "proposed": 0,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          },
+          {
+            "request": "4a2071f178c8848fc90ccfef1eeef15e4b6f6c44c82d7f28d2976ade17d6f1bc",
+            "response": "fb3e213d7366e636e221f89fc35a57559ec7cb43657ff2ef7b9f9cfd87fdf978",
+            "nt": 5,
+            "prompt": 7714,
+            "first_us": 987668,
+            "last_us": 1339432,
+            "wall_us": 1499242,
+            "prefill_us": 741890,
+            "decode_us": 754170,
+            "accepted": 0,
+            "proposed": 0,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "S_module",
+        "passed": true,
+        "wall_us": 179757087,
+        "turns": [
+          {
+            "request": "b20ff1b46b9289d02a508898f8298c6d65984d25583749de32729159ebdcae0b",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 34795324,
+            "last_us": 179615257,
+            "wall_us": 179757087,
+            "prefill_us": 34531680,
+            "decode_us": 145223400,
+            "accepted": 0,
+            "proposed": 0,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "O_route",
+        "passed": true,
+        "wall_us": 298344340,
+        "turns": [
+          {
+            "request": "4d29fa32c72e23bbccaffbec28d16ec76b93026358f62964af8527aaca78be43",
+            "response": "9f8cd9ab4c909570ff3ee12d7c096cac65638b5e046085e2e61c24b58fbe8805",
+            "nt": 59,
+            "prompt": 7694,
+            "first_us": 287456907,
+            "last_us": 296900531,
+            "wall_us": 297062228,
+            "prefill_us": 287453320,
+            "decode_us": 9605040,
+            "accepted": 0,
+            "proposed": 0,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          },
+          {
+            "request": "9ab8a5d7cc0b196b35b19cad0a68693b5efd1db44dd3af738c38afc53002b43b",
+            "response": "fb3e213d7366e636e221f89fc35a57559ec7cb43657ff2ef7b9f9cfd87fdf978",
+            "nt": 5,
+            "prompt": 7760,
+            "first_us": 770237,
+            "last_us": 1120232,
+            "wall_us": 1282112,
+            "prefill_us": 514250,
+            "decode_us": 762630,
+            "accepted": 0,
+            "proposed": 0,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "L_segment",
+        "passed": true,
+        "wall_us": 348057325,
+        "turns": [
+          {
+            "request": "237acf4ed85707b4a3ce5e48f639349472da80930736c24ee7ee0c3388927ff3",
+            "response": "dfe5645025bf0fe39dd5d2c068a3c85b32e4897f4a97d0f105baa53bf049fb47",
+            "nt": 426,
+            "prompt": 7543,
+            "first_us": 280189552,
+            "last_us": 347895503,
+            "wall_us": 348057325,
+            "prefill_us": 280186640,
+            "decode_us": 67867480,
+            "accepted": 0,
+            "proposed": 0,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "mode": "lookup",
+    "seed": 703,
+    "tests": [
+      {
+        "task": "G_module",
+        "passed": true,
+        "wall_us": 89693913,
+        "turns": [
+          {
+            "request": "151136e3b8ce12cc2ce6d7dfc11ff78e3599cccde37aa51d8e603bec1d395750",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 12446172,
+            "last_us": 89310518,
+            "wall_us": 89693913,
+            "prefill_us": 12090100,
+            "decode_us": 77601300,
+            "accepted": 793,
+            "proposed": 1009,
+            "from_input": 787,
+            "offered": 1000,
+            "regions": 250,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_segment",
+        "passed": true,
+        "wall_us": 167400987,
+        "turns": [
+          {
+            "request": "f4b79bbd7c031465f1287d5983a11c8ce3a50ebde89fc7324749ad5b67727e25",
+            "response": "be1f872cb38d8c5a5cae7740eea71816c12119885a85dcba941d796566e6c169",
+            "nt": 415,
+            "prompt": 7543,
+            "first_us": 108662776,
+            "last_us": 166976824,
+            "wall_us": 167400987,
+            "prefill_us": 108204830,
+            "decode_us": 59193040,
+            "accepted": 272,
+            "proposed": 564,
+            "from_input": 260,
+            "offered": 552,
+            "regions": 138,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_route",
+        "passed": true,
+        "wall_us": 114180246,
+        "turns": [
+          {
+            "request": "5aac20b7b339ca452d07cbea561b35bdd8f93b63fa14549be077acccde00d7d0",
+            "response": "762d2f3ee6b4eab3da96741331a6c1a0e6e6a1c7611847385e129009dfb87d4e",
+            "nt": 13,
+            "prompt": 7694,
+            "first_us": 111741623,
+            "last_us": 112428821,
+            "wall_us": 112428952,
+            "prefill_us": 111274370,
+            "decode_us": 1150280,
+            "accepted": 9,
+            "proposed": 9,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          },
+          {
+            "request": "4a2071f178c8848fc90ccfef1eeef15e4b6f6c44c82d7f28d2976ade17d6f1bc",
+            "response": "fb3e213d7366e636e221f89fc35a57559ec7cb43657ff2ef7b9f9cfd87fdf978",
+            "nt": 5,
+            "prompt": 7714,
+            "first_us": 1372866,
+            "last_us": 1751124,
+            "wall_us": 1751293,
+            "prefill_us": 945640,
+            "decode_us": 801270,
+            "accepted": 3,
+            "proposed": 7,
+            "from_input": 0,
+            "offered": 4,
+            "regions": 1,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "S_module",
+        "passed": true,
+        "wall_us": 89187257,
+        "turns": [
+          {
+            "request": "b20ff1b46b9289d02a508898f8298c6d65984d25583749de32729159ebdcae0b",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 12172249,
+            "last_us": 88855155,
+            "wall_us": 89187257,
+            "prefill_us": 11775820,
+            "decode_us": 77409720,
+            "accepted": 793,
+            "proposed": 1009,
+            "from_input": 787,
+            "offered": 1000,
+            "regions": 250,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "O_route",
+        "passed": true,
+        "wall_us": 121638961,
+        "turns": [
+          {
+            "request": "4d29fa32c72e23bbccaffbec28d16ec76b93026358f62964af8527aaca78be43",
+            "response": "4f27cd1ac673d33662d4f1813b054bbeed174aef05fc58467db58d476e1a975f",
+            "nt": 46,
+            "prompt": 7694,
+            "first_us": 111624765,
+            "last_us": 116556457,
+            "wall_us": 116556712,
+            "prefill_us": 111621610,
+            "decode_us": 4931810,
+            "accepted": 32,
+            "proposed": 41,
+            "from_input": 1,
+            "offered": 8,
+            "regions": 2,
+            "spans": []
+          },
+          {
+            "request": "89c6fc9e105deb9250f2d2ed4b803132416fda794e422745d452564e8e05be5c",
+            "response": "11f2bcd31f51c8eb6ee304ffb2aef65ed14c3de14da7fb01579a224c0ef4ba47",
+            "nt": 33,
+            "prompt": 7747,
+            "first_us": 539490,
+            "last_us": 5082100,
+            "wall_us": 5082249,
+            "prefill_us": 534370,
+            "decode_us": 4542690,
+            "accepted": 20,
+            "proposed": 40,
+            "from_input": 0,
+            "offered": 16,
+            "regions": 4,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "L_segment",
+        "passed": true,
+        "wall_us": 168630426,
+        "turns": [
+          {
+            "request": "237acf4ed85707b4a3ce5e48f639349472da80930736c24ee7ee0c3388927ff3",
+            "response": "1a8bf36007ad41af94af21c89a7e5f15934318081808a911ba7246639c7ca7b9",
+            "nt": 426,
+            "prompt": 7543,
+            "first_us": 108237971,
+            "last_us": 168187677,
+            "wall_us": 168630426,
+            "prefill_us": 108235190,
+            "decode_us": 60392230,
+            "accepted": 281,
+            "proposed": 570,
+            "from_input": 264,
+            "offered": 552,
+            "regions": 138,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "mode": "remap-audit",
+    "seed": 703,
+    "tests": [
+      {
+        "task": "G_module",
+        "passed": true,
+        "wall_us": 52681924,
+        "turns": [
+          {
+            "request": "151136e3b8ce12cc2ce6d7dfc11ff78e3599cccde37aa51d8e603bec1d395750",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 12361646,
+            "last_us": 52240073,
+            "wall_us": 52681924,
+            "prefill_us": 12004300,
+            "decode_us": 40674950,
+            "accepted": 1026,
+            "proposed": 1032,
+            "from_input": 1002,
+            "offered": 1005,
+            "regions": 11,
+            "spans": [
+              [
+                96,
+                96
+              ],
+              [
+                96,
+                96
+              ],
+              [
+                96,
+                96
+              ],
+              [
+                96,
+                96
+              ],
+              [
+                96,
+                96
+              ],
+              [
+                96,
+                96
+              ],
+              [
+                96,
+                96
+              ],
+              [
+                96,
+                96
+              ],
+              [
+                96,
+                96
+              ],
+              [
+                96,
+                96
+              ],
+              [
+                45,
+                42
+              ]
+            ]
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_segment",
+        "passed": true,
+        "wall_us": 131179915,
+        "turns": [
+          {
+            "request": "f4b79bbd7c031465f1287d5983a11c8ce3a50ebde89fc7324749ad5b67727e25",
+            "response": "be1f872cb38d8c5a5cae7740eea71816c12119885a85dcba941d796566e6c169",
+            "nt": 415,
+            "prompt": 7543,
+            "first_us": 108630038,
+            "last_us": 131179753,
+            "wall_us": 131179915,
+            "prefill_us": 108149660,
+            "decode_us": 23025670,
+            "accepted": 402,
+            "proposed": 408,
+            "from_input": 378,
+            "offered": 384,
+            "regions": 4,
+            "spans": [
+              [
+                96,
+                96
+              ],
+              [
+                96,
+                96
+              ],
+              [
+                96,
+                96
+              ],
+              [
+                96,
+                90
+              ]
+            ]
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_route",
+        "passed": true,
+        "wall_us": 112814667,
+        "turns": [
+          {
+            "request": "5aac20b7b339ca452d07cbea561b35bdd8f93b63fa14549be077acccde00d7d0",
+            "response": "762d2f3ee6b4eab3da96741331a6c1a0e6e6a1c7611847385e129009dfb87d4e",
+            "nt": 13,
+            "prompt": 7694,
+            "first_us": 110779997,
+            "last_us": 111472690,
+            "wall_us": 111472853,
+            "prefill_us": 110324380,
+            "decode_us": 1144070,
+            "accepted": 9,
+            "proposed": 9,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          },
+          {
+            "request": "4a2071f178c8848fc90ccfef1eeef15e4b6f6c44c82d7f28d2976ade17d6f1bc",
+            "response": "fb3e213d7366e636e221f89fc35a57559ec7cb43657ff2ef7b9f9cfd87fdf978",
+            "nt": 5,
+            "prompt": 7714,
+            "first_us": 1341616,
+            "last_us": 1341677,
+            "wall_us": 1341814,
+            "prefill_us": 934610,
+            "decode_us": 402200,
+            "accepted": 3,
+            "proposed": 3,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "S_module",
+        "passed": true,
+        "wall_us": 80878073,
+        "turns": [
+          {
+            "request": "b20ff1b46b9289d02a508898f8298c6d65984d25583749de32729159ebdcae0b",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 12152300,
+            "last_us": 80877706,
+            "wall_us": 80878073,
+            "prefill_us": 11754270,
+            "decode_us": 69121300,
+            "accepted": 784,
+            "proposed": 786,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "O_route",
+        "passed": true,
+        "wall_us": 118459530,
+        "turns": [
+          {
+            "request": "4d29fa32c72e23bbccaffbec28d16ec76b93026358f62964af8527aaca78be43",
+            "response": "8854c01544d9ee76731a884aaaeeaf8e9b1a2ae7c5d51f4af7f09282858dd698",
+            "nt": 57,
+            "prompt": 7694,
+            "first_us": 110628820,
+            "last_us": 117179915,
+            "wall_us": 117530673,
+            "prefill_us": 110625880,
+            "decode_us": 6901690,
+            "accepted": 37,
+            "proposed": 57,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          },
+          {
+            "request": "03134b06e0a80315e18ed0a1ac4a136ebd0bcc144db2c94e4b41547acfe2386a",
+            "response": "fb3e213d7366e636e221f89fc35a57559ec7cb43657ff2ef7b9f9cfd87fdf978",
+            "nt": 5,
+            "prompt": 7758,
+            "first_us": 928626,
+            "last_us": 928686,
+            "wall_us": 928857,
+            "prefill_us": 531510,
+            "decode_us": 393400,
+            "accepted": 3,
+            "proposed": 3,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "L_segment",
+        "passed": true,
+        "wall_us": 147865205,
+        "turns": [
+          {
+            "request": "237acf4ed85707b4a3ce5e48f639349472da80930736c24ee7ee0c3388927ff3",
+            "response": "07afbe6b5608efabd9a824a9de65fc85aa21e9fb51245612341f759c4fd3678a",
+            "nt": 425,
+            "prompt": 7543,
+            "first_us": 108158483,
+            "last_us": 147493378,
+            "wall_us": 147865205,
+            "prefill_us": 108154860,
+            "decode_us": 39706530,
+            "accepted": 317,
+            "proposed": 321,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "mode": "growing-audit",
+    "seed": 703,
+    "tests": [
+      {
+        "task": "G_module",
+        "passed": true,
+        "wall_us": 33908281,
+        "turns": [
+          {
+            "request": "151136e3b8ce12cc2ce6d7dfc11ff78e3599cccde37aa51d8e603bec1d395750",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 12828830,
+            "last_us": 33492165,
+            "wall_us": 33908281,
+            "prefill_us": 12468920,
+            "decode_us": 21436880,
+            "accepted": 1035,
+            "proposed": 1041,
+            "from_input": 1014,
+            "offered": 1017,
+            "regions": 3,
+            "spans": [
+              [
+                63,
+                63
+              ],
+              [
+                255,
+                255
+              ],
+              [
+                699,
+                696
+              ]
+            ]
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_segment",
+        "passed": true,
+        "wall_us": 127040012,
+        "turns": [
+          {
+            "request": "f4b79bbd7c031465f1287d5983a11c8ce3a50ebde89fc7324749ad5b67727e25",
+            "response": "be1f872cb38d8c5a5cae7740eea71816c12119885a85dcba941d796566e6c169",
+            "nt": 415,
+            "prompt": 7543,
+            "first_us": 108388143,
+            "last_us": 127039848,
+            "wall_us": 127040012,
+            "prefill_us": 107926060,
+            "decode_us": 19108780,
+            "accepted": 402,
+            "proposed": 406,
+            "from_input": 375,
+            "offered": 379,
+            "regions": 3,
+            "spans": [
+              [
+                63,
+                63
+              ],
+              [
+                255,
+                255
+              ],
+              [
+                61,
+                57
+              ]
+            ]
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_route",
+        "passed": true,
+        "wall_us": 113870772,
+        "turns": [
+          {
+            "request": "5aac20b7b339ca452d07cbea561b35bdd8f93b63fa14549be077acccde00d7d0",
+            "response": "762d2f3ee6b4eab3da96741331a6c1a0e6e6a1c7611847385e129009dfb87d4e",
+            "nt": 13,
+            "prompt": 7694,
+            "first_us": 112013030,
+            "last_us": 112716842,
+            "wall_us": 112717139,
+            "prefill_us": 111556730,
+            "decode_us": 1155460,
+            "accepted": 9,
+            "proposed": 9,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          },
+          {
+            "request": "4a2071f178c8848fc90ccfef1eeef15e4b6f6c44c82d7f28d2976ade17d6f1bc",
+            "response": "fb3e213d7366e636e221f89fc35a57559ec7cb43657ff2ef7b9f9cfd87fdf978",
+            "nt": 5,
+            "prompt": 7714,
+            "first_us": 1153346,
+            "last_us": 1153432,
+            "wall_us": 1153632,
+            "prefill_us": 748260,
+            "decode_us": 400420,
+            "accepted": 3,
+            "proposed": 3,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "S_module",
+        "passed": true,
+        "wall_us": 81465747,
+        "turns": [
+          {
+            "request": "b20ff1b46b9289d02a508898f8298c6d65984d25583749de32729159ebdcae0b",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 12385696,
+            "last_us": 81465380,
+            "wall_us": 81465747,
+            "prefill_us": 11990270,
+            "decode_us": 69473060,
+            "accepted": 784,
+            "proposed": 786,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "O_route",
+        "passed": false,
+        "wall_us": 114385063,
+        "turns": [
+          {
+            "request": "4d29fa32c72e23bbccaffbec28d16ec76b93026358f62964af8527aaca78be43",
+            "response": "cde680ac0fec0e81ecdd09e1e68065c26f504e9f2f43ac3c2ad75cc14fb8fd1c",
+            "nt": 21,
+            "prompt": 7694,
+            "first_us": 111425740,
+            "last_us": 114384705,
+            "wall_us": 114385063,
+            "prefill_us": 111421720,
+            "decode_us": 2959010,
+            "accepted": 12,
+            "proposed": 24,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "L_segment",
+        "passed": true,
+        "wall_us": 148136450,
+        "turns": [
+          {
+            "request": "237acf4ed85707b4a3ce5e48f639349472da80930736c24ee7ee0c3388927ff3",
+            "response": "258ba8dfb9df70589584a5a01759e33e3df22bd22a902427d7116756000e6b92",
+            "nt": 426,
+            "prompt": 7543,
+            "first_us": 107836860,
+            "last_us": 147769270,
+            "wall_us": 148136450,
+            "prefill_us": 107833300,
+            "decode_us": 40299200,
+            "accepted": 318,
+            "proposed": 321,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "mode": "sampled-audit",
+    "seed": 703,
+    "tests": [
+      {
+        "task": "G_module",
+        "passed": true,
+        "wall_us": 31253105,
+        "turns": [
+          {
+            "request": "151136e3b8ce12cc2ce6d7dfc11ff78e3599cccde37aa51d8e603bec1d395750",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 12576460,
+            "last_us": 30845952,
+            "wall_us": 31253105,
+            "prefill_us": 12218140,
+            "decode_us": 19032440,
+            "accepted": 1036,
+            "proposed": 1040,
+            "from_input": 1015,
+            "offered": 1016,
+            "regions": 2,
+            "spans": [
+              [
+                63,
+                63
+              ],
+              [
+                953,
+                952
+              ]
+            ]
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_segment",
+        "passed": true,
+        "wall_us": 124199900,
+        "turns": [
+          {
+            "request": "f4b79bbd7c031465f1287d5983a11c8ce3a50ebde89fc7324749ad5b67727e25",
+            "response": "be1f872cb38d8c5a5cae7740eea71816c12119885a85dcba941d796566e6c169",
+            "nt": 415,
+            "prompt": 7543,
+            "first_us": 108655164,
+            "last_us": 124199726,
+            "wall_us": 124199900,
+            "prefill_us": 108194620,
+            "decode_us": 15997770,
+            "accepted": 404,
+            "proposed": 408,
+            "from_input": 380,
+            "offered": 384,
+            "regions": 2,
+            "spans": [
+              [
+                63,
+                63
+              ],
+              [
+                321,
+                317
+              ]
+            ]
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_route",
+        "passed": true,
+        "wall_us": 113195978,
+        "turns": [
+          {
+            "request": "5aac20b7b339ca452d07cbea561b35bdd8f93b63fa14549be077acccde00d7d0",
+            "response": "762d2f3ee6b4eab3da96741331a6c1a0e6e6a1c7611847385e129009dfb87d4e",
+            "nt": 13,
+            "prompt": 7694,
+            "first_us": 111259191,
+            "last_us": 111916006,
+            "wall_us": 111916242,
+            "prefill_us": 110796800,
+            "decode_us": 1115000,
+            "accepted": 9,
+            "proposed": 9,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          },
+          {
+            "request": "4a2071f178c8848fc90ccfef1eeef15e4b6f6c44c82d7f28d2976ade17d6f1bc",
+            "response": "fb3e213d7366e636e221f89fc35a57559ec7cb43657ff2ef7b9f9cfd87fdf978",
+            "nt": 5,
+            "prompt": 7714,
+            "first_us": 1279539,
+            "last_us": 1279587,
+            "wall_us": 1279736,
+            "prefill_us": 868960,
+            "decode_us": 406480,
+            "accepted": 3,
+            "proposed": 3,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "S_module",
+        "passed": true,
+        "wall_us": 30514073,
+        "turns": [
+          {
+            "request": "b20ff1b46b9289d02a508898f8298c6d65984d25583749de32729159ebdcae0b",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 12371312,
+            "last_us": 30181208,
+            "wall_us": 30514073,
+            "prefill_us": 11967170,
+            "decode_us": 18544360,
+            "accepted": 1036,
+            "proposed": 1040,
+            "from_input": 1015,
+            "offered": 1016,
+            "regions": 2,
+            "spans": [
+              [
+                63,
+                63
+              ],
+              [
+                953,
+                952
+              ]
+            ]
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "O_route",
+        "passed": true,
+        "wall_us": 124514039,
+        "turns": [
+          {
+            "request": "4d29fa32c72e23bbccaffbec28d16ec76b93026358f62964af8527aaca78be43",
+            "response": "d58f0edb5cf89473e1a147ed18e9f30997f57d7ae4e24d058896697a7b254029",
+            "nt": 72,
+            "prompt": 7694,
+            "first_us": 110960088,
+            "last_us": 119419206,
+            "wall_us": 119419574,
+            "prefill_us": 110956720,
+            "decode_us": 8459150,
+            "accepted": 49,
+            "proposed": 69,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          },
+          {
+            "request": "41df72366d6bdc78c6f9151d20d9df91a90a26cbfd0d928a532f48b309a0db0a",
+            "response": "4bd4b0c27eb640bef7e76b7fa009e019eb184fb08d48cfbd995d7e1cd0035a32",
+            "nt": 35,
+            "prompt": 7773,
+            "first_us": 1064298,
+            "last_us": 5094050,
+            "wall_us": 5094465,
+            "prefill_us": 1060520,
+            "decode_us": 4029790,
+            "accepted": 24,
+            "proposed": 33,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "L_segment",
+        "passed": true,
+        "wall_us": 124288106,
+        "turns": [
+          {
+            "request": "237acf4ed85707b4a3ce5e48f639349472da80930736c24ee7ee0c3388927ff3",
+            "response": "be1f872cb38d8c5a5cae7740eea71816c12119885a85dcba941d796566e6c169",
+            "nt": 415,
+            "prompt": 7543,
+            "first_us": 108702159,
+            "last_us": 124287946,
+            "wall_us": 124288106,
+            "prefill_us": 108232170,
+            "decode_us": 16045490,
+            "accepted": 404,
+            "proposed": 408,
+            "from_input": 380,
+            "offered": 384,
+            "regions": 2,
+            "spans": [
+              [
+                63,
+                63
+              ],
+              [
+                321,
+                317
+              ]
+            ]
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      }
+    ]
+  },
+  {
+    "mode": "sampled",
+    "seed": 703,
+    "tests": [
+      {
+        "task": "G_module",
+        "passed": true,
+        "wall_us": 31060912,
+        "turns": [
+          {
+            "request": "151136e3b8ce12cc2ce6d7dfc11ff78e3599cccde37aa51d8e603bec1d395750",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 12411080,
+            "last_us": 30653737,
+            "wall_us": 31060912,
+            "prefill_us": 12051660,
+            "decode_us": 19006690,
+            "accepted": 1036,
+            "proposed": 1040,
+            "from_input": 1015,
+            "offered": 1016,
+            "regions": 2,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_segment",
+        "passed": true,
+        "wall_us": 124627244,
+        "turns": [
+          {
+            "request": "f4b79bbd7c031465f1287d5983a11c8ce3a50ebde89fc7324749ad5b67727e25",
+            "response": "be1f872cb38d8c5a5cae7740eea71816c12119885a85dcba941d796566e6c169",
+            "nt": 415,
+            "prompt": 7543,
+            "first_us": 109007383,
+            "last_us": 124627117,
+            "wall_us": 124627244,
+            "prefill_us": 108546890,
+            "decode_us": 16071160,
+            "accepted": 404,
+            "proposed": 408,
+            "from_input": 380,
+            "offered": 384,
+            "regions": 2,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "G_route",
+        "passed": true,
+        "wall_us": 113794662,
+        "turns": [
+          {
+            "request": "5aac20b7b339ca452d07cbea561b35bdd8f93b63fa14549be077acccde00d7d0",
+            "response": "762d2f3ee6b4eab3da96741331a6c1a0e6e6a1c7611847385e129009dfb87d4e",
+            "nt": 13,
+            "prompt": 7694,
+            "first_us": 111880726,
+            "last_us": 112540402,
+            "wall_us": 112540601,
+            "prefill_us": 111421690,
+            "decode_us": 1114270,
+            "accepted": 9,
+            "proposed": 9,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          },
+          {
+            "request": "4a2071f178c8848fc90ccfef1eeef15e4b6f6c44c82d7f28d2976ade17d6f1bc",
+            "response": "fb3e213d7366e636e221f89fc35a57559ec7cb43657ff2ef7b9f9cfd87fdf978",
+            "nt": 5,
+            "prompt": 7714,
+            "first_us": 1253659,
+            "last_us": 1253732,
+            "wall_us": 1254061,
+            "prefill_us": 851070,
+            "decode_us": 397850,
+            "accepted": 3,
+            "proposed": 3,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "S_module",
+        "passed": true,
+        "wall_us": 30864873,
+        "turns": [
+          {
+            "request": "b20ff1b46b9289d02a508898f8298c6d65984d25583749de32729159ebdcae0b",
+            "response": "060c7ca7ff1d4010c9ad4c0303ba33c2308ce2237eb4382c0eb73f88844ff5ea",
+            "nt": 1047,
+            "prompt": 1098,
+            "first_us": 12306557,
+            "last_us": 30524314,
+            "wall_us": 30864873,
+            "prefill_us": 11899400,
+            "decode_us": 18962810,
+            "accepted": 1036,
+            "proposed": 1040,
+            "from_input": 1015,
+            "offered": 1016,
+            "regions": 2,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "O_route",
+        "passed": true,
+        "wall_us": 117544548,
+        "turns": [
+          {
+            "request": "4d29fa32c72e23bbccaffbec28d16ec76b93026358f62964af8527aaca78be43",
+            "response": "28a6aa460a64b6dd2e9c55ab6fde7f4b1dbb4dec3a5374b44d155c0866f79f04",
+            "nt": 48,
+            "prompt": 7694,
+            "first_us": 111095616,
+            "last_us": 116605653,
+            "wall_us": 116605888,
+            "prefill_us": 111091830,
+            "decode_us": 5509920,
+            "accepted": 32,
+            "proposed": 45,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          },
+          {
+            "request": "8dd463946e41cc99d475d67dd6f9fa05e3dd779e06b983690978257bc0f3b39f",
+            "response": "fb3e213d7366e636e221f89fc35a57559ec7cb43657ff2ef7b9f9cfd87fdf978",
+            "nt": 5,
+            "prompt": 7749,
+            "first_us": 937819,
+            "last_us": 937884,
+            "wall_us": 938660,
+            "prefill_us": 538870,
+            "decode_us": 395630,
+            "accepted": 3,
+            "proposed": 3,
+            "from_input": 0,
+            "offered": 0,
+            "regions": 0,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      },
+      {
+        "task": "L_segment",
+        "passed": true,
+        "wall_us": 126010065,
+        "turns": [
+          {
+            "request": "237acf4ed85707b4a3ce5e48f639349472da80930736c24ee7ee0c3388927ff3",
+            "response": "95bf348e39f124b4d0897613322578fe7ca2f7d6263679c0a3eb9f6b708ffb5c",
+            "nt": 428,
+            "prompt": 7543,
+            "first_us": 107753521,
+            "last_us": 126009927,
+            "wall_us": 126010065,
+            "prefill_us": 107749530,
+            "decode_us": 18251080,
+            "accepted": 411,
+            "proposed": 425,
+            "from_input": 379,
+            "offered": 383,
+            "regions": 2,
+            "spans": []
+          }
+        ],
+        "loops": 0,
+        "invalid": 0
+      }
+    ]
+  }
+]

@@ -12,7 +12,7 @@ int main(){return command([]{
         if(name==muse)for(auto& [key,p]:w.paths)require(!p.string().ends_with(".safetensors"),"expected model folder");
         ++n;
     }
-    require(n==10,"update the coverage matrix when adding a model");
+    require(n==11,"update the coverage matrix when adding a model");
     for(auto id:{mini,big}){
         auto w=Weights(id,"/test","target-only");
         require(!w.paths.contains("draft")&&w.sources.size()==5,"RPC source list");

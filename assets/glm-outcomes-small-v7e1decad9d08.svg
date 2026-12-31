@@ -1,0 +1,510 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="480" height="2571" viewBox="0 0 480 2571" aria-labelledby="head desc" font-family="Arial,Helvetica,sans-serif"><title id="head">GLM · tool use and repetition</title><desc id="desc">One column per exercise in file order. Lit cells indicate recorded outcomes.</desc>
+<rect x="0" y="0" width="480" height="2571" rx="22" fill="#101426"/>
+<text x="18" y="38" fill="#f5f7ff" font-size="25" font-weight="700" text-anchor="start">GLM · tool use and repetition</text>
+<text x="18" y="71" fill="#bac8e3" font-size="18" font-weight="500" text-anchor="start">One column per exercise, in order.</text>
+<text x="18" y="95" fill="#bac8e3" font-size="18" font-weight="500" text-anchor="start">Color marks each recorded outcome.</text>
+<rect x="18" y="116" width="444" height="215" rx="16" fill="#1a223a"/>
+<text x="34" y="150" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="start">GLM-5.3 Flash</text>
+<g role="group"><title>loops</title>
+<text x="446" y="150" fill="#bac8e3" font-size="17" font-weight="600" text-anchor="end">Dialogue</text>
+<text x="34" y="189" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Passed</text>
+<text x="446" y="189" fill="#54e3cf" font-size="19" font-weight="700" text-anchor="end">15/21</text>
+<rect x="192" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="201" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="210" y="174" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="219" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="228" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="237" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="246" y="174" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="255" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="264" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="273" y="174" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="282" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="291" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="300" y="174" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="309" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="318" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="327" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="336" y="174" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="345" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="354" y="174" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="363" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="372" y="174" width="6" height="17" rx="3" fill="#54e3cf"/>
+<text x="34" y="227" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Repetition</text>
+<text x="446" y="227" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/21</text>
+<rect x="192" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="201" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="210" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="219" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="228" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="237" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="246" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="255" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="264" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="273" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="282" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="291" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="300" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="309" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="318" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="327" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="336" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="345" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="354" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="363" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="372" y="212" width="6" height="17" rx="3" fill="#334059"/>
+<text x="34" y="265" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Empty at limit</text>
+<text x="446" y="265" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/21</text>
+<rect x="192" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="201" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="210" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="219" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="228" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="237" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="246" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="255" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="264" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="273" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="282" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="291" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="300" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="309" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="318" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="327" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="336" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="345" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="354" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="363" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="372" y="250" width="6" height="17" rx="3" fill="#334059"/>
+<text x="34" y="303" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Invalid call</text>
+<text x="446" y="303" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/21</text>
+<rect x="192" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="201" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="210" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="219" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="228" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="237" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="246" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="255" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="264" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="273" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="282" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="291" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="300" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="309" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="318" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="327" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="336" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="345" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="354" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="363" y="288" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="372" y="288" width="6" height="17" rx="3" fill="#334059"/>
+</g>
+<rect x="18" y="345" width="444" height="215" rx="16" fill="#1a223a"/>
+<text x="34" y="379" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="start">GLM-5.3 Flash</text>
+<g role="group"><title>loopcarry</title>
+<text x="446" y="379" fill="#bac8e3" font-size="17" font-weight="600" text-anchor="end">History</text>
+<text x="34" y="418" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Passed</text>
+<text x="446" y="418" fill="#54e3cf" font-size="19" font-weight="700" text-anchor="end">12/12</text>
+<rect x="196" y="403" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="211" y="403" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="226" y="403" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="241" y="403" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="256" y="403" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="271" y="403" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="286" y="403" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="301" y="403" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="316" y="403" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="331" y="403" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="346" y="403" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="361" y="403" width="12" height="17" rx="3" fill="#54e3cf"/>
+<text x="34" y="456" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Repetition</text>
+<text x="446" y="456" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/12</text>
+<rect x="196" y="441" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="211" y="441" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="441" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="241" y="441" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="441" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="271" y="441" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="441" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="441" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="441" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="331" y="441" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="441" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="361" y="441" width="12" height="17" rx="3" fill="#334059"/>
+<text x="34" y="494" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Empty at limit</text>
+<text x="446" y="494" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/12</text>
+<rect x="196" y="479" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="211" y="479" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="479" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="241" y="479" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="479" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="271" y="479" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="479" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="479" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="479" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="331" y="479" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="479" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="361" y="479" width="12" height="17" rx="3" fill="#334059"/>
+<text x="34" y="532" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Invalid call</text>
+<text x="446" y="532" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/12</text>
+<rect x="196" y="517" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="211" y="517" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="517" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="241" y="517" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="517" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="271" y="517" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="517" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="517" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="517" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="331" y="517" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="517" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="361" y="517" width="12" height="17" rx="3" fill="#334059"/>
+</g>
+<rect x="18" y="574" width="444" height="215" rx="16" fill="#1a223a"/>
+<text x="34" y="608" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="start">GLM-5.3 Flash</text>
+<g role="group"><title>loopcode</title>
+<text x="446" y="608" fill="#bac8e3" font-size="17" font-weight="600" text-anchor="end">Source code</text>
+<text x="34" y="647" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Passed</text>
+<text x="446" y="647" fill="#54e3cf" font-size="19" font-weight="700" text-anchor="end">5/6</text>
+<rect x="196" y="632" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="226" y="632" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="256" y="632" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="286" y="632" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="316" y="632" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="346" y="632" width="27" height="17" rx="3" fill="#334059"/>
+<text x="34" y="685" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Repetition</text>
+<text x="446" y="685" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/6</text>
+<rect x="196" y="670" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="670" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="670" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="670" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="670" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="670" width="27" height="17" rx="3" fill="#334059"/>
+<text x="34" y="723" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Empty at limit</text>
+<text x="446" y="723" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/6</text>
+<rect x="196" y="708" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="708" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="708" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="708" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="708" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="708" width="27" height="17" rx="3" fill="#334059"/>
+<text x="34" y="761" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Invalid call</text>
+<text x="446" y="761" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/6</text>
+<rect x="196" y="746" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="746" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="746" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="746" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="746" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="746" width="27" height="17" rx="3" fill="#334059"/>
+</g>
+<rect x="18" y="803" width="444" height="215" rx="16" fill="#1a223a"/>
+<text x="34" y="837" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="start">GLM-5.4 Compact IQ1M</text>
+<g role="group"><title>loopmini</title>
+<text x="446" y="837" fill="#bac8e3" font-size="17" font-weight="600" text-anchor="end">Short test</text>
+<text x="34" y="876" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Passed</text>
+<text x="446" y="876" fill="#54e3cf" font-size="19" font-weight="700" text-anchor="end">4/5</text>
+<rect x="211" y="861" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="241" y="861" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="271" y="861" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="861" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="331" y="861" width="27" height="17" rx="3" fill="#54e3cf"/>
+<text x="34" y="914" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Repetition</text>
+<text x="446" y="914" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/5</text>
+<rect x="211" y="899" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="241" y="899" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="271" y="899" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="899" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="331" y="899" width="27" height="17" rx="3" fill="#334059"/>
+<text x="34" y="952" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Empty at limit</text>
+<text x="446" y="952" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/5</text>
+<rect x="211" y="937" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="241" y="937" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="271" y="937" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="937" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="331" y="937" width="27" height="17" rx="3" fill="#334059"/>
+<text x="34" y="990" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Invalid call</text>
+<text x="446" y="990" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/5</text>
+<rect x="211" y="975" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="241" y="975" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="271" y="975" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="975" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="331" y="975" width="27" height="17" rx="3" fill="#334059"/>
+</g>
+<rect x="18" y="1032" width="444" height="215" rx="16" fill="#1a223a"/>
+<text x="34" y="1066" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="start">GLM-5.4 LoopAware IQ2</text>
+<g role="group"><title>loopmini</title>
+<text x="446" y="1066" fill="#bac8e3" font-size="17" font-weight="600" text-anchor="end">Short test</text>
+<text x="34" y="1105" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Passed</text>
+<text x="446" y="1105" fill="#54e3cf" font-size="19" font-weight="700" text-anchor="end">4/5</text>
+<rect x="211" y="1090" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="241" y="1090" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="271" y="1090" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="1090" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="331" y="1090" width="27" height="17" rx="3" fill="#54e3cf"/>
+<text x="34" y="1143" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Repetition</text>
+<text x="446" y="1143" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/5</text>
+<rect x="211" y="1128" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="241" y="1128" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="271" y="1128" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="1128" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="331" y="1128" width="27" height="17" rx="3" fill="#334059"/>
+<text x="34" y="1181" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Empty at limit</text>
+<text x="446" y="1181" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/5</text>
+<rect x="211" y="1166" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="241" y="1166" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="271" y="1166" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="1166" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="331" y="1166" width="27" height="17" rx="3" fill="#334059"/>
+<text x="34" y="1219" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Invalid call</text>
+<text x="446" y="1219" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/5</text>
+<rect x="211" y="1204" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="241" y="1204" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="271" y="1204" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="1204" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="331" y="1204" width="27" height="17" rx="3" fill="#334059"/>
+</g>
+<rect x="18" y="1261" width="444" height="317" rx="16" fill="#1a223a"/>
+<text x="34" y="1295" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="start">GLM-5.4 LoopAware IQ2</text>
+<g role="group"><title>loops</title>
+<text x="446" y="1295" fill="#bac8e3" font-size="17" font-weight="600" text-anchor="end">Dialogue</text>
+<text x="34" y="1334" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Passed</text>
+<text x="446" y="1334" fill="#54e3cf" font-size="19" font-weight="700" text-anchor="end">18/21</text>
+<rect x="192" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="201" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="210" y="1319" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="219" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="228" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="237" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="246" y="1319" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="255" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="264" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="273" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="282" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="291" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="300" y="1319" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="309" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="318" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="327" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="336" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="345" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="354" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="363" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<rect x="372" y="1319" width="6" height="17" rx="3" fill="#54e3cf"/>
+<text x="34" y="1372" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Repetition</text>
+<text x="446" y="1372" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/21</text>
+<rect x="192" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="201" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="210" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="219" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="228" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="237" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="246" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="255" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="264" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="273" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="282" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="291" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="300" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="309" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="318" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="327" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="336" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="345" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="354" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="363" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="372" y="1357" width="6" height="17" rx="3" fill="#334059"/>
+<text x="34" y="1410" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Empty at limit</text>
+<text x="446" y="1410" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/21</text>
+<rect x="192" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="201" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="210" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="219" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="228" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="237" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="246" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="255" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="264" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="273" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="282" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="291" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="300" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="309" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="318" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="327" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="336" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="345" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="354" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="363" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="372" y="1395" width="6" height="17" rx="3" fill="#334059"/>
+<text x="34" y="1448" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Invalid call</text>
+<text x="446" y="1448" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/21</text>
+<rect x="192" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="201" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="210" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="219" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="228" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="237" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="246" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="255" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="264" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="273" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="282" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="291" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="300" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="309" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="318" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="327" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="336" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="345" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="354" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="363" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+<rect x="372" y="1433" width="6" height="17" rx="3" fill="#334059"/>
+</g>
+<text x="34" y="1497" fill="#bac8e3" font-size="17" font-weight="600" text-anchor="start">Same tasks · API settings</text>
+<text x="34" y="1528" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="start">1046.2 s → 517.6 s</text>
+<text x="34" y="1559" fill="#ffa575" font-size="16" font-weight="600" text-anchor="start">Passed 18 → 18 · Repeats 0 → 0 · Lost 1</text>
+<rect x="18" y="1592" width="444" height="317" rx="16" fill="#1a223a"/>
+<text x="34" y="1626" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="start">GLM-5.4 LoopAware IQ2</text>
+<g role="group"><title>loopcarry</title>
+<text x="446" y="1626" fill="#bac8e3" font-size="17" font-weight="600" text-anchor="end">History</text>
+<text x="34" y="1665" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Passed</text>
+<text x="446" y="1665" fill="#54e3cf" font-size="19" font-weight="700" text-anchor="end">12/12</text>
+<rect x="196" y="1650" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="211" y="1650" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="226" y="1650" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="241" y="1650" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="256" y="1650" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="271" y="1650" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="286" y="1650" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="301" y="1650" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="316" y="1650" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="331" y="1650" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="346" y="1650" width="12" height="17" rx="3" fill="#54e3cf"/>
+<rect x="361" y="1650" width="12" height="17" rx="3" fill="#54e3cf"/>
+<text x="34" y="1703" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Repetition</text>
+<text x="446" y="1703" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/12</text>
+<rect x="196" y="1688" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="211" y="1688" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="1688" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="241" y="1688" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="1688" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="271" y="1688" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="1688" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="1688" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="1688" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="331" y="1688" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="1688" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="361" y="1688" width="12" height="17" rx="3" fill="#334059"/>
+<text x="34" y="1741" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Empty at limit</text>
+<text x="446" y="1741" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/12</text>
+<rect x="196" y="1726" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="211" y="1726" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="1726" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="241" y="1726" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="1726" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="271" y="1726" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="1726" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="1726" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="1726" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="331" y="1726" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="1726" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="361" y="1726" width="12" height="17" rx="3" fill="#334059"/>
+<text x="34" y="1779" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Invalid call</text>
+<text x="446" y="1779" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/12</text>
+<rect x="196" y="1764" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="211" y="1764" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="1764" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="241" y="1764" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="1764" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="271" y="1764" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="1764" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="301" y="1764" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="1764" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="331" y="1764" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="1764" width="12" height="17" rx="3" fill="#334059"/>
+<rect x="361" y="1764" width="12" height="17" rx="3" fill="#334059"/>
+</g>
+<text x="34" y="1828" fill="#bac8e3" font-size="17" font-weight="600" text-anchor="start">Same tasks · API settings</text>
+<text x="34" y="1859" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="start">465.2 s → 213.8 s</text>
+<text x="34" y="1890" fill="#54e3cf" font-size="16" font-weight="600" text-anchor="start">Passed 12 → 12 · Repeats 0 → 0 · Lost 0</text>
+<rect x="18" y="1923" width="444" height="215" rx="16" fill="#1a223a"/>
+<text x="34" y="1957" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="start">GLM-5.4 Compact IQ1M</text>
+<g role="group"><title>loopcode</title>
+<text x="446" y="1957" fill="#bac8e3" font-size="17" font-weight="600" text-anchor="end">Source code</text>
+<text x="34" y="1996" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Passed</text>
+<text x="446" y="1996" fill="#54e3cf" font-size="19" font-weight="700" text-anchor="end">6/6</text>
+<rect x="196" y="1981" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="226" y="1981" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="256" y="1981" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="286" y="1981" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="316" y="1981" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="346" y="1981" width="27" height="17" rx="3" fill="#54e3cf"/>
+<text x="34" y="2034" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Repetition</text>
+<text x="446" y="2034" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/6</text>
+<rect x="196" y="2019" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="2019" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="2019" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="2019" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="2019" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="2019" width="27" height="17" rx="3" fill="#334059"/>
+<text x="34" y="2072" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Empty at limit</text>
+<text x="446" y="2072" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/6</text>
+<rect x="196" y="2057" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="2057" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="2057" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="2057" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="2057" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="2057" width="27" height="17" rx="3" fill="#334059"/>
+<text x="34" y="2110" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Invalid call</text>
+<text x="446" y="2110" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/6</text>
+<rect x="196" y="2095" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="2095" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="2095" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="2095" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="2095" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="2095" width="27" height="17" rx="3" fill="#334059"/>
+</g>
+<rect x="18" y="2152" width="444" height="317" rx="16" fill="#1a223a"/>
+<text x="34" y="2186" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="start">GLM-5.4 LoopAware IQ2</text>
+<g role="group"><title>loopcode</title>
+<text x="446" y="2186" fill="#bac8e3" font-size="17" font-weight="600" text-anchor="end">Source code</text>
+<text x="34" y="2225" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Passed</text>
+<text x="446" y="2225" fill="#54e3cf" font-size="19" font-weight="700" text-anchor="end">6/6</text>
+<rect x="196" y="2210" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="226" y="2210" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="256" y="2210" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="286" y="2210" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="316" y="2210" width="27" height="17" rx="3" fill="#54e3cf"/>
+<rect x="346" y="2210" width="27" height="17" rx="3" fill="#54e3cf"/>
+<text x="34" y="2263" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Repetition</text>
+<text x="446" y="2263" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/6</text>
+<rect x="196" y="2248" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="2248" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="2248" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="2248" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="2248" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="2248" width="27" height="17" rx="3" fill="#334059"/>
+<text x="34" y="2301" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Empty at limit</text>
+<text x="446" y="2301" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/6</text>
+<rect x="196" y="2286" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="2286" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="2286" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="2286" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="2286" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="2286" width="27" height="17" rx="3" fill="#334059"/>
+<text x="34" y="2339" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Invalid call</text>
+<text x="446" y="2339" fill="#8597bc" font-size="19" font-weight="700" text-anchor="end">0/6</text>
+<rect x="196" y="2324" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="226" y="2324" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="256" y="2324" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="286" y="2324" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="316" y="2324" width="27" height="17" rx="3" fill="#334059"/>
+<rect x="346" y="2324" width="27" height="17" rx="3" fill="#334059"/>
+</g>
+<text x="34" y="2388" fill="#bac8e3" font-size="17" font-weight="600" text-anchor="start">Same tasks · API settings</text>
+<text x="34" y="2419" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="start">1646.2 s → 543.9 s</text>
+<text x="34" y="2450" fill="#54e3cf" font-size="16" font-weight="600" text-anchor="start">Passed 6 → 6 · Repeats 0 → 0 · Lost 0</text>
+<text x="18" y="2504" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Repetition can occur in a tool call,</text>
+<text x="18" y="2530" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">reasoning or text. Signals can overlap.</text>
+</svg>

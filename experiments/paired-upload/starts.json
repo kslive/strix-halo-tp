@@ -1,0 +1,604 @@
+{
+  "repeats": [
+    {
+      "weights": "iq1-m",
+      "stage": "original",
+      "ready_ms": 180300,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 0,
+      "peak_buffers": 0,
+      "splits": 0,
+      "split_bytes": 0
+    },
+    {
+      "weights": "iq1-m",
+      "stage": "paired",
+      "ready_ms": 109600,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 173952774920,
+      "peak_buffers": 1660952576,
+      "splits": 468,
+      "split_bytes": 169727754240
+    },
+    {
+      "weights": "loop-iq2",
+      "stage": "original",
+      "ready_ms": 218300,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 0,
+      "peak_buffers": 0,
+      "splits": 0,
+      "split_bytes": 0
+    },
+    {
+      "weights": "loop-iq2",
+      "stage": "paired",
+      "ready_ms": 133900,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 213822948104,
+      "peak_buffers": 2063605760,
+      "splits": 693,
+      "split_bytes": 210256527360
+    },
+    {
+      "weights": "loop-iq2",
+      "stage": "paired",
+      "ready_ms": 133800,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 213822948104,
+      "peak_buffers": 2063605760,
+      "splits": 693,
+      "split_bytes": 210256527360
+    },
+    {
+      "weights": "loop-iq2",
+      "stage": "original",
+      "ready_ms": 220000,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 0,
+      "peak_buffers": 0,
+      "splits": 0,
+      "split_bytes": 0
+    },
+    {
+      "weights": "iq1-m",
+      "stage": "paired",
+      "ready_ms": 109400,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 173952774920,
+      "peak_buffers": 1660952576,
+      "splits": 468,
+      "split_bytes": 169727754240
+    },
+    {
+      "weights": "iq1-m",
+      "stage": "original",
+      "ready_ms": 179800,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 0,
+      "peak_buffers": 0,
+      "splits": 0,
+      "split_bytes": 0
+    },
+    {
+      "weights": "iq1-m",
+      "stage": "paired",
+      "ready_ms": 111000,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 173952774920,
+      "peak_buffers": 1660952576,
+      "splits": 468,
+      "split_bytes": 169727754240
+    },
+    {
+      "weights": "iq1-m",
+      "stage": "original",
+      "ready_ms": 179200,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 0,
+      "peak_buffers": 0,
+      "splits": 0,
+      "split_bytes": 0
+    },
+    {
+      "weights": "loop-iq2",
+      "stage": "paired",
+      "ready_ms": 133400,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 213822948104,
+      "peak_buffers": 2063605760,
+      "splits": 693,
+      "split_bytes": 210256527360
+    },
+    {
+      "weights": "loop-iq2",
+      "stage": "original",
+      "ready_ms": 216800,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 0,
+      "peak_buffers": 0,
+      "splits": 0,
+      "split_bytes": 0
+    },
+    {
+      "weights": "loop-iq2",
+      "stage": "original",
+      "ready_ms": 217700,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 0,
+      "peak_buffers": 0,
+      "splits": 0,
+      "split_bytes": 0
+    },
+    {
+      "weights": "loop-iq2",
+      "stage": "paired",
+      "ready_ms": 133100,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 213822948104,
+      "peak_buffers": 2063605760,
+      "splits": 693,
+      "split_bytes": 210256527360
+    },
+    {
+      "weights": "iq1-m",
+      "stage": "original",
+      "ready_ms": 180200,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 0,
+      "peak_buffers": 0,
+      "splits": 0,
+      "split_bytes": 0
+    },
+    {
+      "weights": "iq1-m",
+      "stage": "paired",
+      "ready_ms": 111400,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a"
+      ],
+      "correct": 3,
+      "speed_us": [],
+      "disk_bytes": 173952774920,
+      "peak_buffers": 1660952576,
+      "splits": 468,
+      "split_bytes": 169727754240
+    }
+  ],
+  "probes": [
+    {
+      "weights": "iq1-m",
+      "stage": "original",
+      "ready_ms": 174600,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        null,
+        null
+      ],
+      "output": [
+        "e2fa26ec8ca42d1bc2f4d87857acd180f94bf5e3e89daeaa06b57a46ea4d30ce",
+        "b427411c60b31d732aa4bef6cfa516fba3911a6794fb4f1611cfe14af52379fc",
+        "9ab55b6d2fa134295f268dcb8e9381b34e2ffcfa4f7f7bd5208264e8bdca0569",
+        "6cd5b65d61f308061bd045cc3fcd230966b25a58e7aa7639e12c74ac3a3349db",
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "48d3f9e6ab25486d130f3c5592b08ea1b204781ae06c5310139d33e279b85b9c",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "666ef5da8878b4f938161a66f0a42c946e8c0fbe1276b1509edebeb9c0199918",
+        "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "ced1b0c5fb99dfbf911b49c9ff75fb396904517fcfb830f8df3bfddd4efa3fd9"
+      ],
+      "correct": 8,
+      "speed_us": [
+        [
+          2589644,
+          37903173
+        ],
+        [
+          2439980,
+          37734335
+        ],
+        [
+          2482575,
+          37893550
+        ],
+        [
+          2758677,
+          37994354
+        ]
+      ],
+      "disk_bytes": 0,
+      "peak_buffers": 0,
+      "splits": 0,
+      "split_bytes": 0
+    },
+    {
+      "weights": "iq1-m",
+      "stage": "paired",
+      "ready_ms": 110600,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "e2fa26ec8ca42d1bc2f4d87857acd180f94bf5e3e89daeaa06b57a46ea4d30ce",
+        "b427411c60b31d732aa4bef6cfa516fba3911a6794fb4f1611cfe14af52379fc",
+        "9ab55b6d2fa134295f268dcb8e9381b34e2ffcfa4f7f7bd5208264e8bdca0569",
+        "6cd5b65d61f308061bd045cc3fcd230966b25a58e7aa7639e12c74ac3a3349db",
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "48d3f9e6ab25486d130f3c5592b08ea1b204781ae06c5310139d33e279b85b9c",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "666ef5da8878b4f938161a66f0a42c946e8c0fbe1276b1509edebeb9c0199918",
+        "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "ced1b0c5fb99dfbf911b49c9ff75fb396904517fcfb830f8df3bfddd4efa3fd9"
+      ],
+      "correct": 8,
+      "speed_us": [
+        [
+          2709050,
+          37674860
+        ],
+        [
+          2543536,
+          37762540
+        ],
+        [
+          2687723,
+          37953857
+        ],
+        [
+          2861664,
+          38127577
+        ]
+      ],
+      "disk_bytes": 173952774920,
+      "peak_buffers": 1660952576,
+      "splits": 468,
+      "split_bytes": 169727754240
+    },
+    {
+      "weights": "loop-iq2",
+      "stage": "original",
+      "ready_ms": 211600,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "b032a9a8c4ea36a471b72af797f8416860ccf7126f990035ee4cbddc4244f916",
+        "f3387fdd9c2214a8e0681bff441e6288e1a51420d984520293f5bb819be724ca",
+        "7d1c890d3b7c60234d2384e38a410eff4e82041b1e19f60167cec0b13d44d234",
+        "3f9078ad7c4e65105db8b93a031ef8221dd18732deaf97000d3890854a5616ac",
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "66c25fe7dfbe4b705d85f3603f8b40b598e183804c9b3989115a4890df729ba6",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "cdc69a0d8495d24451c68852e5a8493252bfbcf8c24d6dcac76ef492692f4869",
+        "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "23b16eb00f25a6c7a1bcab52f4943f872ddbba4c7fad9a46ba1c6d2824b7def1"
+      ],
+      "correct": 10,
+      "speed_us": [
+        [
+          2828417,
+          44902300
+        ],
+        [
+          2693945,
+          44729717
+        ],
+        [
+          2795082,
+          44920507
+        ],
+        [
+          3038829,
+          45271101
+        ]
+      ],
+      "disk_bytes": 0,
+      "peak_buffers": 0,
+      "splits": 0,
+      "split_bytes": 0
+    },
+    {
+      "weights": "loop-iq2",
+      "stage": "paired",
+      "ready_ms": 133900,
+      "boot_swap_pages": [
+        0,
+        0
+      ],
+      "service_swap_peak": [
+        0,
+        0
+      ],
+      "output": [
+        "b032a9a8c4ea36a471b72af797f8416860ccf7126f990035ee4cbddc4244f916",
+        "f3387fdd9c2214a8e0681bff441e6288e1a51420d984520293f5bb819be724ca",
+        "7d1c890d3b7c60234d2384e38a410eff4e82041b1e19f60167cec0b13d44d234",
+        "3f9078ad7c4e65105db8b93a031ef8221dd18732deaf97000d3890854a5616ac",
+        "d2a2f932ad3d518b9f98dc759bc05d4c2fa655405a6e2071b39f3163c65ebd50",
+        "33760cc0a0bda997a44f1b87d5e28d246c92089e9b3b1ccbbe6bce4cb7c55cfe",
+        "66c25fe7dfbe4b705d85f3603f8b40b598e183804c9b3989115a4890df729ba6",
+        "5e0f85de54f2f68a68a8f734fba2adba326b16d9482b29a3852bf5d6c40baa2a",
+        "cdc69a0d8495d24451c68852e5a8493252bfbcf8c24d6dcac76ef492692f4869",
+        "a5217a8e23f00f22ff93ad86f6ff5380f5e5ac24d008d31294246e2d7357cfb7",
+        "23b16eb00f25a6c7a1bcab52f4943f872ddbba4c7fad9a46ba1c6d2824b7def1"
+      ],
+      "correct": 10,
+      "speed_us": [
+        [
+          2822139,
+          45199156
+        ],
+        [
+          2734479,
+          44726183
+        ],
+        [
+          2750945,
+          44817576
+        ],
+        [
+          2998750,
+          45163017
+        ]
+      ],
+      "disk_bytes": 213822948104,
+      "peak_buffers": 2063605760,
+      "splits": 693,
+      "split_bytes": 210256527360
+    }
+  ],
+  "audits": [
+    {
+      "weights": "iq1-m",
+      "disk_count": 1500,
+      "disk_check": 173952774920,
+      "split_count": 468,
+      "rank0_check": 84863877120,
+      "rank1_check": 84863877120
+    },
+    {
+      "weights": "loop-iq2",
+      "disk_count": 1500,
+      "disk_check": 213822948104,
+      "split_count": 693,
+      "rank0_check": 105128263680,
+      "rank1_check": 105128263680
+    }
+  ]
+}

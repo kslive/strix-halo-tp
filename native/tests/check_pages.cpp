@@ -277,6 +277,41 @@ int main(){return command([]{
     rejects([&]{profile_chart(*i,candidate,true);});
     const auto runs=json(root()/"experiments/read-ahead/runs.json");
     check_promotion(runs);
+    const auto record=json(model_dir(glm54)/"measurements.json");
+    const auto new_model=glm54_api(record);
+    require(!new_model.single && new_model.pair.samples.size()==20 && new_model.checks.has_value(),
+            "missing paired GLM-5.4");
+    const auto full=add_glm54(list);
+    require(full.size()==9 && std::is_sorted(full.begin(),full.end(),[](auto& a,auto& b){
+        return a.pair.central()>b.pair.central();
+    }),"rank GLM-5.4 by measured speed");
+    for(bool ru:{false,true})for(bool small:{false,true}){
+        require(overview(full,ru,small).find(">GLM-5.4</text>")!=Text::npos &&
+                response_chart(full,ru,small).find(">GLM-5.4</text>")!=Text::npos,"missing GLM-5.4 row");
+    }
+    rejects([&]{add_glm54(full);});
+    for(int fault=0;fault<14;++fault){
+        auto bad=record;
+        auto& answers=bad.at("sets");
+        auto& top=answers.at("speed").at("rows").at(0);
+        switch(fault){
+            case 0: top[2]=319;break;
+            case 1: top[3]=top[4];break;
+            case 2: top[8]=81;break;
+            case 3: top[6]="";break;
+            case 4: top[0]="another";break;
+            case 5: answers.at("quality").at("rows").erase(47);break;
+            case 6: answers["quality"]["rows"][4][7]=nullptr;break;
+            case 7: answers["speed"]["requests"][9]=Text(64,'b');break;
+            case 8: answers["smoke"]["cached"][2]=1048577;break;
+            case 9: bad["context"]=11111;break;
+            case 10: bad["settings"]["set"]="unknown";break;
+            case 11: bad["settings"]["draft"]=10;break;
+            case 12: bad["settings"]["kv"]="q4_0";break;
+            case 13: bad["settings"]["upload"]="check";break;
+        }
+        rejects([&]{glm54_api(bad);});
+    }
     const auto drafts=json(root()/"experiments/read-ahead/price/drafts.json");
     require(run_totals(runs,pick,false).find("A3B")!=Text::npos,"missing response totals");
     require(!draft_counts(list,drafts,runs.at("runs")).empty(),"missing draft counts");
@@ -335,7 +370,7 @@ int main(){return command([]{
     }
     auto f=focus(*i);
     const auto results_page=read_file(root()/"RESULTS.md");
-    for(const auto& model:list){
+    for(const auto& model:full){
         auto doc=read_file(model_dir(model.id)/"README.md");
         const auto value=fmt(model.pair.central());
         const auto marker=model.id==deep?"api-snapshot":"profile";
@@ -360,21 +395,21 @@ int main(){return command([]{
         }
     }
     for(bool ru:{false,true}){
-        auto readme=read_file(root()/(ru?"README.ru.md":"README.md"));auto page=table(list,ru);
+        auto readme=read_file(root()/(ru?"README.ru.md":"README.md"));auto page=table(full,ru);
         for(bool narrow:{false,true}){
-            auto chart=overview(list,ru,narrow),ds=detail(*i,f,ru,narrow);
-            const auto timing=response_chart(list,ru,narrow);
+            auto chart=overview(full,ru,narrow),ds=detail(*i,f,ru,narrow);
+            const auto timing=response_chart(full,ru,narrow);
             require(timing.find(ru?"Медиана API":"API median")!=Text::npos &&
                     readme.find("assets/read-ahead-")==Text::npos,"separate engine tests from API medians");
             size_t timing_cursor=0;
             require(readme.find(trim(page))!=Text::npos,"README numbers differ from the model table");
             require(chart.find(ru?"Медиана API":"API median")!=Text::npos,"missing API label");
             size_t cursor=0;
-            for(size_t n=0;n<list.size();++n){
-                const auto& m=list.at(n);
+            for(size_t n=0;n<full.size();++n){
+                const auto& m=full.at(n);
                 auto start=chart.find(">"+Text(m.name)+"</text>",cursor);
                 require(start!=Text::npos,"missing or out-of-order model");
-                auto end=n+1==list.size()?chart.size():chart.find(">"+Text(list.at(n+1).name)+"</text>",start+1);
+                auto end=n+1==full.size()?chart.size():chart.find(">"+Text(full.at(n+1).name)+"</text>",start+1);
                 require(end!=Text::npos&&end>start,"unknown chart row");
                 auto row=chart.substr(start,end-start);
                 auto pair=fmt(m.pair.central(),ru);
@@ -392,8 +427,8 @@ int main(){return command([]{
                 require(page.find(line)!=Text::npos,"main table does not match the chart row");
                 const auto at=timing.find(">"+Text(m.name)+"</text>",timing_cursor);
                 require(at!=Text::npos,"missing model in API timing table");
-                const auto until=n+1==list.size()?timing.size():
-                    timing.find(">"+Text(list.at(n+1).name)+"</text>",at+1);
+                const auto until=n+1==full.size()?timing.size():
+                    timing.find(">"+Text(full.at(n+1).name)+"</text>",at+1);
                 require(until!=Text::npos&&until>at,"unexpected API timing row order");
                 const auto t=timing.substr(at,until-at);
                 std::vector<double> completion;

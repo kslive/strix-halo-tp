@@ -1,0 +1,12 @@
+{
+  "directory": "glm54-draft",
+  "files": [
+    {
+      "path": "GLM-5.4-DFlash2-Q4_K_M.gguf",
+      "repo": "V3sr/GLM-5.4-DFlash2-chonk-GGUF",
+      "revision": "28c03d0298a5db2a30f9bdc02c2954b77cfb7915",
+      "size": 1132707904,
+      "sha256": "d3aec27c61ea442efaf8ab9801edc056153b466ce00758187a4955567f03d4c5"
+    }
+  ]
+}

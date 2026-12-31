@@ -4,7 +4,7 @@
 
 ## One stream on two machines
 
-[![API medians and mixed-task throughput by model](assets/throughput-v80dc7079c94c.svg)](README.md#models)
+[![API medians and mixed-task throughput by model](assets/throughput-vfd1a42e0a774.svg)](README.md#models)
 
 The table uses the API medians in the left column of the chart. The right column reports [pooled engine rates on 56 requests](experiments/verified-drafts/) before and after each patch on two hosts. A dash means no comparable single-host result. The **Gain** column uses the full precision of both medians before rounding. See the [matched engine tests](experiments/read-ahead/) for comparisons with both hosts active on each side.
 
@@ -19,6 +19,7 @@ The table uses the API medians in the left column of the chart. The right column
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) | INT4 | 1M | 31.33 | **40.93** | +30.63% | 347 ms |
 | [GLM-5.3 Flash](models/glm53-flash/) | AJ-IQ2_XXS | 1M | 20.34 | **35.63** | +75.21% | 631 ms |
 | [Qwen3.8-27B](models/qwen38-27b/) | UD-Q4_K_XL | 256K | 26.14 | **33.97** | +29.95% | 320 ms |
+| [GLM-5.4](models/glm54-pair/) | LoopAware IQ2 | 32K | — | **10.31** | — | 2,758 ms |
 <!-- /results -->
 
 TTFT is median time to the first token. The gain compares complete configurations. For draft, kernel and transport changes tested in isolation see [the experiments](LAB.md).
@@ -38,6 +39,7 @@ A separate run measures decode after a near-limit prompt. Standard and thinking 
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · INT4 | 1,045,426 | 12.12 | 12/24 | 24/24 |
 | [GLM-5.3 Flash](models/glm53-flash/) · AJ-IQ2_XXS | 1,045,294 | 15.84 | 11/24 | 21/24 |
 | [Qwen3.8-27B](models/qwen38-27b/) · UD-Q4_K_XL | 260,842 | 16.72 | 11/24 | 24/24 |
+| [GLM-5.4](models/glm54-pair/) · LoopAware IQ2 | — | — | 13/24 | 22/24 |
 <!-- /quality -->
 
 [DeepSeek retrieval data](models/deepseek-v41-flash/retrieval.json) · [DeepSeek exact checks at 131K](models/deepseek-v41-flash/checks.json) · [Repair benchmark](experiments/repair/) · [397B and MiniMax results](ARCHIVE.md)

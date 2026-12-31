@@ -2,6 +2,24 @@
 using namespace st;
 int main(){return command([]{
     Suite suite;
+    {
+        const auto all=suite.plan("glm54-pair","glm","api",0);
+        for(const auto name:{"glm54-probe","glm54-boot"}){
+            auto part=suite.plan("glm54-pair","glm",name,0);
+            const Words boot{"warm","tool","schema","caps"};
+            const Words probe{"warm","py_cache","en_sky","ts_queue","ru_rail","tool","schema",
+                              "calc","caps","spot_04","spot_17","think_spot_01"};
+            Words names;
+            for(auto& q:part){
+                require(std::count(all.begin(),all.end(),q)>=1,"not an API request");
+                names.push_back(str(q.at("task")));
+            }
+            require(names==(View(name)=="glm54-probe"?probe:boot),"unexpected GLM-5.4 order");
+            rejects([&]{suite.plan("glm54-pair","glm",name,1);});
+            rejects([&]{suite.plan("other","glm",name,0);});
+            rejects([&]{suite.plan("glm54-pair","qwen",name,0);});
+        }
+    }
     for(const View family:{"glm","muse","qwen","deepseek"}){
         auto api=suite.plan("trial",family,"api",0);
         require(api.size()==(family=="muse"?63U:73U),"incomplete API retest");
