@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1218" viewBox="0 0 1280 1218" role="img" aria-labelledby="t d" font-family="Inter,Arial,sans-serif"><title id="t">Muse Glimmer 1.5 30B · tool calls</title><desc id="d">Average end-to-end seconds for requests passing both checks. Lower is better.</desc>
+<defs>
+<linearGradient id="bg" x2="0.9" y2="0.8"><stop stop-color="#161931"/><stop offset="1" stop-color="#0C1120"/></linearGradient>
+<linearGradient id="plate" x2="0.85" y2="0.9"><stop stop-color="#BEAEFF"/><stop offset="1" stop-color="#807EFF"/></linearGradient>
+<linearGradient id="fast"><stop stop-color="#278E9B"/><stop offset="1" stop-color="#57EAD1"/></linearGradient>
+<linearGradient id="original"><stop stop-color="#BA5451"/><stop offset="1" stop-color="#FFA66B"/></linearGradient>
+</defs><rect x="0" y="0" width="1280" height="1218" rx="24" fill="url(#bg)"/>
+<rect x="51" y="34" width="13" height="13" rx="3" fill="#FF9667"/>
+<rect x="71" y="34" width="13" height="13" rx="3" fill="#54E8D0"/>
+<text x="99" y="48" font-size="21" fill="#B6C1D9" font-weight="600" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">VERIFIED DRAFTS  /  TP2  /  T=0</text>
+<g transform="translate(858 39)"><path d="M 0 12 H 98 Q 108 12 120 72 H 201" stroke="#52709B" stroke-width="2" fill="none"/><rect x="0" y="4" width="16" height="16" rx="4" fill="#5AEAD1"/>
+<rect x="22" y="4" width="16" height="16" rx="4" fill="#2F4865"/>
+<rect x="44" y="4" width="16" height="16" rx="4" fill="#2F4865"/>
+<rect x="66" y="4" width="16" height="16" rx="4" fill="#2F4865"/>
+<path d="M 0 52 H 90 Q 100 52 120 72 H 201" stroke="#52709B" stroke-width="2" fill="none"/><rect x="0" y="44" width="16" height="16" rx="4" fill="#5AEAD1"/>
+<rect x="22" y="44" width="16" height="16" rx="4" fill="#5AEAD1"/>
+<rect x="44" y="44" width="16" height="16" rx="4" fill="#2F4865"/>
+<rect x="66" y="44" width="16" height="16" rx="4" fill="#2F4865"/>
+<path d="M 0 92 H 82 Q 92 92 120 72 H 201" stroke="#52709B" stroke-width="2" fill="none"/><rect x="0" y="84" width="16" height="16" rx="4" fill="#5AEAD1"/>
+<rect x="22" y="84" width="16" height="16" rx="4" fill="#5AEAD1"/>
+<rect x="44" y="84" width="16" height="16" rx="4" fill="#5AEAD1"/>
+<rect x="66" y="84" width="16" height="16" rx="4" fill="#2F4865"/>
+<path d="M 0 132 H 74 Q 84 132 120 72 H 201" stroke="#52709B" stroke-width="2" fill="none"/><rect x="0" y="124" width="16" height="16" rx="4" fill="#5AEAD1"/>
+<rect x="22" y="124" width="16" height="16" rx="4" fill="#5AEAD1"/>
+<rect x="44" y="124" width="16" height="16" rx="4" fill="#5AEAD1"/>
+<rect x="66" y="124" width="16" height="16" rx="4" fill="#5AEAD1"/>
+<rect x="127" y="39" width="52" height="80" rx="10" fill="#364871"/>
+<rect x="141" y="32" width="52" height="80" rx="10" fill="#656BBB"/>
+<rect x="155" y="25" width="52" height="80" rx="10" fill="url(#plate)"/>
+<path d="m168 64 10 10 17 -21" fill="none" stroke="#131831" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M 207 65 h 131" stroke="#4C827F" stroke-width="2"/><rect x="220" y="56" width="18" height="18" rx="4" fill="#66F3D0"/>
+<rect x="245" y="56" width="18" height="18" rx="4" fill="#66F3D0"/>
+<rect x="270" y="56" width="18" height="18" rx="4" fill="#66F3D0"/>
+<rect x="295" y="56" width="18" height="18" rx="4" fill="#66F3D0"/>
+<rect x="320" y="56" width="18" height="18" rx="4" fill="#66F3D0"/>
+</g>
+<text x="51" y="104" font-size="39" fill="#F6F7FF" font-weight="700" text-anchor="start">Muse Glimmer 1.5 30B · tool calls</text>
+<text x="51" y="200" font-size="94" fill="#54E8D0" font-weight="800" text-anchor="start">5.01×</text>
+<text x="397" y="157" font-size="23" fill="#B6C1D9" font-weight="600" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">TOTAL TIME</text>
+<text x="397" y="199" font-size="34" fill="#F6F7FF" font-weight="700" text-anchor="start">137.12 s → 27.38 s</text>
+<text x="51" y="250" font-size="24" fill="#B6C1D9" font-weight="500" text-anchor="start">Successful tool requests · 10/12</text>
+<rect x="51" y="273" width="1178" height="1" rx="0" fill="#394460"/>
+<text x="51" y="314" font-size="24" fill="#F6F7FF" font-weight="700" text-anchor="start">Mean time per passing request</text>
+<rect x="765" y="300" width="22" height="12" rx="3" fill="#FF9667"/>
+<text x="799" y="314" font-size="22" fill="#B6C1D9" font-weight="600" text-anchor="start">Original</text>
+<rect x="1015" y="300" width="22" height="12" rx="3" fill="#54E8D0"/>
+<text x="1049" y="314" font-size="22" fill="#B6C1D9" font-weight="600" text-anchor="start">With patch</text>
+<text x="51" y="381" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Muse Glimmer 1.5</text>
+<text x="51" y="410" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Requests · 48</text>
+<text x="1229" y="394" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-36.0%</text>
+<rect x="388" y="359" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="359" width="518.119" height="18" rx="5" fill="url(#original)"/>
+<text x="1078" y="377" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6.34 s</text>
+<rect x="388" y="390" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="390" width="331.643" height="18" rx="5" fill="url(#fast)"/>
+<text x="1078" y="408" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4.06 s</text>
+<rect x="51" y="433" width="1178" height="1" rx="0" fill="#27314A"/>
+<text x="51" y="480" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 27B</text>
+<text x="51" y="509" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Requests · 42</text>
+<text x="1229" y="493" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-3.6%</text>
+<rect x="388" y="458" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="458" width="556.659" height="18" rx="5" fill="url(#original)"/>
+<text x="1078" y="476" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6.81 s</text>
+<rect x="388" y="489" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="489" width="536.708" height="18" rx="5" fill="url(#fast)"/>
+<text x="1078" y="507" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6.57 s</text>
+<rect x="51" y="532" width="1178" height="1" rx="0" fill="#27314A"/>
+<text x="51" y="579" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 Flash Q2</text>
+<text x="51" y="608" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Requests · 43</text>
+<text x="1229" y="592" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-6.0%</text>
+<rect x="388" y="557" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="557" width="224.133" height="18" rx="5" fill="url(#original)"/>
+<text x="1078" y="575" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2.74 s</text>
+<rect x="388" y="588" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="588" width="210.702" height="18" rx="5" fill="url(#fast)"/>
+<text x="1078" y="606" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2.58 s</text>
+<rect x="51" y="631" width="1178" height="1" rx="0" fill="#27314A"/>
+<text x="51" y="678" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 Flash Q4</text>
+<text x="51" y="707" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Requests · 47</text>
+<text x="1229" y="691" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-7.3%</text>
+<rect x="388" y="656" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="656" width="254.215" height="18" rx="5" fill="url(#original)"/>
+<text x="1078" y="674" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">3.11 s</text>
+<rect x="388" y="687" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="687" width="235.62" height="18" rx="5" fill="url(#fast)"/>
+<text x="1078" y="705" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2.88 s</text>
+<rect x="51" y="730" width="1178" height="1" rx="0" fill="#27314A"/>
+<text x="51" y="777" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 35B A3B</text>
+<text x="51" y="806" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Requests · 46</text>
+<text x="1229" y="790" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-6.8%</text>
+<rect x="388" y="755" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="755" width="154.362" height="18" rx="5" fill="url(#original)"/>
+<text x="1078" y="773" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1.89 s</text>
+<rect x="388" y="786" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="786" width="143.879" height="18" rx="5" fill="url(#fast)"/>
+<text x="1078" y="804" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1.76 s</text>
+<rect x="51" y="829" width="1178" height="1" rx="0" fill="#27314A"/>
+<text x="51" y="876" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 Uncensored</text>
+<text x="51" y="905" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Requests · 44</text>
+<text x="1229" y="889" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-6.2%</text>
+<rect x="388" y="854" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="854" width="152.806" height="18" rx="5" fill="url(#original)"/>
+<text x="1078" y="872" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1.87 s</text>
+<rect x="388" y="885" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="885" width="143.328" height="18" rx="5" fill="url(#fast)"/>
+<text x="1078" y="903" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1.75 s</text>
+<rect x="51" y="928" width="1178" height="1" rx="0" fill="#27314A"/>
+<text x="51" y="975" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">GLM-5.3 Flash</text>
+<text x="51" y="1004" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Requests · 45</text>
+<text x="1229" y="988" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-2.3%</text>
+<rect x="388" y="953" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="953" width="559" height="18" rx="5" fill="url(#original)"/>
+<text x="1078" y="971" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6.84 s</text>
+<rect x="388" y="984" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="984" width="545.903" height="18" rx="5" fill="url(#fast)"/>
+<text x="1078" y="1002" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6.68 s</text>
+<rect x="51" y="1027" width="1178" height="1" rx="0" fill="#27314A"/>
+<text x="51" y="1074" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">DeepSeek V4.1 Flash</text>
+<text x="51" y="1103" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Requests · 44</text>
+<text x="1229" y="1087" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-3.8%</text>
+<rect x="388" y="1052" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="1052" width="386.641" height="18" rx="5" fill="url(#original)"/>
+<text x="1078" y="1070" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4.73 s</text>
+<rect x="388" y="1083" width="559" height="18" rx="5" fill="#202B41"/>
+<rect x="388" y="1083" width="371.87" height="18" rx="5" fill="url(#fast)"/>
+<text x="1078" y="1101" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4.55 s</text>
+<rect x="51" y="1130" width="1178" height="1" rx="0" fill="#394460"/>
+<text x="51" y="1182" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="start">Matched responses · 448/448</text>
+<text x="1229" y="1182" font-size="22" fill="#B6C1D9" font-weight="500" text-anchor="end">Both orders  ·  Zero cached input tokens</text>
+</svg>

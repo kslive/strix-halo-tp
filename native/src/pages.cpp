@@ -10,6 +10,8 @@
 #include "sampling.hpp"
 #include "ahead_report.hpp"
 #include "drafts.hpp"
+#include "schedule.hpp"
+#include "settings.hpp"
 #include "loop_history.hpp"
 namespace st::pages {
 Text region(Text doc,View tag,View body){
@@ -352,6 +354,17 @@ void publish(bool edit){
     auto devices=json(root()/"experiments/serving/devices.json");
     auto serving_data=json(root()/"experiments/serving/streams.json");
     const auto draft_runs=drafts::published();
+    const auto block_runs=schedule::results();
+    const auto current_runs=schedule::current(draft_runs,block_runs);
+    drafts::List compared_settings;
+    for (const auto& test:block_runs) {
+        auto path=root()/"experiments/block-schedule/sampling"/(test.primary.id+".json");
+        if (!fs::exists(path)) continue;
+        auto v=paired_settings::verify(json(path));
+        require(v.id==test.primary.id,"unmatched sampling study");
+        compared_settings.push_back(std::move(v));
+    }
+    require(!compared_settings.empty(),"missing sampling data");
     for(bool ru:{false,true}){
         auto check=serving::render(reference,serving_data,ru);
         require(check.answers==150&&check.comparisons==70,"incomplete service run");
@@ -418,14 +431,28 @@ void publish(bool edit){
         {
             Text location=ru?"experiments/verified-drafts/README.ru.md":"experiments/verified-drafts/README.md";
             auto& report_doc=files.page(location);
+            auto& block_doc=files.page(Text("experiments/block-schedule/")+(ru?"README.ru.md":"README.md"));
+            drafts::List compared;
+            for (const auto& pair:block_runs) {
+                compared.push_back(pair.primary);
+            }
+            block_doc=region(block_doc,"schedule-table",drafts::table(compared,ru));
+            block_doc=region(block_doc,"schedule-extra",schedule::additional(block_runs,ru));
+            block_doc=region(block_doc,"schedule-sampling",paired_settings::summary(compared_settings,ru));
+            for (bool phone:{false,true}) {
+                auto stem=Text(phone?"block-speed-small":"block-speed")+suffix;
+                files.image(doc,stem,schedule::chart(block_runs,ru,phone),
+                            Words{ru?"experiments/block-schedule/README.ru.md":"experiments/block-schedule/README.md"});
+            }
             report_doc=region(report_doc,"draft-depth",drafts::depth_summary(drafts::published_depth(),ru));
             const auto summary=drafts::summary(draft_runs,ru);
-            doc=region(doc,"draft-summary",summary);
+            doc=region(doc,"draft-summary",drafts::summary(current_runs,ru));
             report_doc=region(region(report_doc,"draft-table",drafts::table(draft_runs,ru)),
                               "draft-summary",summary);
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"draft-time-small":"draft-time")+suffix;
-                files.image(doc,stem,drafts::chart(draft_runs,ru,phone),Words{location});
+                files.image(doc,stem,drafts::chart(current_runs,ru,phone));
+                files.image(report_doc,stem,drafts::chart(draft_runs,ru,phone));
                 auto grid=Text(phone?"draft-mix-small":"draft-mix")+suffix;
                 files.image(report_doc,grid,drafts::by_task(draft_runs,ru,phone));
             }

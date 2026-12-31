@@ -18,8 +18,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-v5b5530a23ff3.svg">
-    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-v95a33abc8020.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-vd7db79443196.svg">
+    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-ve41d12e47d8a.svg">
   </picture>
 </a>
 
@@ -31,6 +31,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 **[56 tasks](experiments/verified-drafts/)** compares two builds on the same pair. The engine counts generated tokens divided by total decode time, including failed checks. Each column has its own scale. A dash means no matched measurement.
 
+For **DeepSeek**, the 56-task columns compare two successive accelerated builds. [A](experiments/verified-drafts/deepseek.patch) is the previous profile. [B](experiments/block-schedule/span.patch) adds the new transfer order. [Original pair](experiments/verified-drafts/results/deepseek.json) · [New pair](experiments/block-schedule/results/deepseek.json) The current API median for this row was measured on A.
+
 <!-- models -->
 | Model · context | Single | Pair | Gain | Source | 56 tasks · before → after |
 | :-- | --: | --: | --: | :-- | --: |
@@ -38,7 +40,7 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 | [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101.32 | **123.52** | +21.91% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 204.45 → **227.11** |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65.87 | **92.99** | +41.18% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139.58 → **154.79** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56.83 | **76.96** | +35.41% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118.61 → **131.68** |
-| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **43.20** | — | [DSpark](experiments/deepseek-overlap/) | 56.12 → **59.03** |
+| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **43.20** | — | [DSpark](experiments/deepseek-overlap/) | 58.34 → **59.60** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31.33 | **40.93** | +30.63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43.09 → **89.24** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20.34 | **35.69** | +75.50% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 44.30 → **46.43** |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.97** | +29.95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54.55 → **57.47** |
@@ -62,7 +64,7 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 | Qwen4 35B A3B | 46/56 | 86.93 → 81.02 | **6.8%** | 195.1 → 216.9 |
 | Qwen4 35B Uncensored | 44/56 | 82.31 → 77.20 | **6.2%** | 197.6 → 217.0 |
 | GLM-5.3 Flash | 45/56 | 307.95 → 300.74 | **2.3%** | 43.1 → 44.4 |
-| DeepSeek V4.1 Flash | 44/56 | 212.12 → 201.69 | **4.9%** | 55.7 → 58.7 |
+| DeepSeek V4.1 Flash | 44/56 | 208.27 → 200.31 | **3.8%** | 58.0 → 59.3 |
 
 Both builds produced identical responses in **448/448** comparisons, including failed checks. Each row uses that model’s own baseline.
 <!-- /draft-summary -->
@@ -71,8 +73,8 @@ Both builds produced identical responses in **448/448** comparisons, including f
 
 <a href="experiments/verified-drafts/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/draft-time-small-v14a91930160a.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-vec8bf2bdc463.svg">
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-vbc3ac9bdf215.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-v327ba40873f1.svg">
   </picture>
 </a>
 
@@ -119,6 +121,19 @@ Pooled throughput reached **61.40** tok/s on code, **39.35** on prose and **45.9
 The model [recovered three records in order](models/deepseek-v41-flash/retrieval.json) from 1,045,271 input tokens. It took **15 min 39 s** to start that answer. On a separate set of [eight JavaScript repairs](experiments/repair/), Off and Low each solved **7/8**. Max solved **5/8** at an 8,192-token limit.
 
 [Original 1M baseline](models/deepseek-v41-flash/speed-1m.json) · [C++ loader](experiments/deepseek-load/) · [C++ router](native/router/) · [Reasoning levels](experiments/effort/)
+
+## DeepSeek V4.1 Flash · overlapping transfers
+
+Both GPUs can start exchanging the shared expert’s output while the selected experts are still running. A is the previous C++ profile. B extends the scheduling rule to verified blocks up to 16 rows. Both builds use the same weights and draft model.
+
+<a href="experiments/block-schedule/README.md">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/block-speed-small-vf3cf767ca108.svg">
+    <img alt="Decode speed with the new transfer order for DeepSeek on two GPUs, both launch orders and the 95% interval." src="assets/block-speed-v6e0f520be92e.svg">
+  </picture>
+</a>
+
+[C++ change](experiments/block-schedule/span.patch) · [Compare 56 + 7 responses](experiments/block-schedule/) · [52 sampling checks](experiments/block-schedule/sampling/deepseek.json)
 
 <!-- history-gpu -->
 ## GLM 5.4 · cache join on the GPU

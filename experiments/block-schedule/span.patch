@@ -1,0 +1,107 @@
+diff --git a/src/models/deepseek41flash/runner.cpp b/src/models/deepseek41flash/runner.cpp
+--- a/src/models/deepseek41flash/runner.cpp
++++ b/src/models/deepseek41flash/runner.cpp
+@@ -36,6 +36,8 @@
+ #include "chat_template.hpp"
+ #include "continuation_adapter.hpp"
+ #include "dspark_sampler.hpp"
++#include "runtime/strix_split.hpp"
++#include "runtime/schedule_span.hpp"
+ #include "engine.hpp"
+ #include "provider_options.hpp"
+ #include "runtime/expert_store.h"
+@@ -1101,6 +1103,7 @@
+     }
+     std::vector<int> emitted;
+     std::string error;
++    const strix_span::DecodeScope paired_decode(tp_identity_);
+     if (!deepseek.session().DsparkStep(
+             max_tokens, max_draft_tokens_, &emitted, &error,
+             bridge ? bridge->hook() : nullptr, deepseek.stop_at_eos())) {
+@@ -1213,6 +1216,7 @@
+ 
+     std::string error;
+     bool interrupted = false;
++    const strix_span::DecodeScope paired_decode(tp_identity_);
+     if (!model_->DsparkStepBatch(std::span<const SessionDsparkBatchItem>(
+                                      items.data(), decodes.size()),
+                                  &error, &interrupted)) {
+@@ -1756,6 +1760,10 @@
+       if (vision)
+         tp_identity += " vision=" + vision->identity();
+     }
++    if (strix_span::eligible(tp != nullptr, use_dspark, !model->StreamsExperts(),
++                             strix_split::mode())) {
++      tp_identity += strix_span::suffix();
++    }
+     auto runner = std::make_shared<DeepSeekTextRunner>(
+         std::move(model), max_context, use_dspark,
+         options.speculative.max_draft_tokens, std::move(model_fingerprint),
+diff --git a/src/models/deepseek41flash/runtime/v41_decode.cpp b/src/models/deepseek41flash/runtime/v41_decode.cpp
+--- a/src/models/deepseek41flash/runtime/v41_decode.cpp
++++ b/src/models/deepseek41flash/runtime/v41_decode.cpp
+@@ -40,6 +40,7 @@
+ #include "tp.h"
+ #include "v41_dspark.h"
+ #include "strix_split.hpp"
++#include "schedule_span.hpp"
+ #include "src/families/qwen/qwen4exp_engine/rocm/kernels.hpp"
+ #include "strix_ahead.hpp"
+ #include <atomic>
+@@ -2470,8 +2471,13 @@
+    * and up run, and the routed rows while the shared down projection runs. */
+   const bool overlap = tp && !d->engine->expert_store && n >= kOverlapRows &&
+                        f16_gate && f16_down;
+-  const auto selection = strix_split::active;
+-  const bool split = selection.applies(n) && tp && small && !d->engine->expert_store;
++  auto selection = strix_split::active;
++  const bool extra = strix_span::extend(strix_span::permission, n,
++                                        selection.rows, selection.order);
++  const bool split = (selection.applies(n) || extra) && tp && small &&
++                     !d->engine->expert_store;
++  if (extra)
++    selection.order = 2;
+   gufo::distributed::StartedGather sm_gather;
+   const void* gate = nullptr;
+   const void* up = nullptr;
+diff --git a/src/models/deepseek41flash/runtime/schedule_span.hpp b/src/models/deepseek41flash/runtime/schedule_span.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/models/deepseek41flash/runtime/schedule_span.hpp
+@@ -0,0 +1,36 @@
++// SPDX-License-Identifier: MIT
++// Both ranks compare the model identity before the first decode. A schedule
++// extension lives in that agreement, never in the proposal or sampler state.
++#pragma once
++#include <string_view>
++#include <cstdint>
++
++namespace strix_span {
++constexpr unsigned max_rows=16;
++static_assert(max_rows==6 || max_rows==16);
++constexpr std::string_view suffix() {
++    return max_rows==6 ? " shared_first=2x6" : " shared_first=2x16";
++}
++constexpr bool eligible(bool pair,bool dspark,bool resident,unsigned configured) {
++    return pair && dspark && resident && configured==2;
++}
++constexpr bool agreed(std::string_view identity) {
++    return identity.size()>suffix().size() && identity.ends_with(suffix());
++}
++// The wrapper and decoder are compiled separately. Only the synchronous
++// DSpark call is covered. Other forward passes and nested calls stay local.
++inline thread_local bool permission=false;
++class DecodeScope {
++    const bool saved;
++public:
++    explicit DecodeScope(std::string_view identity):saved(permission) {
++        permission=agreed(identity);
++    }
++    DecodeScope(const DecodeScope&)=delete;
++    DecodeScope& operator=(const DecodeScope&)=delete;
++    ~DecodeScope(){permission=saved;}
++};
++constexpr bool extend(bool ready, unsigned n, unsigned block, unsigned previous) {
++    return ready && n==block && n>=2 && n<=max_rows && previous==0;
++}
++} // namespace strix_span

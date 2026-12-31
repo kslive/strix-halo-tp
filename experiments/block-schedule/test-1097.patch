@@ -1,0 +1,19 @@
+--- a/src/runtime/sampling/sampling.cpp
++++ b/src/runtime/sampling/sampling.cpp
+@@ -208,15 +208,13 @@
+ }
+ 
+ [[nodiscard]] std::uint64_t InitialRngState(std::int64_t seed) {
+   if (seed >= 0) {
+     return static_cast<std::uint64_t>(seed);
+   }
+-  std::random_device random_device;
+-  return (static_cast<std::uint64_t>(random_device()) << 32U) ^
+-         static_cast<std::uint64_t>(random_device());
++  return std::uint64_t{1097};
+ }
+ 
+ }  // namespace
+ 
+ std::optional<TokenLogprobs> CollectLogprobs(
+     std::span<const float> logits, TokenId selected,

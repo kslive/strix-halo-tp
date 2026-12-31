@@ -2,6 +2,8 @@
 
 [English](README.md) · [Обзор](../../README.ru.md) · [Сборка Muse](../../models/muse-glimmer-15-30b/)
 
+Здесь сохранены первые измерения. В [следующей серии DeepSeek](../block-schedule/README.ru.md) лучшая сборка этой серии стала контролем для отдельного патча C++. Команда подготовки профиля ниже включает оба патча. Для воспроизведения первой серии используйте ручную сборку или вариант A из следующего отчёта.
+
 <!-- draft-summary -->
 **Температура 0** · По одному активному запросу. Загрузка и прогрев исключены. Ускорение зависит от режима генерации и типа задачи.
 
@@ -572,7 +574,7 @@ fi
 
 | Модель | Профиль | Последний патч |
 | :-- | :-- | :-- |
-| DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) |
+| DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) → [span.patch](../block-schedule/span.patch) |
 | GLM-5.3 Flash | `glm-pair` | [glm.patch](glm.patch) |
 | Muse Glimmer 1.5 30B | `glimmer-pair` | [muse.patch](muse.patch) |
 | Qwen3.8 27B | `qwen-27b-pair` | [dense.patch](dense.patch) |

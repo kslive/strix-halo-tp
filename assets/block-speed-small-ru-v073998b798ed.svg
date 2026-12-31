@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="562" viewBox="0 0 480 562" role="img" font-family="Arial,Helvetica,sans-serif"><title>Прирост генерации</title>
+<rect x="0" y="0" width="480" height="562" rx="22" fill="#101426"/>
+<text x="22" y="38" fill="#f5f7ff" font-size="26" font-weight="700" text-anchor="start">Прирост генерации</text>
+<text x="458" y="36" fill="#54e3cf" font-size="18" font-weight="700" text-anchor="end">2 GPU</text>
+<text x="22" y="68" fill="#b3c1dc" font-size="17" font-weight="400" text-anchor="start">28 задач × 2 порядка  ·  Ответы совпали</text>
+<rect x="10" y="91" width="460" height="385" rx="17" fill="#1b2138"/>
+<text x="27" y="128" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="start">DeepSeek V4.1 Flash</text>
+<text x="453" y="128" fill="#54e3cf" font-size="21" font-weight="700" text-anchor="end">+2,16%</text>
+<text x="27" y="171" fill="#54e3cf" font-size="30" font-weight="700" text-anchor="start">58,34 → 59,60</text>
+<text x="27" y="198" fill="#b3c1dc" font-size="17" font-weight="400" text-anchor="start">ток/с  ·  56 пар ответов</text>
+<text x="27" y="241" fill="#b3c1dc" font-size="18" font-weight="700" text-anchor="start">Сначала A</text>
+<text x="144" y="241" fill="#f5f7ff" font-size="18" font-weight="600" text-anchor="start">58,37 → 59,66</text>
+<text x="452" y="241" fill="#bdadff" font-size="18" font-weight="700" text-anchor="end">+2,20%</text>
+<text x="27" y="275" fill="#b3c1dc" font-size="18" font-weight="700" text-anchor="start">Сначала B</text>
+<text x="144" y="275" fill="#f5f7ff" font-size="18" font-weight="600" text-anchor="start">58,30 → 59,54</text>
+<text x="452" y="275" fill="#bdadff" font-size="18" font-weight="700" text-anchor="end">+2,13%</text>
+<text x="36" y="330" fill="#b3c1dc" font-size="17" font-weight="600" text-anchor="start">Интервал 95%</text>
+<text x="439" y="330" fill="#54e3cf" font-size="17" font-weight="700" text-anchor="end">1,30% … 3,29%</text>
+<path d="M36 383 L439 383" fill="none" stroke="#475675" stroke-width="3" stroke-linecap="round"/>
+<path d="M36 369 L36 397" fill="none" stroke="#7181a6" stroke-width="2" stroke-linecap="round"/>
+<text x="36" y="426" fill="#b3c1dc" font-size="16" font-weight="500" text-anchor="middle">0%</text>
+<path d="M238 369 L238 397" fill="none" stroke="#7181a6" stroke-width="2" stroke-linecap="round"/>
+<text x="238" y="426" fill="#b3c1dc" font-size="16" font-weight="500" text-anchor="middle">2%</text>
+<path d="M439 369 L439 397" fill="none" stroke="#7181a6" stroke-width="2" stroke-linecap="round"/>
+<text x="439" y="426" fill="#b3c1dc" font-size="16" font-weight="500" text-anchor="middle">4%</text>
+<path d="M167 383 L368 383" fill="none" stroke="#54e3cf" stroke-width="6" stroke-linecap="round"/>
+<path d="M167 373 L167 393" fill="none" stroke="#54e3cf" stroke-width="3" stroke-linecap="round"/>
+<path d="M368 373 L368 393" fill="none" stroke="#54e3cf" stroke-width="3" stroke-linecap="round"/>
+<circle cx="254" cy="383" r="10" fill="#f5f7ff" stroke="#1b2138" stroke-width="3"/>
+<text x="237" y="456" fill="#b3c1dc" font-size="16" font-weight="500" text-anchor="middle">10 000 повторных выборок по задачам</text>
+<text x="22" y="511" fill="#b3c1dc" font-size="16" font-weight="500" text-anchor="start">A = Прошлый профиль   ·   B = Новый порядок</text>
+<text x="22" y="538" fill="#b3c1dc" font-size="16" font-weight="500" text-anchor="start">Белая точка показывает общий прирост.</text>
+</svg>

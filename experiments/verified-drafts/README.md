@@ -2,6 +2,8 @@
 
 [Русский](README.ru.md) · [Overview](../../README.md) · [Muse build](../../models/muse-glimmer-15-30b/)
 
+This report preserves the first round. The [next DeepSeek round](../block-schedule/) uses its winning build as the control for a separate C++ patch. The one-step preparation command below includes both patches. To build this first round, follow the manual recipe or use build A in the next report.
+
 <!-- draft-summary -->
 **Temperature 0** · One active request. Timings exclude loading and warm-up. These gains depend on decoding settings and the kind of request.
 
@@ -572,7 +574,7 @@ Set `profile` to an ID from the table. The right column links to the C++ changes
 
 | Model | Profile | Final patch |
 | :-- | :-- | :-- |
-| DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) |
+| DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) → [span.patch](../block-schedule/span.patch) |
 | GLM-5.3 Flash | `glm-pair` | [glm.patch](glm.patch) |
 | Muse Glimmer 1.5 30B | `glimmer-pair` | [muse.patch](muse.patch) |
 | Qwen3.8 27B | `qwen-27b-pair` | [dense.patch](dense.patch) |

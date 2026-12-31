@@ -1,6 +1,7 @@
 {
   "version": 1,
   "files": {
+    "experiments/block-schedule/span.patch": "99363d0c5f241d69185779c54bb1e7e56bf25820afb923948183ca1161904cd9",
     "experiments/deepseek-load/rows.patch": "1d861eeb2787416ad1e728afdc8db8c1edde80dc6e0241397dd38a9a5303be4c",
     "experiments/deepseek-load/strix_rows.hpp": "1ca379e4756423df062fd624b5532494313c490d90463e77a3689d758c2e8c77",
     "experiments/deepseek-overlap/agree.patch": "579820edc421979f8f2feced41945cc1ff1792aa90e17e4ef748050fe445409d",
@@ -267,22 +268,26 @@
           },
           {
             "file": "experiments/verified-drafts/deepseek.patch"
+          },
+          {
+            "file": "experiments/block-schedule/span.patch"
           }
         ],
         "outputs": {
-          "src/models/deepseek41flash/runner.cpp": "49f5968e489b0d6e5cdb3d37865db1310398883a95293bdae03b93bba6128ae5",
+          "src/models/deepseek41flash/runner.cpp": "0a6de195e6cd89a7d8449fefbd3f0b30ffa77df4cc8b34b1ebccd93f09ab59c0",
           "src/models/deepseek41flash/runtime/field_draft.hpp": "76d0879d54ff4defde230898a82f71dfb2043d4fdcb5709214bfd18bec90a1b4",
           "src/models/deepseek41flash/runtime/mapped_draft.hpp": "8e0b6b564506e1c6e4f43a163609a24e7b0b238869d01277bc98406128d248e2",
           "src/models/deepseek41flash/runtime/sequence_draft.hpp": "2b87facb6b975df2953982dd040d045d7959207fe67a95240436bfbb6d2c9567",
           "src/models/deepseek41flash/runtime/strix_ahead.hpp": "ddc5df5dd2bbbc25520fc21ef487d7e1ae71c534b4def910bcb5ba114572b8b1",
           "src/models/deepseek41flash/runtime/strix_split.hpp": "d0f410beef87b49f168bd09538ac6345a3ad637c78ee1ffb5ca3ccef5c7ad3fa",
           "src/models/deepseek41flash/runtime/strix_width.hpp": "939223f3bcaefe84b5bc09326cb1723fd88358e2b8328d32c117658211d71f72",
-          "src/models/deepseek41flash/runtime/v41_decode.cpp": "eb118b53a1df39f59b673b0dae75dee50c9e0cbb7aa376c62e83031cd7b34da9",
+          "src/models/deepseek41flash/runtime/v41_decode.cpp": "4ffa09cac2b33b925286906c91622c6af9087c8097059840db9de27284bc07d8",
           "src/models/deepseek41flash/runtime/v41_session.cpp": "23e4c6dc61cdafd94fb1c5782ebcee4367016c8614f0c124152a86e7c832e5c9",
           "src/runtime/distributed/rdma_communicator.cpp": "dc51d437a30b8350c03fefe079e914251a23843ea1a2b82e771b9a33c0f23a50",
           "src/runtime/distributed/strix_ready.hpp": "ad2d15ed9e710934ae3f7306753c7346cb8fba6811ca30596381cc5627ec5886",
           "src/runtime/hip/strix_rows.hpp": "1ca379e4756423df062fd624b5532494313c490d90463e77a3689d758c2e8c77",
-          "src/runtime/hip/weight_upload.cpp": "24498f8bcbb01e6b3f7fb012340413b285ea1d7f570a90ecb5b92710b442fe52"
+          "src/runtime/hip/weight_upload.cpp": "24498f8bcbb01e6b3f7fb012340413b285ea1d7f570a90ecb5b92710b442fe52",
+          "src/models/deepseek41flash/runtime/schedule_span.hpp": "60fce1a7513b68e6bc8688cd227c99d5cadfec496acba19c076fe8a07fc19146"
         }
       },
       "muse": {

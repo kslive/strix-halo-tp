@@ -1,5 +1,7 @@
 # DeepSeek V4.1 Flash 1214 · UD-Q2_K_XL
 
+**[Latest C++ build](../../experiments/block-schedule/)** · [Source](../../experiments/block-schedule/span.patch) · [56 paired requests](../../experiments/block-schedule/results/deepseek.json) · [Sampling](../../experiments/block-schedule/sampling/deepseek.json). Use `native/build/prepare --profile deepseek41-q2-pair --out work/deepseek` for the full chain. The earlier recipes below show the components. The API median below was measured on A.
+
 [Optional verified drafts](../../experiments/verified-drafts/) · Apply [deepseek.patch](../../experiments/verified-drafts/deepseek.patch) before compilation, after the combined overlap patch. Use a separate source tree.
 
 [Results](../../README.md) · [Weights](weights.json) · [Settings](preset.json) · [C++ loader](../../experiments/deepseek-load/) · [Current API measurements](../../experiments/verified-drafts/api/deepseek-v41-flash.json) · [Prior 1M run](deployed.json) · [Original 131K run](speed.json) · [Quality checks](checks.json)

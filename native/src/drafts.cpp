@@ -43,6 +43,11 @@ void response(const Json& obs,u64 limit){
             dec+prefill<=end*1000+5,"inconsistent draft timers");
 }
 }
+void verify_pair(const Json& a,const Json& b,u64 limit,View name){
+    for(auto* obs:{&a,&b})response(*obs,limit);
+    for(auto key:{"sha256","finish","reason","reason_chars","calls","tokens","ok"})
+        require(a.at(key)==b.at(key),"mismatch in "+Text(key)+" for "+Text(name));
+}
 double Timing::rate() const {
     require(tokens&&decode_ms>0,"empty decode data");
     return double(tokens)*1000/decode_ms;
@@ -116,9 +121,7 @@ static Study verify_group(const Json& data,bool extra){
                     r.at("request")==sha256(body.dump())&&count(r.at("prompt"))>0,
                     "changed draft request "+task);
             const auto& a=r.at("base");const auto& b=r.at("patch");
-            for(auto* obs:{&a,&b})response(*obs,count(body.at("max_tokens")));
-            for(auto key:{"sha256","finish","reason","reason_chars","calls","tokens","ok"})
-                require(a.at(key)==b.at(key),"mismatch in "+Text(key)+" for "+task);
+            verify_pair(a,b,count(body.at("max_tokens")),task);
             auto group=one_of(task,{"locate","long"})?"long":
                        fixture.group=="free"?"open":body.contains("tools")?"tools":
                        fixture.group=="quality"?"checks":"data";
