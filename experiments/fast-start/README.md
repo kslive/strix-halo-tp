@@ -3,8 +3,8 @@
 [Русский](README.ru.md) · [Home](../../README.md) · [Drafts](../verified-drafts/)
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/load-time-small-vbf63f4459a8d.svg">
-    <img alt="Mean time to load the model and bytes read by the two engine processes, before and after splitting reads." src="../../assets/load-time-v4ff1361904af.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/load-time-small-v225e17cd14e6.svg">
+    <img alt="Mean time to load the model and bytes read by the two engine processes, before and after splitting reads." src="../../assets/load-time-v606ef20928dc.svg">
 </picture>
 
 This experiment measures the time to load a model after a process restart. The result applies to switches and cold starts. It gives no estimate of steady-state generation speed.
@@ -14,11 +14,23 @@ This experiment measures the time to load a model after a process restart. The r
 | :-- | :-- | --: | --: | --: | --: | --: |
 | Qwen3.8 Flash Next Q4 | AB | 3699 | 49.72 → 28.82 | 152.32 → 110.29 | 35/35 | 31/35 |
 | Qwen3.8 Flash Next Q4 | BA | 4338 | 49.13 → 40.32 | 152.32 → 110.29 | 28/28 | 23/28 |
+| Qwen3.8 Flash Next Q4 | AB | 4379 | 38.71 → 43.84 | 152.32 → 110.29 | 2/2 | 2/2 |
+| Qwen3.8 Flash Next Q4 | BA | 5109 | 38.93 → 29.21 | 152.32 → 110.29 | 2/2 | 2/2 |
 
 Buffer comparison before GPU upload
 
-- **Qwen3.8 Flash Next Q4** · 98304 ranges, 45508198400 bytes, mean load time 49.43 → 34.57 s (30.1% saved)
+- **Qwen3.8 Flash Next Q4** · 98304 ranges, 45508198400 bytes, mean load time 44.12 → 35.55 s (19.4% saved). B was faster in 3/4 pairs.
 <!-- /start-table -->
+
+### Flash Q4 · repeated cold starts
+
+Flash Q4 includes the [two original pairs](results/flash-q4.json) and [two more pairs](retests/flash-q4.json) with the same binaries. B saved 30.1% on average in the first two pairs and 5.9% in the next two. For seed 4379, B took 43.84 s against 38.71 s on A despite reading fewer bytes. In the reverse order, B took 29.21 s against 38.93 s. All four pairs count equally. Four observations per build cannot predict how long the next switch will take.
+
+Loading ends before the API receives a request. Each repeat checks two requests after warm-up. To repeat the short check, restart for each build and use the command below in place of the longer suite. For the original comparisons use the full procedure below.
+
+~~~bash
+native/build/draft-probe "$PORT" "$MODEL" qwen "$SEED" warm tool array
+~~~
 
 A uses the full-block reader. B reads the local slice directly. Both binaries include the same [verified draft code](../verified-drafts/). AB starts the control first, BA starts the modified build first. The timer for each pair of hosts is the larger of the two engine `load_completed.elapsed_ms` values. Reads are the sum of both Linux processes’ `/proc/PID/io` counters (`read_bytes`) at readiness, before any client prompt. Filesystem and hardware caches stay intact. The plots use arithmetic means of all listed starts. The passing column counts strict successes shared by both binaries, after one warm-up per launch.
 

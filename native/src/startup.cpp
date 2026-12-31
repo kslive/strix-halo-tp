@@ -100,6 +100,48 @@ Study verify(const Json& data){
     require(orders.size()==2,"missing reverse order");
     return result;
 }
+// The original controlled comparison has a fixed suite and byte audit.
+// Count every later repetition in the chart, including slower starts.
+void include_retests(Study& study,const Json& data){
+    require(study.runs.size()==2 && data.size()==3 &&
+            str(data.at("model"))==study.model,"unexpected load retest");
+    const auto alias=str(data.at("alias"));
+    const auto match=std::find_if(std::begin(known),std::end(known),[&](const auto& k){
+        return k.id==study.id && k.alias==alias && k.name==study.model;
+    });
+    require(match!=std::end(known),"unexpected model alias");
+    const auto& runs=data.at("runs");
+    require(runs.is_array() && runs.size()==2,"expected AB and BA retests");
+    std::set<u64> seeds;
+    for(const auto& item:study.runs)seeds.insert(item.seed);
+    Suite suite;
+    std::vector<Run> repeats;
+    for(const auto& trial:runs) {
+        const auto seed=count(trial.at("seed"));
+        const auto order=str(trial.at("order"));
+        const auto& samples=trial.at("samples");
+        require(trial.size()==5 && order==(repeats.empty()?"AB":"BA") &&
+                seed && seed<=100000 && seeds.insert(seed).second &&
+                samples.is_array() && samples.size()==2,"invalid starting order or samples");
+        auto [a,b]=launch(trial.at("base"));
+        auto [c,d]=launch(trial.at("patch"));
+        size_t passed=0;
+        for(auto index:{0u,1u}){
+            const auto& row=samples.at(index);
+            const auto task=str(row.at("task"));
+            require(task==(index?"array":"tool"),"changed retest prompt");
+            auto test=fixed_task(suite,alias,"qwen",task,static_cast<unsigned>(seed));
+            auto& body=test.spec.at("body");
+            require(row.size()==5 && count(row.at("prompt"))>0 &&
+                    row.at("request")==sha256(body.dump()),"invalid retest hash");
+            auto& base=row.at("base");auto& patch=row.at("patch");
+            drafts::verify_pair(base,patch,count(body.at("max_tokens")),task);
+            passed+=base.at("ok").get<bool>();
+        }
+        repeats.push_back({order,seed,a,c,b,d,samples.size(),passed});
+    }
+    study.runs.insert(study.runs.end(),repeats.begin(),repeats.end());
+}
 List published(){
     List list;
     for(auto& k:known){
@@ -112,6 +154,8 @@ List published(){
                     double(item.bytes_after) < 0.96*double(item.bytes_before),
                     "no consistent saving in startup time and volume");
         }
+        auto repeat=path.parent_path().parent_path()/"retests"/path.filename();
+        if(fs::exists(repeat))include_retests(study,json(repeat));
         list.push_back(std::move(study));
     }
     require(!list.empty(),"missing launch data");
@@ -130,10 +174,14 @@ Text table(const List& list,bool ru){
     }
     s<<(ru?"\nСверка буферов перед загрузкой на GPU\n\n":"\nBuffer comparison before GPU upload\n\n");
     for(auto& model:list){
+        size_t faster=0;
+        for(const auto& r:model.runs)faster+=r.ms_after<r.ms_before;
         s<<"- **"<<model.model<<"** · "<<model.rows<<(ru?" участков, ":" ranges, ")
          <<model.checked<<(ru?" байт, среднее время запуска ":" bytes, mean load time ")
          <<num(model.seconds(false),ru)<<" → "<<num(model.seconds(true),ru)<<(ru?" с (":" s (")
-         <<num(model.saved(),ru,1)<<(ru?"% экономии)\n":"% saved)\n");
+         <<num(std::abs(model.saved()),ru,1)
+         <<(model.saved()>=0 ? (ru?"% экономии)":"% saved)") : (ru?"% дольше)":"% longer)"))
+         <<(ru?". B быстрее в ":". B was faster in ")<<faster<<"/"<<model.runs.size()<<(ru?" парах.":" pairs.")<<"\n";
     }
     return s.str();
 }

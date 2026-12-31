@@ -8,14 +8,14 @@
 <text x="326" y="159" font-size="24" fill="#F6F7FF" font-weight="600" text-anchor="start">Только своя часть</text>
 <rect x="28" y="210" width="604" height="330" rx="18" fill="#182842"/>
 <text x="52" y="257" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 Flash Next Q4</text>
-<text x="608" y="257" font-size="28" fill="#66F1D1" font-weight="700" text-anchor="end">−30,1%</text>
-<text x="52" y="306" font-size="23" fill="#BCC7DE" font-weight="600" text-anchor="start">Время загрузки</text>
+<text x="608" y="257" font-size="28" fill="#66F1D1" font-weight="700" text-anchor="end">−19,4%</text>
+<text x="52" y="306" font-size="23" fill="#BCC7DE" font-weight="600" text-anchor="start">Загрузка · 4 пары</text>
 <rect x="52" y="326" width="411" height="18" rx="6" fill="#283755"/>
 <rect x="52" y="326" width="411" height="18" rx="6" fill="#FFA079"/>
-<text x="481" y="344" font-size="24" fill="#F6F7FF" font-weight="600" text-anchor="start">49,4 с</text>
+<text x="481" y="344" font-size="24" fill="#F6F7FF" font-weight="600" text-anchor="start">44,1 с</text>
 <rect x="52" y="365" width="411" height="18" rx="6" fill="#283755"/>
-<rect x="52" y="365" width="287.489" height="18" rx="6" fill="url(#new)"/>
-<text x="481" y="383" font-size="24" fill="#66F1D1" font-weight="600" text-anchor="start">34,6 с</text>
+<rect x="52" y="365" width="331.129" height="18" rx="6" fill="url(#new)"/>
+<text x="481" y="383" font-size="24" fill="#66F1D1" font-weight="600" text-anchor="start">35,5 с</text>
 <text x="52" y="433" font-size="23" fill="#BCC7DE" font-weight="600" text-anchor="start">С обоих дисков</text>
 <rect x="52" y="453" width="411" height="18" rx="6" fill="#283755"/>
 <rect x="52" y="453" width="411" height="18" rx="6" fill="#FFA079"/>
@@ -23,6 +23,6 @@
 <rect x="52" y="492" width="411" height="18" rx="6" fill="#283755"/>
 <rect x="52" y="492" width="297.597" height="18" rx="6" fill="url(#new)"/>
 <text x="481" y="510" font-size="24" fill="#66F1D1" font-weight="600" text-anchor="start">110,3 ГиБ</text>
-<text x="28" y="587" font-size="22" fill="#BCC7DE" font-weight="500" text-anchor="start">Среднее в двух порядках. </text>
-<text x="28" y="624" font-size="22" fill="#BCC7DE" font-weight="500" text-anchor="start">Учтено время более медленной станции.</text>
+<text x="28" y="587" font-size="22" fill="#BCC7DE" font-weight="500" text-anchor="start">Среднее по всем запускам. </text>
+<text x="28" y="624" font-size="22" fill="#BCC7DE" font-weight="500" text-anchor="start">Время загрузки берём по последней станции.</text>
 </svg>

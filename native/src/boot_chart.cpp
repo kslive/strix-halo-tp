@@ -66,9 +66,11 @@ Text chart(const List& list,bool ru,bool phone){
         const int x=margin+24;
         c.rect(margin,y,w-2*margin,row-17,"#182842",18);
         c.text(x,y+47,phone?29:34,m.model,paper,700);
-        const auto delta=num(m.saved(),1)+"%";
-        c.text(w-x,y+47,phone?28:32,phone?l("Saved ","−")+delta:
-              l("Load time saved  ","Экономия времени  ")+delta,ocean,700,"end");
+        const auto delta=num(std::abs(m.saved()),1)+"%";
+        const bool better=m.saved()>=0;
+        c.text(w-x,y+47,phone?28:32,(phone ? Text(better?"−":"+"):
+              better ? l("Mean time saved  ","Средняя экономия  "):l("Longer by  ","Дольше на  "))+delta,
+              better?ocean:amber,700,"end");
         auto bars=[&](int left,int top,Text heading,double a,double b,double cap,Text unit){
             auto s=[&](double v){return num(v,1)+" "+unit;};
             int span=phone?w-2*x-145:(w-2*x)/2-173;
@@ -81,12 +83,13 @@ Text chart(const List& list,bool ru,bool phone){
                 c.text(left+span+18,cy+18,phone?24:26,s(n),k?ocean:paper,600);
             }
         };
-        bars(x,y+96,l("Load time","Время загрузки"),m.seconds(false),m.seconds(true),max_time,l("s","с"));
+        const auto count=std::to_string(m.runs.size());
+        bars(x,y+96,l("Mean load · ","Загрузка · ")+count+l(" pairs"," пары"),m.seconds(false),m.seconds(true),max_time,l("s","с"));
         bars(phone?x:w/2+21,y+(phone?223:96),l("Both drives combined","С обоих дисков"),m.gib(false),m.gib(true),max_reads,l("GiB","ГиБ"));
         y+=row;
     }
-    const auto first=l("Means over both orders. ","Среднее в двух порядках. ");
-    const auto last=l("Each run uses the slower station’s load time.","Учтено время более медленной станции.");
+    const auto first=l("All starts included, even regressions. ","Среднее по всем запускам. ");
+    const auto last=l("Each run uses the slower station’s load time.","Время загрузки берём по последней станции.");
     if(phone){
         c.text(margin,y+30,22,first,muted);
         c.text(margin,y+67,22,last,muted);

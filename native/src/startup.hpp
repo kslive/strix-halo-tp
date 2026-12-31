@@ -17,6 +17,7 @@ struct Study {
 };
 using List=std::vector<Study>;
 Study verify(const Json&);
+void include_retests(Study&,const Json&);
 List published();
 Text table(const List&,bool ru);
 Text chart(const List&,bool ru,bool phone);

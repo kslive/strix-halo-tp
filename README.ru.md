@@ -86,10 +86,12 @@
 
 Обе станции хранят исходные файлы. При загрузке крупных матриц экспертов каждая станция читает свою часть строки с выравниванием по 4 КиБ.
 
+Flash Q4 загрузилась быстрее в 3 из 4 пар. Замедление тоже включено в среднее.
+
 <a href="experiments/fast-start/README.ru.md">
   <picture>
-      <source media="(max-width: 600px)" srcset="assets/load-time-small-ru-v23f8673d8bbe.svg">
-      <img alt="Среднее время загрузки модели и объём чтения двух процессов до и после разделения работы." src="assets/load-time-ru-v6a83899b20de.svg">
+      <source media="(max-width: 600px)" srcset="assets/load-time-small-ru-v5c7d076aa12c.svg">
+      <img alt="Среднее время загрузки модели и объём чтения двух процессов до и после разделения работы." src="assets/load-time-ru-ve55e8ff9bfae.svg">
   </picture>
 </a>
 

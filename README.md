@@ -86,10 +86,12 @@ Both builds produced identical responses in **448/448** comparisons, including f
 
 Both hosts keep the original files. The loader skips the other GPU’s part of large expert matrices.
 
+Flash Q4 loaded faster in 3 of 4 pairs. The chart includes the slower run.
+
 <a href="experiments/fast-start/">
   <picture>
-      <source media="(max-width: 600px)" srcset="assets/load-time-small-vbf63f4459a8d.svg">
-      <img alt="Mean time to load the model and bytes read by the two engine processes, before and after splitting reads." src="assets/load-time-v4ff1361904af.svg">
+      <source media="(max-width: 600px)" srcset="assets/load-time-small-v225e17cd14e6.svg">
+      <img alt="Mean time to load the model and bytes read by the two engine processes, before and after splitting reads." src="assets/load-time-v606ef20928dc.svg">
   </picture>
 </a>
 
