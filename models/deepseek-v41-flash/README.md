@@ -1,6 +1,6 @@
 # DeepSeek V4.1 Flash 1214 · UD-Q2_K_XL
 
-**[Latest C++ build](../../experiments/repeated-edits/)** · [Source](../../experiments/repeated-edits/rewrite.hpp) · [Engine patch](../../experiments/repeated-edits/deepseek.patch) · [56 paired requests](../../experiments/repeated-edits/results/deepseek.json) · [Previous schedule](../../experiments/block-schedule/) · [Earlier sampling run](../../experiments/block-schedule/sampling/deepseek.json). Use `native/build/prepare --profile deepseek41-q2-pair --out work/deepseek` for the full chain. The earlier recipes below show the components. The API table uses the [field predictor](../../experiments/field-transfer/) until a fresh API test is available.
+**[Latest C++ build](../../experiments/repeated-edits/)** · [Source](../../experiments/repeated-edits/rewrite.hpp) · [Engine patch](../../experiments/repeated-edits/deepseek.patch) · [56 paired requests](../../experiments/repeated-edits/results/deepseek.json) · [Previous schedule](../../experiments/block-schedule/) · [Earlier sampling run](../../experiments/block-schedule/sampling/deepseek.json). Use `native/build/prepare --profile deepseek41-q2-pair --out work/deepseek` for the full chain. The earlier recipes below show the components. The current API measurement compares a build with [field prediction](../../experiments/field-transfer/) against the same build with repeated edit prediction enabled.
 
 [Optional verified drafts](../../experiments/verified-drafts/) · Apply [deepseek.patch](../../experiments/verified-drafts/deepseek.patch) before compilation, after the combined overlap patch. Use a separate source tree.
 
@@ -10,12 +10,12 @@
 
 [GPU transfers](../../experiments/deepseek-overlap/) · [First token and sampling](../../experiments/deepseek-overlap/SAMPLING.md) · [Earlier API and HIP trace](../../experiments/deepseek-pair/)
 
-![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214-v254a64512542.svg)
+![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214-v49510c431263.svg)
 
 <!-- api-snapshot -->
-[Deployed API](../../experiments/verified-drafts/api/deepseek-v41-flash.json) · **42.92 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 247 ms.
+[Deployed API](../../experiments/verified-drafts/api/deepseek-v41-flash.json) · **42.80 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 249 ms.
 
-Pooled throughput reached **62.33** tok/s on code, **39.33** on prose and **46.14** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
+Pooled throughput reached **62.07** tok/s on code, **39.45** on prose and **46.19** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
 <!-- /api-snapshot -->
 
 An earlier [API repeat](../../experiments/stream-languages/#deepseek-full) reached **39.87 tok/s median**. With the extra C++ stream reader it reached **39.75**. Both use the same ten prompts in forward and reverse order. The [model table](../../README.md#models) uses the [deployed 1M API run](../../experiments/verified-drafts/api/deepseek-v41-flash.json).

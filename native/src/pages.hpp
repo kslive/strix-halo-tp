@@ -47,7 +47,7 @@ Entry glm54_api(const Json& record);
 List add_glm54(List list);
 Json api_snapshots();
 Text deep_orders(const Json& ab,const Json& ba,bool ru);
-Text deep_pairs(const Json& previous,const Json& current,bool ru,const Json* loader=nullptr,const Json* fields=nullptr);
+Text deep_pairs(const Json& previous,const Json& current,bool ru,const Json* loader=nullptr,const Json* fields=nullptr,const Json* edits=nullptr);
 List serving(List list,const Json& history,const Json& snapshots);
 Json refreshed(Json history,const Json& snapshots);
 List current(List list,const Json& evidence);

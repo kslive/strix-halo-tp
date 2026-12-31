@@ -203,8 +203,8 @@ Text model_index(const List& list,const Trials& measurements,bool ru){
             continue;
         }
         if(model.id==deep){
-            s<<"[DSpark]("<<dir<<"#run-it) | ["<<tr(ru,"Transfers","Обмен между GPU")
-             <<"](experiments/deepseek-overlap/"<<(ru?"README.ru.md":"")<<") |\n";
+            s<<"[DSpark]("<<dir<<"#run-it) | ["<<tr(ru,"Repeated edits","Повторяющиеся правки")
+             <<"](experiments/repeated-edits/"<<(ru?"README.ru.md":"README.md")<<") |\n";
             continue;
         }
         const auto link=dir+"#matched-engine-tests";
@@ -619,7 +619,8 @@ void publish(bool edit){
             const auto prior=json(root()/"experiments/block-schedule/previous/deepseek-v41-flash.json");
             const auto scheduled=json(root()/"experiments/paired-load/previous/deepseek-v41-flash.json");
             const auto loader=json(root()/"experiments/field-transfer/previous/deepseek-v41-flash.json");
-            const auto rates=deep_pairs(prior,scheduled,ru,&loader,&snapshots.at(Text(deep)));
+            const auto prediction=json(root()/"experiments/repeated-edits/previous/deepseek-v41-flash.json");
+            const auto rates=deep_pairs(prior,scheduled,ru,&loader,&prediction,&snapshots.at(Text(deep)));
             block_doc=region(block_doc,"schedule-api",rates);
             const auto back=json(root()/"experiments/block-schedule/previous/deepseek-reverse.json");
             const auto orders=deep_orders(scheduled,back,ru);

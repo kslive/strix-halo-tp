@@ -124,7 +124,17 @@ int main(){return command([]{
         const auto first=json(root()/"experiments/block-schedule/previous/deepseek-v41-flash.json");
         const auto second=json(root()/"experiments/paired-load/previous/deepseek-v41-flash.json");
         const auto third=json(root()/"experiments/field-transfer/previous/deepseek-v41-flash.json");
-        const auto& fourth=snapshots.at(Text(deep));
+        const auto fourth=json(root()/"experiments/repeated-edits/previous/deepseek-v41-flash.json");
+        const auto& fifth=snapshots.at(Text(deep));
+        for(bool ru:{false,true}){
+            const auto v=deep_pairs(first,second,ru,&third,&fourth,&fifth);
+            require(v.find(ru?"Прогноз полей → правки":"Field prediction → edits")!=Text::npos,
+                    "missing fifth comparison");
+        }
+        auto altered=fifth;
+        altered["sets"]["speed"]["rows"][0][6]=Text(64,'x');
+        rejects([&]{(void)deep_pairs(first,second,false,&third,&fourth,&altered);});
+        rejects([&]{(void)deep_pairs(first,second,false,&third,nullptr,&fifth);});
         for(bool ru:{false,true}){
             const auto v=deep_pairs(first,second,ru,&third,&fourth);
             require(v.find(ru?"Загрузчик → прогноз полей":"Shared reads → field prediction")!=Text::npos,

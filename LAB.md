@@ -12,8 +12,12 @@
 
 ## DeepSeek
 
+[Repeated edits](experiments/repeated-edits/) · [C++ predictor](experiments/repeated-edits/rewrite.hpp) · [85 pairs](experiments/repeated-edits/deepseek.json) · [56 engine timings](experiments/repeated-edits/results/deepseek.json)
+
+Earlier tests isolate [field prediction](experiments/field-transfer/), [shared weight reads](experiments/paired-load/) and [transfer scheduling](experiments/block-schedule/).
+
 <!-- current-api -->
-[Current API](models/deepseek-v41-flash/) · **42.92 tok/s** median over 20 answers. [GPU transfers](experiments/deepseek-overlap/) · [Sampling and first-token latency](experiments/deepseek-overlap/SAMPLING.md).
+[Current API](models/deepseek-v41-flash/) · **42.80 tok/s** median over 20 answers. [GPU transfers](experiments/deepseek-overlap/) · [Sampling and first-token latency](experiments/deepseek-overlap/SAMPLING.md).
 <!-- /current-api -->
 
 [Long answers and kernel tests](experiments/deepseek-projections/) · Changing draft width raised pooled throughput from **44.88 to 45.72 tok/s** on 24 pairs of 1,024-token answers. Every pair matched.

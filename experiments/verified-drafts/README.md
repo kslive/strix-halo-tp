@@ -2,7 +2,7 @@
 
 [Русский](README.ru.md) · [Overview](../../README.md) · [Muse build](../../models/muse-glimmer-15-30b/)
 
-This report preserves the first round. The [next DeepSeek round](../block-schedule/) uses its winning build as the control for a separate C++ patch. The one-step preparation command below includes both patches. To build this first round, follow the manual recipe or use build A in the next report.
+This report preserves the first round. The [next DeepSeek round](../block-schedule/) uses its winning build as the control for a separate C++ patch. The preparation command below applies the full chain, including [shared weight reads](../paired-load/), [field prediction](../field-transfer/) and [repeated edits](../repeated-edits/). To build this first round, follow the manual recipe or use build A in the next report.
 
 <!-- draft-summary -->
 **Temperature 0** · One active request. Timings exclude loading and warm-up. These gains depend on decoding settings and the kind of request.

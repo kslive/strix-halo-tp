@@ -41,6 +41,10 @@ Matching covers the visible answer, reasoning digest, tool calls, length, stop c
 
 [85 client pairs](deepseek.json) · [56 engine pairs](results/deepseek.json) · [Reader and thresholds](measurements.hpp) · [Input checks](../../native/cli/edit-probe.cpp)
 
+## General API requests
+
+Repeating each of ten prompts twice showed no general speedup. The [paired API test](../verified-drafts/api/deepseek-v41-flash.json) ran A first, then B. Across 20 answers of 320 tokens, the median after the first token went from **43.19 to 42.80 tok/s**. B was faster on 6 of 20 answers. Total time to the last token was 142.50 and 143.09 s. All 72 outputs matched. Both builds passed 3/4 smoke checks and 39/48 graded exercises.
+
 ## How it works
 
 The lookup cursor anchors an alignment of up to 224 recently confirmed tokens against the input. The code accepts a short, unambiguous insertion, deletion or substitution only after two observations. It checks the neighboring tokens and rejects conflicting examples, including unchanged copies. It proposes at most the existing block budget. It runs only with unmodified greedy selection, outside stochastic sampling. The target model still verifies the draft. No rules or tokens persist across requests.

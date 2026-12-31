@@ -15,7 +15,7 @@ The API column shows the serving median. The last column compares two profiles o
 | [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | **123.52** | [`line8`](models/qwen4-35b-a3b/#matched-engine-tests) | [`line8` · +3.26%](models/qwen4-35b-a3b/#matched-engine-tests) |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | **92.99** | [`line6`](models/qwen38-flash-next-q2/#matched-engine-tests) | [`line6` · +1.73%](models/qwen38-flash-next-q2/#matched-engine-tests) |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | **76.96** | [`width-fixed`](models/qwen38-flash-next-q4/#matched-engine-tests) | [`width-fixed` · +2.87%](models/qwen38-flash-next-q4/#matched-engine-tests) |
-| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | **42.92** | [DSpark](models/deepseek-v41-flash/#run-it) | [Transfers](experiments/deepseek-overlap/) |
+| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | **42.80** | [DSpark](models/deepseek-v41-flash/#run-it) | [Repeated edits](experiments/repeated-edits/README.md) |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | **40.93** | [`stride-draft`](models/muse-glimmer-15-30b/#matched-engine-tests) | [`stride-draft` · +1.15%](models/muse-glimmer-15-30b/#matched-engine-tests) |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | **35.63** | [`read8`](models/glm53-flash/#matched-engine-tests) | [`read8` · +0.88%](models/glm53-flash/#matched-engine-tests) |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | **33.97** | [`both-full`](models/qwen38-27b/#matched-engine-tests) | [`both-full` · +1.53%](models/qwen38-27b/#matched-engine-tests) |
@@ -31,7 +31,7 @@ The API column shows the serving median. The last column compares two profiles o
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/#what-changed) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5893) | Native Q2_0 routed experts and repacked auxiliary tensors |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/#what-changed) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5697) | Overlapped decode and two-rank vocabulary screening |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/#what-changed) | [Gufo + Muse · HIP](engines/muse/engine.patch#L231) | Packed KV tiles, paired output head and prompt handling |
-| [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | [RX4](engines/gufo/rx4.patch) + [C++ loader](experiments/deepseek-load/) + [DSpark](experiments/deepseek-overlap/) | Each GPU reads its own weight slice and fetches the next weights during transfers. The decoder adapts draft length for greedy requests. |
+| [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | [RX4](engines/gufo/rx4.patch) + [C++ loader](experiments/deepseek-load/) + [DSpark](experiments/deepseek-overlap/) | The hosts [share some SSD reads](experiments/paired-load/). In greedy decoding the target model verifies [field predictions](experiments/field-transfer/) and [edits](experiments/repeated-edits/) learned earlier in the response. |
 | [GLM-5.3 Flash](models/glm53-flash/#what-changed) | [Laguna · HIP](engines/laguna/engine.patch#L842) | Split expert routing, shared-branch overlap, custom Q4_K kernels |
 | [Qwen3.8-27B](models/qwen38-27b/#what-changed) | [Gufo · HIP](engines/gufo/engine.patch#L635) | WMMA attention, transposed values and packed output projection |
 

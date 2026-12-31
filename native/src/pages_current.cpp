@@ -173,7 +173,7 @@ Measurements deep_retest(const Json& file){
 
 // Expose the paired 320-token rates separately from the mixed engine tests.
 // Each row has its own control. Do not compare across the two rounds.
-Text deep_pairs(const Json& previous,const Json& current,bool ru,const Json* loader,const Json* fields){
+Text deep_pairs(const Json& previous,const Json& current,bool ru,const Json* loader,const Json* fields,const Json* edits){
     auto number=[ru](double x,int precision=2){
         auto v=fixed(x,precision);
         if(ru) std::replace(v.begin(),v.end(),'.',',');
@@ -205,6 +205,10 @@ Text deep_pairs(const Json& previous,const Json& current,bool ru,const Json* loa
     if(fields){
         require(loader!=nullptr,"missing load baseline");
         table+=show(ru?"Загрузчик → прогноз полей":"Shared reads → field prediction",*fields);
+    }
+    if(edits){
+        require(fields!=nullptr,"missing field baseline");
+        table+=show(ru?"Прогноз полей → правки":"Field prediction → edits",*edits);
     }
     return table;
 }

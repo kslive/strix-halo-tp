@@ -12,38 +12,33 @@
 **[Применить все патчи по имени модели](experiments/verified-drafts/README.ru.md#подготовка-ускоренных-движков)** · `native/build/prepare --profile glm-pair --out work/glm`
 <!-- /verified-preparation -->
 
+<details>
+<summary>Исходный код и патчи C++ для каждой модели</summary>
+
 **Патчи C++** · [Повторяющиеся правки](experiments/repeated-edits/README.ru.md) · [Прогноз полей](experiments/field-transfer/README.ru.md) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [Старт DeepSeek](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
+
+</details>
 
 ## Модели
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v034e179cc554.svg">
-    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-vaf2afbe31180.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v1910498c3e25.svg">
+    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v883f4c679749.svg">
   </picture>
 </a>
-
-[Проверка повторов и вызовов GLM на C++](experiments/decoding-loops/README.ru.md)
-
-<!-- glm-api-result -->
-**GLM-5.4 · LoopAware IQ2**. Оба запуска прошли на одной паре GPU с одинаковыми весами. Медиана по 20 ответам длиной 320 токенов — **7,55 → 10,31 ток/с** после первого токена и **7,09 → 9,50 ток/с** с учётом чтения запроса.
-
-**Новый код** · Медиана по восьми ответам после первого токена составила 7,55 → **12,69 ток/с**.
-
-**Повторяющаяся правка C++** · 7,23 → **57,34 ток/с** после первого токена. Модель подтвердила 1015 из 1047 токенов ответа по исходнику. Весь запрос занял 31,06 с. [Патч C++](experiments/verified-edits/sampled.patch) · [Все правки](experiments/verified-edits/README.ru.md)
-
-Задачи с эталоном · **76/91 → 75/91**. Число исправленных ошибок — 1, новых — 2. Профиль экспериментальный. [Сравнение API](experiments/paired-upload/README.ru.md) · [Код, диалоги и история](experiments/decoding-loops/README.ru.md)
-<!-- /glm-api-result -->
 
 <!-- current-api -->
 **[Повторный тест API](experiments/verified-drafts/api/) на установленных сборках** — Qwen4 35B Uncensored, Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, DeepSeek V4.1 Flash, Muse Glimmer 1.5 30B, GLM-5.3 Flash, Qwen3.8 27B.
 <!-- /current-api -->
 
+Для [экспериментальной GLM-5.4](models/glm54-pair/) в таблице приведён архивный замер. См. [проверку повторов текста и вызовов инструментов](experiments/decoding-loops/README.ru.md).
+
 **Медиана API** сравнивает одну и две станции на одинаковых заданиях с ответами по 320 токенов. **Прирост** показывает разницу с одной станцией.
 
 **[56 задач](experiments/verified-drafts/README.ru.md)** сравнивают две сборки на тех же двух станциях. Число сгенерированных токенов делим на общее время генерации, включая неудачные ответы. У колонок свои шкалы. Прочерк означает, что парного замера нет.
 
-У **DeepSeek** в [новом сравнении на 56 задачах](experiments/repeated-edits/results/deepseek.json) к версии с [прогнозом полей](experiments/field-transfer/results/deepseek.json) добавили [прогноз правок](experiments/repeated-edits/README.ru.md). Сохранили предыдущие сравнения [черновиков](experiments/verified-drafts/results/deepseek.json) и [порядка обмена](experiments/block-schedule/results/deepseek.json). Для колонки API проведена [новая серия из 72 запросов](experiments/verified-drafts/api/deepseek-v41-flash.json) на версии B с [совместным чтением весов](experiments/paired-load/README.ru.md) и [прогнозом полей](experiments/field-transfer/README.ru.md).
+У **DeepSeek** в [новом сравнении на 56 задачах](experiments/repeated-edits/results/deepseek.json) к версии с [прогнозом полей](experiments/field-transfer/results/deepseek.json) добавили [прогноз правок](experiments/repeated-edits/README.ru.md). Сохранили предыдущие сравнения [черновиков](experiments/verified-drafts/results/deepseek.json) и [порядка обмена](experiments/block-schedule/results/deepseek.json). Для колонки API проведена [новая серия из 72 запросов](experiments/verified-drafts/api/deepseek-v41-flash.json) со [совместным чтением весов](experiments/paired-load/README.ru.md), [прогнозом полей](experiments/field-transfer/README.ru.md) и [прогнозом правок](experiments/repeated-edits/README.ru.md).
 
 <!-- models -->
 | Модель · окно | Одна | Пара | Прирост | Код | 56 задач · до → после |
@@ -52,7 +47,7 @@
 | [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101,32 | **123,52** | +21,91% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 204,45 → **227,11** |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65,87 | **92,99** | +41,18% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139,58 → **154,79** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56,83 | **76,96** | +35,41% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118,61 → **131,68** |
-| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42,92** | — | [DSpark](experiments/deepseek-overlap/) | 60,39 → **61,39** |
+| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42,80** | — | [DSpark](experiments/deepseek-overlap/) | 60,39 → **61,39** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **40,93** | +30,63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43,09 → **89,24** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,63** | +75,21% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 44,30 → **46,43** |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,97** | +29,95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54,55 → **57,47** |
@@ -126,6 +121,18 @@
 **[Исходные замеры C++/HIP](experiments/read-ahead/README.ru.md)** · Как чтение весов и длина черновика влияют на скорость двух станций. Отдельно показаны длинные ответы и проверка на новых задачах.
 
 ## GLM-5.4 · Запуск на двух GPU
+
+[Проверка повторов и вызовов GLM на C++](experiments/decoding-loops/README.ru.md)
+
+<!-- glm-api-result -->
+**GLM-5.4 · LoopAware IQ2**. Оба запуска прошли на одной паре GPU с одинаковыми весами. Медиана по 20 ответам длиной 320 токенов — **7,55 → 10,31 ток/с** после первого токена и **7,09 → 9,50 ток/с** с учётом чтения запроса.
+
+**Новый код** · Медиана по восьми ответам после первого токена составила 7,55 → **12,69 ток/с**.
+
+**Повторяющаяся правка C++** · 7,23 → **57,34 ток/с** после первого токена. Модель подтвердила 1015 из 1047 токенов ответа по исходнику. Весь запрос занял 31,06 с. [Патч C++](experiments/verified-edits/sampled.patch) · [Все правки](experiments/verified-edits/README.ru.md)
+
+Задачи с эталоном · **76/91 → 75/91**. Число исправленных ошибок — 1, новых — 2. Профиль экспериментальный. [Сравнение API](experiments/paired-upload/README.ru.md) · [Код, диалоги и история](experiments/decoding-loops/README.ru.md)
+<!-- /glm-api-result -->
 
 <!-- glm-starts -->
 Медиана времени до готовности API для нового процесса, четыре запуска на режим. **Compact IQ1M** 180,00 → 110,30 с (−38,7%). **LoopAware IQ2** 218,00 → 133,60 с (−38,7%). Совпали все 24 пары ответов. Скорость генерации измерялась отдельно.
@@ -234,8 +241,8 @@ Flash Q4 загрузилась быстрее в 3 из 4 пар. Замедл�
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-v51d475d8c31f.svg">
-    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех девяти моделей." src="assets/api-latency-ru-vdd97f251cc0d.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-v10d99e70e60b.svg">
+    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех девяти моделей." src="assets/api-latency-ru-vfdcb8d92b3c5.svg">
   </picture>
 </a>
 
@@ -251,15 +258,15 @@ Flash Q4 загрузилась быстрее в 3 из 4 пар. Замедл�
 
 <a href="models/deepseek-v41-flash/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small-ru-v5af57af2fa44.svg">
-    <img alt="Скорость DeepSeek с окном 1М на коде и текстах, отдельный замер загрузчика C++." src="assets/deepseek-1214-ru-v83877189dcf9.svg">
+    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small-ru-v00814f321ff2.svg">
+    <img alt="Скорость DeepSeek с окном 1М на коде и текстах, отдельный замер загрузчика C++." src="assets/deepseek-1214-ru-vf895be79811c.svg">
   </picture>
 </a>
 
 <!-- deepseek -->
-[Рабочий API](experiments/verified-drafts/api/deepseek-v41-flash.json) · **42,92 ток/с** по медиане 20 ответов. Окно 1М, температура 0, рассуждение выключено. Первый токен за 247 мс по медиане.
+[Рабочий API](experiments/verified-drafts/api/deepseek-v41-flash.json) · **42,80 ток/с** по медиане 20 ответов. Окно 1М, температура 0, рассуждение выключено. Первый токен за 249 мс по медиане.
 
-По общему времени генерации код дал **62,33** ток/с, обычный текст **39,33**, весь набор **46,14**. Порог 50 ток/с достигнут в 8 из 8 ответов с кодом и 0 из 12 текстовых ответов.
+По общему времени генерации код дал **62,07** ток/с, обычный текст **39,45**, весь набор **46,19**. Порог 50 ток/с достигнут в 8 из 8 ответов с кодом и 0 из 12 текстовых ответов.
 <!-- /deepseek -->
 
 [Патчи и замеры](experiments/deepseek-overlap/README.ru.md) · [Параметры чата и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md) · [Длинные ответы](experiments/deepseek-projections/README.ru.md) · [Роутеры](experiments/stream-languages/#router-pair)

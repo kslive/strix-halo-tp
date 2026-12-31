@@ -15,7 +15,7 @@
 | [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | **123,52** | [`line8`](models/qwen4-35b-a3b/#matched-engine-tests) | [`line8` · +3,26%](models/qwen4-35b-a3b/#matched-engine-tests) |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | **92,99** | [`line6`](models/qwen38-flash-next-q2/#matched-engine-tests) | [`line6` · +1,73%](models/qwen38-flash-next-q2/#matched-engine-tests) |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | **76,96** | [`width-fixed`](models/qwen38-flash-next-q4/#matched-engine-tests) | [`width-fixed` · +2,87%](models/qwen38-flash-next-q4/#matched-engine-tests) |
-| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | **42,92** | [DSpark](models/deepseek-v41-flash/#run-it) | [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) |
+| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | **42,80** | [DSpark](models/deepseek-v41-flash/#run-it) | [Повторяющиеся правки](experiments/repeated-edits/README.ru.md) |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | **40,93** | [`stride-draft`](models/muse-glimmer-15-30b/#matched-engine-tests) | [`stride-draft` · +1,15%](models/muse-glimmer-15-30b/#matched-engine-tests) |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | **35,63** | [`read8`](models/glm53-flash/#matched-engine-tests) | [`read8` · +0,88%](models/glm53-flash/#matched-engine-tests) |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | **33,97** | [`both-full`](models/qwen38-27b/#matched-engine-tests) | [`both-full` · +1,53%](models/qwen38-27b/#matched-engine-tests) |
@@ -31,7 +31,7 @@
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5893) | Написали обработку экспертов в Q2_0 и перепаковали только вспомогательные тензоры |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) | [RX4](engines/gufo/rx4.patch) + [Gufo · HIP](engines/gufo/engine.patch#L5697) | Совместили часть вычислений на двух узлах и отбор кандидатов |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) | [Gufo + Muse · HIP](engines/muse/engine.patch#L231) | Изменили размещение ключей и значений для attention, разделили выходной слой |
-| [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | [RX4](engines/gufo/rx4.patch) + [Загрузчик C++](experiments/deepseek-load/) + [DSpark](experiments/deepseek-overlap/README.ru.md) | Каждая GPU читает свою часть весов и подгружает следующие данные во время обмена. При нулевой температуре движок подбирает длину черновика. |
+| [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | [RX4](engines/gufo/rx4.patch) + [Загрузчик C++](experiments/deepseek-load/) + [DSpark](experiments/deepseek-overlap/README.ru.md) | Станции [делят часть чтений с SSD](experiments/paired-load/README.ru.md). При нулевой температуре модель проверяет [прогнозы полей](experiments/field-transfer/README.ru.md) и [правок](experiments/repeated-edits/README.ru.md) по уже выданному тексту. |
 | [GLM-5.3 Flash](models/glm53-flash/) | [Laguna · HIP](engines/laguna/engine.patch#L842) | Разделили экспертов по узлам, совместили передачу результатов с работой общей ветви, добавили HIP-ядра для Q4_K |
 | [Qwen3.8 27B](models/qwen38-27b/) | [Gufo · HIP](engines/gufo/engine.patch#L635) | Добавили ядро WMMA и транспонированный буфер значений под контекст 262 144 |
 
