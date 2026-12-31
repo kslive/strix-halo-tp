@@ -123,7 +123,17 @@ int main(){return command([]{
     {
         const auto first=json(root()/"experiments/block-schedule/previous/deepseek-v41-flash.json");
         const auto second=json(root()/"experiments/paired-load/previous/deepseek-v41-flash.json");
-        const auto& third=snapshots.at(Text(deep));
+        const auto third=json(root()/"experiments/field-transfer/previous/deepseek-v41-flash.json");
+        const auto& fourth=snapshots.at(Text(deep));
+        for(bool ru:{false,true}){
+            const auto v=deep_pairs(first,second,ru,&third,&fourth);
+            require(v.find(ru?"Загрузчик → прогноз полей":"Shared reads → field prediction")!=Text::npos,
+                    "missing fourth comparison");
+        }
+        auto damaged=fourth;
+        damaged["sets"]["speed"]["rows"][0][6]=Text(64,'x');
+        rejects([&]{(void)deep_pairs(first,second,false,&third,&damaged);});
+        rejects([&]{(void)deep_pairs(first,second,false,nullptr,&fourth);});
         for(bool ru:{false,true}){
             const auto data=deep_pairs(first,second,ru,&third);
             require(data.find(ru?"B → новый загрузчик":"B → shared reads")!=Text::npos,"missing third comparison");

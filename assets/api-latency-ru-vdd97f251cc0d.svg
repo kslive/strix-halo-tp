@@ -49,12 +49,12 @@
 <rect x="17" y="335" width="1086" height="51" rx="9" fill="#27213f"/>
 <text x="32" y="368" text-anchor="start" font-size="23" font-weight="700" fill="#bca7ff">DeepSeek V4.1 Flash</text>
 <text x="391" y="368" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">—</text>
-<text x="500" y="368" text-anchor="end" font-size="24" font-weight="700" fill="#bca7ff">42,82</text>
+<text x="500" y="368" text-anchor="end" font-size="24" font-weight="700" fill="#bca7ff">42,92</text>
 <text x="632" y="368" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">—</text>
 <text x="782" y="368" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">247 мс</text>
 <rect x="805" y="354" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="354" width="42" height="12" rx="5" fill="#bca7ff"/>
-<text x="1085" y="368" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">7,72 с</text>
+<rect x="805" y="354" width="41" height="12" rx="5" fill="#bca7ff"/>
+<text x="1085" y="368" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">7,66 с</text>
 <rect x="31" y="387" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="423" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Muse Glimmer 1.5 30B</text>
 <text x="391" y="423" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">31,33</text>

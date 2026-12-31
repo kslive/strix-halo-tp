@@ -603,7 +603,8 @@ void publish(bool edit){
             block_doc=region(block_doc,"schedule-sampling",paired_settings::summary(compared_settings,ru));
             const auto prior=json(root()/"experiments/block-schedule/previous/deepseek-v41-flash.json");
             const auto scheduled=json(root()/"experiments/paired-load/previous/deepseek-v41-flash.json");
-            const auto rates=deep_pairs(prior,scheduled,ru,&snapshots.at(Text(deep)));
+            const auto loader=json(root()/"experiments/field-transfer/previous/deepseek-v41-flash.json");
+            const auto rates=deep_pairs(prior,scheduled,ru,&loader,&snapshots.at(Text(deep)));
             block_doc=region(block_doc,"schedule-api",rates);
             const auto back=json(root()/"experiments/block-schedule/previous/deepseek-reverse.json");
             const auto orders=deep_orders(scheduled,back,ru);

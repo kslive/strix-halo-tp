@@ -23,7 +23,7 @@ Each speed request uses temperature zero, reasoning off and a 320-token output. 
 
 The fresh 10-answer API median is **40.93 tok/s**. The earlier published value was 43.25 tok/s. All ten text hashes differ from that archive, so this is a change across runs, with no causal attribution. We reran the original binary on the current system with the same requests. It measured **41.14 tok/s**. All **62/62** response and reasoning hashes match between the two fresh builds. Both passed 3/4 smoke checks and 36/48 quality checks. There was no speed gain on this small text suite. The tool-call gain on the [mixed benchmark](../) is workload-specific.
 
-The optional `control` object records all three series from the paired baseline. For DeepSeek the control is the build with [overlapping transfers](../../block-schedule/) and local reads. For GLM-5.3 Flash it is the previous verified-draft build. Other controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
+The optional `control` object records all three series from the paired baseline. For DeepSeek the control uses [overlapping transfers](../../block-schedule/) and [shared reads](../../paired-load/). The [prior retest](../../field-transfer/previous/deepseek-v41-flash.json) isolates loading. The latest one adds [field prediction](../../field-transfer/). For GLM-5.3 Flash it is the previous verified-draft build. Other controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
 
 ### GLM-5.3 Flash
 
@@ -38,7 +38,7 @@ All 72 output digests match. The total is the sum of 20 independent request time
 
 ### DeepSeek V4.1 Flash
 
-The main chart now uses the [latest launch pair](deepseek-v41-flash.json) after the [shared SSD change](../../paired-load/). A fresh control on B ran first. All 72 pairs matched, including failed checks. Startup is measured separately. The [previous A and B pair](../../paired-load/previous/deepseek-v41-flash.json) and both of its launch orders stay available.
+The main chart now uses the [latest launch pair](deepseek-v41-flash.json) after enabling [field prediction](../../field-transfer/). The control using [shared SSD reads](../../paired-load/) ran first. All 72 pairs matched, including failed checks. Startup is measured separately. The [previous A and B pair](../../paired-load/previous/deepseek-v41-flash.json) and both of its launch orders stay available.
 
 The [new transfer order](../../block-schedule/span.patch) was retested on the pair after deployment. A fresh copy of the previous C++ build ran first. The [first-round API pair](../../block-schedule/previous/deepseek-v41-flash.json) remains available separately.
 
@@ -52,6 +52,7 @@ An earlier run of the patched build stopped after 57 of the 72 requests. It over
 | Original → A | 43.15 → 43.20 | +0.13% | 244.4 → 245.1 | 3/4 | 39/48 |
 | A → B | 43.18 → 42.84 | -0.78% | 250.2 → 244.4 | 3/4 | 39/48 |
 | B → shared reads | 42.85 → 42.82 | -0.07% | 245.3 → 247.3 | 3/4 | 39/48 |
+| Shared reads → field prediction | 43.20 → 42.92 | -0.64% | 246.2 → 247.0 | 3/4 | 39/48 |
 <!-- /schedule-api -->
 
 ### Checking both launch orders

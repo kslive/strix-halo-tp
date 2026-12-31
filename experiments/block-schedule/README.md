@@ -110,7 +110,9 @@ Two isolated test builds control the initial random state for requests that omit
 
 All 72 results matched within each pair. The rates and first-token latencies are medians over 20 responses of 320 tokens. In the first comparison of A and B, A ran first. Four smoke requests and 48 checks were scored separately. Compare the builds within each row. [Original and A](previous/deepseek-v41-flash.json) and [A and B](../paired-load/previous/deepseek-v41-flash.json) ran at different times.
 
-The third row retests B against [B with shared SSD reads](../verified-drafts/api/deepseek-v41-flash.json). Startup is measured separately. The order comparison below refers to A and B before that change.
+The third row retests B against [B with shared SSD reads](../field-transfer/previous/deepseek-v41-flash.json). Startup is measured separately. The order comparison below refers to A and B before that change.
+
+The fourth row compares the shared loader to the [same build with field predictions](../verified-drafts/api/deepseek-v41-flash.json).
 
 <!-- schedule-api -->
 | Build pair | API, tok/s | Change | First token, ms | Smoke | Checks |
@@ -118,6 +120,7 @@ The third row retests B against [B with shared SSD reads](../verified-drafts/api
 | Original → A | 43.15 → 43.20 | +0.13% | 244.4 → 245.1 | 3/4 | 39/48 |
 | A → B | 43.18 → 42.84 | -0.78% | 250.2 → 244.4 | 3/4 | 39/48 |
 | B → shared reads | 42.85 → 42.82 | -0.07% | 245.3 → 247.3 | 3/4 | 39/48 |
+| Shared reads → field prediction | 43.20 → 42.92 | -0.64% | 246.2 → 247.0 | 3/4 | 39/48 |
 <!-- /schedule-api -->
 
 ### Checking both launch orders
