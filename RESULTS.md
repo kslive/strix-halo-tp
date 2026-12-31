@@ -4,7 +4,7 @@
 
 ## One stream on two machines
 
-[![API medians and mixed-task throughput by model](assets/throughput-v983ac22e1394.svg)](README.md#models)
+[![API medians and mixed-task throughput by model](assets/throughput-v95a33abc8020.svg)](README.md#models)
 
 The table uses the API medians in the left column of the chart. The right column reports [pooled engine rates on 56 requests](experiments/verified-drafts/) before and after each patch on two hosts. A dash means no comparable single-host result. The **Gain** column uses the full precision of both medians before rounding. See the [matched engine tests](experiments/read-ahead/) for comparisons with both hosts active on each side.
 
@@ -18,7 +18,7 @@ The table uses the API medians in the left column of the chart. The right column
 | [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | UD-Q2_K_XL | 1M | — | **43.20** | — | 245 ms |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) | INT4 | 1M | 31.33 | **40.93** | +30.63% | 347 ms |
 | [GLM-5.3 Flash](models/glm53-flash/) | AJ-IQ2_XXS | 1M | 20.34 | **35.69** | +75.50% | 646 ms |
-| [Qwen3.8-27B](models/qwen38-27b/) | UD-Q4_K_XL | 256K | 26.14 | **33.67** | +28.82% | 324 ms |
+| [Qwen3.8-27B](models/qwen38-27b/) | UD-Q4_K_XL | 256K | 26.14 | **33.97** | +29.95% | 320 ms |
 <!-- /results -->
 
 TTFT is median time to the first token. The gain compares complete configurations. For draft, kernel and transport changes tested in isolation see [the experiments](LAB.md).

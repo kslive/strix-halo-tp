@@ -76,12 +76,12 @@
 <rect x="31" y="497" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="533" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 27B</text>
 <text x="391" y="533" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">26,14</text>
-<text x="500" y="533" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">33,67</text>
-<text x="632" y="533" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+28,82%</text>
-<text x="782" y="533" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">324 мс</text>
+<text x="500" y="533" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">33,97</text>
+<text x="632" y="533" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+29,95%</text>
+<text x="782" y="533" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">320 мс</text>
 <rect x="805" y="519" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="519" width="180" height="12" rx="5" fill="#53e3d3"/>
-<text x="1085" y="533" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">9,83 с</text>
+<rect x="805" y="519" width="178" height="12" rx="5" fill="#53e3d3"/>
+<text x="1085" y="533" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">9,74 с</text>
 <rect x="31" y="552" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="590" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Чем короче полоса, тем быстрее готов весь ответ.</text>
 <text x="1085" y="590" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">Прирост к одной станции</text>

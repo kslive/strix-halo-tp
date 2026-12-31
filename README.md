@@ -18,13 +18,13 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ve22bb2943f4c.svg">
-    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-v983ac22e1394.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-v5b5530a23ff3.svg">
+    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-v95a33abc8020.svg">
   </picture>
 </a>
 
 <!-- current-api -->
-**[Latest API retest](experiments/verified-drafts/api/) on the installed builds** — Qwen4 35B Uncensored, Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, DeepSeek V4.1 Flash, Muse Glimmer 1.5 30B, GLM-5.3 Flash.
+**[Latest API retest](experiments/verified-drafts/api/) on the installed builds** — Qwen4 35B Uncensored, Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, DeepSeek V4.1 Flash, Muse Glimmer 1.5 30B, GLM-5.3 Flash, Qwen3.8 27B.
 <!-- /current-api -->
 
 **API median** compares one host with two on the same 320-token replies. **Gain** is the change relative to one host.
@@ -41,7 +41,7 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **43.20** | — | [DSpark](experiments/deepseek-overlap/) | 56.12 → **59.03** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31.33 | **40.93** | +30.63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43.09 → **89.24** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20.34 | **35.69** | +75.50% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 44.30 → **46.43** |
-| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.67** | +28.82% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54.55 → **57.47** |
+| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.97** | +29.95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54.55 → **57.47** |
 <!-- /models -->
 
 [Single vs pair](RESULTS.md) · [First C++ API benchmark](experiments/serving/) · [Qwen4 long answers](experiments/gufo-cover/long/) · [397B and MiniMax archive](ARCHIVE.md)
@@ -86,8 +86,8 @@ The rates and gains come from the same API calls as the [model table](#models). 
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-v01eb05b1b08b.svg">
-    <img alt="API speed, gain over one host and response times on two hosts for all eight models." src="assets/api-latency-v35b1f89588e6.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ve48a5b501d4a.svg">
+    <img alt="API speed, gain over one host and response times on two hosts for all eight models." src="assets/api-latency-ve41e972e6c4d.svg">
   </picture>
 </a>
 

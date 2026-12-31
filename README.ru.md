@@ -18,13 +18,13 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v4f2ca063a61d.svg">
-    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v6e04843db847.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-vb8ec5cc1e469.svg">
+    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v890a28a278d2.svg">
   </picture>
 </a>
 
 <!-- current-api -->
-**[Повторный тест API](experiments/verified-drafts/api/) на установленных сборках** — Qwen4 35B Uncensored, Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, DeepSeek V4.1 Flash, Muse Glimmer 1.5 30B, GLM-5.3 Flash.
+**[Повторный тест API](experiments/verified-drafts/api/) на установленных сборках** — Qwen4 35B Uncensored, Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, DeepSeek V4.1 Flash, Muse Glimmer 1.5 30B, GLM-5.3 Flash, Qwen3.8 27B.
 <!-- /current-api -->
 
 **Медиана API** сравнивает одну и две станции на одинаковых заданиях с ответами по 320 токенов. **Прирост** показывает разницу с одной станцией.
@@ -41,7 +41,7 @@
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **43,20** | — | [DSpark](experiments/deepseek-overlap/) | 56,12 → **59,03** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **40,93** | +30,63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43,09 → **89,24** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,69** | +75,50% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 44,30 → **46,43** |
-| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,67** | +28,82% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54,55 → **57,47** |
+| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,97** | +29,95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54,55 → **57,47** |
 <!-- /models -->
 
 [Одна и две станции](RESULTS.md) · [Первый замер API на C++](experiments/serving/README.ru.md) · [Длинные ответы Qwen4](experiments/gufo-cover/long/README.ru.md) · [Архив 397B и MiniMax](ARCHIVE.md)
@@ -86,8 +86,8 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-v3f7e0e3959fe.svg">
-    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех восьми моделей." src="assets/api-latency-ru-v93777ff6847d.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-ve5ef141f26ca.svg">
+    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех восьми моделей." src="assets/api-latency-ru-v36b7b30631ec.svg">
   </picture>
 </a>
 

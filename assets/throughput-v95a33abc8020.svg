@@ -120,10 +120,10 @@
 <rect x="40" y="933" width="1200" height="2" rx="0" fill="#26324C"/>
 <text x="40" y="978" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">Qwen3.8 27B</text>
 <text x="40" y="1011" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">256K context</text>
-<text x="453" y="973" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">33.67</text>
-<text x="817" y="970" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+28.82%</text>
+<text x="453" y="973" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">33.97</text>
+<text x="817" y="970" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+29.95%</text>
 <rect x="453" y="985" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="453" y="985" width="95" height="9" rx="4" fill="url(#api)"/>
+<rect x="453" y="985" width="96" height="9" rx="4" fill="url(#api)"/>
 <rect x="453" y="999" width="74" height="4" rx="2" fill="#8698BB"/>
 <text x="453" y="1028" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Single  26.14</text>
 <text x="876" y="973" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">57.47</text>

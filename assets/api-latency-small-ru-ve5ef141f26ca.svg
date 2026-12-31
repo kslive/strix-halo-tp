@@ -63,13 +63,13 @@
 <text x="24" y="877" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Первый токен  646 мс</text>
 <text x="534" y="877" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 токенов  9,60 с</text>
 <text x="24" y="922" text-anchor="start" font-size="24" font-weight="700" fill="#f4f7ff">Qwen3.8 27B</text>
-<text x="534" y="922" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">33,67</text>
+<text x="534" y="922" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">33,97</text>
 <text x="24" y="948" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна станция  26,14</text>
-<text x="534" y="948" text-anchor="end" font-size="20" font-weight="500" fill="#f4f7ff">+28,82%</text>
+<text x="534" y="948" text-anchor="end" font-size="20" font-weight="500" fill="#f4f7ff">+29,95%</text>
 <rect x="25" y="958" width="510" height="8" rx="4" fill="#29334d"/>
-<rect x="25" y="958" width="501" height="8" rx="4" fill="#53e3d3"/>
-<text x="24" y="991" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Первый токен  324 мс</text>
-<text x="534" y="991" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 токенов  9,83 с</text>
+<rect x="25" y="958" width="497" height="8" rx="4" fill="#53e3d3"/>
+<text x="24" y="991" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Первый токен  320 мс</text>
+<text x="534" y="991" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 токенов  9,74 с</text>
 <text x="24" y="1030" text-anchor="start" font-size="18" font-weight="500" fill="#b4c1d9">Полоса показывает полное время ответа.</text>
 </g>
 </svg>

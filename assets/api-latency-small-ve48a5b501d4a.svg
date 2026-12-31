@@ -63,13 +63,13 @@
 <text x="24" y="877" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">First token  646 ms</text>
 <text x="534" y="877" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 tokens  9.60 s</text>
 <text x="24" y="922" text-anchor="start" font-size="24" font-weight="700" fill="#f4f7ff">Qwen3.8 27B</text>
-<text x="534" y="922" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">33.67</text>
+<text x="534" y="922" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">33.97</text>
 <text x="24" y="948" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Single  26.14</text>
-<text x="534" y="948" text-anchor="end" font-size="20" font-weight="500" fill="#f4f7ff">+28.82%</text>
+<text x="534" y="948" text-anchor="end" font-size="20" font-weight="500" fill="#f4f7ff">+29.95%</text>
 <rect x="25" y="958" width="510" height="8" rx="4" fill="#29334d"/>
-<rect x="25" y="958" width="501" height="8" rx="4" fill="#53e3d3"/>
-<text x="24" y="991" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">First token  324 ms</text>
-<text x="534" y="991" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 tokens  9.83 s</text>
+<rect x="25" y="958" width="497" height="8" rx="4" fill="#53e3d3"/>
+<text x="24" y="991" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">First token  320 ms</text>
+<text x="534" y="991" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 tokens  9.74 s</text>
 <text x="24" y="1030" text-anchor="start" font-size="18" font-weight="500" fill="#b4c1d9">Bars show total time, including the first token.</text>
 </g>
 </svg>
