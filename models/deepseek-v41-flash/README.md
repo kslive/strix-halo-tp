@@ -10,7 +10,7 @@
 
 [GPU transfers](../../experiments/deepseek-overlap/) · [First token and sampling](../../experiments/deepseek-overlap/SAMPLING.md) · [Earlier API and HIP trace](../../experiments/deepseek-pair/)
 
-![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214-vb273f5c72c9c.svg)
+![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214-v2548d734775c.svg)
 
 <!-- api-snapshot -->
 [Deployed API](../../experiments/verified-drafts/api/deepseek-v41-flash.json) · **42.84 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 244 ms.
@@ -75,6 +75,8 @@ The [short pilot](pilot.json) used a 32,768 context. The first DSpark run includ
 The [questions and grader](../../bench/fixed24.json) cover short, verifiable tasks. Direct replies had a 112-token budget and low-effort replies had 1,024 tokens. No answer hit either cap. Direct tool calling and schema tests passed. These checks do not establish parity with any hosted model or measure success editing a software repository.
 
 ## Run it
+
+For the latest two-host C++ build use the [accelerated profile](../../experiments/paired-load/#build-and-repeat). It adds [shared SSD reads](../../experiments/paired-load/relay.patch) during startup. The commands below reproduce the earlier transfer experiment.
 
 Build the [GPU transfer patch](../../experiments/deepseek-overlap/#reproduce) on the pinned Gufo RX4 tree. Use `V=combined` and run `bash "$D/combined/apply.sh" "$G"` at the patch step on both hosts. See the [variant and tests](../../experiments/deepseek-overlap/combined/). This includes the sliced loader. Follow [RUN](../../docs/RUN.md) for private control links, permissions and the shared 64-byte session file. Pick the actual RDMA rail on each machine. Use a private, absolute path for `ROOT`.
 

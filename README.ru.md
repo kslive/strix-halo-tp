@@ -12,7 +12,7 @@
 **[Применить все патчи по имени модели](experiments/verified-drafts/README.ru.md#подготовка-ускоренных-движков)** · `native/build/prepare --profile glm-pair --out work/glm`
 <!-- /verified-preparation -->
 
-**Патчи C++** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
+**Патчи C++** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [Старт DeepSeek](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
 
 ## Модели
 
@@ -139,8 +139,8 @@ Flash Q4 загрузилась быстрее в 3 из 4 пар. Замедл�
 
 <a href="models/deepseek-v41-flash/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small-ru-v8d99be1050a8.svg">
-    <img alt="Скорость DeepSeek с окном 1М на коде и текстах, отдельный замер загрузчика C++." src="assets/deepseek-1214-ru-v5560fd6ef9bc.svg">
+    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small-ru-v98e42e1b7641.svg">
+    <img alt="Скорость DeepSeek с окном 1М на коде и текстах, отдельный замер загрузчика C++." src="assets/deepseek-1214-ru-v0789bb106dff.svg">
   </picture>
 </a>
 
@@ -155,6 +155,21 @@ Flash Q4 загрузилась быстрее в 3 из 4 пар. Замедл�
 В отдельном тесте модель [вернула три записи в нужном порядке](models/deepseek-v41-flash/retrieval.json) из 1 045 271 входного токена. Первый токен появился через **15 мин 39 с**. В [восьми задачах на исправление JavaScript](experiments/repair/) режимы Off и Low решили по **7 из 8**. Max при лимите 8192 токена решил **5 из 8**.
 
 [Исходный замер при 1М](models/deepseek-v41-flash/speed-1m.json) · [Загрузчик на C++](experiments/deepseek-load/) · [Роутер на C++](native/router/) · [Уровни рассуждения](experiments/effort/)
+
+## DeepSeek V4.1 Flash · чтение с двух SSD
+
+<!-- launch-ready -->
+Среднее время до готовности API **61,52 → 43,71 с** (сокращение на 29,0%). Станция с более быстрым SSD передаёт второй 35,84 ГБ. Ускорение в 7 из 8 пар запусков. По 93 запросам ответы совпали, проверку прошли 75.
+<!-- /launch-ready -->
+
+<a href="experiments/paired-load/README.ru.md">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/expert-load-small-ru-v88621e6437f2.svg">
+  <img alt="Время до готовности DeepSeek при локальном чтении и с передачей части весов. Оба порядка запуска." src="assets/expert-load-ru-ve6762ee8cad6.svg" width="100%">
+</picture>
+</a>
+
+**[Сборка обеих версий и результаты запусков](experiments/paired-load/README.ru.md)** · [C++](experiments/paired-load/shared_rows.hpp) · [HIP](experiments/paired-load/relay.patch)
 
 ## DeepSeek V4.1 Flash · обмен во время вычислений
 

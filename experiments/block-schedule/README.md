@@ -135,7 +135,7 @@ The 95% intervals use 10,000 resamples of the ten distinct prompts. All repeats 
 
 ## Build and repeat
 
-Start at the repository root on both Linux hosts. Follow [BUILD](../../docs/BUILD.md) and [RUN](../../docs/RUN.md) to prepare the C++ tools, links and weights first. The default profile installs the source for B. Build A by reversing only the last patch in a separate directory. Keep the same `RANK`, `RAIL` and weight root as the [model example](../../models/deepseek-v41-flash/#run-it). Load and warm-up times are excluded.
+Start at the repository root on both Linux hosts. Follow [BUILD](../../docs/BUILD.md) and [RUN](../../docs/RUN.md) to prepare the C++ tools, links and weights first. Remove the later [startup change](../paired-load/) from both trees. For A, also reverse the block scheduling change. Keep the same `RANK`, `RAIL` and weight root as the [model example](../../models/deepseek-v41-flash/#run-it). Load and warm-up times are excluded.
 
 ~~~bash
 set -eu
@@ -147,6 +147,8 @@ for v in A B; do
     export BUILD_DIR="$PWD/build/split-$v"
     "$BIN/prepare" --profile "$profile" --out "$SRC_DIR"
     g="$SRC_DIR/gufo-rx4"
+    git -C "$g" apply --reverse --check "$D/../paired-load/relay.patch"
+    git -C "$g" apply --reverse "$D/../paired-load/relay.patch"
     if [ "$v" = A ]; then
         git -C "$g" apply --reverse --check "$D/span.patch"
         git -C "$g" apply --reverse "$D/span.patch"

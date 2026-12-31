@@ -406,7 +406,7 @@ Text detail(const Entry& ds,const Focus& f,bool ru,bool narrow){
             svg.rect(129,y-21,std::lround(x*283/max),20,7,color);svg.text(535,y,27,color,true,fmt(x,ru));y+=53;
         }
         svg.rect(25,388,510,1,0,"#343b52");
-        svg.text(25,436,22,grey,false,tr(ru,"C++ loader · separate run at 32K","Загрузчик C++ · отдельно при 32К"));
+        svg.text(25,436,22,grey,false,tr(ru,"API ready · 8 starts per build","Готовность API · 8 запусков на сборку"));
         svg.text(24,493,29,paper,false,times);svg.text(533,493,35,orange,true,ratio);return svg.finish();
     }
     Svg svg(1120,412,title,tr(ru,"Median and pooled rates at 1M context. Startup is a separate comparison at 32K.",
@@ -427,11 +427,11 @@ Text detail(const Entry& ds,const Focus& f,bool ru,bool narrow){
     svg.text(x+8,348,17,grey,true,"50");
     std::ostringstream line;line<<tr(ru,"≥50 tok/s","≥50 ток/с")<<"  "<<f.fast<<"/8 "<<tr(ru,"code","код")<<"   ·   "<<f.pass<<"/12 "<<tr(ru,"prose","текст");
     svg.text(34,385,19,grey,false,line.str());svg.rect(619,102,1,278,0,"#333e57");
-    svg.text(665,118,20,grey,false,tr(ru,"C++ loader · separate 32K run","Загрузчик C++ · отдельно при 32К"));
+    svg.text(665,118,20,grey,false,tr(ru,"DeepSeek · 1M · API ready","DeepSeek · 1М · Готовность API"));
     svg.text(665,200,55,orange,false,ratio);
-    svg.text(665,246,22,paper,false,tr(ru,"Faster startup with sliced reads","Ускорение запуска при чтении по частям"));
+    svg.text(665,246,22,paper,false,tr(ru,"Startup with shared SSD reads","Совместное чтение с SSD"));
     svg.text(665,323,31,paper,false,times);
-    svg.text(665,385,19,grey,false,tr(ru,"Mean of two starts per build","Среднее по двум запускам каждой сборки"));
+    svg.text(665,385,19,grey,false,tr(ru,"Mean of eight starts per build","Среднее по восьми запускам на сборку"));
     return svg.finish();
 }
 }

@@ -574,7 +574,7 @@ Set `profile` to an ID from the table. The right column links to the C++ changes
 
 | Model | Profile | Final patch |
 | :-- | :-- | :-- |
-| DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) → [span.patch](../block-schedule/span.patch) |
+| DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) → [span.patch](../block-schedule/span.patch) → [relay.patch](../paired-load/relay.patch) |
 | GLM-5.3 Flash | `glm-pair` | [glm.patch](glm.patch) → [interval.patch](../prompt-partition/interval.patch) |
 | Muse Glimmer 1.5 30B | `glimmer-pair` | [muse.patch](muse.patch) |
 | Qwen3.8 27B | `qwen-27b-pair` | [dense.patch](dense.patch) |

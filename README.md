@@ -12,7 +12,7 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 **[Apply the full patch set by model](experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `native/build/prepare --profile glm-pair --out work/glm`
 <!-- /verified-preparation -->
 
-**C++ patches** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
+**C++ patches** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [DeepSeek startup](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
 
 ## Models
 
@@ -139,8 +139,8 @@ The rates and gains come from the same API calls as the [model table](#models). 
 
 <a href="models/deepseek-v41-flash/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small-vcd9ce91f2638.svg">
-    <img alt="DeepSeek at 1M. Code and prose speeds, plus a separate test of the C++ loader." src="assets/deepseek-1214-vb273f5c72c9c.svg">
+    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small-vd8af7d65c477.svg">
+    <img alt="DeepSeek at 1M. Code and prose speeds, plus a separate test of the C++ loader." src="assets/deepseek-1214-v2548d734775c.svg">
   </picture>
 </a>
 
@@ -155,6 +155,21 @@ Pooled throughput reached **62.46** tok/s on code, **39.28** on prose and **46.1
 The model [recovered three records in order](models/deepseek-v41-flash/retrieval.json) from 1,045,271 input tokens. It took **15 min 39 s** to start that answer. On a separate set of [eight JavaScript repairs](experiments/repair/), Off and Low each solved **7/8**. Max solved **5/8** at an 8,192-token limit.
 
 [Original 1M baseline](models/deepseek-v41-flash/speed-1m.json) · [C++ loader](experiments/deepseek-load/) · [C++ router](native/router/) · [Reasoning levels](experiments/effort/)
+
+## DeepSeek V4.1 Flash · sharing SSD reads
+
+<!-- launch-ready -->
+Mean time until the API was ready **61.52 → 43.71 s** (down 29.0%). The faster SSD supplied 35.84 GB to its peer. Faster in 7 of 8 launch pairs. All 93 response pairs matched, with 75 passing checks.
+<!-- /launch-ready -->
+
+<a href="experiments/paired-load/README.md">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/expert-load-small-v26ca08020e2e.svg">
+  <img alt="Time until DeepSeek was ready with local reads and with partial transfers, both orders." src="assets/expert-load-vd41fc63b0c6e.svg" width="100%">
+</picture>
+</a>
+
+**[Build both versions and inspect the results](experiments/paired-load/README.md)** · [C++](experiments/paired-load/shared_rows.hpp) · [HIP](experiments/paired-load/relay.patch)
 
 ## DeepSeek V4.1 Flash · overlapping transfers
 

@@ -16,6 +16,8 @@
 #include "schedule.hpp"
 #include "settings.hpp"
 #include "loop_history.hpp"
+#include "transfer_load.hpp"
+#include "../../experiments/paired-load/shared_rows.hpp"
 namespace st::pages {
 Text region(Text doc,View tag,View body){
     auto open="<!-- "+Text(tag)+" -->",close="<!-- /"+Text(tag)+" -->";
@@ -428,6 +430,17 @@ void publish(bool edit){
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"loop-history-small":"loop-history")+suffix;
                 files.image(doc,stem,history::chart(stats,ru,phone),Words{path});
+            }
+        }
+        {
+            const Text path=ru?"experiments/paired-load/README.ru.md":"experiments/paired-load/README.md";
+            auto& report=files.page(path);
+            const auto stats=relay::verify(json(root()/"experiments/paired-load/starts.json"),strix_relay::kEighths);
+            report=region(report,"launch-table",relay::table(stats,ru));
+            doc=region(doc,"launch-ready",relay::intro(stats,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"expert-load-small":"expert-load")+suffix;
+                files.image(doc,stem,relay::chart(stats,ru,phone),Words{path});
             }
         }
         Text names;

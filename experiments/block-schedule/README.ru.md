@@ -135,7 +135,7 @@ A использует [согласованный обмен](../deepseek-overl
 
 ## Сборка и повторение
 
-Из корня репозитория на обеих Linux-станциях подготовьте утилиты C++, соединение и веса по [BUILD](../../docs/BUILD.md) и [RUN](../../docs/RUN.md). Профиль готовит исходники B. Для A отмените только последний патч в отдельной копии. Используйте те же переменные `RANK`, `RAIL` и каталог весов, что в [примере модели](../../models/deepseek-v41-flash/#run-it). Загрузка и прогрев исключены.
+Из корня репозитория на обеих Linux-станциях подготовьте утилиты C++, соединение и веса по [BUILD](../../docs/BUILD.md) и [RUN](../../docs/RUN.md). Сначала в обеих копиях отмените более поздний [патч загрузки](../paired-load/README.ru.md). Для A отмените и изменение порядка передачи. Используйте те же переменные `RANK`, `RAIL` и каталог весов, что в [примере модели](../../models/deepseek-v41-flash/#run-it). Загрузка и прогрев исключены.
 
 ~~~bash
 set -eu
@@ -147,6 +147,8 @@ for v in A B; do
     export BUILD_DIR="$PWD/build/split-$v"
     "$BIN/prepare" --profile "$profile" --out "$SRC_DIR"
     g="$SRC_DIR/gufo-rx4"
+    git -C "$g" apply --reverse --check "$D/../paired-load/relay.patch"
+    git -C "$g" apply --reverse "$D/../paired-load/relay.patch"
     if [ "$v" = A ]; then
         git -C "$g" apply --reverse --check "$D/span.patch"
         git -C "$g" apply --reverse "$D/span.patch"

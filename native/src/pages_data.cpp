@@ -1,6 +1,8 @@
 #include "pages.hpp"
 #include "drafts.hpp"
 #include "schedule.hpp"
+#include "transfer_load.hpp"
+#include "../../experiments/paired-load/shared_rows.hpp"
 namespace st::pages {
 namespace {
 constexpr std::array<Label,8> labels={{
@@ -113,17 +115,12 @@ List models(){
 Focus focus(const Entry& ds){
     auto code=ds.pair.group({"py","go","ts","rust"}),prose=ds.pair.group({"ru","en"});
     require(ds.id==deep&&code.samples.size()==8&&prose.samples.size()==12,"unexpected DeepSeek groups");
-    auto starts=json(root()/"experiments/deepseek-load/starts.json");
-    auto avg=[&](bool sliced){
-        std::vector<double> values;
-        for(auto& v:starts)if(v.at("sliced").get<bool>()==sliced)values.push_back(real(v.at("ready_s")));
-        require(values.size()==2&&values[0]>0&&values[1]>0,"expected two starts per build");
-        return (values[0]+values[1])/2;
-    };
+    const auto starts=relay::verify(json(root()/"experiments/paired-load/starts.json"),strix_relay::kEighths);
+    require(starts.pairs.size()==8,"expected eight paired starts");
     auto hits=[](const Measurements& m)->size_t{
         return std::count_if(m.samples.begin(),m.samples.end(),[](auto& s){return s.rate>=50;});
     };
-    return {code.pooled(),prose.pooled(),avg(false),avg(true),hits(code),hits(prose)};
+    return {code.pooled(),prose.pooled(),starts.base.ready,starts.trial.ready,hits(code),hits(prose)};
 }
 // Source for both main SVG layouts and both model tables. The API median
 // and pooled model-side rate intentionally have independent denominators.

@@ -1,0 +1,205 @@
+diff --git a/src/models/deepseek41flash/kernels/rocm/backend.hip.cpp b/src/models/deepseek41flash/kernels/rocm/backend.hip.cpp
+--- a/src/models/deepseek41flash/kernels/rocm/backend.hip.cpp
++++ b/src/models/deepseek41flash/kernels/rocm/backend.hip.cpp
+@@ -16,6 +16,9 @@
+ 
+ #include "mmq/ds41_mmq.h"
+ #include "resident_api.h"
++#include "../../runtime/shared_rows.hpp"
++#include <gufo/ext/experimental/tp_communicator.hpp>
++#include <stdexcept>
+ #include <gufo/ext/host.hpp>
+ #include <gufo/ext/experimental/arch.hpp>
+ #include <gufo/ext/experimental/managed_alloc.hpp>
+@@ -53,6 +56,83 @@
+ std::vector<ModelShard> g_model_shards;
+ int g_model_cache_full;
+ std::unique_ptr<gufo::hip::WeightUpload> g_model_uploader;
++
++// Forward only GGUF expert bytes. The partner, stream ordering and timeout
++// come from the already established TP communicator. No request path uses it.
++struct Relay {
++  strix_relay::Peer* peer;
++  const unsigned rank;
++  strix_relay::Header header{};
++  bool opened = false;
++  hipStream_t stream = nullptr;
++  char* send = nullptr;
++  char* reference = nullptr;
++  std::vector<char> left, right;
++  strix_relay::Pipeline<gufo::hip::WeightUpload, Relay> pipe;
++
++  Relay(strix_relay::Peer* p, const std::string& id) : peer(p), rank(p->rank()) {
++    if (rank > 1 || p->world_size() != 2 ||
++        !header.fill(id,strix_relay::kEighths,strix_relay::kCheck)) {
++      p->Abort("load plan invalid");
++      throw std::runtime_error("invalid expert relay identity");
++    }
++  }
++  ~Relay() {
++    if (stream) (void)hipStreamDestroy(stream);
++    if (send) (void)hipFree(send);
++    if (reference) (void)hipFree(reference);
++  }
++  bool agree(const void* data, size_t n, std::string* err) {
++    std::array<unsigned char, sizeof(header)> got{};
++    if (n > got.size() ||
++        !peer->TransferBulk(data,n,false,got.data(),n,false,stream,err))
++      return false;
++    if (std::memcmp(data,got.data(),n)) {
++      *err = "model identity, layout or load plan differs between ranks";
++      return false;
++    }
++    return true;
++  }
++  bool start(std::string* err) {
++    if (opened) return true;
++    opened = true;
++    using namespace strix_relay;
++    if (hipStreamCreateWithFlags(&stream,hipStreamNonBlocking) != hipSuccess ||
++        (!rank && hipMalloc(reinterpret_cast<void**>(&send),kReserve) != hipSuccess) ||
++        (kCheck && hipMalloc(reinterpret_cast<void**>(&reference),kReserve) != hipSuccess)) {
++      *err = "cannot allocate relay stream or staging";
++      return false;
++    }
++    return agree(&header,sizeof(header),err);
++  }
++  bool transfer(char* gpu, size_t n, std::string* err) {
++    return peer->TransferBulk(rank ? nullptr : gpu,rank ? 0 : n,true,
++                              rank ? gpu : nullptr,rank ? n : 0,true,
++                              stream,err);
++  }
++  bool compare(const char* x, const char* y, size_t n, std::string* err) {
++    left.resize(n);
++    right.resize(n);
++    if (hipMemcpy(left.data(),x,n,hipMemcpyDeviceToHost) != hipSuccess ||
++        hipMemcpy(right.data(),y,n,hipMemcpyDeviceToHost) != hipSuccess ||
++        std::memcmp(left.data(),right.data(),n)) {
++      *err = "expert row readback differs from local upload";
++      return false;
++    }
++    return true;
++  }
++};
++thread_local std::unique_ptr<Relay> relay;
++void abandon_relay() {
++  if (!relay) return;
++  if (relay->opened) {
++    relay->peer->Abort("incomplete expert load");
++    // All buffers including both rings must live through worker shutdown.
++    g_model_uploader.reset();
++  }
++  relay.reset();
++}
++
+ std::vector<ModelRange> g_model_ranges;
+ std::vector<void*> g_model_allocations;
+ std::unordered_map<uint64_t, size_t> g_model_range_by_offset;
+@@ -286,12 +366,15 @@
+   const gufo::hip::WeightUpload::ColumnRange range{
+       .src_offset = static_cast<size_t>(column),
+       .bytes = static_cast<size_t>(row_bytes)};
++  const uint64_t local = offset - g_model_shards[shard].offset;
+   if (!g_model_uploader ||
+-      !g_model_uploader->CopyColumns(
+-          shard, offset - g_model_shards[shard].offset,
+-          static_cast<size_t>(rows), static_cast<size_t>(stride),
+-          std::span<const gufo::hip::WeightUpload::ColumnRange>(&range, 1),
+-          dev, &error)) {
++      !(relay ? (relay->start(&error) &&
++                 relay->pipe.pack(*g_model_uploader,*relay,
++                     {shard,local,rows,stride,row_bytes},column,
++                     g_model_shards[shard].size,dev,&error))
++              : g_model_uploader->CopyColumns(shard,local,rows,stride,
++                     std::span(&range,1),dev,&error))) {
++    if (relay) relay->peer->Abort("expert slice unavailable");
+     fprintf(stderr, DS41_GPU_LOG_PREFIX "model upload failed for %s: %s\n",
+             what ? what : "weights", error.c_str());
+     return 0;
+@@ -378,6 +461,17 @@
+ }
+ 
+ }  // namespace
++
++namespace strix_relay {
++Binding::Binding(Peer* peer, const std::string& digest) : active(peer != nullptr) {
++  if (!active) return;
++  if (relay) throw std::logic_error("nested paired upload");
++  relay = std::make_unique<Relay>(peer,digest);
++}
++Binding::~Binding() {
++  if (active) abandon_relay();
++}
++}  // namespace strix_relay
+ 
+ extern "C" void ds41_gpu_set_resident_weight_bytes(uint64_t bytes) {
+   g_model_resident_weight_bytes = bytes;
+@@ -406,6 +500,7 @@
+ }
+ 
+ extern "C" void ds41_gpu_cleanup(void) {
++  if (relay && relay->opened) abandon_relay();
+   g_model_uploader.reset();
+   (void)hipDeviceSynchronize();
+   ds41_mmq_cleanup();
+@@ -456,12 +551,26 @@
+ 
+ extern "C" int ds41_gpu_release_model_staging(void) {
+   std::string error;
++  bool sent = true;
++  if (relay && relay->opened) {
++    sent = g_model_uploader &&
++           relay->pipe.finish(*g_model_uploader,*relay,&error);
++    if (!sent) relay->peer->Abort("paired expert upload failed");
++  }
+   const bool ok = !g_model_uploader || g_model_uploader->Finish(&error);
+-  if (!ok)
++  if (!sent || !ok) {
+     fprintf(stderr, DS41_GPU_LOG_PREFIX "model upload failed: %s\n",
+             error.c_str());
++    if (relay) relay->peer->Abort("weight upload failed");
++  } else if (relay && relay->opened) {
++    const auto& p = relay->pipe;
++    fprintf(stderr,"STRIX_RELAY %u %u %d %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64 "\n",
++            relay->rank,strix_relay::kEighths,int(strix_relay::kCheck),
++            p.tensors,p.messages,p.forwarded,p.total);
++  }
+   g_model_uploader.reset();
+-  return ok;
++  relay.reset();
++  return sent && ok;
+ }
+ 
+ extern "C" int ds41_gpu_cache_model_rows(const void* model_map,
+diff --git a/src/models/deepseek41flash/runner.cpp b/src/models/deepseek41flash/runner.cpp
+--- a/src/models/deepseek41flash/runner.cpp
++++ b/src/models/deepseek41flash/runner.cpp
+@@ -38,6 +38,7 @@
+ #include "dspark_sampler.hpp"
+ #include "runtime/strix_split.hpp"
+ #include "runtime/schedule_span.hpp"
++#include "runtime/shared_rows.hpp"
+ #include "engine.hpp"
+ #include "provider_options.hpp"
+ #include "runtime/expert_store.h"
+@@ -1691,7 +1692,20 @@
+     set_error(e.what());
+     return nullptr;
+   }
++  std::unique_ptr<strix_relay::Binding> relay_load;
++  const char* slice = std::getenv("STRIX_READ_SLICE");
++  if (tp && use_dspark && slice && std::strcmp(slice,"1") == 0) {
++    try {
++      relay_load = std::make_unique<strix_relay::Binding>(
++          tp.get(),core::GgufIdentityHex(*reader));
++    } catch (const std::exception& e) {
++      tp->Abort("load identity unavailable");
++      set_error(e.what());
++      return nullptr;
++    }
++  }
+   auto model = Model::Load(options.model_path, model_options, &load_error);
++  relay_load.reset();
+   if (!model) {
+     set_error("Failed to create DeepSeek V4.1 model: " + load_error);
+     return nullptr;
