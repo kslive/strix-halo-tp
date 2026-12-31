@@ -138,6 +138,23 @@
 
 [**Повторить проверку правок**](experiments/verified-edits/README.ru.md) · [C++](experiments/verified-edits/sampled.patch) · [JSON](experiments/verified-edits/edits.json)
 
+### Генерация структурированных записей
+
+На каждом новом списке модель пишет начало ответа. Алгоритм на C++ определяет, как связаны поля, и предлагает следующие строки. GLM проверяет предложения. Здесь в расчёт входит время чтения запроса. Для свободной генерации смотрите главный график.
+
+<!-- fields-intro -->
+На 12 преобразованиях медиана скорости выдачи составила **15,51 → 52,49 ток/с**. С учётом чтения запроса **13,95 → 38,75 ток/с**. Пройдено 12/12 проверок.
+<!-- /fields-intro -->
+
+<a href="experiments/record-drafts/README.ru.md">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/glm-fields-small-ru-v6e2fd5c4ce9a.svg">
+  <img alt="Полная скорость шести преобразований на GLM-5.4 IQ2" src="assets/glm-fields-ru-v2e95be1a707f.svg" width="100%">
+</picture>
+</a>
+
+[**Повторить обе серии**](experiments/record-drafts/README.ru.md) · [C++](experiments/record-drafts/fields.patch) · [JSON](experiments/record-drafts/times.json)
+
 ## GLM · как модель справляется с инструментами
 
 <!-- glm-checks -->

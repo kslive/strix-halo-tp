@@ -130,3 +130,5 @@ native/build/bench --model glm54-pair --family glm --port 8080 --suite api --out
 | `--glm54-mode range` | Also bypass the ranking when the mask already selects all rows |
 
 [Verified code edits in C++](../../experiments/verified-edits/README.md)
+
+[Generating structured records](../../experiments/record-drafts/README.md)

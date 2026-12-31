@@ -42,6 +42,7 @@ void Launch::check()const{
         if(card&&vars.contains("GGML_MS_TILE142"))lib("libggml-vulkan.so","GGML_MS_TILE142");
         if(card&&vars.contains("STRIX_EXPERT_TILES"))lib("libggml-vulkan.so","STRIX_EXPERT_TILES");
         if(!card){
+            if(vars.contains("STRIX_WEAVE"))lib("libllama-common.so.1","STRIX_WEAVE mode");
             if(vars.contains("STRIX_SPLICE"))lib("libllama-common.so.1",
                     args.get("--glm54-edit","off").starts_with("sampled")?"STRIX_SPLICE sampled":
                     args.get("--glm54-edit","off").starts_with("growing")?"STRIX_SPLICE growing":"STRIX_SPLICE ready");

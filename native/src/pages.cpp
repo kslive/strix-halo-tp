@@ -1,3 +1,4 @@
+#include "../../experiments/record-drafts/chart.hpp"
 #include "../../experiments/verified-edits/transfer.hpp"
 #include "../../experiments/verified-edits/plot.hpp"
 #include "../../experiments/expert-tiles/plot.hpp"
@@ -481,6 +482,20 @@ void publish(bool edit){
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"glm-input-small":"glm-input")+suffix;
                 files.image(doc,stem,ingest::chart(stats,ru,phone),Words{report});
+            }
+        }
+        {
+            const Text report=ru?"experiments/record-drafts/README.ru.md":"experiments/record-drafts/README.md";
+            auto& detail=files.page(report);
+            const auto trials=fields::check(json(root()/"experiments/record-drafts/times.json"));
+            doc=region(doc,"fields-intro",fields::headline(trials,ru));
+            detail=region(detail,"fields-intro",fields::headline(trials,ru));
+            detail=region(detail,"fields-filter",fields::filter_case(trials,ru));
+            detail=region(detail,"records-total",fields::table(trials,ru));
+            detail=region(detail,"records-cases",fields::comparison(trials,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"glm-fields-small":"glm-fields")+suffix;
+                files.image(doc,stem,fields::chart(trials,ru,phone),Words{report});
             }
         }
         {

@@ -75,9 +75,11 @@ int main(){return command([]{
         return config("http",options);
     };
     require(config("http",normal).preview()==test_edit("off").preview(),"edit option default");
-    for(Text mode:{"lookup","remap","remap-audit","growing","growing-audit","sampled","sampled-audit"}){
+    for(Text mode:{"lookup","remap","remap-audit","growing","growing-audit","sampled","sampled-audit","sampled-fields","sampled-fields-audit"}){
         auto p=test_edit(mode);
         const bool lookup=mode=="lookup";
+        require(p.vars.contains("STRIX_WEAVE")==mode.starts_with("sampled-fields"),"wrong draft selection");
+        if(mode.starts_with("sampled-fields"))require(p.vars.at("STRIX_WEAVE")=="1","missing field predictor");
         require(arg(p,"--spec-type")=="ngram-simple,draft-dflash2"&&
                 arg(p,"--spec-ngram-simple-size-n")==Text(lookup?"3":"12")&&
                 arg(p,"--spec-ngram-simple-size-m")==Text(lookup?"4":mode.starts_with("sampled")?"1023":mode.starts_with("growing")?"767":"96")&&
@@ -89,6 +91,16 @@ int main(){return command([]{
         for(Text role:{"rpc0","rpc1"})rejects([&]{config(role,{"--glm54-edit",mode});});
     }
     rejects([&]{test_edit("guessed");});
+    rejects([&]{test_edit("sampled-fields-extra");});
+    for(const auto &[name,value]:std::map<Text,Text>{{"--glm54-set","iq1-m"},{"--glm54-draft","2"},
+            {"--glm54-context","8192"},{"--glm54-upload","serial"},{"--glm54-mode","mask"},{"--glm54-exchange","default"}}){
+        auto invalid=normal;
+        const auto it=std::find(invalid.begin(),invalid.end(),name);
+        require(it!=invalid.end()&&it+1!=invalid.end(),"invalid test fixture");
+        *(it+1)=value;
+        invalid.insert(invalid.end(),{"--glm54-edit","sampled-fields"});
+        rejects([&]{config("http",invalid);});
+    }
     rejects([&]{config("http",{"--glm54-routes","group"});});
     rejects([&]{config("http",{"--glm54-routes","twins"});});
     for(Text role:{"rpc0","rpc1","http"}){

@@ -246,13 +246,18 @@ void Launch::llama_options(){
         if(policy=="join"||policy=="range")vars["STRIX_LOOP_TAIL"]="1";
         if(policy=="range")vars["STRIX_LOOP_FULL_RANGE"]="1";
         const auto edits=args.get("--glm54-edit","off");
-        require(one_of(edits,{"off","lookup","remap","remap-audit","growing","growing-audit","sampled","sampled-audit"})&&
-                !vars.contains("STRIX_SPLICE"),"invalid edit proposer");
+        require(one_of(edits,{"off","lookup","remap","remap-audit","growing","growing-audit","sampled","sampled-audit","sampled-fields","sampled-fields-audit"})&&
+                !vars.contains("STRIX_SPLICE")&&!vars.contains("STRIX_WEAVE"),"invalid edit proposer");
         if(edits!="off"){
             require(width!="0"&&batch=="2048"&&kv=="q8_0"&&ram=="0","edit proposer needs DFlash2 and a 2048 microbatch");
             const bool lookup=edits=="lookup", growing=edits.starts_with("growing");
             argv.insert(argv.end(),{"--spec-ngram-simple-size-n",lookup?"3":"12",
                         "--spec-ngram-simple-size-m",lookup?"4":edits.starts_with("sampled")?"1023":growing?"767":"96"});
+            if(edits.starts_with("sampled-fields")){
+                require(args.get("--glm54-set","iq1-m")=="loop-iq2"&&width=="3"&&window=="32768"&&
+                        policy=="range"&&upload=="paired"&&channel=="frames","use the tested GLM record preset");
+                vars["STRIX_WEAVE"]="1";
+            }
             if(!lookup)vars["STRIX_SPLICE"]=edits.ends_with("-audit")?"trace":"run";
         }
         if(width!="0")argv.insert(argv.end(),{"--spec-type",edits=="off"?"draft-dflash2":"ngram-simple,draft-dflash2",

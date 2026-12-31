@@ -138,6 +138,23 @@ These two replies apply the same substitution throughout a module. The main char
 
 [**Repeat the edit tests**](experiments/verified-edits/) · [C++](experiments/verified-edits/sampled.patch) · [JSON](experiments/verified-edits/edits.json)
 
+### Generating structured records
+
+For each new list, the model starts writing the answer. A C++ predictor learns how fields move between records and suggests more rows. GLM checks the suggestions. This chart includes input processing. The main chart measures free generation.
+
+<!-- fields-intro -->
+On 12 transformations the median decode rate was **15.51 → 52.49 tok/s**. Including input it was **13.95 → 38.75 tok/s**. The predictor passed 12/12 checks.
+<!-- /fields-intro -->
+
+<a href="experiments/record-drafts/">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/glm-fields-small-v9082e2734b69.svg">
+  <img alt="End-to-end throughput for six transformations on GLM-5.4 IQ2" src="assets/glm-fields-v8c40dd2ab019.svg" width="100%">
+</picture>
+</a>
+
+[**Repeat both runs**](experiments/record-drafts/) · [C++](experiments/record-drafts/fields.patch) · [JSON](experiments/record-drafts/times.json)
+
 ## GLM · how the model handles tools
 
 <!-- glm-checks -->

@@ -130,3 +130,5 @@ native/build/bench --model glm54-pair --family glm --port 8080 --suite api --out
 | `--glm54-mode range` | Также пропуск сортировки, когда маска уже выбирает все строки |
 
 [Проверяемые правки кода на C++](../../experiments/verified-edits/README.ru.md)
+
+[Генерация записей по полям](../../experiments/record-drafts/README.ru.md)

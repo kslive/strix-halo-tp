@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="544" height="947" viewBox="0 0 544 947" aria-labelledby="head desc" font-family="Arial,Helvetica,sans-serif"><title id="head">GLM-5.4 · Structured output</title><desc id="desc">Median speed including input on two batches of 68 records per task. The indicator marks 40 tokens per second.</desc>
+<rect x="0" y="0" width="544" height="947" rx="26" fill="#101426"/>
+<text x="24" y="48" font-size="28" font-weight="700" text-anchor="start" fill="#f2f6ff">GLM-5.4 · Structured output</text>
+<text x="24" y="86" font-size="20" font-weight="500" text-anchor="start" fill="#b3c2db">Including input · 68 rows · tok/s</text>
+<text x="24" y="125" font-size="21" font-weight="600" text-anchor="start" fill="#91a2c6">Before</text>
+<text x="135" y="125" font-size="21" font-weight="600" text-anchor="start" fill="#55dfcf">Inferred fields</text>
+<text x="520" y="125" font-size="21" font-weight="600" text-anchor="end" fill="#ffb57e">Target 40</text>
+<text x="24" y="164" font-size="19" font-weight="500" text-anchor="start" fill="#b3c2db">Each bar is the median of two replies.</text>
+<text x="24" y="213" font-size="23" font-weight="600" text-anchor="start" fill="#f2f6ff">C++ · constexpr</text>
+<rect x="24" y="232" width="399" height="12" rx="6" fill="#29344d"/>
+<rect x="24" y="232" width="130" height="12" rx="6" fill="#91a2c6"/>
+<text x="520" y="246" font-size="21" font-weight="700" text-anchor="end" fill="#91a2c6">14.33</text>
+<rect x="24" y="261" width="399" height="12" rx="6" fill="#29344d"/>
+<rect x="24" y="261" width="377" height="12" rx="6" fill="#55dfcf"/>
+<text x="520" y="275" font-size="21" font-weight="700" text-anchor="end" fill="#55dfcf">41.57</text>
+<rect x="386" y="227" width="3" height="51" rx="1" fill="#ffb57e"/>
+<text x="24" y="327" font-size="23" font-weight="600" text-anchor="start" fill="#f2f6ff">TypeScript · events</text>
+<rect x="24" y="346" width="399" height="12" rx="6" fill="#29344d"/>
+<rect x="24" y="346" width="125" height="12" rx="6" fill="#91a2c6"/>
+<text x="520" y="360" font-size="21" font-weight="700" text-anchor="end" fill="#91a2c6">13.75</text>
+<rect x="24" y="375" width="399" height="12" rx="6" fill="#29344d"/>
+<rect x="24" y="375" width="322" height="12" rx="6" fill="#55dfcf"/>
+<text x="520" y="389" font-size="21" font-weight="700" text-anchor="end" fill="#55dfcf">35.51</text>
+<rect x="386" y="341" width="3" height="51" rx="1" fill="#ffb57e"/>
+<text x="24" y="441" font-size="23" font-weight="600" text-anchor="start" fill="#f2f6ff">TSV → JSON</text>
+<rect x="24" y="460" width="399" height="12" rx="6" fill="#29344d"/>
+<rect x="24" y="460" width="124" height="12" rx="6" fill="#91a2c6"/>
+<text x="520" y="474" font-size="21" font-weight="700" text-anchor="end" fill="#91a2c6">13.66</text>
+<rect x="24" y="489" width="399" height="12" rx="6" fill="#29344d"/>
+<rect x="24" y="489" width="342" height="12" rx="6" fill="#55dfcf"/>
+<text x="520" y="503" font-size="21" font-weight="700" text-anchor="end" fill="#55dfcf">37.66</text>
+<rect x="386" y="455" width="3" height="51" rx="1" fill="#ffb57e"/>
+<text x="24" y="555" font-size="23" font-weight="600" text-anchor="start" fill="#f2f6ff">List → JSON</text>
+<rect x="24" y="574" width="399" height="12" rx="6" fill="#29344d"/>
+<rect x="24" y="574" width="128" height="12" rx="6" fill="#91a2c6"/>
+<text x="520" y="588" font-size="21" font-weight="700" text-anchor="end" fill="#91a2c6">14.15</text>
+<rect x="24" y="603" width="399" height="12" rx="6" fill="#29344d"/>
+<rect x="24" y="603" width="360" height="12" rx="6" fill="#55dfcf"/>
+<text x="520" y="617" font-size="21" font-weight="700" text-anchor="end" fill="#55dfcf">39.72</text>
+<rect x="386" y="569" width="3" height="51" rx="1" fill="#ffb57e"/>
+<text x="24" y="669" font-size="23" font-weight="600" text-anchor="start" fill="#f2f6ff">SQL · INSERT</text>
+<rect x="24" y="688" width="399" height="12" rx="6" fill="#29344d"/>
+<rect x="24" y="688" width="128" height="12" rx="6" fill="#91a2c6"/>
+<text x="520" y="702" font-size="21" font-weight="700" text-anchor="end" fill="#91a2c6">14.14</text>
+<rect x="24" y="717" width="399" height="12" rx="6" fill="#29344d"/>
+<rect x="24" y="717" width="364" height="12" rx="6" fill="#55dfcf"/>
+<text x="520" y="731" font-size="21" font-weight="700" text-anchor="end" fill="#55dfcf">40.09</text>
+<rect x="386" y="683" width="3" height="51" rx="1" fill="#ffb57e"/>
+<text x="24" y="783" font-size="23" font-weight="600" text-anchor="start" fill="#f2f6ff">C++ · switch</text>
+<rect x="24" y="802" width="399" height="12" rx="6" fill="#29344d"/>
+<rect x="24" y="802" width="122" height="12" rx="6" fill="#91a2c6"/>
+<text x="520" y="816" font-size="21" font-weight="700" text-anchor="end" fill="#91a2c6">13.51</text>
+<rect x="24" y="831" width="399" height="12" rx="6" fill="#29344d"/>
+<rect x="24" y="831" width="316" height="12" rx="6" fill="#55dfcf"/>
+<text x="520" y="845" font-size="21" font-weight="700" text-anchor="end" fill="#55dfcf">34.87</text>
+<rect x="386" y="797" width="3" height="51" rx="1" fill="#ffb57e"/>
+<text x="24" y="916" font-size="18" font-weight="500" text-anchor="start" fill="#b3c2db">IQ2 · One request at a time · Two Strix Halo</text>
+</svg>
