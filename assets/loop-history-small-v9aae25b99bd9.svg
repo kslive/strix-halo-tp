@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 644 818" width="644" height="818" role="img" font-family="-apple-system,Segoe UI,Arial,sans-serif">
+<title>Q8 cache join speedup per GPU</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#172944"/><stop offset="1" stop-color="#101328"/></linearGradient></defs>
+<rect x="0" y="0" width="644" height="818" rx="22" fill="url(#sky)"/>
+<rect x="28" y="28" width="8" height="22" rx="4" fill="#64E9D1"/>
+<text x="50" y="47" fill="#64E9D1" font-size="20" font-weight="700" text-anchor="start">GLM 5.4   /   GPU MICROBENCHMARK</text>
+<text x="28" y="103" fill="#F4F7FF" font-size="35" font-weight="750" text-anchor="start">Joining two KV caches</text>
+<text x="29" y="147" fill="#B6C7E4" font-size="23" font-weight="500" text-anchor="start">Q8_0  ·  256 rows in the local window</text>
+<text x="29" y="182" fill="#B6C7E4" font-size="22" font-weight="500" text-anchor="start">Two runs on each Radeon 8060S</text>
+<text x="28" y="227" fill="#B6C7E4" font-size="20" font-weight="600" text-anchor="start">Rows</text>
+<text x="616" y="227" fill="#B6C7E4" font-size="20" font-weight="600" text-anchor="end">Speedup</text>
+<text x="190.667" y="227" fill="#F4F7FF" font-size="18" font-weight="600" text-anchor="middle">1×</text>
+<line x1="190.667" x2="190.667" y1="243" y2="672" stroke="#8096BD" stroke-width="2" stroke-linecap="round"/>
+<line x1="238.333" x2="238.333" y1="243" y2="672" stroke="#304461" stroke-width="1" stroke-linecap="round"/>
+<text x="286" y="227" fill="#B6C7E4" font-size="18" font-weight="600" text-anchor="middle">4×</text>
+<line x1="286" x2="286" y1="243" y2="672" stroke="#304461" stroke-width="1" stroke-linecap="round"/>
+<line x1="333.667" x2="333.667" y1="243" y2="672" stroke="#304461" stroke-width="1" stroke-linecap="round"/>
+<text x="381.333" y="227" fill="#B6C7E4" font-size="18" font-weight="600" text-anchor="middle">16×</text>
+<line x1="381.333" x2="381.333" y1="243" y2="672" stroke="#304461" stroke-width="1" stroke-linecap="round"/>
+<text x="429" y="227" fill="#B6C7E4" font-size="18" font-weight="600" text-anchor="middle">32×</text>
+<line x1="429" x2="429" y1="243" y2="672" stroke="#304461" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="278" fill="#F4F7FF" font-size="23" font-weight="600" text-anchor="start">256</text>
+<text x="616" y="278" fill="#FFB780" font-size="23" font-weight="700" text-anchor="end">0.86–0.94×</text>
+<line x1="143" x2="429" y1="270" y2="270" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="180.085" x2="186.543" y1="270" y2="270" stroke="#FFB780" stroke-width="11" stroke-linecap="round"/>
+<circle cx="180.085" cy="270" r="4" fill="#132037"/>
+<circle cx="186.543" cy="270" r="4" fill="#132037"/>
+<text x="28" y="341" fill="#F4F7FF" font-size="23" font-weight="600" text-anchor="start">768</text>
+<text x="616" y="341" fill="#64E9D1" font-size="23" font-weight="700" text-anchor="end">1.11–1.31×</text>
+<line x1="143" x2="429" y1="333" y2="333" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="197.56" x2="209.001" y1="333" y2="333" stroke="#64E9D1" stroke-width="11" stroke-linecap="round"/>
+<circle cx="197.56" cy="333" r="4" fill="#132037"/>
+<circle cx="209.001" cy="333" r="4" fill="#132037"/>
+<text x="28" y="404" fill="#F4F7FF" font-size="23" font-weight="600" text-anchor="start">2048</text>
+<text x="616" y="404" fill="#64E9D1" font-size="23" font-weight="700" text-anchor="end">1.57–1.85×</text>
+<line x1="143" x2="429" y1="396" y2="396" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="221.725" x2="232.817" y1="396" y2="396" stroke="#64E9D1" stroke-width="11" stroke-linecap="round"/>
+<circle cx="221.725" cy="396" r="4" fill="#132037"/>
+<circle cx="232.817" cy="396" r="4" fill="#132037"/>
+<text x="28" y="467" fill="#F4F7FF" font-size="23" font-weight="600" text-anchor="start">8192</text>
+<text x="616" y="467" fill="#64E9D1" font-size="23" font-weight="700" text-anchor="end">2.47–4.16×</text>
+<line x1="143" x2="429" y1="459" y2="459" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="252.89" x2="288.694" y1="459" y2="459" stroke="#64E9D1" stroke-width="11" stroke-linecap="round"/>
+<circle cx="252.89" cy="459" r="4" fill="#132037"/>
+<circle cx="288.694" cy="459" r="4" fill="#132037"/>
+<text x="28" y="530" fill="#F4F7FF" font-size="23" font-weight="600" text-anchor="start">32768</text>
+<text x="616" y="530" fill="#64E9D1" font-size="23" font-weight="700" text-anchor="end">4.92–6.95×</text>
+<line x1="143" x2="429" y1="522" y2="522" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="300.301" x2="323.991" y1="522" y2="522" stroke="#64E9D1" stroke-width="11" stroke-linecap="round"/>
+<circle cx="300.301" cy="522" r="4" fill="#132037"/>
+<circle cx="323.991" cy="522" r="4" fill="#132037"/>
+<text x="28" y="593" fill="#F4F7FF" font-size="23" font-weight="600" text-anchor="start">131072</text>
+<text x="616" y="593" fill="#64E9D1" font-size="23" font-weight="700" text-anchor="end">10.36–14.83×</text>
+<line x1="143" x2="429" y1="585" y2="585" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="351.423" x2="376.1" y1="585" y2="585" stroke="#64E9D1" stroke-width="11" stroke-linecap="round"/>
+<circle cx="351.423" cy="585" r="4" fill="#132037"/>
+<circle cx="376.1" cy="585" r="4" fill="#132037"/>
+<text x="28" y="656" fill="#F4F7FF" font-size="23" font-weight="600" text-anchor="start">262144</text>
+<text x="616" y="656" fill="#64E9D1" font-size="23" font-weight="700" text-anchor="end">18.58–27.68×</text>
+<line x1="143" x2="429" y1="648" y2="648" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="391.602" x2="419.02" y1="648" y2="648" stroke="#64E9D1" stroke-width="11" stroke-linecap="round"/>
+<circle cx="391.602" cy="648" r="4" fill="#132037"/>
+<circle cx="419.02" cy="648" r="4" fill="#132037"/>
+<rect x="26" y="700" width="592" height="98" rx="15" fill="#0C1528"/>
+<text x="43" y="730" fill="#F4F7FF" font-size="21" font-weight="600" text-anchor="start">1× means equal time. Below 1× is slower.</text>
+<text x="43" y="763" fill="#B6C7E4" font-size="20" font-weight="500" text-anchor="start">One join, including restore and readback.</text>
+</svg>

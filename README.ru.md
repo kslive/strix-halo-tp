@@ -120,6 +120,21 @@
 
 [Исходный замер при 1М](models/deepseek-v41-flash/speed-1m.json) · [Загрузчик на C++](experiments/deepseek-load/) · [Роутер на C++](native/router/) · [Уровни рассуждения](experiments/effort/)
 
+<!-- history-gpu -->
+## GLM 5.4 · объединение кэша на GPU
+
+На втором проходе патч копирует только локальное окно и восстанавливает исходное содержимое кэша. При **8 192 строках Q8** операция ускорилась **в 2,47–4,16 раза**. При 256 строках быстрее исходный вариант. По этому графику нельзя предсказать скорость генерации всей модели.
+
+<a href="experiments/loop-history/README.ru.md">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/loop-history-small-ru-v638712e45737.svg">
+    <img alt="Ускорение объединения кэша Q8 на одном GPU для истории от 256 до 262144 строк." src="assets/loop-history-ru-v9cecdad2e800.svg">
+  </picture>
+</a>
+
+[Патч C++](experiments/loop-history/window.patch) · [Тест без весов](experiments/loop-history/README.ru.md) · [Все 1 728 пар](experiments/loop-history/samples.json)
+<!-- /history-gpu -->
+
 ## Как повторить замер
 
 1. [Выберите модель](MODELS.ru.md) и [подготовьте веса](docs/WEIGHTS.md). Веса нужно скачать отдельно.

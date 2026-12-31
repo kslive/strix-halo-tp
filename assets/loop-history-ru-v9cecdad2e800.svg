@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 698" width="1060" height="698" role="img" font-family="-apple-system,Segoe UI,Arial,sans-serif">
+<title>Ускорение объединения кэша Q8 на одном GPU</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#172944"/><stop offset="1" stop-color="#101328"/></linearGradient></defs>
+<rect x="0" y="0" width="1060" height="698" rx="22" fill="url(#sky)"/>
+<rect x="28" y="28" width="8" height="22" rx="4" fill="#64E9D1"/>
+<text x="50" y="47" fill="#64E9D1" font-size="20" font-weight="700" text-anchor="start">GLM 5.4   /   ТЕСТ ОПЕРАЦИИ НА GPU</text>
+<text x="28" y="107" fill="#F4F7FF" font-size="43" font-weight="750" text-anchor="start">Объединение двух кэшей KV</text>
+<text x="29" y="150" fill="#B6C7E4" font-size="24" font-weight="500" text-anchor="start">Q8_0  ·  256 строк в локальном окне</text>
+<text x="1028" y="149" fill="#B6C7E4" font-size="22" font-weight="500" text-anchor="end">Два прогона на каждой Radeon 8060S</text>
+<text x="28" y="192" fill="#B6C7E4" font-size="22" font-weight="600" text-anchor="start">Строки</text>
+<text x="1032" y="192" fill="#B6C7E4" font-size="22" font-weight="600" text-anchor="end">Ускорение</text>
+<text x="309" y="192" fill="#F4F7FF" font-size="20" font-weight="600" text-anchor="middle">1×</text>
+<line x1="309" x2="309" y1="208" y2="577" stroke="#8096BD" stroke-width="2" stroke-linecap="round"/>
+<text x="414" y="192" fill="#B6C7E4" font-size="20" font-weight="600" text-anchor="middle">2×</text>
+<line x1="414" x2="414" y1="208" y2="577" stroke="#304461" stroke-width="1" stroke-linecap="round"/>
+<text x="519" y="192" fill="#B6C7E4" font-size="20" font-weight="600" text-anchor="middle">4×</text>
+<line x1="519" x2="519" y1="208" y2="577" stroke="#304461" stroke-width="1" stroke-linecap="round"/>
+<text x="624" y="192" fill="#B6C7E4" font-size="20" font-weight="600" text-anchor="middle">8×</text>
+<line x1="624" x2="624" y1="208" y2="577" stroke="#304461" stroke-width="1" stroke-linecap="round"/>
+<text x="729" y="192" fill="#B6C7E4" font-size="20" font-weight="600" text-anchor="middle">16×</text>
+<line x1="729" x2="729" y1="208" y2="577" stroke="#304461" stroke-width="1" stroke-linecap="round"/>
+<text x="834" y="192" fill="#B6C7E4" font-size="20" font-weight="600" text-anchor="middle">32×</text>
+<line x1="834" x2="834" y1="208" y2="577" stroke="#304461" stroke-width="1" stroke-linecap="round"/>
+<text x="28" y="243" fill="#F4F7FF" font-size="24" font-weight="600" text-anchor="start">256</text>
+<text x="1032" y="243" fill="#FFB780" font-size="26" font-weight="700" text-anchor="end">0,86–0,94×</text>
+<line x1="204" x2="834" y1="235" y2="235" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="285.69" x2="299.916" y1="235" y2="235" stroke="#FFB780" stroke-width="11" stroke-linecap="round"/>
+<circle cx="285.69" cy="235" r="4" fill="#132037"/>
+<circle cx="299.916" cy="235" r="4" fill="#132037"/>
+<text x="28" y="296" fill="#F4F7FF" font-size="24" font-weight="600" text-anchor="start">768</text>
+<text x="1032" y="296" fill="#64E9D1" font-size="26" font-weight="700" text-anchor="end">1,11–1,31×</text>
+<line x1="204" x2="834" y1="288" y2="288" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="324.184" x2="349.387" y1="288" y2="288" stroke="#64E9D1" stroke-width="11" stroke-linecap="round"/>
+<circle cx="324.184" cy="288" r="4" fill="#132037"/>
+<circle cx="349.387" cy="288" r="4" fill="#132037"/>
+<text x="28" y="349" fill="#F4F7FF" font-size="24" font-weight="600" text-anchor="start">2048</text>
+<text x="1032" y="349" fill="#64E9D1" font-size="26" font-weight="700" text-anchor="end">1,57–1,85×</text>
+<line x1="204" x2="834" y1="341" y2="341" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="377.414" x2="401.848" y1="341" y2="341" stroke="#64E9D1" stroke-width="11" stroke-linecap="round"/>
+<circle cx="377.414" cy="341" r="4" fill="#132037"/>
+<circle cx="401.848" cy="341" r="4" fill="#132037"/>
+<text x="28" y="402" fill="#F4F7FF" font-size="24" font-weight="600" text-anchor="start">8192</text>
+<text x="1032" y="402" fill="#64E9D1" font-size="26" font-weight="700" text-anchor="end">2,47–4,16×</text>
+<line x1="204" x2="834" y1="394" y2="394" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="446.066" x2="524.934" y1="394" y2="394" stroke="#64E9D1" stroke-width="11" stroke-linecap="round"/>
+<circle cx="446.066" cy="394" r="4" fill="#132037"/>
+<circle cx="524.934" cy="394" r="4" fill="#132037"/>
+<text x="28" y="455" fill="#F4F7FF" font-size="24" font-weight="600" text-anchor="start">32768</text>
+<text x="1032" y="455" fill="#64E9D1" font-size="26" font-weight="700" text-anchor="end">4,92–6,95×</text>
+<line x1="204" x2="834" y1="447" y2="447" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="550.502" x2="602.686" y1="447" y2="447" stroke="#64E9D1" stroke-width="11" stroke-linecap="round"/>
+<circle cx="550.502" cy="447" r="4" fill="#132037"/>
+<circle cx="602.686" cy="447" r="4" fill="#132037"/>
+<text x="28" y="508" fill="#F4F7FF" font-size="24" font-weight="600" text-anchor="start">131072</text>
+<text x="1032" y="508" fill="#64E9D1" font-size="26" font-weight="700" text-anchor="end">10,36–14,83×</text>
+<line x1="204" x2="834" y1="500" y2="500" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="663.113" x2="717.471" y1="500" y2="500" stroke="#64E9D1" stroke-width="11" stroke-linecap="round"/>
+<circle cx="663.113" cy="500" r="4" fill="#132037"/>
+<circle cx="717.471" cy="500" r="4" fill="#132037"/>
+<text x="28" y="561" fill="#F4F7FF" font-size="24" font-weight="600" text-anchor="start">262144</text>
+<text x="1032" y="561" fill="#64E9D1" font-size="26" font-weight="700" text-anchor="end">18,58–27,68×</text>
+<line x1="204" x2="834" y1="553" y2="553" stroke="#293C57" stroke-width="5" stroke-linecap="round"/>
+<line x1="751.619" x2="812.016" y1="553" y2="553" stroke="#64E9D1" stroke-width="11" stroke-linecap="round"/>
+<circle cx="751.619" cy="553" r="4" fill="#132037"/>
+<circle cx="812.016" cy="553" r="4" fill="#132037"/>
+<rect x="26" y="605" width="1008" height="73" rx="15" fill="#0C1528"/>
+<text x="43" y="635" fill="#F4F7FF" font-size="23" font-weight="600" text-anchor="start">1× — то же время. Меньше 1× — медленнее.</text>
+<text x="43" y="668" fill="#B6C7E4" font-size="21" font-weight="500" text-anchor="start">Один вызов с восстановлением и чтением.</text>
+</svg>

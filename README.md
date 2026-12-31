@@ -120,6 +120,21 @@ The model [recovered three records in order](models/deepseek-v41-flash/retrieval
 
 [Original 1M baseline](models/deepseek-v41-flash/speed-1m.json) · [C++ loader](experiments/deepseek-load/) · [C++ router](native/router/) · [Reasoning levels](experiments/effort/)
 
+<!-- history-gpu -->
+## GLM 5.4 · cache join on the GPU
+
+In the second pass, the patch copies just the local window and restores the original storage. At **8,192 Q8 rows** this operation ran **2.47–4.16×** faster. At 256 rows the original path won. These ratios cover one operation and cannot predict whole-model tok/s.
+
+<a href="experiments/loop-history/README.md">
+  <picture>
+    <source media="(max-width: 600px)" srcset="assets/loop-history-small-v9aae25b99bd9.svg">
+    <img alt="Q8 cache join time ratio per GPU for 256 to 262144 history rows." src="assets/loop-history-ve99b16838c0e.svg">
+  </picture>
+</a>
+
+[C++ patch](experiments/loop-history/window.patch) · [Benchmark without weights](experiments/loop-history/) · [All 1,728 pairs](experiments/loop-history/samples.json)
+<!-- /history-gpu -->
+
 ## Reproduce a run
 
 1. [Pick a recipe](MODELS.md) and [prepare the weights](docs/WEIGHTS.md). This repository distributes source changes and timings. You obtain weights separately.

@@ -1,0 +1,122 @@
+diff --git a/src/models/glm-dsa.cpp b/src/models/glm-dsa.cpp
+--- a/src/models/glm-dsa.cpp
++++ b/src/models/glm-dsa.cpp
+@@ -1,2 +1,4 @@
++#include "window-view.hpp"
++#include <cstdlib>
+ #include "models.h"
+ 
+@@ -546,5 +548,18 @@
+                     ggml_tensor * base = inp_attn_dsa->mctx->get_mla()->get_k(ctx0, visit - width);
+                     ggml_tensor * window = swa->mctx->get_k(ctx0, il);
+-                    ggml_tensor * k = ggml_concat(ctx0, base, window, 2);
++                    strix_window::Scratch scratch;
++                    ggml_tensor * k = nullptr;
++                    // Main MLA get_k() returns a view through the padded high-water
++                    // mark of every live KV cell. A single stream can reuse the
++                    // following bytes as scratch during this attention operation.
++                    const char * enabled = std::getenv("STRIX_LOOP_TAIL");
++                    if (enabled && enabled[0]=='1' && enabled[1]==0 &&
++                        base->ne[2]/(base->type==GGML_TYPE_Q4_0 ? 8 : 3)>=window->ne[2] &&
++                        model.arch==LLM_ARCH_GLM_LOOP && cparams.kv_unified &&
++                        cparams.n_seq_max==1 && cparams.kv_offload_dir.empty() &&
++                        cparams.flash_attn && base->ne[2]==inp_attn_dsa->mctx->get_mla()->get_n_kv()) {
++                        k=strix_window::append(ctx0,gf,base,window,scratch);
++                    }
++                    if (!k) k=ggml_concat(ctx0, base, window, 2);
+                     ggml_tensor * v = ggml_view_4d(ctx0, k, kv_lora_rank, k->ne[1], k->ne[2], k->ne[3],
+                             k->nb[1], k->nb[2], k->nb[3], 0);
+@@ -554,4 +569,5 @@
+                             model.layers[il].wv_b, 0, kq_scale, il);
+                     cur = build_lora_mm(model.layers[il].wo, cur);
++                    scratch.finish(ctx0,gf,cur);
+                 } else {
+                     cur = build_attn(inp_attn_dsa,
+diff --git a/src/models/window-view.hpp b/src/models/window-view.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/models/window-view.hpp
+@@ -0,0 +1,83 @@
++// SPDX-License-Identifier: MIT
++// GLM loop attention only. The first-pass MLA cache for one stream exposes
++// its padded occupied prefix. Keep the independent SWA cache authoritative.
++// Use a short-lived copy after that prefix, never inside a live KV cell.
++#pragma once
++#include "ggml.h"
++#include "ggml-backend.h"
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++
++namespace strix_window {
++inline bool eligible(const ggml_tensor * prefix, const ggml_tensor * win) {
++    if (!prefix || !win || prefix->op!=GGML_OP_VIEW || win->op!=GGML_OP_VIEW ||
++        prefix->type!=win->type || (prefix->type!=GGML_TYPE_Q4_0 && prefix->type!=GGML_TYPE_Q8_0 && prefix->type!=GGML_TYPE_F16) ||
++        prefix->view_offs || win->view_offs || !ggml_is_contiguous(prefix) || !ggml_is_contiguous(win))
++        return false;
++    const auto * a=prefix->view_src;
++    const auto * b=win->view_src;
++    if (!a || !b || a==b || a->view_src || b->view_src || a->op!=GGML_OP_NONE || b->op!=GGML_OP_NONE)
++        return false;
++    if (a->data && a->data==b->data) {
++        // The meta backend uses the same symbolic base for every buffer.
++        // Only independent owned KV banks on the same meta device qualify.
++        auto device=[](const ggml_tensor * t)->ggml_backend_dev_t {
++            if (!t->buffer) return nullptr;
++            auto bt=ggml_backend_buffer_get_type(t->buffer);
++            return bt ? ggml_backend_buft_get_device(bt) : nullptr;
++        };
++        auto dev=device(a);
++        if (!dev || a->buffer==b->buffer || dev!=device(b) ||
++            ggml_backend_dev_type(dev)!=GGML_BACKEND_DEVICE_TYPE_META) return false;
++    }
++    if (prefix->ne[0]!=576 || win->ne[0]!=576 || prefix->ne[1]!=1 || win->ne[1]!=1 ||
++        prefix->ne[3]!=1 || win->ne[3]!=1 || prefix->ne[2]<256 || win->ne[2]<256 ||
++        win->ne[2]>1024 || prefix->ne[2]%256 || win->ne[2]%256)
++        return false;
++    const auto stride=ggml_row_size(prefix->type,576);
++    auto bank=[stride](const ggml_tensor * root,const ggml_tensor * view) {
++        return root->type==view->type && root->ne[0]==576 && root->ne[1]>=view->ne[2] &&
++               root->ne[1]<=(1<<20) && root->ne[2]==1 && root->ne[3]==1 &&
++               root->nb[1]==stride && view->nb[2]==stride && ggml_is_contiguous(root) &&
++               ggml_nbytes(root)==stride*std::size_t(root->ne[1]) &&
++               ggml_nbytes(view)==stride*std::size_t(view->ne[2]);
++    };
++    return bank(a,prefix) && bank(b,win) && a->ne[1]-prefix->ne[2]>=win->ne[2];
++}
++
++// Padded rows outside the set of occupied KV cells can be read by a later
++// attention pass. Keep the original bytes intact even across cache growth
++// or a partial rewind. Scratch is local to construction of one operation.
++struct Scratch {
++    ggml_tensor * tail = nullptr;
++    ggml_tensor * saved = nullptr;
++    void finish(ggml_context * ctx, ggml_cgraph * graph, ggml_tensor * consumer) {
++        if (!tail) return;
++        ggml_build_forward_expand(graph,consumer);
++        ggml_build_forward_expand(graph,ggml_cpy(ctx,saved,tail));
++        tail = saved = nullptr;
++    }
++};
++
++// Caller must supply the view from the main cache's get_k() over all
++// live positions, not a local slice or a length measured in query tokens.
++// Enqueue the copy in the same order as the existing KV stores. A fresh
++// graph or a reused graph executes this copy every time it uses the view.
++inline ggml_tensor * append(ggml_context * ctx, ggml_cgraph * graph,
++                            ggml_tensor * prefix, ggml_tensor * win, Scratch & scratch) {
++    if (scratch.tail || !eligible(prefix,win))return nullptr;
++    auto * root=prefix->view_src;
++    const auto row=prefix->nb[2];
++    const auto span=[&](std::int64_t start,std::int64_t rows) {
++        return ggml_view_4d(ctx,root,576,1,rows,1,row,row,row*std::size_t(rows),row*std::size_t(start));
++    };
++    auto * tail=span(prefix->ne[2],win->ne[2]);
++    scratch.tail=tail;
++    scratch.saved=ggml_dup(ctx,tail);
++    ggml_build_forward_expand(graph,scratch.saved);
++    auto * copy=ggml_cpy(ctx,win,tail);
++    ggml_build_forward_expand(graph,copy);
++    return span(0,prefix->ne[2]+win->ne[2]);
++}
++} // namespace strix_window

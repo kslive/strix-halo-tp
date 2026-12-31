@@ -10,6 +10,7 @@
 #include "sampling.hpp"
 #include "ahead_report.hpp"
 #include "drafts.hpp"
+#include "loop_history.hpp"
 namespace st::pages {
 Text region(Text doc,View tag,View body){
     auto open="<!-- "+Text(tag)+" -->",close="<!-- /"+Text(tag)+" -->";
@@ -396,6 +397,16 @@ void publish(bool edit){
         current=region(current,"devices",serving::hardware(reference,devices,ru));
         Text suffix=ru?"-ru":"";
         auto& doc=files.page(ru?"README.ru.md":"README.md");
+        {
+            const auto stats=history::summarize(json(root()/"experiments/loop-history/samples.json"));
+            const Text path=ru?"experiments/loop-history/README.ru.md":"experiments/loop-history/README.md";
+            auto& report_doc=files.page(path);
+            report_doc=region(report_doc,"history-table",history::table(stats,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"loop-history-small":"loop-history")+suffix;
+                files.image(doc,stem,history::chart(stats,ru,phone),Words{path});
+            }
+        }
         Text names;
         for(const auto& item:list)if(snapshots.contains(item.id)){
             if(!names.empty())names+=", ";
