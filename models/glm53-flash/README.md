@@ -9,14 +9,14 @@
 <!-- profile -->
 ## Current two-GPU API
 
-**35.69 tok/s median** · 35.41 pooled · 646 ms to first token · 1M context
+**35.63 tok/s median** · 35.38 pooled · 631 ms to first token · 1M context
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/api-glm53-flash-small-v64293e2d1e41.svg">
-  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-glm53-flash-v1dc09e4437e3.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/api-glm53-flash-small-v9e5e1a2db5b8.svg">
+  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-glm53-flash-v089117686100.svg">
 </picture>
 
-The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 20 requests, median decode went from **35.02** to **35.69 tok/s**. The current API generated tokens faster on 19 of 20 requests. Adding up the time from each request to its last token gives 196.88 s for the earlier run and 192.94 s for the current run.
+The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 20 requests, median decode went from **35.02** to **35.63 tok/s**. The current API generated tokens faster on 19 of 20 requests. Adding up the time from each request to its last token gives 196.88 s for the earlier run and 192.86 s for the current run.
 
 The current profile passed 11/24 graded tasks with reasoning off and 21/24 with reasoning on. To estimate the tuning effect, use the matched engine tests below. They check the output of each response.
 

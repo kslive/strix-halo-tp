@@ -6,13 +6,35 @@ The [main chart](../../../README.md#models) uses the median of the per-answer ra
 
 Run the installed engine on an isolated loopback port with the same weights, two-station split, prompt template, context size and read-ahead profile. Use one client at a time. Start a fresh engine for each model, warm it up once, then run the speed, smoke and quality suites in order. The API stream excludes OMP startup, routing and the client network. Cache hits remain in the data.
 
+### Repeat the chart test
+
+Use the port and alias of the running two-host service. Each command targets a different model. Start only the service you intend to test. These examples use port 8080.
+
+```bash
+native/build/bench --model glm-pair --family glm --port 8080 --suite api --out glm-api.jsonl
+native/build/bench --model deepseek41-q2-pair --family deepseek --port 8080 --suite api --out deepseek-api.jsonl
+```
+
+[The C++ client](../../../native/cli/bench.cpp) makes one warm-up request, then runs the speed, smoke and quality suites in a single process. It saves unrounded stream timestamps and response digests and refuses to overwrite an existing file. Replace `--out FILE` with `--plan` to print the requests offline. The [suite tests](../../../native/tests/check_bench.cpp) compare every request with the corresponding individual suite. The median excludes the first token of each answer from its decode interval.
+
 Each speed request uses temperature zero, reasoning off and a 320-token output. The ten prompts also run in reverse order except on Muse, which uses only the reverse pass. Decode speed is 319 divided by the time between the first and last token events. The four smoke checks and 48 quality checks include failures. The acceptance check compares the output hash, length, finish reason, reasoning length and verdict to the previous [read-ahead snapshot](../../read-ahead/runs.json) or to a complete, paired control in the same environment. It does not imply correctness on untested prompts.
 
 ### Muse
 
 The fresh 10-answer API median is **40.93 tok/s**. The earlier published value was 43.25 tok/s. All ten text hashes differ from that archive, so this is a change across runs, with no causal attribution. We reran the original binary on the current system with the same requests. It measured **41.14 tok/s**. All **62/62** response and reasoning hashes match between the two fresh builds. Both passed 3/4 smoke checks and 36/48 quality checks. There was no speed gain on this small text suite. The tool-call gain on the [mixed benchmark](../) is workload-specific.
 
-The optional `control` object records all three series from the paired baseline. For DeepSeek the control is the previous verified-draft build. Other controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
+The optional `control` object records all three series from the paired baseline. For DeepSeek and GLM-5.3 Flash the control is the previous verified-draft build. Other controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
+
+### GLM-5.3 Flash
+
+After deploying the new [prompt partition](../../prompt-partition/), we ran [72 requests](glm53-flash.json) on each build in sequence, starting with the previous build. This measures the API on short prompts. For long prompts, see the direct [prefill measurements](../../prompt-partition/results/glm.json). The [earlier measurements](../../prompt-partition/previous/glm53-flash.json) are preserved.
+
+| GLM-5.3 Flash | Median tok/s | First token, ms | Sum to token 320, s | Smoke | Graded |
+| :-- | --: | --: | --: | --: | --: |
+| Before | 35.649 | 639.1 | 192.826 | 2/4 | 32/48 |
+| After | 35.632 | 631.2 | 192.861 | 2/4 | 32/48 |
+
+All 72 output digests match. The total is the sum of 20 independent request times to the final token. The short API test shows no meaningful gain in decode speed. The patch changes long prompt processing.
 
 ### DeepSeek V4.1 Flash
 

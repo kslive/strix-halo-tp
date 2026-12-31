@@ -29,6 +29,18 @@ Suite::Suite():prompts(json(root()/"bench/prompts.json")),checks(json(root()/"be
     require(keys(prompts.at("fixed")).size()==10&&keys(prompts.at("test")).size()==4&&keys(checks)==expected,"unexpected suite version");
 }
 std::vector<Json> Suite::plan(View model,View family,View suite,u32 budget)const{
+    if(suite=="api"){
+        // Preserve the serving test's one warm-up and uninterrupted cache history.
+        require(!budget && one_of(family,{"glm","qwen","muse","deepseek"}),
+                "API retest requires a zero budget and a measured family");
+        auto combined=plan(model,family,"speed",0);
+        for(const auto part:{"smoke","quality"}){
+            auto next=plan(model,family,part,0);
+            require(next.size()>1 && next.front()==combined.front(),"API warm-up differs");
+            combined.insert(combined.end(),next.begin()+1,next.end());
+        }
+        return combined;
+    }
     if(suite=="edges"){
         require(family=="deepseek" && !budget,"edge probes require DeepSeek and a zero budget");
         std::vector<Json> probes;

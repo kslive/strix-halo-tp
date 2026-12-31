@@ -9,7 +9,7 @@ int main(int argc,char** argv){return command([&]{
     Args a({argv+1,argv+argc},{"--model","--family","--port","--suite","--out","--budget","--temperature","--seed"},{"--help","--plan","--digests"});
     if(a.has("--help")){
         std::cout<<"bench --model ID --family qwen|glm|muse|minimax|deepseek [--port PORT] "
-                   "[--suite speed|holdout-forward|holdout-reverse|short-forward|short-reverse|edges|long-forward|long-reverse|cross-forward|cross-reverse|smoke|quality|budget|q397|q397-screen] [--digests] [--budget N] (--out NEW.jsonl | --plan)\n"
+                   "[--suite api|speed|holdout-forward|holdout-reverse|short-forward|short-reverse|edges|long-forward|long-reverse|cross-forward|cross-reverse|smoke|quality|budget|q397|q397-screen] [--digests] [--budget N] (--out NEW.jsonl | --plan)\n"
                    "For DeepSeek short, holdout, smoke and quality trials, add --temperature server|0|1 [--seed N].\n";
         return;
     }
@@ -17,7 +17,7 @@ int main(int argc,char** argv){return command([&]{
     auto family=a.need("--family"),model=a.need("--model"),suite=a.get("--suite","speed");
     auto port=parse_port(a.get("--port",family=="deepseek"?"19561":"8080"));
     const bool cross=one_of(suite,{"cross-forward","cross-reverse"});
-    auto budget=integer(a.get("--budget",cross||one_of(suite,{"edges","speed","long-forward","long-reverse","holdout-forward","holdout-reverse","short-forward","short-reverse"})?"0":"128"),UINT32_MAX);
+    auto budget=integer(a.get("--budget",cross||one_of(suite,{"api","edges","speed","long-forward","long-reverse","holdout-forward","holdout-reverse","short-forward","short-reverse"})?"0":"128"),UINT32_MAX);
     Suite config;auto requests=config.plan(model,family,suite,budget);
     const bool edges=suite=="edges";
     const bool sampled=a.has("--temperature");
@@ -42,7 +42,7 @@ int main(int argc,char** argv){return command([&]{
         auto name=str(spec.at("task"));auto r=request(spec,port,model);
         // Hash visible output and tool calls locally. Keep unrounded timestamps
         // for paired runs without retaining completion text.
-        auto row=config.row(r.stream,spec,r.seconds,compare||sampled||edges||cross||a.has("--digests"));
+        auto row=config.row(r.stream,spec,r.seconds,compare||sampled||edges||cross||suite=="api"||a.has("--digests"));
         if(edges){
             const auto& body=spec.at("body");
             for(auto field:{"seed","temperature"})row[field]=body.contains(field)?body.at(field):Json(nullptr);
@@ -75,7 +75,14 @@ int main(int argc,char** argv){return command([&]{
         if(name!="warm")rows.push_back(std::move(row));
     }
     Rows view(rows);
-    if(cross){
+    if(suite=="api"){
+        const size_t n=family=="muse"?10:20;
+        require(view.size()==n+52,"incomplete API retest");
+        std::cout<<summary(view.first(n)).dump(2)<<'\n';
+        group("smoke",view.subspan(n,4));
+        group("standard",view.subspan(n+4,24));
+        group("thinking",view.subspan(n+28,24));
+    }else if(cross){
         std::cout<<variable_summary(view,1024).dump(2)<<'\n';
     }else if(sampled&&compare){
         std::cout<<variable_summary(view,suite.starts_with("holdout-")?1024:320).dump(2)<<'\n';

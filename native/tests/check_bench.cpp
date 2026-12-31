@@ -2,6 +2,20 @@
 using namespace st;
 int main(){return command([]{
     Suite suite;
+    for(const View family:{"glm","muse","qwen","deepseek"}){
+        auto api=suite.plan("trial",family,"api",0);
+        require(api.size()==(family=="muse"?63U:73U),"incomplete API retest");
+        size_t pos=0;
+        for(const auto part:{"speed","smoke","quality"}){
+            auto rows=suite.plan("trial",family,part,0);
+            require(api.front()==rows.front(),"unexpected warm-up");
+            for(size_t i=1;i<rows.size();++i)
+                require(api.at(++pos)==rows.at(i),"API requests differ");
+        }
+        require(pos+1==api.size(),"unexpected trailing requests");
+    }
+    rejects([&]{suite.plan("trial","glm","api",1);});
+    rejects([&]{suite.plan("trial","minimax","api",0);});
     for(const View family:{"qwen","glm","muse"}){
         auto forward=suite.plan("trial",family,"cross-forward",0);
         auto reverse=suite.plan("trial",family,"cross-reverse",0);
