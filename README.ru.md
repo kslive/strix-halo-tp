@@ -12,14 +12,14 @@
 **[Применить все патчи по имени модели](experiments/verified-drafts/README.ru.md#подготовка-ускоренных-движков)** · `native/build/prepare --profile glm-pair --out work/glm`
 <!-- /verified-preparation -->
 
-**Патчи C++** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek](experiments/verified-drafts/deepseek.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3](experiments/verified-drafts/glm.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
+**Патчи C++** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek](experiments/verified-drafts/deepseek.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3](experiments/verified-drafts/glm.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
 
 ## Модели
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v48f136fe622b.svg">
-    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-ve96249150152.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v4f2ca063a61d.svg">
+    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v6e04843db847.svg">
   </picture>
 </a>
 
@@ -41,7 +41,7 @@
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **43,20** | — | [DSpark](experiments/deepseek-overlap/) | 56,12 → **59,03** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **40,93** | +30,63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43,09 → **89,24** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,69** | +75,50% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 44,30 → **46,43** |
-| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,67** | +28,82% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | — |
+| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,67** | +28,82% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54,55 → **57,47** |
 <!-- /models -->
 
 [Одна и две станции](RESULTS.md) · [Первый замер API на C++](experiments/serving/README.ru.md) · [Длинные ответы Qwen4](experiments/gufo-cover/long/README.ru.md) · [Архив 397B и MiniMax](ARCHIVE.md)
@@ -56,6 +56,7 @@
 | Модель | Пройдено | Время успешных запросов, с | Экономия | Генерация, т/с |
 | :-- | --: | --: | --: | --: |
 | Muse Glimmer 1.5 30B | 48/56 | 304,46 → 194,88 | **36,0%** | 47,7 → 85,8 |
+| Qwen3.8 27B | 42/56 | 286,22 → 275,96 | **3,6%** | 50,3 → 53,0 |
 | Qwen3.8 Flash Next Q2 | 43/56 | 117,99 → 110,92 | **6,0%** | 131,0 → 144,7 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 146,27 → 135,57 | **7,3%** | 118,2 → 131,5 |
 | Qwen4 35B A3B | 46/56 | 86,93 → 81,02 | **6,8%** | 195,1 → 216,9 |
@@ -63,13 +64,15 @@
 | GLM-5.3 Flash | 45/56 | 307,95 → 300,74 | **2,3%** | 43,1 → 44,4 |
 | DeepSeek V4.1 Flash | 44/56 | 212,12 → 201,69 | **4,9%** | 55,7 → 58,7 |
 
-Обе сборки дали одинаковые ответы в **392/392** сравнениях, включая ошибки. Каждая модель сравнивается со своей исходной сборкой.
+Обе сборки дали одинаковые ответы в **448/448** сравнениях, включая ошибки. Каждая модель сравнивается со своей исходной сборкой.
 <!-- /draft-summary -->
+
+[63 дополнительные проверки на длинных входах, рассуждении и семплировании](experiments/verified-drafts/README.ru.md#дополнительные-проверки-на-длинных-ответах-и-входах)
 
 <a href="experiments/verified-drafts/README.ru.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/draft-time-small-ru-v176183d84b58.svg">
-    <img alt="Время вызовов инструментов на Muse и средняя длительность успешного запроса каждой модели до и после патчей C++." src="assets/draft-time-ru-vf496624744df.svg">
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-ru-v4e6de3191b8a.svg">
+    <img alt="Время вызовов инструментов на Muse и средняя длительность успешного запроса каждой модели до и после патчей C++." src="assets/draft-time-ru-v7b43f0427206.svg">
   </picture>
 </a>
 

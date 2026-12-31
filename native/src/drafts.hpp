@@ -25,6 +25,9 @@ struct Study {
 using List=std::vector<Study>;
 Study verify(const Json& data);
 List published();
+Study verify_depth(const Json& data);
+List published_depth();
+Text depth_summary(const List& list,bool ru);
 Text summary(const List& list,bool ru);
 Text table(const List& list,bool ru);
 Text chart(const List& list,bool ru,bool narrow);

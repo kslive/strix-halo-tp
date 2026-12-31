@@ -2,6 +2,29 @@
 #include "drafts.hpp"
 using namespace st;
 int main(){return command([]{
+    auto more=drafts::published_depth();
+    size_t counted=0;
+    for(const auto& item:more){
+        auto data=json(root()/"experiments/verified-drafts/depth"/(item.id+".json"));
+        auto& p=item.at("all");
+        counted+=p.n;
+        require(item.at("AB").n==7&&p.n==(item.id=="dense"?14:7)&&
+                p.base.tokens==p.patch.tokens,"separate depth suite");
+        auto& sample=data["runs"][0]["samples"][1];
+        auto saved=sample;
+        sample["request"]=Text(64,'0');
+        rejects([&]{drafts::verify_depth(data);});
+        sample=saved;
+        sample["patch"]["reason"]=Text(64,'0');
+        rejects([&]{drafts::verify_depth(data);});
+        sample=saved;
+        sample["base"]["cached"]=1;
+        rejects([&]{drafts::verify_depth(data);});
+        sample=saved;
+        data["runs"][0]["samples"].erase(0);
+        rejects([&]{drafts::verify_depth(data);});
+    }
+    require(more.size()==8&&counted==63,"depth coverage");
     auto all=drafts::published();
     for(const auto& item:all){
         auto path=root()/"experiments/verified-drafts/results"/(item.id+".json");

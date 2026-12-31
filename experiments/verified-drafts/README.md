@@ -10,6 +10,7 @@
 | Model | Passed | Total seconds on passing requests | Time saved | Decode tok/s |
 | :-- | --: | --: | --: | --: |
 | Muse Glimmer 1.5 30B | 48/56 | 304.46 → 194.88 | **36.0%** | 47.7 → 85.8 |
+| Qwen3.8 27B | 42/56 | 286.22 → 275.96 | **3.6%** | 50.3 → 53.0 |
 | Qwen3.8 Flash Next Q2 | 43/56 | 117.99 → 110.92 | **6.0%** | 131.0 → 144.7 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 146.27 → 135.57 | **7.3%** | 118.2 → 131.5 |
 | Qwen4 35B A3B | 46/56 | 86.93 → 81.02 | **6.8%** | 195.1 → 216.9 |
@@ -17,12 +18,12 @@
 | GLM-5.3 Flash | 45/56 | 307.95 → 300.74 | **2.3%** | 43.1 → 44.4 |
 | DeepSeek V4.1 Flash | 44/56 | 212.12 → 201.69 | **4.9%** | 55.7 → 58.7 |
 
-Both builds produced identical responses in **392/392** comparisons, including failed checks. Each row uses that model’s own baseline.
+Both builds produced identical responses in **448/448** comparisons, including failed checks. Each row uses that model’s own baseline.
 <!-- /draft-summary -->
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/draft-time-small-v8459161bcddf.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="../../assets/draft-time-v3580e421c199.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/draft-time-small-v14a91930160a.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="../../assets/draft-time-vec8bf2bdc463.svg">
   </picture>
 
 ## What changed
@@ -47,13 +48,17 @@ A recent assistant boundary limits where the field predictor searches. GLM compa
 
 A structured continuation or a literal copy can extend the usual lookup. Only actual copies have a source cursor. For projected text the engine leaves that cursor alone, then uses the existing block verification and stop-token checks.
 
+### Qwen3.8 27B
+
+The dense Qwen engine uses its own tokenizer. A field prediction is capped at 32 tokens and must fit inside the current lookup window. A proposal that crosses a reserved token boundary is discarded. The normal verifier checks the remaining proposals.
+
 ## Results
 
 The tables include all requests and failures. The chart includes only passing requests. Text and code must be nonempty and match the original output. The two long-input tasks and short questions with known answers appear separately in the tables.
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-v9fce3ce43e8d.svg">
-    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-v8f1c6bc27142.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-v2a9c192f8376.svg">
+    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-v91c1df22eb48.svg">
 </picture>
 
 <!-- draft-table -->
@@ -108,6 +113,60 @@ Same failures in both builds `calc` (2/2), `spot_04` (2/2), `spot_17` (2/2), `to
 | `tool` | 2/2 | 11.65 → 3.59 | 69.2% | 20.2 → 140.0 | 1403 → 1286 | 2/2 |
 | `tools` | 0/2 | 51.83 → 8.05 | 84.5% | 20.6 → 176.4 | 1392 → 1362 | 2/2 |
 | `ts_queue` | 2/2 | 9.25 → 9.21 | 0.4% | 75.5 → 76.3 | 384 → 409 | 2/2 |
+
+</details>
+
+### Qwen3.8 27B
+
+Paired responses **56/56**  ·  Passed in both builds **42/56**  ·  [Measurements](results/dense.json)
+
+| Requests | Pass | Total seconds | Time saved | Decode tok/s | First event, ms | Faster |
+| :-- | --: | --: | --: | --: | --: | --: |
+| All responses | 42/56 | 327.21 → 315.66 | 3.5% | 54.6 → 57.5 | 536 → 535 | 20/56 |
+| Original first | 21/28 | 161.90 → 156.91 | 3.1% | 55.0 → 57.7 | 533 → 536 | 8/28 |
+| Patch first | 21/28 | 165.31 → 158.75 | 4.0% | 54.1 → 57.2 | 536 → 535 | 12/28 |
+| Passed only | 42/42 | 286.22 → 275.96 | 3.6% | 50.3 → 53.0 | 338 → 327 | 15/42 |
+| Tools, passed | 6/6 | 18.58 → 18.35 | 1.3% | 76.0 → 77.2 | 1110 → 1112 | 2/6 |
+| Data and edits, passed | 10/10 | 57.13 → 46.59 | 18.4% | 71.5 → 91.3 | 869 → 871 | 8/10 |
+| Open generation, nonempty | 16/16 | 137.61 → 138.16 | -0.4% | 38.7 → 38.5 | 321 → 319 | 2/16 |
+| Long inputs | 4/4 | 69.86 → 69.81 | 0.1% | 80.9 → 86.7 | 16006 → 16165 | 2/4 |
+| Short checks | 6/10 | 5.02 → 5.05 | -0.5% | 31.2 → 30.3 | 320 → 318 | 2/10 |
+
+Same failures in both builds `calc` (2/2), `deliver` (2/2), `exclude` (2/2), `flagged` (2/2), `ledger` (2/2), `spot_04` (2/2), `tools` (2/2).
+
+<details>
+<summary>Breakdown by prompt, including failures</summary>
+
+| Task | Pass | Total seconds | Time saved | Decode tok/s | First event, ms | Faster |
+| :-- | --: | --: | --: | --: | --: | --: |
+| `array` | 2/2 | 6.34 → 6.00 | 5.4% | 88.5 → 94.6 | 513 → 513 | 2/2 |
+| `batch` | 2/2 | 6.85 → 6.57 | 4.1% | 77.0 → 81.5 | 1121 → 1120 | 2/2 |
+| `bundle` | 2/2 | 8.57 → 8.60 | -0.3% | 78.8 → 78.5 | 1135 → 1138 | 0/2 |
+| `calc` | 0/2 | 0.99 → 1.00 | -1.2% | 11.5 → 11.1 | 322 → 322 | 1/2 |
+| `caps` | 2/2 | 0.99 → 1.01 | -1.7% | 61.0 → 58.3 | 316 → 316 | 0/2 |
+| `deliver` | 0/2 | 3.32 → 3.33 | -0.5% | 61.0 → 60.7 | 1054 → 1058 | 0/2 |
+| `edit_py` | 2/2 | 9.65 → 8.98 | 6.9% | 89.2 → 96.8 | 928 → 900 | 2/2 |
+| `en_city` | 2/2 | 22.37 → 22.42 | -0.2% | 29.5 → 29.4 | 321 → 321 | 0/2 |
+| `en_clock` | 2/2 | 20.68 → 20.72 | -0.2% | 31.9 → 31.9 | 321 → 320 | 0/2 |
+| `en_sky` | 2/2 | 18.18 → 18.34 | -0.9% | 36.5 → 36.2 | 320 → 319 | 0/2 |
+| `exclude` | 0/2 | 3.43 → 3.45 | -0.6% | 58.5 → 57.8 | 1090 → 1097 | 0/2 |
+| `flagged` | 0/2 | 15.28 → 14.81 | 3.1% | 89.5 → 92.8 | 896 → 896 | 2/2 |
+| `go_pool` | 2/2 | 13.81 → 13.86 | -0.3% | 48.6 → 48.4 | 320 → 319 | 0/2 |
+| `ledger` | 0/2 | 12.71 → 11.76 | 7.5% | 88.6 → 96.6 | 556 → 557 | 2/2 |
+| `locate` | 2/2 | 30.09 → 30.15 | -0.2% | 31.6 → 31.6 | 14823 → 14855 | 1/2 |
+| `long` | 2/2 | 39.77 → 39.66 | 0.3% | 84.8 → 91.5 | 17114 → 17261 | 1/2 |
+| `migration` | 2/2 | 14.78 → 12.10 | 18.1% | 75.7 → 96.8 | 1251 → 1252 | 2/2 |
+| `py_cache` | 2/2 | 10.71 → 10.81 | -0.9% | 63.6 → 62.9 | 319 → 318 | 0/2 |
+| `records` | 2/2 | 13.81 → 6.78 | 50.9% | 40.4 → 96.4 | 847 → 847 | 2/2 |
+| `rename` | 2/2 | 12.55 → 12.73 | -1.5% | 80.5 → 79.2 | 869 → 871 | 0/2 |
+| `ru_rail` | 2/2 | 27.41 → 27.42 | -0.1% | 23.9 → 23.9 | 327 → 325 | 1/2 |
+| `rust_csv` | 2/2 | 11.84 → 11.88 | -0.3% | 57.2 → 57.0 | 322 → 322 | 0/2 |
+| `schema` | 2/2 | 1.19 → 1.18 | 1.2% | 41.7 → 40.5 | 332 → 317 | 1/2 |
+| `spot_04` | 0/2 | 0.99 → 1.00 | -0.5% | 16.8 → 16.4 | 318 → 316 | 0/2 |
+| `spot_17` | 2/2 | 0.85 → 0.85 | -0.4% | 10.0 → 9.8 | 323 → 323 | 0/2 |
+| `tool` | 2/2 | 3.16 → 3.18 | -0.6% | 59.2 → 57.6 | 1046 → 1054 | 0/2 |
+| `tools` | 0/2 | 4.26 → 4.35 | -2.0% | 57.7 → 55.7 | 1085 → 1088 | 0/2 |
+| `ts_queue` | 2/2 | 12.62 → 12.73 | -0.9% | 53.4 → 52.9 | 317 → 317 | 1/2 |
 
 </details>
 
@@ -436,6 +495,27 @@ Same failures in both builds `calc` (2/2), `deliver` (2/2), `exclude` (2/2), `sp
 </details>
 <!-- /draft-table -->
 
+<!-- draft-depth -->
+### Additional checks with longer answers and inputs
+
+The two builds matched on all **63** pairs. Both passed **62/63** checks. The main chart excludes this suite.
+
+| Model | Passed | Total time, s | Time saved |
+| :-- | --: | --: | --: |
+| [Muse Glimmer 1.5 30B](depth/muse.json) | 7/7 | 98.03 → 98.84 | -0.83% |
+| [Qwen3.8 27B](depth/dense.json) | 14/14 | 401.51 → 405.31 | -0.95% |
+| [Qwen3.8 Flash Next Q2](depth/flash-q2.json) | 7/7 | 88.32 → 87.52 | 0.90% |
+| [Qwen3.8 Flash Next Q4](depth/flash-q4.json) | 7/7 | 93.43 → 92.81 | 0.66% |
+| [Qwen4 35B A3B](depth/a3b.json) | 7/7 | 60.11 → 59.26 | 1.41% |
+| [Qwen4 35B Uncensored](depth/uncensored.json) | 7/7 | 60.98 → 59.61 | 2.24% |
+| [GLM-5.3 Flash](depth/glm.json) | 6/7 | 189.02 → 187.09 | 1.02% |
+| [DeepSeek V4.1 Flash](depth/deepseek.json) | 7/7 | 81.20 → 80.43 | 0.94% |
+
+We ran [seven requests](depth.txt) in order on each build with no cached prompt tokens. The set includes Go code, Russian prose, reasoning, a lookup in 2,400 records and one sampled response at temperature 0.65 with seed 7157. A match for one seed does not compare the full sampling distributions.
+
+These totals include failures and prompt processing. We tried the original first, then the patch. We repeated the 27B test in the opposite order with another data seed after seeing a slowdown. Small differences in single runs can be noise. The checks for free-form text require a nonempty answer and no tool calls. They do not establish that the generated program runs.
+<!-- /draft-depth -->
+
 Time includes the prompt, generation and loopback HTTP completion. Each row totals the same requests on both builds. A negative saving means a slowdown. The chart uses mean time per passing request. The table shows both orders including failures and breaks out requests passing in both builds. The first event is the median wait for the first streamed delta. A tool call can arrive as one buffered event.
 
 Decode speed is total server-generated tokens divided by total server decode seconds. The API medians in the [main comparison](../../RESULTS.md) use different prompts and compare one host with two.
@@ -495,6 +575,7 @@ Set `profile` to an ID from the table. The right column links to the C++ changes
 | DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) |
 | GLM-5.3 Flash | `glm-pair` | [glm.patch](glm.patch) |
 | Muse Glimmer 1.5 30B | `glimmer-pair` | [muse.patch](muse.patch) |
+| Qwen3.8 27B | `qwen-27b-pair` | [dense.patch](dense.patch) |
 | Qwen3.8 Flash Next Q2 | `qwen-fast-pair` | [qwen.patch](qwen.patch) |
 | Qwen3.8 Flash Next Q4 | `qwen-quality-pair` | [flash-q4.patch](flash-q4.patch) |
 | Qwen4 35B A3B | `qwen4-gufo-pair` | [qwen.patch](qwen.patch) |
@@ -535,6 +616,35 @@ bash tools/build.sh gufo-rx4
 
 Launch with the same profile on both hosts. In the client example below, substitute the served model name, `qwen` for the family and the two set numbers in this table.
 <!-- /qwen-build -->
+
+### Qwen3.8 27B
+
+<!-- build-dense -->
+[Qwen3.8 27B](../../models/qwen38-27b/) · [dense.patch](dense.patch)
+
+Run from the repository root with the native tools built. The commands apply this patch after the sliced loader. Continue the profile build with both nodes on the same revision.
+
+~~~bash
+set -eu
+export SRC_DIR="$PWD/work/verified-dense"
+export BUILD_DIR="$PWD/build/verified-dense"
+suite="$PWD/experiments/verified-drafts"
+g="$SRC_DIR/gufo-rx4"
+native/build/prepare --out "$SRC_DIR" gufo-rx4 muse
+bash experiments/read-ahead/apply.sh "$g" sliced
+git -C "$g" apply --whitespace=error --check "$suite/dense.patch"
+git -C "$g" apply --whitespace=error "$suite/dense.patch"
+for test in fields maps; do
+    c++ -std=c++20 -Wall -Wextra -Werror -O2 -pthread -I"$g/src/models/qwen/hip/dflash" \
+        "$suite/check_$test.cpp" -o "$SRC_DIR/check_$test"
+    "$SRC_DIR/check_$test"
+done
+bash tools/build.sh gufo-rx4
+~~~
+
+For the control, use two other fresh directories, with the same preparation and build lines. Skip the patch and its tests. For both builds select the same settings on the model page and pass the corresponding directory in `--build`.
+
+For the runs below use the served model name, family `qwen` and sets 2083 then 4783.
 
 ### DeepSeek V4.1 Flash
 

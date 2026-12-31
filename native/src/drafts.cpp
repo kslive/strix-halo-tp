@@ -72,25 +72,34 @@ void Pair::append(const Json& a,const Json& b){
     ok+=a.at("ok").get<bool>();
     wins+=real(b.at("seconds"))<real(a.at("seconds"));
 }
-Study verify(const Json& data){
+static Study verify_group(const Json& data,bool extra){
     const auto alias=str(data.at("alias")),model=str(data.at("model")),family=str(data.at("family"));
     auto it=std::find_if(std::begin(profiles),std::end(profiles),[&](const Profile& p){
         return p.alias==alias && p.model==model && p.family==family;
     });
     require(it!=std::end(profiles)&&data.size()==4,"unrecognized draft profile");
     const auto& sessions=data.at("runs");
-    require(sessions.is_array()&&sessions.size()==2,"need both comparison orders");
+    const size_t rounds=extra&&it->id!="dense"?1:2;
+    require(sessions.is_array()&&sessions.size()==rounds,"unexpected number of pairs of sessions");
     Study result{Text(it->id),model,{}};
     Suite suite;
     std::set<u64> seeds;
     auto tasks=sequence(false);
-    for(size_t round=0;round<2;++round){
+    if(extra){
+        tasks={"think_spot_01","sample","reason","extended_go_pool","extended_ru_weather","archive","deep"};
+        std::istringstream input(read_file(location()/"depth.txt"));
+        Words group;
+        for(Text name;input>>name;)group.push_back(name);
+        require(group.size()==tasks.size()+1&&group.front()=="warm"&&
+                std::equal(tasks.begin(),tasks.end(),group.begin()+1),"changed depth suite");
+    }
+    for(size_t round=0;round<rounds;++round){
         const auto& run=sessions.at(round);
         const auto& samples=run.at("samples");
         auto order=str(run.at("order"));
         const auto seed=count(run.at("seed"));
-        if(round)std::reverse(tasks.begin(),tasks.end());
-        require(tasks==sequence(round!=0)&&order==(round?"BA":"AB")&&run.size()==3&&
+        if(round&&!extra)std::reverse(tasks.begin(),tasks.end());
+        require((extra||tasks==sequence(round!=0))&&order==(round?"BA":"AB")&&run.size()==3&&
                 seed>0&&seed<=100000&&seeds.insert(seed).second&&
                 samples.is_array()&&samples.size()==tasks.size(),"invalid order, set or sample count");
         for(size_t i=0;i<tasks.size();++i){
@@ -98,7 +107,11 @@ Study verify(const Json& data){
             const auto& task=tasks.at(i);
             auto fixture=fixed_task(suite,alias,family,task,static_cast<unsigned>(seed));
             auto& body=fixture.spec.at("body");
-            require(body.at("temperature")==0,"draft study requires zero temperature");
+            if(extra&&task=="sample"){
+                require(body.at("temperature")==0.65&&body.at("seed")==7157,"changed sampling settings");
+            }else{
+                require(body.at("temperature")==0,"expected greedy draft request");
+            }
             require(r.size()==6&&r.at("task")==task&&r.at("group")==fixture.group&&
                     r.at("request")==sha256(body.dump())&&count(r.at("prompt"))>0,
                     "changed draft request "+task);
@@ -117,6 +130,18 @@ Study verify(const Json& data){
         }
     }
     return result;
+}
+Study verify(const Json& data){return verify_group(data,false);}
+Study verify_depth(const Json& data){return verify_group(data,true);}
+List published_depth(){
+    List list;
+    for(const auto& item:profiles){
+        auto path=location()/"depth"/(Text(item.id)+".json");
+        auto study=verify_depth(json(path));
+        require(study.id==item.id,"mismatched depth file");
+        list.push_back(std::move(study));
+    }
+    return list;
 }
 List published(){
     List list;

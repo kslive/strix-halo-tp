@@ -80,6 +80,34 @@ Text summary(const List& list,bool ru){
     }
     return s.str();
 }
+Text depth_summary(const List& list,bool ru){
+    std::ostringstream doc;
+    size_t pairs=0,passed=0;
+    for(const auto& item:list){
+        const auto& full=item.at("all");
+        pairs+=full.n;
+        passed+=full.ok;
+    }
+    doc<<label(ru,"### Additional checks with longer answers and inputs","### Дополнительные проверки на длинных ответах и входах")<<"\n\n"
+       <<label(ru,"The two builds matched on all **","Обе сборки дали одинаковые ответы во всех **")
+       <<pairs<<label(ru,"** pairs. Both passed **","** парах. В обеих прошли **")<<passed<<"/"<<pairs
+       <<label(ru,"** checks. The main chart excludes this suite.","** проверок. Этот набор не входит в основной график.")<<"\n\n"
+       <<label(ru,"| Model | Passed | Total time, s | Time saved |",
+                   "| Модель | Пройдено | Суммарное время, с | Экономия |")<<"\n| :-- | --: | --: | --: |\n";
+    for(const auto& item:list){
+        const auto& p=item.at("all");
+        doc<<"| ["<<item.model<<"](depth/"<<item.id<<".json) | "<<p.ok<<"/"<<p.n<<" | "
+           <<num(p.base.seconds,ru)<<" → "<<num(p.patch.seconds,ru)<<" | "<<num(p.saved(),ru)<<"% |\n";
+    }
+    doc<<'\n'<<label(ru,
+        "We ran [seven requests](depth.txt) in order on each build with no cached prompt tokens. The set includes Go code, Russian prose, reasoning, a lookup in 2,400 records and one sampled response at temperature 0.65 with seed 7157. A match for one seed does not compare the full sampling distributions.",
+        "На каждой сборке выполнили [семь запросов](depth.txt) по порядку, без повторного использования токенов из кэша. В набор вошли код на Go, текст на русском, рассуждение, поиск в 2 400 записях и один ответ с температурой 0,65 и seed 7157. Совпадение на одном seed не проверяет всё распределение вероятностей.")<<"\n\n"
+       <<label(ru,
+        "These totals include failures and prompt processing. We tried the original first, then the patch. We repeated the 27B test in the opposite order with another data seed after seeing a slowdown. Small differences in single runs can be noise. The checks for free-form text require a nonempty answer and no tool calls. They do not establish that the generated program runs.",
+        "Время включает чтение запроса и неудачные попытки. Сначала запускали исходную сборку, затем патч. Заметив замедление на 27B, повторили тест с другим набором данных и обратным порядком сборок. Небольшие разницы в одном прогоне могут быть шумом. Для свободного текста проверяем наличие ответа и отсутствие вызовов инструментов. Исполнимость программы эта проверка не гарантирует.");
+    return doc.str();
+}
+
 Text table(const List& list,bool ru){
     std::ostringstream out;
     for(const auto& item:list){

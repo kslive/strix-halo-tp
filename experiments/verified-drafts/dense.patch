@@ -1,0 +1,548 @@
+diff --git a/src/models/qwen/hip/dflash/backend.cpp b/src/models/qwen/hip/dflash/backend.cpp
+index 654ac65f6d8cbbc9be4f18a9f2e973032a3d15bb..3bbcac66ebe03dc83880f61835c184c3a137618c 100644
+--- a/src/models/qwen/hip/dflash/backend.cpp
++++ b/src/models/qwen/hip/dflash/backend.cpp
+@@ -3,6 +3,7 @@
+ #include <cstdlib>
+ #include <cstdio>
+ #include <array>
++#include "mapped_draft.hpp"
+ #include <bit>
+ #include <cmath>
+ #include <cstddef>
+@@ -563,6 +564,52 @@
+   const auto committed = tokens.first(position);
+   lookup_.Extend(committed, sampled);
+   const auto cap = std::min(limit, copy_limit);
++  // Match a verified record or an edit in the current request. The
++  // drafts are offered through the existing copy verifier. These proposals
++  // do not train either the neural estimator or its copy-resume cursor.
++  if (!sampled && state.request_start <= committed.size() && cap >= 6 &&
++      committed.size()-state.request_start>=6 &&
++      committed.size()-state.request_start<=1536) {
++    struct Codec {
++      const tokenization::QwenTokenizer& tokenizer;
++      std::size_t VocabSize() const { return tokenizer.GetVocabSize(); }
++      std::string Decode(std::span<const std::int32_t> ids) const {
++        std::vector<tokenization::TokenId> copy(ids.begin(),ids.end());
++        return tokenizer.Decode(copy);
++      }
++      std::string TokenText(std::int32_t id) const {
++        return tokenizer.DecodeTokenCopy(static_cast<tokenization::TokenId>(id));
++      }
++      std::vector<std::int32_t> Tokenize(std::string_view text) const {
++        auto ids=tokenizer.Encode(text);
++        return {ids.begin(),ids.end()};
++      }
++    };
++    const Codec codec{executor_->GetModel().GetTokenizer()};
++    const auto offset=state.request_start>2048?state.request_start-2048:0;
++    const auto tail=committed.subspan(offset);
++    const auto start=state.request_start-offset;
++    std::vector<std::int32_t> ids(tail.begin(),tail.end());
++    const std::int32_t anchor=static_cast<std::int32_t>(tokens.back());
++    const auto width=std::min(cap,32U);
++    auto plan=strix_fields::mapped::predict(codec,ids,anchor,start,width);
++    if(plan.empty())plan=strix_fields::suggest(codec,ids,anchor,start,width);
++    if(!plan.empty() && std::ranges::all_of(plan,[&](auto v){
++         return v>=0 && std::size_t(v)<executor_->GetModel().GetConfig().vocab_size &&
++             std::ranges::find(lookup_boundaries_,tokenization::TokenId(v))==lookup_boundaries_.end();
++       })){
++      speculative::DraftProposal sequence;
++      sequence.start_pos=position;
++      sequence.tokens.assign(plan.begin(),plan.end());
++      sequence.from_lookup=true;
++      proposed_tokens_=sequence.tokens;
++      grammar_proposal_=true;
++      proposal_active_=true;
++      if(std::getenv("STRIX_REPEAT_STATS"))
++        std::fprintf(stderr,"verified-map dense=%zu width=%u\n",plan.size(),unsigned(width));
++      return sequence;
++    }
++  }
+   const auto match =
+       lookup_.Find(committed, tokens.last(1), minimum, [&](std::size_t start) {
+         const auto count =
+diff --git a/src/models/qwen/hip/dflash/field_draft.hpp b/src/models/qwen/hip/dflash/field_draft.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..8df7219b298002a991caec18d101ef4d491ec853
+--- /dev/null
++++ b/src/models/qwen/hip/dflash/field_draft.hpp
+@@ -0,0 +1,211 @@
++// An observed tool-call body is an example of its actual field order.
++// Replace only unambiguous fields supplied as consecutive, similar
++// records in the current request. The model still verifies every token.
++#pragma once
++#include <algorithm>
++#include <array>
++#include <cstddef>
++#include <string>
++#include <string_view>
++#include <vector>
++
++namespace strix_fields {
++using Text=std::string;
++using View=std::string_view;
++using Size=std::size_t;
++inline constexpr auto none=View::npos;
++inline constexpr View tool="<tool_call>", close="</tool_call>";
++inline constexpr View tag="<parameter=", endtag="</parameter>";
++inline bool blank(char c){return c==' '||c=='\n'||c=='\r'||c=='\t';}
++inline bool name_char(char x) {
++    return (x>='A'&&x<='Z')||(x>='a'&&x<='z')||(x>='0'&&x<='9')||
++           x=='_'||x=='-'||x=='.'||x==':'||x=='/'||x=='@';
++}
++inline bool safe(View x){
++    return !x.empty()&&x.size()<=100&&std::all_of(x.begin(),x.end(),name_char);
++}
++inline View trim(View x){
++    while(!x.empty()&&blank(x.front()))x.remove_prefix(1);
++    while(!x.empty()&&blank(x.back()))x.remove_suffix(1);
++    return x;
++}
++struct Record {
++    std::array<View,8> words{};
++    Size count=0;
++};
++inline Record record(View line){
++    Record r;
++    if(line.size()>384)return {};
++    line=trim(line);
++    while(!line.empty()){
++        const auto i=line.find_first_of(" \t,;|");
++        auto token=line.substr(0,i);
++        if(!safe(token)||r.count==r.words.size())return {};
++        r.words[r.count++]=token;
++        if(i==none)break;
++        line.remove_prefix(i);
++        auto j=line.find_first_not_of(" \t,;|");
++        if(j==none)return {};
++        line.remove_prefix(j);
++    }
++    return r;
++}
++inline std::vector<Record> rows(View prompt){
++    if(prompt.size()>16384) {
++        prompt.remove_prefix(prompt.size()-16384);
++        const auto cut=prompt.find('\n');
++        if(cut==none)return {};
++        prompt.remove_prefix(cut+1);
++    }
++    constexpr View user="<|im_start|>user\n";
++    auto marker=prompt.rfind(user);
++    if (marker!=none) prompt.remove_prefix(marker+user.size());
++    prompt=prompt.substr(0,prompt.find("<|im_end|>"));
++    std::vector<Record> out;out.reserve(128);
++    while(!prompt.empty()&&out.size()<256){
++        auto pos=prompt.rfind('\n');
++        const auto first=pos==none?0:pos+1;
++        out.push_back(record(prompt.substr(first)));
++        if(pos==none)break;
++        prompt.remove_suffix(prompt.size()-pos);
++    }
++    std::reverse(out.begin(),out.end());
++    return out;
++}
++struct Slot{View raw;Size begin,end;};
++inline std::vector<Slot> fields(View body){
++    std::vector<Slot> out;
++    Size from=0;
++    while(from<body.size()&&out.size()<12){
++        auto at=body.find(tag,from);
++        if(at==none)break;
++        auto left=body.find('>',at+tag.size());
++        if(left==none)return {};
++        ++left;
++        auto right=body.find(endtag,left);
++        if(right==none)return {};
++        from=right+endtag.size();
++        while(left<right&&blank(body[left]))++left;
++        while(left<right&&blank(body[right-1]))--right;
++        if(right-left>=2&&body[left]=='"'&&body[right-1]=='"'){++left;--right;}
++        auto raw=body.substr(left,right-left);
++        if(safe(raw))out.push_back({raw,left,right});
++    }
++    return out;
++}
++inline Text rebind(const std::vector<Record>& table,View previous,View open) {
++    const auto variables=fields(previous);
++    Size score=0,from=none;
++    bool tied=false;
++    for(Size i=0;i<table.size();++i){
++        const auto& row=table[i];
++        if(!row.count)continue;
++        Size quality=0;
++        for(auto f:variables)
++            for(Size j=0;j<row.count;++j)if(row.words[j]==f.raw)quality+=f.raw.size();
++        if(quality<4 || quality<score)continue;
++        if(quality==score){tied=true;continue;}
++        score=quality;from=i;tied=false;
++    }
++    if(tied||from==none||from+1>=table.size())return {};
++    const auto& a=table[from];const auto& b=table[from+1];
++    if(!a.count||b.count!=a.count)return {};
++    Text next;Size cursor=0;
++    bool changed=false;
++    for(auto f:variables){
++        Size hit=none;
++        for(Size i=0;i<a.count;++i){
++            if(f.raw!=a.words[i])continue;
++            if(hit!=none)return {};
++            hit=i;
++        }
++        if(hit==none||b.words[hit]==f.raw)continue;
++        next.append(previous.substr(cursor,f.begin-cursor));
++        next.append(b.words[hit]);cursor=f.end;changed=true;
++    }
++    if(!changed)return {};
++    next.append(previous.substr(cursor));
++    if(next.size()>4096 || !next.starts_with(open))return {};
++    return next.substr(open.size());
++}
++// Two confirmed consecutive quoted values can identify an array's
++// delimiter, including its exact whitespace and optional line breaks.
++inline Text array(const std::vector<Record>& table,View open){
++    auto start=open.rfind('[');
++    if(start==none)return {};
++    auto list=open.substr(start+1);
++    if(list.size()>2048 || list.find(']')!=none)return {};
++    Size left=0,n=0;
++    std::array<Slot,64> items{};
++    while(left<list.size()){
++        auto at=list.find('"',left);if(at==none)break;
++        auto end=list.find('"',at+1);if(end==none)break;
++        if(n==items.size())return {};
++        auto val=list.substr(at+1,end-at-1);
++        if(!safe(val)||val.size()<3)return {};
++        items[n++]={val,at,end+1};left=end+1;
++    }
++    if(n<2)return {};
++    const auto &a=items[n-2],&b=items[n-1];
++    auto sep=list.substr(a.end,b.begin-a.end);
++    if(sep.size()>12 ||trim(sep)!=",")return {};
++    Size match=none;
++    for(Size k=1;k<table.size();++k) {
++        if(table[k].count!=1 || table[k-1].count!=1 ||
++           table[k].words[0]!=b.raw || table[k-1].words[0]!=a.raw)continue;
++        if(match!=none)return {};
++        match=k;
++    }
++    if(match==none)return {};
++    Text rest;
++    for(Size j=match+1;j<table.size() && table[j].count==1 && rest.size()<1024;++j){
++        rest+=sep;rest+='"';rest+=table[j].words[0];rest+='"';
++    }
++    auto used=list.substr(left);
++    return rest.starts_with(used)?rest.substr(used.size()):Text{};
++}
++inline Text complete(View prompt,View generation){
++    if(generation.size()>16384)generation.remove_prefix(generation.size()-16384);
++    const auto at=generation.rfind(tool);
++    if(at==none)return {};
++    auto open=generation.substr(at);
++    if(open.size()>4096||open.find(close)!=none||open.find("<|")!=none)return {};
++    auto table=rows(prompt);
++    if(table.size()<2)return {};
++    if(auto tail=array(table,open);!tail.empty())return tail;
++    auto prev=generation.substr(0,at);
++    auto begin=prev.rfind(tool);
++    auto stop=prev.rfind(close);
++    if(begin==none||stop==none||stop<=begin||stop-begin>4096||
++       !trim(prev.substr(stop+close.size())).empty())return {};
++    View body=prev.substr(begin,stop-begin);
++    if(body.find("<function=")==none ||body.find("</function>")==none ||
++       body.find("<|")!=none ||body.find(close)!=none)return {};
++    return rebind(table,body,open);
++}
++} // namespace strix_fields
++
++#include <cstdint>
++#include <span>
++namespace strix_fields {
++template<class Model>
++inline std::vector<std::int32_t> suggest(const Model& model, std::span<const std::int32_t> ids,
++                    std::int32_t anchor, Size first, Size cap) {
++    if(first>ids.size() || cap<4 || anchor<0 || static_cast<Size>(anchor)>=model.VocabSize())return {};
++    const auto context=ids.first(first).last(std::min<Size>(2048,first));
++    const auto history=ids.last(std::min<Size>(1024,ids.size()-first));
++    auto bad=[&model](std::int32_t x){return x<0 || static_cast<Size>(x)>=model.VocabSize();};
++    if(std::any_of(history.begin(),history.end(),bad))return {};
++    Text observed=model.Decode(history);
++    observed+=model.TokenText(anchor);
++    if(observed.find(tool)==none || std::any_of(context.begin(),context.end(),bad))return {};
++    const auto tail=complete(model.Decode(context),observed);
++    if(tail.size()<7 || tail.size()>4096)return {};
++    auto sequence=model.Tokenize(tail);
++    if(sequence.size()>cap)sequence.resize(cap);
++    if(sequence.size()<std::min<Size>(7,cap) ||
++       std::any_of(sequence.begin(),sequence.end(),bad))return {};
++    auto text=model.Decode(sequence);
++    return !text.empty() && tail.starts_with(text) ? sequence : std::vector<std::int32_t>{};
++}
++} // namespace strix_fields
+diff --git a/src/models/qwen/hip/dflash/mapped_draft.hpp b/src/models/qwen/hip/dflash/mapped_draft.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..d4b728c912d968f0641bdcfb447a2f88bf287114
+--- /dev/null
++++ b/src/models/qwen/hip/dflash/mapped_draft.hpp
+@@ -0,0 +1,260 @@
++// Learn a draft from already verified output. All matches and mappings
++// expire at the end of this call. No generated byte bypasses the verifier.
++#pragma once
++#include "field_draft.hpp"
++
++namespace strix_fields::mapped {
++inline View request(View s) {
++    constexpr View header="<|im_start|>user\n";
++    auto from=s.rfind(header);
++    if(from!=none)s.remove_prefix(from+header.size());
++    s=s.substr(0,s.find("<|im_end|>"));
++    if(s.size()>16384)s.remove_prefix(s.size()-16384);
++    return s;
++}
++inline View answer(View s) {
++    constexpr View marker="</think>";
++    auto from=s.rfind(marker);
++    if(from!=none)s.remove_prefix(from+marker.size());
++    while(!s.empty()&&blank(s.front()))s.remove_prefix(1);
++    return s;
++}
++
++// A byte-aligned draft can cover insertions and deletions which shift
++// token boundaries. Reject competing alignments or more than one change.
++inline Text rewrite_line(View source,View output) {
++    if(source.size()<24 || output.size()<24)return {};
++    Size first=0;
++    while(first<std::min(source.size(),output.size()) && source[first]==output[first])++first;
++    if(first==output.size())return Text(source.substr(first,768));
++    if(first<2 || first==source.size() || output.size()-first<10)return {};
++    Size score=0,skip=0,take=0;
++    for(Size a=0;a<=48 && a+first+10<=source.size();++a){
++        for(Size b=0;b<=48 && b+first+10<=output.size();++b) {
++            if((a==0 && b==0) || source[first+a]!=output[first+b])continue;
++            Size stable=0;
++            const auto upper=std::min({source.size()-first-a,output.size()-first-b,Size(80)});
++            while(stable<upper && source[first+a+stable]==output[first+b+stable])++stable;
++            if(stable<10)continue;
++            const Size quality=stable*128-a-b;
++            if(quality>score){score=quality;skip=a;take=b;}
++        }
++    }
++    if(!score)return {};
++    // Expand shared parts of the identifier to anchor insertions and
++    // deletions without changing unrelated suffixes.
++    const bool extend=!skip||!take;
++    while(extend && first && name_char(source[first-1]) && skip<96 && take<96){
++        --first;++skip;++take;
++    }
++    while(extend && first+skip<source.size() && first+take<output.size() &&
++          skip<96 && take<96 && source[first+skip]==output[first+take] &&
++          name_char(source[first+skip])){++skip;++take;}
++    if(!skip)return {};
++    auto before=source.substr(first,skip),after=output.substr(first,take);
++    auto valid=[](View s){return std::all_of(s.begin(),s.end(),name_char);};
++    if(!valid(before)||!valid(after)||before==after)return {};
++    Text proposed(source.substr(0,first));
++    Size changed=0,at=first;
++    while(proposed.size()<output.size()+768 && at<source.size() && changed<128){
++        auto pos=source.find(before,at);
++        if(pos==none){proposed.append(source.substr(at,output.size()+768-proposed.size()));break;}
++        proposed.append(source.substr(at,pos-at));
++        proposed.append(after);++changed;at=pos+skip;
++    }
++    if(changed<2 || !proposed.starts_with(output))return {};
++    return proposed.substr(output.size(),768);
++}
++inline Text rewrite(View input,View observed){
++    if(observed.size()<24||observed.size()>8192||input.size()<24)return {};
++    Text best;
++    Size trials=0;
++    View previous;
++    for(Size pos=0;pos+24<=input.size();) {
++        auto src=input.substr(pos);
++        if(src.substr(0,2)==observed.substr(0,2) && previous!=src.substr(0,8)){
++            if(++trials>4)return {};
++            auto text=rewrite_line(src,observed);
++            if(!text.empty()){
++                if(!best.empty() && text!=best)return {};
++                best=std::move(text);
++            }
++        }
++        previous=src.substr(0,8);
++        auto end=input.find('\n',pos);
++        if(end==none)break;
++        pos=end+1;
++    }
++    return best;
++}
++
++struct Object {
++    std::array<Slot,8> fields{};
++    Size size=0;
++    View text;
++};
++inline Object scan(View s) {
++    if(s.size()>1024||s.size()<5||s.front()!='{'||s.back()!='}')return {};
++    Object o;o.text=s;
++    Size i=1;
++    auto spaces=[&](){while(i<s.size() && blank(s[i]))++i;};
++    auto next=[&](char c){
++        if(i==s.size()||s[i]!=c)return false;
++        ++i;return true;
++    };
++    for(;;){
++        spaces();
++        if(o.size==o.fields.size() || !next('"'))return {};
++        const auto key=i;
++        while(i<s.size() && name_char(s[i]))++i;
++        if(i==key || !next('"'))return {};
++        spaces();if(!next(':'))return {};
++        spaces();const bool quoted=next('"');
++        const auto first=i;
++        while(i<s.size() && name_char(s[i]))++i;
++        const auto raw=s.substr(first,i-first);
++        if(!safe(raw))return {};
++        o.fields[o.size++]={raw,first,i};
++        if(quoted && !next('"'))return {};
++        spaces();if(next('}'))break;
++        if(!next(','))return {};
++    }
++    return i==s.size()?o:Object{};
++}
++inline View boolean(View v){
++    if(v=="yes"||v=="on"||v=="true"||v=="1")return "true";
++    if(v=="no"||v=="off"||v=="false"||v=="0")return "false";
++    return {};
++}
++inline Size index_of(const std::vector<Record>& table,const Object& o){
++    Size best=0,hit=none;
++    for(Size i=0;i<table.size();++i){
++        Size score=0;
++        for(Size k=0;k<o.size;++k){
++            const auto v=o.fields[k].raw;
++            for(Size f=0;f<table[i].count;++f)if(v==table[i].words[f]){score+=v.size();break;}
++        }
++        if(score>best) {best=score;hit=i;}
++        else if(score==best)hit=none;
++    }
++    return best>=3?hit:none;
++}
++struct Projection {
++    struct Field{Size column=none;bool flag=false;};
++    std::array<Field,8> binding{};
++    Object shape;
++    Size columns=0;
++    Text operator()(const Record& src)const{
++        if(!columns||src.count!=columns)return {};
++        Text out;Size pos=0;
++        for(Size k=0;k<shape.size;++k){
++            auto spec=binding[k];
++            if(spec.column==none)continue;
++            auto value=src.words[spec.column];
++            if(spec.flag)value=boolean(value);
++            if(value.empty())return {};
++            auto slot=shape.fields[k];
++            out.append(shape.text.substr(pos,slot.begin-pos));
++            out.append(value);pos=slot.end;
++        }
++        out.append(shape.text.substr(pos));
++        return out;
++    }
++};
++inline Projection learn(const Record& x,const Record& y,const Object& a,const Object& b){
++    if(!x.count||x.count!=y.count||!a.size||a.size!=b.size)return {};
++    Projection p;p.shape=b;p.columns=x.count;
++    Size changes=0;
++    for(Size k=0;k<a.size;++k){
++        auto u=a.fields[k].raw,v=b.fields[k].raw;
++        auto& dst=p.binding[k];
++        for(Size f=0;f<x.count;++f){
++            auto l=x.words[f],r=y.words[f];
++            const bool exact=l==u && r==v;
++            if(!exact && !(boolean(l)==u && boolean(r)==v))continue;
++            if(dst.column!=none)return {};
++            dst={f,!exact};
++        }
++        if(u!=v){
++            if(dst.column==none)return {};
++            ++changes;
++        }
++    }
++    // Rendering the previous row must reproduce ALL keys, punctuation
++    // and values, including the unmapped constants.
++    return changes && p(x)==a.text && p(y)==b.text?p:Projection{};
++}
++inline Text objects(View prompt,View generation){
++    const Size end=generation.rfind('}');
++    if(end==none || generation.size()-end>1024)return {};
++    const auto left=generation.rfind('{',end);
++    if(left==none || left==0)return {};
++    auto current=scan(generation.substr(left,end+1-left));
++    if(!current.size)return {};
++    const auto prev_end=generation.rfind('}',left-1);
++    if(prev_end==none || left-prev_end>17)return {};
++    auto sep=generation.substr(prev_end+1,left-prev_end-1);
++    if(trim(sep)!=",")return {};
++    const auto prev_begin=generation.rfind('{',prev_end);
++    if(prev_begin==none)return {};
++    auto old=scan(generation.substr(prev_begin,prev_end+1-prev_begin));
++    if(!old.size)return {};
++    auto table=rows(prompt);
++    const auto x=index_of(table,old),y=index_of(table,current);
++    if(x==none||y==none||x>=y||y+1>=table.size())return {};
++    auto project=learn(table[x],table[y],old,current);
++    if(!project.columns)return {};
++    View open=generation.substr(end+1);
++    if(open.size()<sep.size() && !sep.starts_with(open))return {};
++    // A nonconsecutive mapping may be a filter. Wait until the partial
++    // next object resolves to one source record.
++    Size hit=none;
++    const auto limit=std::min(table.size(),y+10);
++    for(Size i=y+1;i<limit;++i){
++        auto next=project(table[i]);
++        if(next.empty())break;
++        Text candidate(sep);candidate+=next;
++        if(!candidate.starts_with(open))continue;
++        if(hit!=none)return {};
++        hit=i;
++        if(y==x+1 && i==y+1)break;
++    }
++    if(hit==none)return {};
++    Text prediction;
++    for(Size i=hit;i<std::min(table.size(),hit+6);++i){
++        auto next=project(table[i]);
++        if(next.empty())break;
++        prediction.append(sep);prediction+=next;
++        if(y!=x+1 || hit!=y+1 || prediction.size()>768)break;
++    }
++    if(!prediction.starts_with(open))return {};
++    return prediction.substr(open.size(),768);
++}
++inline Text complete_mapping(View prompt,View history) {
++    auto output=answer(history);
++    if(output.size()<24 || output.size()>8192 || output.find("<|")!=none)return {};
++    auto source=request(prompt);
++    if(source.size()<4)return {};
++    auto candidate=rewrite(source,output);
++    return candidate.empty()?objects(source,output):candidate;
++}
++template<class Model>
++inline std::vector<std::int32_t> predict(const Model& model,std::span<const std::int32_t> ids,
++                                  std::int32_t anchor, Size first,Size cap) {
++    if(first>ids.size() || ids.size()-first>1536 || ids.size()-first<6 || cap<6)return {};
++    auto bad=[&model](std::int32_t id){return id<0||static_cast<Size>(id)>=model.VocabSize();};
++    const auto history=ids.subspan(first);
++    const auto context=ids.first(first).last(std::min<Size>(first,2048));
++    if(bad(anchor)||std::any_of(history.begin(),history.end(),bad))return {};
++    auto h=model.Decode(history);
++    h+=model.TokenText(anchor);
++    if(h.size()<24 || h.find("<tool_call>")!=none || std::any_of(context.begin(),context.end(),bad))return {};
++    auto text=complete_mapping(model.Decode(context),h);
++    if(text.size()<16 || text.find("<|")!=none)return {};
++    auto seq=model.Tokenize(text);
++    if(seq.size()>cap)seq.resize(cap);
++    if(seq.size()<std::min<Size>(cap,10)||std::any_of(seq.begin(),seq.end(),bad))return {};
++    auto proof=model.Decode(seq);
++    return !proof.empty()&&text.starts_with(proof)?seq:std::vector<std::int32_t>{};
++}
++} // namespace strix_fields::mapped

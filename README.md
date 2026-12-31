@@ -12,14 +12,14 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 **[Apply the full patch set by model](experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `native/build/prepare --profile glm-pair --out work/glm`
 <!-- /verified-preparation -->
 
-**C++ patches** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek](experiments/verified-drafts/deepseek.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3](experiments/verified-drafts/glm.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
+**C++ patches** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek](experiments/verified-drafts/deepseek.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3](experiments/verified-drafts/glm.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
 
 ## Models
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-v4b6e0d158c5d.svg">
-    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-vb7f0293c27af.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ve22bb2943f4c.svg">
+    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-v983ac22e1394.svg">
   </picture>
 </a>
 
@@ -41,7 +41,7 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **43.20** | — | [DSpark](experiments/deepseek-overlap/) | 56.12 → **59.03** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31.33 | **40.93** | +30.63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43.09 → **89.24** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20.34 | **35.69** | +75.50% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 44.30 → **46.43** |
-| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.67** | +28.82% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | — |
+| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.67** | +28.82% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54.55 → **57.47** |
 <!-- /models -->
 
 [Single vs pair](RESULTS.md) · [First C++ API benchmark](experiments/serving/) · [Qwen4 long answers](experiments/gufo-cover/long/) · [397B and MiniMax archive](ARCHIVE.md)
@@ -56,6 +56,7 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 | Model | Passed | Total seconds on passing requests | Time saved | Decode tok/s |
 | :-- | --: | --: | --: | --: |
 | Muse Glimmer 1.5 30B | 48/56 | 304.46 → 194.88 | **36.0%** | 47.7 → 85.8 |
+| Qwen3.8 27B | 42/56 | 286.22 → 275.96 | **3.6%** | 50.3 → 53.0 |
 | Qwen3.8 Flash Next Q2 | 43/56 | 117.99 → 110.92 | **6.0%** | 131.0 → 144.7 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 146.27 → 135.57 | **7.3%** | 118.2 → 131.5 |
 | Qwen4 35B A3B | 46/56 | 86.93 → 81.02 | **6.8%** | 195.1 → 216.9 |
@@ -63,13 +64,15 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 | GLM-5.3 Flash | 45/56 | 307.95 → 300.74 | **2.3%** | 43.1 → 44.4 |
 | DeepSeek V4.1 Flash | 44/56 | 212.12 → 201.69 | **4.9%** | 55.7 → 58.7 |
 
-Both builds produced identical responses in **392/392** comparisons, including failed checks. Each row uses that model’s own baseline.
+Both builds produced identical responses in **448/448** comparisons, including failed checks. Each row uses that model’s own baseline.
 <!-- /draft-summary -->
+
+[63 additional checks on long inputs, reasoning and sampling](experiments/verified-drafts/README.md#additional-checks-with-longer-answers-and-inputs)
 
 <a href="experiments/verified-drafts/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/draft-time-small-v8459161bcddf.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-v3580e421c199.svg">
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-v14a91930160a.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-vec8bf2bdc463.svg">
   </picture>
 </a>
 

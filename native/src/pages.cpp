@@ -407,6 +407,7 @@ void publish(bool edit){
         {
             Text location=ru?"experiments/verified-drafts/README.ru.md":"experiments/verified-drafts/README.md";
             auto& report_doc=files.page(location);
+            report_doc=region(report_doc,"draft-depth",drafts::depth_summary(drafts::published_depth(),ru));
             const auto summary=drafts::summary(draft_runs,ru);
             doc=region(doc,"draft-summary",summary);
             report_doc=region(region(report_doc,"draft-table",drafts::table(draft_runs,ru)),

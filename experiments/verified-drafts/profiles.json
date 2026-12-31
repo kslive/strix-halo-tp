@@ -24,7 +24,10 @@
     "experiments/read-ahead/price/price.patch": "875b0eb649c9ad21c26f3349a20a71fced72b3d9e885c0ab47614383664e2f26",
     "experiments/read-ahead/price/strix_cycle_table.hpp": "68205640e373370f34ab08af873dd6883e29d850107feb9fb3254bf49101eefe",
     "experiments/read-ahead/price/strix_dflash.hpp": "a92003d49e703f4b75bab768fc3c8616f75f0fbdf1e6b46ca3b86a263728feb9",
+    "experiments/read-ahead/sliced/sliced.patch": "b34582ca42180f47b7647b99dbdceae5251dccc8b7f94dc3a57dbaa3c938d60b",
+    "experiments/read-ahead/sliced/strix_sliced.hpp": "6aa189023d9242014fbaca94472c45684139bb3e8e44803b5a033971513e7659",
     "experiments/verified-drafts/deepseek.patch": "d359396b5d8da0b7a098e07451ddeee149b6d5a1bb3073360ce15a5e4d2aa4eb",
+    "experiments/verified-drafts/dense.patch": "37c688372e655e93f78094eb0402c01241298e614ce62f02b5d6ce7b0260697b",
     "experiments/verified-drafts/flash-q4.patch": "4eb442a44ffdc01a36f4bf121256a88bb63533a1d6f4f06938909e16d3267e5d",
     "experiments/verified-drafts/glm.patch": "8e426bbed12b8d02fe181f6eeb56bee3b2a23ee559b098d25bc5e3ef8ef43431",
     "experiments/verified-drafts/muse.patch": "ff82f9dcb14ac74b6dd8cf574d0230fbbddbba1c5d8a8275509168781c667b5d",
@@ -111,6 +114,34 @@
           "src/runtime/distributed/strix_hint.hpp": "f3f2ab890ef7eb586768339780d6958e100479aea1c4fd106b8d00559fd48380",
           "src/runtime/distributed/strix_payload.hpp": "1c44c1f10e376d1751f70d33ab69845ca6c2556c313d0b5ad8cf4b5c95a74199",
           "src/runtime/distributed/tp_exchange_kernels.hip.cpp": "9af16781dc0febe65252c31118236d8d2292363571d1976f554291d291c7d5d9"
+        }
+      },
+      "muse": {
+        "steps": [],
+        "outputs": {}
+      }
+    },
+    "dense": {
+      "gufo-rx4": {
+        "steps": [
+          {
+            "file": "experiments/read-ahead/sliced/sliced.patch"
+          },
+          {
+            "file": "experiments/read-ahead/sliced/strix_sliced.hpp",
+            "copy": "src/families/qwen/kernels/strix_sliced.hpp"
+          },
+          {
+            "file": "experiments/verified-drafts/dense.patch"
+          }
+        ],
+        "outputs": {
+          "src/families/qwen/kernels/prefill_quant_gemm.hip": "af96db1cbb0adfd614f01e9fc7ae1039b21dcb2a598ed7322a4cb4d532307818",
+          "src/families/qwen/kernels/strix_sliced.hpp": "6aa189023d9242014fbaca94472c45684139bb3e8e44803b5a033971513e7659",
+          "src/families/qwen/kernels/verify_gemm_27b.hip": "89dec7ba42fb0fb29947b744670617469fc83c1c0fe1fe10fd69783be254dde3",
+          "src/models/qwen/hip/dflash/backend.cpp": "b17e5c16ceb33148da08c434ab77269c3277c19e80a9fb2f79a0b25bf47ce47f",
+          "src/models/qwen/hip/dflash/field_draft.hpp": "76d0879d54ff4defde230898a82f71dfb2043d4fdcb5709214bfd18bec90a1b4",
+          "src/models/qwen/hip/dflash/mapped_draft.hpp": "8e0b6b564506e1c6e4f43a163609a24e7b0b238869d01277bc98406128d248e2"
         }
       },
       "muse": {
@@ -263,6 +294,7 @@
   "aliases": {
     "qwen4-gufo-pair": "qwen",
     "deepseek41-q2-pair": "deepseek",
+    "qwen-27b-pair": "dense",
     "qwen-fast-pair": "qwen",
     "qwen-quality-pair": "flash-q4",
     "glm-pair": "glm",
