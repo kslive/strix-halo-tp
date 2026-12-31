@@ -35,6 +35,8 @@
     "experiments/read-ahead/price/strix_dflash.hpp": "a92003d49e703f4b75bab768fc3c8616f75f0fbdf1e6b46ca3b86a263728feb9",
     "experiments/read-ahead/sliced/sliced.patch": "b34582ca42180f47b7647b99dbdceae5251dccc8b7f94dc3a57dbaa3c938d60b",
     "experiments/read-ahead/sliced/strix_sliced.hpp": "6aa189023d9242014fbaca94472c45684139bb3e8e44803b5a033971513e7659",
+    "experiments/repeated-edits/deepseek.patch": "5e66608683b522ead410dca3333a783c49deca35a20148926cd207f406edf9dc",
+    "experiments/repeated-edits/rewrite.hpp": "555154b60027e358758375172c278dfdbd7982c03a23b50915af9643b431ce2f",
     "experiments/verified-drafts/deepseek.patch": "d359396b5d8da0b7a098e07451ddeee149b6d5a1bb3073360ce15a5e4d2aa4eb",
     "experiments/verified-drafts/dense.patch": "37c688372e655e93f78094eb0402c01241298e614ce62f02b5d6ce7b0260697b",
     "experiments/verified-drafts/flash-q4.patch": "4eb442a44ffdc01a36f4bf121256a88bb63533a1d6f4f06938909e16d3267e5d",
@@ -314,6 +316,13 @@
           {
             "file": "experiments/field-transfer/weave.hpp",
             "copy": "src/models/deepseek41flash/runtime/weave.hpp"
+          },
+          {
+            "file": "experiments/repeated-edits/deepseek.patch"
+          },
+          {
+            "file": "experiments/repeated-edits/rewrite.hpp",
+            "copy": "src/models/deepseek41flash/runtime/rewrite.hpp"
           }
         ],
         "outputs": {
@@ -325,7 +334,7 @@
           "src/models/deepseek41flash/runtime/strix_split.hpp": "d0f410beef87b49f168bd09538ac6345a3ad637c78ee1ffb5ca3ccef5c7ad3fa",
           "src/models/deepseek41flash/runtime/strix_width.hpp": "939223f3bcaefe84b5bc09326cb1723fd88358e2b8328d32c117658211d71f72",
           "src/models/deepseek41flash/runtime/v41_decode.cpp": "4ffa09cac2b33b925286906c91622c6af9087c8097059840db9de27284bc07d8",
-          "src/models/deepseek41flash/runtime/v41_session.cpp": "91fc3f63ec5838df23cf52053c8da91e55acb8740793a8f677ee6af66f2730bf",
+          "src/models/deepseek41flash/runtime/v41_session.cpp": "11202178b362f0b84c9a7c03f0cd2b706d7a3ee2a2103b3f9d42d1ae058933ba",
           "src/runtime/distributed/rdma_communicator.cpp": "dc51d437a30b8350c03fefe079e914251a23843ea1a2b82e771b9a33c0f23a50",
           "src/runtime/distributed/strix_ready.hpp": "ad2d15ed9e710934ae3f7306753c7346cb8fba6811ca30596381cc5627ec5886",
           "src/runtime/hip/strix_rows.hpp": "1ca379e4756423df062fd624b5532494313c490d90463e77a3689d758c2e8c77",
@@ -334,7 +343,8 @@
           "src/models/deepseek41flash/kernels/rocm/backend.hip.cpp": "8bd5be8e84a167688c7134dc49be82b83bfdd2af1d8f3843ec4c4fdb88620186",
           "src/models/deepseek41flash/runtime/shared_rows.hpp": "76ea3a7811abc11ccbd7f6552f86d4693d6aaec988f4b17fdabe44fc0267bcc8",
           "src/models/deepseek41flash/runtime/field_tokens.hpp": "afc5a128735a478253687bb6659d9f1ef60153121ba99a1d06b04a3638e6e64d",
-          "src/models/deepseek41flash/runtime/weave.hpp": "0a96e66f38e445c1feb99d6e7c4043fe2bd9d1708a54199b36c31aae433d89f4"
+          "src/models/deepseek41flash/runtime/weave.hpp": "0a96e66f38e445c1feb99d6e7c4043fe2bd9d1708a54199b36c31aae433d89f4",
+          "src/models/deepseek41flash/runtime/rewrite.hpp": "555154b60027e358758375172c278dfdbd7982c03a23b50915af9643b431ce2f"
         }
       },
       "muse": {

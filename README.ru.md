@@ -12,14 +12,14 @@
 **[Применить все патчи по имени модели](experiments/verified-drafts/README.ru.md#подготовка-ускоренных-движков)** · `native/build/prepare --profile glm-pair --out work/glm`
 <!-- /verified-preparation -->
 
-**Патчи C++** · [Прогноз полей](experiments/field-transfer/README.ru.md) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [Старт DeepSeek](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
+**Патчи C++** · [Повторяющиеся правки](experiments/repeated-edits/README.ru.md) · [Прогноз полей](experiments/field-transfer/README.ru.md) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [Старт DeepSeek](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
 
 ## Модели
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v58865cf39802.svg">
-    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-vf87e90fd6329.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v034e179cc554.svg">
+    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-vaf2afbe31180.svg">
   </picture>
 </a>
 
@@ -43,7 +43,7 @@
 
 **[56 задач](experiments/verified-drafts/README.ru.md)** сравнивают две сборки на тех же двух станциях. Число сгенерированных токенов делим на общее время генерации, включая неудачные ответы. У колонок свои шкалы. Прочерк означает, что парного замера нет.
 
-У **DeepSeek** в [замере на 56 задачах](experiments/field-transfer/results/deepseek.json) к совместному чтению весов добавили [прогноз полей](experiments/field-transfer/README.ru.md). Сохранили предыдущие сравнения [черновиков](experiments/verified-drafts/results/deepseek.json) и [порядка обмена](experiments/block-schedule/results/deepseek.json). В [сборку B](experiments/block-schedule/span.patch) входит изменение порядка обмена. Для колонки API проведена [новая серия из 72 запросов](experiments/verified-drafts/api/deepseek-v41-flash.json) на версии B с [совместным чтением весов](experiments/paired-load/README.ru.md) и [прогнозом полей](experiments/field-transfer/README.ru.md).
+У **DeepSeek** в [новом сравнении на 56 задачах](experiments/repeated-edits/results/deepseek.json) к версии с [прогнозом полей](experiments/field-transfer/results/deepseek.json) добавили [прогноз правок](experiments/repeated-edits/README.ru.md). Сохранили предыдущие сравнения [черновиков](experiments/verified-drafts/results/deepseek.json) и [порядка обмена](experiments/block-schedule/results/deepseek.json). Для колонки API проведена [новая серия из 72 запросов](experiments/verified-drafts/api/deepseek-v41-flash.json) на версии B с [совместным чтением весов](experiments/paired-load/README.ru.md) и [прогнозом полей](experiments/field-transfer/README.ru.md).
 
 <!-- models -->
 | Модель · окно | Одна | Пара | Прирост | Код | 56 задач · до → после |
@@ -52,7 +52,7 @@
 | [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101,32 | **123,52** | +21,91% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 204,45 → **227,11** |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65,87 | **92,99** | +41,18% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139,58 → **154,79** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56,83 | **76,96** | +35,41% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118,61 → **131,68** |
-| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42,92** | — | [DSpark](experiments/deepseek-overlap/) | 59,40 → **60,72** |
+| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42,92** | — | [DSpark](experiments/deepseek-overlap/) | 60,39 → **61,39** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **40,93** | +30,63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43,09 → **89,24** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,63** | +75,21% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 44,30 → **46,43** |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,97** | +29,95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54,55 → **57,47** |
@@ -64,6 +64,19 @@
 [**`compare-runs`** · Сравнить две сборки](experiments/verified-drafts/README.ru.md#сравнение-двух-сборок) · [Построить SVG по опубликованным данным на CPU](experiments/verified-drafts/README.ru.md#пересчёт-опубликованных-результатов)
 
 [Одна и две станции](RESULTS.md) · [Первый замер API на C++](experiments/serving/README.ru.md) · [Длинные ответы Qwen4](experiments/gufo-cover/long/README.ru.md) · [Архив 397B и MiniMax](ARCHIVE.md)
+
+## Повторяющиеся правки в DeepSeek
+
+<!-- edit-results -->
+**DeepSeek V4.1 Flash** · Время на 12 правок **108,14 → 84,61 с** (−21,76%). Время на 63 смешанных запросах изменилось на −1,48%. Все 85 ответов совпали. Прошли проверку 69/85.
+<!-- /edit-results -->
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/edit-time-small-ru-v8b7e0bc4fb86.svg">
+  <img alt="Время на шесть видов правок. Обе версии на одной шкале, в каждой строке два запроса." src="assets/edit-time-ru-vbff92b2349d2.svg" width="100%">
+</picture>
+
+[Парные замеры и команды](experiments/repeated-edits/README.ru.md) · [C++](experiments/repeated-edits/rewrite.hpp) · [Патч](experiments/repeated-edits/deepseek.patch)
 
 ## Прогноз полей с проверкой
 
@@ -94,7 +107,7 @@
 | Qwen4 35B A3B | 46/56 | 86,93 → 81,02 | **6,8%** | 195,1 → 216,9 |
 | Qwen4 35B Uncensored | 44/56 | 82,31 → 77,20 | **6,2%** | 197,6 → 217,0 |
 | GLM-5.3 Flash | 45/56 | 307,95 → 300,74 | **2,3%** | 43,1 → 44,4 |
-| DeepSeek V4.1 Flash | 44/56 | 202,38 → 198,08 | **2,1%** | 59,0 → 60,4 |
+| DeepSeek V4.1 Flash | 44/56 | 199,03 → 194,87 | **2,1%** | 60,1 → 61,1 |
 
 Обе сборки дали одинаковые ответы в **448/448** сравнениях, включая ошибки. Каждая модель сравнивается со своей исходной сборкой.
 <!-- /draft-summary -->
@@ -103,8 +116,8 @@
 
 <a href="experiments/verified-drafts/README.ru.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/draft-time-small-ru-vfb380d86e9f2.svg">
-    <img alt="Время вызовов инструментов на Muse и средняя длительность успешного запроса каждой модели до и после патчей C++." src="assets/draft-time-ru-v5bda536a31b5.svg">
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-ru-vf00db305b1ae.svg">
+    <img alt="Время вызовов инструментов на Muse и средняя длительность успешного запроса каждой модели до и после патчей C++." src="assets/draft-time-ru-v0e1693391055.svg">
   </picture>
 </a>
 

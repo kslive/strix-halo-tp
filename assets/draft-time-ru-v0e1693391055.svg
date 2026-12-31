@@ -118,11 +118,11 @@
 <text x="51" y="1103" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Запросы · 44</text>
 <text x="1229" y="1087" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-2,1%</text>
 <rect x="388" y="1052" width="559" height="18" rx="5" fill="#202B41"/>
-<rect x="388" y="1052" width="375.722" height="18" rx="5" fill="url(#original)"/>
-<text x="1078" y="1070" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4,60 с</text>
+<rect x="388" y="1052" width="369.501" height="18" rx="5" fill="url(#original)"/>
+<text x="1078" y="1070" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4,52 с</text>
 <rect x="388" y="1083" width="559" height="18" rx="5" fill="#202B41"/>
-<rect x="388" y="1083" width="367.73" height="18" rx="5" fill="url(#fast)"/>
-<text x="1078" y="1101" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4,50 с</text>
+<rect x="388" y="1083" width="361.781" height="18" rx="5" fill="url(#fast)"/>
+<text x="1078" y="1101" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4,43 с</text>
 <rect x="51" y="1130" width="1178" height="1" rx="0" fill="#394460"/>
 <text x="51" y="1182" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="start">Совпадения · 448/448</text>
 <text x="1229" y="1182" font-size="22" fill="#B6C1D9" font-weight="500" text-anchor="end">Оба порядка  ·  0 токенов из кэша</text>

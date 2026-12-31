@@ -1,6 +1,6 @@
 # DeepSeek V4.1 Flash 1214 · UD-Q2_K_XL
 
-**[Latest C++ build](../../experiments/block-schedule/)** · [Source](../../experiments/block-schedule/span.patch) · [56 paired requests](../../experiments/block-schedule/results/deepseek.json) · [Sampling](../../experiments/block-schedule/sampling/deepseek.json). Use `native/build/prepare --profile deepseek41-q2-pair --out work/deepseek` for the full chain. The earlier recipes below show the components. The API median below comes from a new 72-request test after adding [shared SSD reads](../../experiments/paired-load/) to B.
+**[Latest C++ build](../../experiments/repeated-edits/)** · [Source](../../experiments/repeated-edits/rewrite.hpp) · [Engine patch](../../experiments/repeated-edits/deepseek.patch) · [56 paired requests](../../experiments/repeated-edits/results/deepseek.json) · [Previous schedule](../../experiments/block-schedule/) · [Earlier sampling run](../../experiments/block-schedule/sampling/deepseek.json). Use `native/build/prepare --profile deepseek41-q2-pair --out work/deepseek` for the full chain. The earlier recipes below show the components. The API table uses the [field predictor](../../experiments/field-transfer/) until a fresh API test is available.
 
 [Optional verified drafts](../../experiments/verified-drafts/) · Apply [deepseek.patch](../../experiments/verified-drafts/deepseek.patch) before compilation, after the combined overlap patch. Use a separate source tree.
 

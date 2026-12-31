@@ -1,0 +1,42 @@
+diff --git a/src/models/deepseek41flash/runtime/v41_session.cpp b/src/models/deepseek41flash/runtime/v41_session.cpp
+--- a/src/models/deepseek41flash/runtime/v41_session.cpp
++++ b/src/models/deepseek41flash/runtime/v41_session.cpp
+@@ -1,6 +1,7 @@
+ #include <memory>
+ #include "mapped_draft.hpp"
+ #include "field_tokens.hpp"
++#include "rewrite.hpp"
+ #include "sequence_draft.hpp"
+ /* DeepSeek V4.1 Flash request sessions over the decoder.
+  *
+@@ -1031,6 +1032,30 @@
+         }
+       }
+     }
++    // A natural prompt lookup has already selected a source cursor. When
++    // earlier verified spans agree on a local change, replace the draft,
++    // preserving the row limit, RNG path and stopping rules.
++    if (c.copied && !c.projected && cap >= 6 &&
++        (!sampler || sampler->unmodified_argmax) && !c.stochastic && !c.keyed) {
++      const auto first = s->lookup.Save().request_start;
++      const auto plan = strix_rewrite::propose(s->tokens, anchor, first, c.copy_start, cap);
++      if (plan.n >= c.copied && plan.n <= cap && plan.first <= c.copied) {
++        bool safe = true;
++        for (size_t j = 0; j < plan.n; ++j) {
++          const int id = plan.ids[j];
++          if (id < 0 || id >= int(n_vocab) || ds41_token_is_stop(s->engine, id))
++            safe = false;
++        }
++        for (uint32_t j = 0; j < c.copied; ++j)
++          if (ds41_token_is_stop(s->engine, c.block[j + 1])) safe = false;
++        if (safe && (plan.n != c.copied ||
++                     !std::equal(plan.ids.begin(), plan.ids.begin() + plan.n, c.block + 1))) {
++          c.projected = true;
++          c.copied = static_cast<uint32_t>(plan.n);
++          std::copy_n(plan.ids.begin(), plan.n, c.block + 1);
++        }
++      }
++    }
+   }
+   /* Without a copy, the drafter (if any) proposes the block: c.tail rows,
+    * drafted with the batch's other cycles (finish_draft). */

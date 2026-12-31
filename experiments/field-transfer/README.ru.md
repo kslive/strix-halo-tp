@@ -101,6 +101,8 @@ for v in A B; do
     export BUILD_DIR="$PWD/build/deepseek-fields-$v"
     native/build/prepare --profile deepseek41-q2-pair --out "$SRC_DIR"
     g="$SRC_DIR/gufo-rx4"
+    git -C "$g" apply --reverse --check "$D/../repeated-edits/deepseek.patch"
+    git -C "$g" apply --reverse "$D/../repeated-edits/deepseek.patch"
     if [ "$v" = A ]; then
         git -C "$g" apply --reverse --check "$D/deepseek.patch"
         git -C "$g" apply --reverse "$D/deepseek.patch"

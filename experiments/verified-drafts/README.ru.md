@@ -574,7 +574,7 @@ fi
 
 | Модель | Профиль | Последний патч |
 | :-- | :-- | :-- |
-| DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) → [span.patch](../block-schedule/span.patch) → [relay.patch](../paired-load/relay.patch) → [fields](../field-transfer/deepseek.patch) |
+| DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) → [span.patch](../block-schedule/span.patch) → [relay.patch](../paired-load/relay.patch) → [fields](../field-transfer/deepseek.patch) → [edits](../repeated-edits/deepseek.patch) |
 | GLM-5.3 Flash | `glm-pair` | [glm.patch](glm.patch) → [interval.patch](../prompt-partition/interval.patch) |
 | Muse Glimmer 1.5 30B | `glimmer-pair` | [muse.patch](muse.patch) |
 | Qwen3.8 27B | `qwen-27b-pair` | [dense.patch](dense.patch) |
