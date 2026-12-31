@@ -760,3 +760,30 @@ The [C++ comparison tool](../../native/cli/compare-runs.cpp) checks the request 
 Decode speed divides total generated tokens by total generation time. Request time includes prompt processing. A positive change means faster decode or longer elapsed time, depending on the row. The 95% interval uses 10,000 bootstrap samples of tasks with replacement. Each task keeps its two orders together. This interval does not measure variance across days or hardware.
 
 If responses or cached token counts differ, the tool lists the differences in JSON, exits with code 3 and skips the chart. Invalid input returns code 2. Add `--phone` for a narrow layout or `--ru` for Russian. Choose a new file path for the SVG. [Checks](compare.hpp) · [Rendering](compare_svg.hpp)
+
+## Replay published results
+
+Build the [native tools](../../docs/BUILD.md) and run these commands from the repository root. They use the saved measurements and need no weights, server or GPU. The program rebuilds the request hashes, checks output and cache agreement and recomputes the totals. A replay checks the analysis. It cannot establish the speed of another computer.
+
+~~~bash
+cmp=native/build/compare-runs
+d=experiments/block-schedule
+g=experiments/prompt-partition
+"$cmp" --archive "$d/results/deepseek.json" --svg deepseek.svg
+"$cmp" --archive "$g/results/glm.json" --svg glm53.svg
+"$cmp" --archive "$d/sampling/deepseek.json" --svg deepseek-sampling.svg
+"$cmp" --archive "$g/sampling/glm.json" --svg glm53-sampling.svg
+~~~
+
+Use the same commands with any of the eight [original comparisons](results/). The 56-pair files cover 28 tasks in both orders. The 52-pair files cover 16 tasks with several sampling settings. The `source` field identifies archive reports. The SVG writer refuses to overwrite an existing file.
+
+### Compare sampling settings
+
+Collect the four standard output logs from [paired-probe](../../native/cli/paired-probe.cpp) in AB then BA order. Use the same initial random state within each pair as described for [DeepSeek](../block-schedule/README.md) or [GLM 5.3](../prompt-partition/README.md). Use [sdk.txt](../block-schedule/sdk.txt) and set 2933 for A1 and B1. Use [sdkback.txt](../block-schedule/sdkback.txt) and set 4729 for B2 and A2. Keep the two test-only random initialization patches out of the serving build.
+
+~~~bash
+native/build/compare-runs glm-pair 2933 4729 a1.jsonl b1.jsonl b2.jsonl a2.jsonl \
+    --sampling --svg local-sampling.svg
+~~~
+
+The JSON groups the 52 non-warm-up observations by mode. Read `modes.D` for the 32 default SDK cases with thinking disabled and no temperature override. L and H use low and high reasoning. T and R keep the task template, R also sets a request seed. The aggregate interval uses 10,000 resamples of the 16 tasks. All settings and both orders for one task stay together. This series tests token selection under matched initial conditions. A new random stream can yield a different answer.

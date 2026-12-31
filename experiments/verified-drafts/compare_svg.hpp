@@ -28,18 +28,21 @@ inline Text chart(const Json& report,bool ru,bool phone){
          <<"\" rx=\""<<r<<"\" fill=\""<<fill<<"\"/>\n";
     };
     auto title=str(report.at("model"));
-    auto desc=tr("56 paired requests. A is the baseline. B is the trial.",
-                 "56 пар запросов. A — контроль. B — проверяемая версия.");
+    const auto n=std::to_string(count(all.at("requests")));
+    const bool sampling=report.contains("modes");
+    require(n==(sampling?"52":"56"),"unexpected comparison size");
+    auto desc=n+tr(" paired requests. A is the baseline. B is the trial.",
+                   " пар запросов. A означает контроль. B означает проверяемую версию.");
     s<<"<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" width=\""<<w<<"\" height=\""<<h
      <<"\" viewBox=\"0 0 "<<w<<" "<<h<<"\" aria-labelledby=\"head desc\""
      <<" font-family=\"Arial,Helvetica,sans-serif\"><title id=\"head\">"<<escape_xml(title)<<"</title>"
      <<"<desc id=\"desc\">"<<escape_xml(desc)<<"</desc>\n";
     rect(0,0,w,h,22,"#101426");
-    text(edge,35,16,700,mint,"STRIX HALO   /   TP2");
+    text(edge,35,16,700,mint,sampling?tr("STRIX HALO   /   SAMPLING","STRIX HALO   /   СЕМПЛИРОВАНИЕ"):"STRIX HALO   /   TP2");
     text(w-edge,35,16,600,sky,"AB  +  BA","end");
     text(edge,phone?77:75,phone?27:33,700,white,title);
-    auto ok=std::to_string(count(all.at("a").at("passed")))+"/56";
-    text(edge,phone?107:105,phone?18:19,500,sky,tr("56 matched pairs","Совпали 56 пар")+"   ·   "+tr("Passed ","Верны ")+ok);
+    auto ok=std::to_string(count(all.at("a").at("passed")))+"/"+n;
+    text(edge,phone?107:105,phone?18:19,500,sky,tr(n+" matched pairs","Совпали "+n+" пар")+"   ·   "+tr("Passed ","Верны ")+ok);
     for(int j=0;j<2;++j){
         const int y=top+j*step;
         const Text key=j?"wall_s":"decode_tps";

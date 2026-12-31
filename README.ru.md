@@ -48,7 +48,7 @@
 
 [Повторить замер для графика на C++](experiments/verified-drafts/api/#repeat-the-chart-test) · `native/build/bench --model glm-pair --family glm --port 8080 --suite api --out glm-api.jsonl`
 
-[**`compare-runs`** · Сравнить две сборки на 56 запросах и получить SVG](experiments/verified-drafts/README.ru.md#сравнение-двух-сборок)
+[**`compare-runs`** · Сравнить две сборки](experiments/verified-drafts/README.ru.md#сравнение-двух-сборок) · [Построить SVG по опубликованным данным на CPU](experiments/verified-drafts/README.ru.md#пересчёт-опубликованных-результатов)
 
 [Одна и две станции](RESULTS.md) · [Первый замер API на C++](experiments/serving/README.ru.md) · [Длинные ответы Qwen4](experiments/gufo-cover/long/README.ru.md) · [Архив 397B и MiniMax](ARCHIVE.md)
 

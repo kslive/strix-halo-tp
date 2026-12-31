@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "schedule.hpp"
 #include <random>
+#include <sstream>
 
 namespace st::schedule {
 Comparison compare(const Json& primary, const Json& depth) {
@@ -13,9 +14,9 @@ Comparison compare(const Json& primary, const Json& depth) {
     return {std::move(first), std::move(longer)};
 }
 
-Estimate paired(const drafts::Study& primary) {
-    // Each group contains the two directions for one task. The two sides
-    // emit the same number of tokens, so their rate ratio is inverse time.
+Estimate paired(const drafts::Study& primary, bool sampling) {
+    // Keep both directions and all sampling modes for a task together.
+    // For identical output lengths the rate ratio is inverse decode time.
     struct Cost {
         double base_decode=0, patch_decode=0, base_s=0, patch_s=0;
         void add(const drafts::Pair& p) {
@@ -25,18 +26,30 @@ Estimate paired(const drafts::Study& primary) {
         double rate() const { return 100 * (base_decode / patch_decode - 1); }
         double saved() const { return 100 * (1 - patch_s / base_s); }
     };
+    std::map<Text,size_t> repeats;
+    if(sampling){
+        std::istringstream input(read_file(root()/"experiments/block-schedule/sdk.txt"));
+        Text entry;
+        require((input>>entry) && entry=="T_warm","missing sampling warm-up");
+        while(input>>entry){
+            require(entry.size()>2 && entry[1]=='_', "missing sampling code");
+            repeats[entry.substr(2)+"-task"]+=2;
+        }
+        require(repeats.size()==16,"incomplete sampling groups");
+    }
     std::vector<const drafts::Pair*> tasks;
     Cost total;
     for (const auto& [key,p] : primary.parts) {
         if (!key.ends_with("-task")) continue;
-        require(p.n == 2 && p.base.tokens == p.patch.tokens && p.base.seconds > 0 &&
+        const size_t expected=sampling?repeats.at(key):2;
+        require(p.n == expected && p.base.tokens == p.patch.tokens && p.base.seconds > 0 &&
                 p.patch.seconds > 0 && p.base.decode_ms > 0 && p.patch.decode_ms > 0,
                 "missing paired times");
         tasks.push_back(&p);
         total.add(p);
     }
-    require(tasks.size() == 28, "need one pair in each direction per task");
-    // Uniform 0..27 by rejection. Avoid implementation-defined distributions.
+    require(tasks.size() == (sampling?16:28), "incomplete task groups");
+    // Uniform task indices by rejection. Avoid implementation-defined distributions.
     std::mt19937 rng(107547);
     auto pick = [&] {
         unsigned n;

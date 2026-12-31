@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 #pragma once
-#include "requests.hpp"
+#include "../block-schedule/sampling.hpp"
 #include "schedule.hpp"
+#include "settings.hpp"
 
-// Compare raw draft-probe receipts. This client makes no network requests.
+// Compare raw draft-probe or paired-probe receipts. This client makes no network requests.
 // Any text fields in a provider's response stay outside the summary.
 namespace st::compare {
 struct Model { View family,name; };
@@ -19,7 +20,22 @@ inline Model identify(View alias) {
     if(alias=="qwen-quality-pair"||alias=="qwen38-flash-next-q4")return {"qwen","Qwen3.8 Flash Next Q4"};
     fail("unknown test model");
 }
-inline Words tasks(bool reversed){
+inline Words tasks(bool reversed,bool sampling=false){
+    if(sampling){
+        const auto folder=root()/"experiments/block-schedule";
+        std::istringstream s(read_file(folder/(reversed?"sdkback.txt":"sdk.txt")));
+        Words rows;
+        std::map<char,unsigned> modes;
+        for(Text name;s>>name;){
+            require(name.size()>2 && name[1]=='_', "missing sampling code");
+            if(!rows.empty())++modes[name[0]];
+            rows.push_back(name);
+        }
+        const std::map<char,unsigned> expected={{'D',16},{'L',3},{'H',3},{'R',2},{'T',2}};
+        require(rows.size()==27 && rows.front()=="T_warm" && modes==expected &&
+                std::set<Text>(rows.begin(),rows.end()).size()==27,"unexpected sampling schedule");
+        return rows;
+    }
     const auto folder=root()/"experiments/verified-drafts";
     std::istringstream s(read_file(folder/(reversed?"mirror.txt":"study.txt")));
     Words rows;
@@ -99,21 +115,86 @@ struct Paired {
 struct Comparison {
     std::array<Paired,2> orders{};
     Paired all;
+    std::map<Text,Paired> modes;
     Words different,cache_delta;
     drafts::Study details;
     // Reuse the published resampling scheme. The chart reports the change
     // in elapsed time, so negate and reverse the time-saving interval.
-    Json bounds()const{
-        const auto band=schedule::paired(details);
+    Json bounds(bool sampling)const{
+        const auto band=schedule::paired(details,sampling);
         return {{"decode_change_pct",{band.rate.low,band.rate.high}},
                 {"wall_change_pct",{-band.saved.high,-band.saved.low}}};
     }
 };
+inline void append(Comparison& c,unsigned order,const Text& task,bool sampling,
+                   const Record& x,const Record& y){
+    auto times=[](const Record& r){
+        return Json{{"tokens",r.tokens},{"seconds",r.seconds},{"first",r.first},
+                    {"decode_ms",r.generation*1000},{"ok",r.ok}};
+    };
+    const auto key=sampling?task.substr(2):task;
+    c.details.parts[key+"-task"].append(times(x),times(y));
+    if(sampling)c.modes[Text(1,task[0])].push(x,y);
+    c.orders[order].push(x,y);c.all.push(x,y);
+    const auto label=(order?"BA/":"AB/")+task;
+    if(!x.same(y))c.different.push_back(label);
+    if(x.cached!=y.cached)c.cache_delta.push_back(label);
+}
+inline Json finish(const Comparison& c,Model model,u64 seed1,u64 seed2,bool sampling){
+    const bool paired=c.different.empty()&&c.cache_delta.empty();
+    Json report={{"model",Text(model.name)},{"input_sets",{seed1,seed2}},{"paired",paired},
+        {"all",c.all.report()},{"ab",c.orders[0].report()},{"ba",c.orders[1].report()},
+        {"different_responses",c.different},{"different_cache",c.cache_delta}};
+    if(sampling){
+        for(const auto& [mode,stats]:c.modes)report["modes"][mode]=stats.report();
+        report["task_groups"]=c.details.parts.size();
+    }
+    if(paired)report["bootstrap_95"]=c.bounds(sampling);
+    return report;
+}
+// Repository archives omit warm-ups and store only sanitized observations.
+// Validate their own schema and rebuild request hashes before using counters.
+inline Record archived_record(const Json& obs,u64 prompt){
+    Record v;
+    v.prompt=prompt;
+    v.tokens=count(obs.at("tokens"));v.cached=count(obs.at("cached"));
+    v.calls=count(obs.at("calls"));v.notes=count(obs.at("reason_chars"));
+    v.seconds=real(obs.at("seconds"));v.first=real(obs.at("first"));
+    v.generation=real(obs.at("decode_ms"))/1000;v.prefill=real(obs.at("prefill_ms"))/1000;
+    v.ok=obs.at("ok").get<bool>();
+    v.text=str(obs.at("sha256"));v.reason=str(obs.at("reason"));v.finish=str(obs.at("finish"));
+    require(v.prompt && v.cached<=v.prompt && v.first>0 && v.seconds<86400,"invalid archive counters");
+    return v;
+}
+inline Json archive(const Json& data){
+    const auto& runs=data.at("runs");
+    const bool sampling=runs.at(0).contains("initial");
+    const auto verified=sampling?paired_settings::verify(data):drafts::verify(data);
+    const auto model=identify(str(data.at("alias")));
+    require(verified.model==model.name,"archive model differs");
+    Comparison c;
+    for(unsigned order=0;order<2;++order){
+        for(const auto& item:runs.at(order).at("samples")){
+            const auto task=str(item.at("task"));
+            const auto prompt=count(item.at("prompt"));
+            const auto a=archived_record(item.at("base"),prompt);
+            const auto b=archived_record(item.at("patch"),prompt);
+            append(c,order,task,sampling,a,b);
+        }
+    }
+    const auto& baseline=verified.at("all");
+    require(c.all.count==baseline.n && c.all.a.passed==baseline.ok &&
+            c.all.a.tokens==baseline.base.tokens && c.all.b.tokens==baseline.patch.tokens &&
+            c.all.same==c.all.count && c.all.cache==c.all.count,"archive total differs");
+    auto out=finish(c,model,count(runs.at(0).at("seed")),count(runs.at(1).at("seed")),sampling);
+    out["source"]="archive";
+    return out;
+}
 using Logs=std::array<std::vector<Json>,4>;
-inline Json compare(View alias,unsigned seed1,unsigned seed2,const Logs& logs){
+inline Json compare(View alias,unsigned seed1,unsigned seed2,const Logs& logs,bool sampling=false){
     const auto model=identify(alias);
     require(seed1&&seed2&&seed1!=seed2&&std::max(seed1,seed2)<=100000,"use two distinct input sets");
-    const auto forward=tasks(false),backward=tasks(true);
+    const auto forward=tasks(false,sampling),backward=tasks(true,sampling);
     require(std::equal(forward.begin()+1,forward.end(),backward.rbegin()),"second order must reverse the tasks");
     Comparison c;
     Suite suite;
@@ -124,41 +205,36 @@ inline Json compare(View alias,unsigned seed1,unsigned seed2,const Logs& logs){
         require(a.size()==list.size()&&b.size()==list.size(),"incomplete input set");
         for(size_t i=0;i<list.size();++i){
             const auto& task=list[i];
-            auto spec=fixed_task(suite,alias,model.family,task,seed);
+            auto key=sampling?task.substr(2):task;
+            auto spec=fixed_task(suite,alias,model.family,key,seed);
+            if(sampling){
+                const Text mode(1,task[0]);
+                require(str(a[i].at("mode"))==mode && str(b[i].at("mode"))==mode, "mode differs");
+                sample_mode(spec.spec,task[0],seed,i==0);
+            }
             const auto& body=spec.spec.at("body");
-            require(body.at("temperature")==0,"expected greedy requests");
+            if(sampling)require(!body.contains("temperature"),"expected server temperature");
+            else require(body.at("temperature")==0,"expected greedy requests");
             const auto hash=sha256(body.dump());
             const auto limit=count(body.at("max_tokens"));
             auto x=read(a[i],task,hash,limit),y=read(b[i],task,hash,limit);
             require(x.prompt==y.prompt,"different tokenized prompts");
             if(i==0)continue;
-            auto times=[](const Record& r){
-                return Json{{"tokens",r.tokens},{"seconds",r.seconds},{"first",r.first},
-                            {"decode_ms",r.generation*1000},{"ok",r.ok}};
-            };
-            c.details.parts[task+"-task"].append(times(x),times(y));
-            c.orders[order].push(x,y);c.all.push(x,y);
-            const auto label=(order?"BA/":"AB/")+task;
-            if(!x.same(y))c.different.push_back(label);
-            if(x.cached!=y.cached)c.cache_delta.push_back(label);
+            append(c,order,task,sampling,x,y);
         }
     }
-    const bool paired=c.different.empty()&&c.cache_delta.empty();
-    Json report={{"model",Text(model.name)},{"input_sets",{seed1,seed2}},{"paired",paired},
-        {"all",c.all.report()},{"ab",c.orders[0].report()},{"ba",c.orders[1].report()},
-        {"different_responses",c.different},{"different_cache",c.cache_delta}};
-    if(paired)report["bootstrap_95"]=c.bounds();
-    return report;
+    return finish(c,model,seed1,seed2,sampling);
 }
-inline std::vector<Json> load(const fs::path& path){
+inline std::vector<Json> load(const fs::path& path,bool sampling=false){
+    const size_t lines=sampling?27:29;
     std::ifstream in(path);
     require(in.is_open(),"could not open a run log");
     std::vector<Json> records;
     for(Text line;std::getline(in,line);){
-        require(line.size()<=262144 && records.size()<29,"unexpected log size");
+        require(line.size()<=262144 && records.size()<lines,"unexpected log size");
         records.push_back(Json::parse(line));
     }
-    require(in.eof()&&records.size()==29,"expected exactly 29 lines");
+    require(in.eof()&&records.size()==lines,"unexpected number of records");
     return records;
 }
 }  // namespace st::compare

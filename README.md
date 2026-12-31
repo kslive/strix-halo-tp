@@ -48,7 +48,7 @@ For **DeepSeek**, the 56-task columns compare two successive accelerated builds.
 
 [Repeat the chart test in C++](experiments/verified-drafts/api/#repeat-the-chart-test) · `native/build/bench --model glm-pair --family glm --port 8080 --suite api --out glm-api.jsonl`
 
-[**`compare-runs`** · Compare two builds on 56 requests and save an SVG](experiments/verified-drafts/README.md#compare-two-builds)
+[**`compare-runs`** · Compare two builds](experiments/verified-drafts/README.md#compare-two-builds) · [Rebuild an SVG from published data on CPU](experiments/verified-drafts/README.md#replay-published-results)
 
 [Single vs pair](RESULTS.md) · [First C++ API benchmark](experiments/serving/) · [Qwen4 long answers](experiments/gufo-cover/long/) · [397B and MiniMax archive](ARCHIVE.md)
 
