@@ -132,3 +132,7 @@ native/build/bench --model glm54-pair --family glm --port 8080 --suite api --out
 [Проверяемые правки кода на C++](../../experiments/verified-edits/README.ru.md)
 
 [Генерация записей по полям](../../experiments/record-drafts/README.ru.md)
+
+### Дополнительная проверка стабильности на Radeon
+
+[Патч для скрытых строк KV и проверка повторяемости GLM-5.4](../../experiments/hidden-kv/README.ru.md)

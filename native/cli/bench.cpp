@@ -9,7 +9,7 @@ int main(int argc,char** argv){return command([&]{
     Args a({argv+1,argv+argc},{"--model","--family","--port","--suite","--out","--budget","--temperature","--seed"},{"--help","--plan","--digests"});
     if(a.has("--help")){
         std::cout<<"bench --model ID --family qwen|glm|muse|minimax|deepseek [--port PORT] "
-                   "[--suite api|glm54-probe|glm54-boot|speed|holdout-forward|holdout-reverse|short-forward|short-reverse|edges|long-forward|long-reverse|cross-forward|cross-reverse|smoke|quality|budget|q397|q397-screen] [--digests] [--budget N] (--out NEW.jsonl | --plan)\n"
+                   "[--suite api|glm54-probe|glm54-boot|glm54-repeat|speed|holdout-forward|holdout-reverse|short-forward|short-reverse|edges|long-forward|long-reverse|cross-forward|cross-reverse|smoke|quality|budget|q397|q397-screen] [--digests] [--budget N] (--out NEW.jsonl | --plan)\n"
                    "For DeepSeek short, holdout, smoke and quality trials, add --temperature server|0|1 [--seed N].\n";
         return;
     }
@@ -17,8 +17,8 @@ int main(int argc,char** argv){return command([&]{
     auto family=a.need("--family"),model=a.need("--model"),suite=a.get("--suite","speed");
     auto port=parse_port(a.get("--port",family=="deepseek"?"19561":"8080"));
     const bool cross=one_of(suite,{"cross-forward","cross-reverse"});
-    auto budget=integer(a.get("--budget",cross||one_of(suite,{"api","glm54-probe","glm54-boot","edges","speed","long-forward","long-reverse","holdout-forward","holdout-reverse","short-forward","short-reverse"})?"0":"128"),UINT32_MAX);
-    const bool glm54=suite=="glm54-probe"||suite=="glm54-boot";
+    auto budget=integer(a.get("--budget",cross||one_of(suite,{"api","glm54-probe","glm54-boot","glm54-repeat","edges","speed","long-forward","long-reverse","holdout-forward","holdout-reverse","short-forward","short-reverse"})?"0":"128"),UINT32_MAX);
+    const bool glm54=suite=="glm54-probe"||suite=="glm54-boot"||suite=="glm54-repeat";
     Suite config;auto requests=config.plan(model,family,suite,budget);
     const bool edges=suite=="edges";
     const bool sampled=a.has("--temperature");
@@ -51,6 +51,11 @@ int main(int argc,char** argv){return command([&]{
             const auto k=t.contains("draft_n_accepted")?count(t.at("draft_n_accepted")):0;
             require(t.contains("draft_n")==t.contains("draft_n_accepted") && k<=n &&
                     k<=count(row.at("tokens")),"invalid draft acceptance");
+            if(suite=="glm54-repeat"&&t.contains("cache_n")){
+                const auto cached=count(t.at("cache_n"));
+                require(row.at("cache").is_null()||count(row.at("cache"))==cached,"conflicting KV cache counts");
+                row["cache"]=cached;
+            }
             row["proposed"]=n;
             row["accepted"]=k;
         }
@@ -86,7 +91,23 @@ int main(int argc,char** argv){return command([&]{
         if(name!="warm")rows.push_back(std::move(row));
     }
     Rows view(rows);
-    if(glm54){
+    if(suite=="glm54-repeat"){
+        require(view.size()==15,"missing repeat rows");
+        std::cout<<summary(view.first(8)).dump(2)<<'\n';
+        size_t matches=0;
+        for(size_t i=0;i<4;++i){
+            const auto& left=view[i];
+            const auto& right=view[7-i];
+            require(!count(left.at("cache"))&&!count(right.at("cache")),"expected uncached requests");
+            require(left.at("task")==right.at("task")&&left.at("prompt")==right.at("prompt"),
+                    "different repeated prompts");
+            const auto same=str(left.at("digest"))==str(right.at("digest"));
+            std::cout<<str(left.at("task"))<<(same?" matched":" changed")<<'\n';
+            matches+=same;
+        }
+        std::cout<<"Visible answer matches: "<<matches<<" / 4\n";
+        group("checks",view.subspan(8));
+    }else if(glm54){
         const bool probe=suite=="glm54-probe";
         require(view.size()==(probe?11U:3U),"missing GLM-5.4 rows");
         if(probe){

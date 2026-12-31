@@ -4,17 +4,24 @@ int main(){return command([]{
     Suite suite;
     {
         const auto all=suite.plan("glm54-pair","glm","api",0);
-        for(const auto name:{"glm54-probe","glm54-boot"}){
+        for(const auto name:{"glm54-probe","glm54-boot","glm54-repeat"}){
             auto part=suite.plan("glm54-pair","glm",name,0);
             const Words boot{"warm","tool","schema","caps"};
             const Words probe{"warm","py_cache","en_sky","ts_queue","ru_rail","tool","schema",
                               "calc","caps","spot_04","spot_17","think_spot_01"};
+            auto mirror=probe;
+            mirror.insert(mirror.begin()+5,{"ru_rail","ts_queue","en_sky","py_cache"});
             Words names;
             for(auto& q:part){
                 require(std::count(all.begin(),all.end(),q)>=1,"not an API request");
                 names.push_back(str(q.at("task")));
             }
-            require(names==(View(name)=="glm54-probe"?probe:boot),"unexpected GLM-5.4 order");
+            if(View(name)=="glm54-repeat"){
+                require(part.size()==16,"repeat run length");
+                for(size_t i=1;i<=4;++i)require(part.at(i)==part.at(9-i),"different repeated bodies");
+            }
+            const auto& expected=View(name)=="glm54-repeat"?mirror:(View(name)=="glm54-probe"?probe:boot);
+            require(names==expected,"unexpected GLM-5.4 order");
             rejects([&]{suite.plan("glm54-pair","glm",name,1);});
             rejects([&]{suite.plan("other","glm",name,0);});
             rejects([&]{suite.plan("glm54-pair","qwen",name,0);});

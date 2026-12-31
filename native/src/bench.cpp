@@ -29,14 +29,17 @@ Suite::Suite():prompts(json(root()/"bench/prompts.json")),checks(json(root()/"be
     require(keys(prompts.at("fixed")).size()==10&&keys(prompts.at("test")).size()==4&&keys(checks)==expected,"unexpected suite version");
 }
 std::vector<Json> Suite::plan(View model,View family,View suite,u32 budget)const{
-    if(suite=="glm54-probe"||suite=="glm54-boot"){
+    if(suite=="glm54-probe"||suite=="glm54-boot"||suite=="glm54-repeat"){
         require(!budget && family=="glm" && model=="glm54-pair","choose GLM-5.4 and a zero budget");
         const auto all=plan(model,family,"api",0);
         std::vector<Json> requests;
         const Words boot{"warm","tool","schema","caps"};
         const Words probe{"warm","py_cache","en_sky","ts_queue","ru_rail","tool","schema",
                           "calc","caps","spot_04","spot_17","think_spot_01"};
-        for(auto& task:suite=="glm54-probe"?probe:boot){
+        const Words repeat{"warm","py_cache","en_sky","ts_queue","ru_rail","ru_rail","ts_queue","en_sky","py_cache",
+                           "tool","schema","calc","caps","spot_04","spot_17","think_spot_01"};
+        const auto& tasks=suite=="glm54-repeat"?repeat:(suite=="glm54-probe"?probe:boot);
+        for(auto& task:tasks){
             const auto select=[&](const Json& r){return r.at("task")==task;};
             const auto first=std::find_if(all.begin(),all.end(),select);
             require(first!=all.end() && std::all_of(first,all.end(),[&](const Json& r){

@@ -132,3 +132,7 @@ native/build/bench --model glm54-pair --family glm --port 8080 --suite api --out
 [Verified code edits in C++](../../experiments/verified-edits/README.md)
 
 [Generating structured records](../../experiments/record-drafts/README.md)
+
+### Optional stability check on Radeon
+
+[Masked KV patch and GLM-5.4 repeatability test](../../experiments/hidden-kv/)

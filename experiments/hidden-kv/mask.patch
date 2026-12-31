@@ -1,0 +1,43 @@
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_cm1.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_cm1.comp
+@@ -604,6 +604,30 @@
+             }
+         }
+ 
++        // A WMMA product with a masked value can still affect rounding.
++        // Skip V only when every real query masks it with negative infinity.
++        // Check the final query first. It normally sees the entire causal
++        // prefix, so visible columns require only one mask read.
++        bool hidden_column[v_rows_c.length()];
++        const bool skip_zero = MASK_ENABLE && !USE_SPARSE && !USE_BIAS &&
++            HSK == 576 && HSV == 512 && FaTypeK == GGML_TYPE_Q8_0 &&
++            FaTypeV == GGML_TYPE_Q8_0 && SHMEM_STAGING == 0;
++        if (skip_zero) {
++            const uint32_t origin = m_offset - (GQA_TOK > 1 ? 0u : gqa_iq1) * KV;
++            [[unroll]] for (uint32_t slot = 0; slot < v_rows_c.length(); ++slot) {
++                const uint32_t mc = j * Bc + (slot * WorkGroupSize + tid) / v_cols;
++                bool hidden = false;
++                if (mc < KV && p.ne2 > 0 && p.ne2 <= p.nem1 && mask_opt_bits != MASK_OPT_ALL_ZERO) {
++                    const uint32_t last = p.ne2 - 1;
++                    hidden = float(data_m[origin + last * KV + mc]) < -65504.0;
++                    for (uint32_t q = last; q > 0 && hidden; --q) {
++                        hidden = float(data_m[origin + (q - 1) * KV + mc]) < -65504.0;
++                    }
++                }
++                hidden_column[slot] = hidden;
++            }
++        }
++
+         // Each subgroup handles HSV/4 columns
+         [[unroll]] for (uint32_t hsv_tile = 0; hsv_tile < num_hsv_tiles; ++hsv_tile) {
+             const uint hsv_offset = (hsv_tile * row_split + gl_SubgroupID) * 16;
+@@ -635,6 +659,9 @@
+                     if (!USE_KV_ROWS) {
+                         kv_active = fa_kv_index(j * Bc + row, v_row);
+                     }
++                    if (skip_zero && hidden_column[i]) {
++                        kv_active = false;
++                    }
+                     const uint v_col = hsv_tile * MatBc * row_split + col * 4;
+ 
+                     const uint coord = v_row * v_stride * BLOCK_SIZE_V + v_col;

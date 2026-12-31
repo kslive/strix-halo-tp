@@ -1,0 +1,222 @@
+{
+  "before": [
+    {
+      "task": "py_cache",
+      "request": "00e79c1cadee4f31629302f012148c8bcb51fa8e3c84632bb2cff1dc2e02883d",
+      "prompt": 46,
+      "cached": [
+        0,
+        0
+      ],
+      "length": [
+        320,
+        320
+      ],
+      "hashes": [
+        "048922329916d424a9093ba28edfcb310bf6de01e681a0bd8eb4c594e78760d3",
+        "776f1547935503fa7afe33fbdadcd6967362d215a2df8b9bba1a2f224fe75c84"
+      ],
+      "token": 87,
+      "score": 22,
+      "compared": [
+        13568,
+        13568
+      ],
+      "diverged": [
+        425,
+        426
+      ]
+    },
+    {
+      "task": "en_sky",
+      "request": "b2d2f2e436e021abc83150a2933015d131cf0e2971cc06a6bd3202a99fca3fb5",
+      "prompt": 46,
+      "cached": [
+        0,
+        0
+      ],
+      "length": [
+        320,
+        320
+      ],
+      "hashes": [
+        "581507f740be4c475d96ca898a61f2e3c439fb18817bce0b51ca542e31a98d65",
+        "d31434d35a6aa80e14361de63fc60ef637d29322a1999ffc389c1cd039123dfc"
+      ],
+      "token": 49,
+      "score": 34,
+      "compared": [
+        13568,
+        13568
+      ],
+      "diverged": [
+        427,
+        427
+      ]
+    },
+    {
+      "task": "ts_queue",
+      "request": "61ea4ca1c5152e9f30df2dd90782e72006d53686b6aa352b781ec3ff1652fd54",
+      "prompt": 45,
+      "cached": [
+        0,
+        0
+      ],
+      "length": [
+        320,
+        320
+      ],
+      "hashes": [
+        "646b8da143ecc17d56902d8caba7aa444c107ba6867f02c851c9bc252b50b430",
+        "e6104c67f3cadc68515f1f102794875f1c0fc4b4c61671d6c6609c1b648f2c65"
+      ],
+      "token": 9,
+      "score": 1,
+      "compared": [
+        13568,
+        13568
+      ],
+      "diverged": [
+        3,
+        3
+      ]
+    },
+    {
+      "task": "ru_rail",
+      "request": "5d7b68b859c32676f6fbabf8cad2519e007aac5a1c35008e9df612992b7e2e70",
+      "prompt": 58,
+      "cached": [
+        0,
+        0
+      ],
+      "length": [
+        320,
+        320
+      ],
+      "hashes": [
+        "5ac0fd1583f70e63659ce6455fded6f870ac0a4e85a874c2c748e64f4439ce9b",
+        "c41c9aedb88eebf8c478fd3bc828c6646a81fdb724c3b87bffd49a89cc55b6ca"
+      ],
+      "token": 39,
+      "score": 24,
+      "compared": [
+        13568,
+        13568
+      ],
+      "diverged": [
+        1487,
+        1487
+      ]
+    }
+  ],
+  "after": [
+    {
+      "task": "py_cache",
+      "request": "00e79c1cadee4f31629302f012148c8bcb51fa8e3c84632bb2cff1dc2e02883d",
+      "prompt": 46,
+      "cached": [
+        0,
+        0
+      ],
+      "length": [
+        320,
+        320
+      ],
+      "hashes": [
+        "18343d7e44598e5a01ee2e61a13bee614960ad58d3c0d9623b0a805bb586930b",
+        "18343d7e44598e5a01ee2e61a13bee614960ad58d3c0d9623b0a805bb586930b"
+      ],
+      "token": 0,
+      "score": 0,
+      "compared": [
+        13568,
+        13568
+      ],
+      "diverged": [
+        0,
+        0
+      ]
+    },
+    {
+      "task": "en_sky",
+      "request": "b2d2f2e436e021abc83150a2933015d131cf0e2971cc06a6bd3202a99fca3fb5",
+      "prompt": 46,
+      "cached": [
+        0,
+        0
+      ],
+      "length": [
+        320,
+        320
+      ],
+      "hashes": [
+        "6d321aa979fa9d60c1e7db07a3d8d6726da7328c266782743c0ac42e88141e0c",
+        "6d321aa979fa9d60c1e7db07a3d8d6726da7328c266782743c0ac42e88141e0c"
+      ],
+      "token": 0,
+      "score": 0,
+      "compared": [
+        13568,
+        13568
+      ],
+      "diverged": [
+        0,
+        0
+      ]
+    },
+    {
+      "task": "ts_queue",
+      "request": "61ea4ca1c5152e9f30df2dd90782e72006d53686b6aa352b781ec3ff1652fd54",
+      "prompt": 45,
+      "cached": [
+        0,
+        0
+      ],
+      "length": [
+        320,
+        320
+      ],
+      "hashes": [
+        "3f694675f1c7c64e796e7b959156caa404192538d8f1d59f1c77d4fe50734f9a",
+        "3f694675f1c7c64e796e7b959156caa404192538d8f1d59f1c77d4fe50734f9a"
+      ],
+      "token": 0,
+      "score": 0,
+      "compared": [
+        13568,
+        13568
+      ],
+      "diverged": [
+        0,
+        0
+      ]
+    },
+    {
+      "task": "ru_rail",
+      "request": "5d7b68b859c32676f6fbabf8cad2519e007aac5a1c35008e9df612992b7e2e70",
+      "prompt": 58,
+      "cached": [
+        0,
+        0
+      ],
+      "length": [
+        320,
+        320
+      ],
+      "hashes": [
+        "67637786bbd9c73d04ef66239fc642a901cf14bbba4714ba5578f25b09f8c902",
+        "67637786bbd9c73d04ef66239fc642a901cf14bbba4714ba5578f25b09f8c902"
+      ],
+      "token": 0,
+      "score": 0,
+      "compared": [
+        13568,
+        13568
+      ],
+      "diverged": [
+        0,
+        0
+      ]
+    }
+  ]
+}
