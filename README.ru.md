@@ -23,6 +23,8 @@
   </picture>
 </a>
 
+[Проверка повторов и вызовов GLM на C++](experiments/decoding-loops/README.ru.md)
+
 <!-- current-api -->
 **[Повторный тест API](experiments/verified-drafts/api/) на установленных сборках** — Qwen4 35B Uncensored, Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, DeepSeek V4.1 Flash, Muse Glimmer 1.5 30B, GLM-5.3 Flash, Qwen3.8 27B.
 <!-- /current-api -->
@@ -85,6 +87,23 @@
 **[Патчи C++, замеры и повторение теста](experiments/verified-drafts/README.ru.md)**
 
 **[Исходные замеры C++/HIP](experiments/read-ahead/README.ru.md)** · Как чтение весов и длина черновика влияют на скорость двух станций. Отдельно показаны длинные ответы и проверка на новых задачах.
+
+## GLM · как модель справляется с инструментами
+
+<!-- glm-checks -->
+**GLM-5.3 Flash** прошла 15/21 в диалогах, 12/12 с историей, 5/6 на коде. Повторы отмечены в 0 из 39 проверок.
+<!-- /glm-checks -->
+
+В каждом столбце одна задача. В одном ответе могут сочетаться несколько признаков. В таблице по ссылке отдельно показаны повторы вызовов, текста и рассуждений.
+
+<a href="experiments/decoding-loops/README.ru.md">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/glm-outcomes-small-ru-v601aae0384d7.svg">
+  <img alt="GLM. Успех, повторы, пустой ответ на лимите и некорректные вызовы для каждой задачи." src="assets/glm-outcomes-ru-vae9db5f8088f.svg" width="100%">
+</picture>
+</a>
+
+[**Задачи, результаты и запуск на C++**](experiments/decoding-loops/README.ru.md)
 
 ## GLM-5.3 Flash · деление последнего блока запроса
 

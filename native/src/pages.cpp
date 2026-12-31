@@ -18,6 +18,7 @@
 #include "loop_history.hpp"
 #include "transfer_load.hpp"
 #include "../../experiments/paired-load/shared_rows.hpp"
+#include "../../experiments/decoding-loops/chart.hpp"
 namespace st::pages {
 Text region(Text doc,View tag,View body){
     auto open="<!-- "+Text(tag)+" -->",close="<!-- /"+Text(tag)+" -->";
@@ -422,6 +423,15 @@ void publish(bool edit){
         current=region(current,"devices",serving::hardware(reference,devices,ru));
         Text suffix=ru?"-ru":"";
         auto& doc=files.page(ru?"README.ru.md":"README.md");
+        {
+            const Text report=ru?"experiments/decoding-loops/README.ru.md":"experiments/decoding-loops/README.md";
+            const auto observations=cycle::overview();
+            doc=region(doc,"glm-checks",cycle::outcome_line(observations,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"glm-outcomes-small":"glm-outcomes")+suffix;
+                files.image(doc,stem,cycle::matrix(observations,ru,phone),Words{report});
+            }
+        }
         {
             const auto stats=history::summarize(json(root()/"experiments/loop-history/samples.json"));
             const Text path=ru?"experiments/loop-history/README.ru.md":"experiments/loop-history/README.md";

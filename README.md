@@ -23,6 +23,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
   </picture>
 </a>
 
+[GLM repetition and tool-call checks in C++](experiments/decoding-loops/)
+
 <!-- current-api -->
 **[Latest API retest](experiments/verified-drafts/api/) on the installed builds** — Qwen4 35B Uncensored, Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, DeepSeek V4.1 Flash, Muse Glimmer 1.5 30B, GLM-5.3 Flash, Qwen3.8 27B.
 <!-- /current-api -->
@@ -85,6 +87,23 @@ Both builds produced identical responses in **448/448** comparisons, including f
 **[C++ patches, measurements and reproduction](experiments/verified-drafts/)**
 
 **[C++/HIP baseline measurements](experiments/read-ahead/)** · How weight reads and draft length affect speed on two hosts. See long replies and held-out prompts separately.
+
+## GLM · how the model handles tools
+
+<!-- glm-checks -->
+**GLM-5.3 Flash** passed 15/21 in dialogue, 12/12 with prior reasoning, 5/6 on source code. Repetition was flagged in 0 of 39 exercises.
+<!-- /glm-checks -->
+
+Each column represents one exercise. Several signals can occur together. The linked report separates repetition in tool calls, text and reasoning.
+
+<a href="experiments/decoding-loops/">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/glm-outcomes-small-ve0bf7c327b06.svg">
+  <img alt="GLM outcomes per exercise. Correct responses, repetition, empty completions at the limit and invalid calls." src="assets/glm-outcomes-vc7fb3ac0ff38.svg" width="100%">
+</picture>
+</a>
+
+[**Exercises, results and C++ commands**](experiments/decoding-loops/)
 
 ## GLM-5.3 Flash · splitting the last prompt block
 
