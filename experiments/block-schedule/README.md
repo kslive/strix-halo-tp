@@ -106,6 +106,17 @@ In the sampling runs both ranks logged seven block sizes for B. These were 2, 3,
 
 Two isolated test builds control the initial random state for requests that omit it. They preserve the normal sampler and the explicit-seed branch. A regular installation uses the unmodified initializer. Agreement on two streams does not establish equality of the entire distribution.
 
+## API retest
+
+All 72 results matched within each pair. The rates and first-token latencies are medians over 20 responses of 320 tokens. In the latest round A ran first, then B. Four smoke requests and 48 checks were scored separately. Compare the builds within each row. [Original and A](previous/deepseek-v41-flash.json) and [A and B](../verified-drafts/api/deepseek-v41-flash.json) ran at different times.
+
+<!-- schedule-api -->
+| Build pair | API, tok/s | Change | First token, ms | Smoke | Checks |
+|---|---:|---:|---:|---:|---:|
+| Original → A | 43.15 → 43.20 | +0.13% | 244.4 → 245.1 | 3/4 | 39/48 |
+| A → B | 43.18 → 42.84 | -0.78% | 250.2 → 244.4 | 3/4 | 39/48 |
+<!-- /schedule-api -->
+
 ## Build and repeat
 
 Start at the repository root on both Linux hosts. Follow [BUILD](../../docs/BUILD.md) and [RUN](../../docs/RUN.md) to prepare the C++ tools, links and weights first. The default profile installs the source for B. Build A by reversing only the last patch in a separate directory. Keep the same `RANK`, `RAIL` and weight root as the [model example](../../models/deepseek-v41-flash/#run-it). Load and warm-up times are excluded.

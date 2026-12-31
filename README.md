@@ -12,14 +12,14 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 **[Apply the full patch set by model](experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `native/build/prepare --profile glm-pair --out work/glm`
 <!-- /verified-preparation -->
 
-**C++ patches** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek](experiments/verified-drafts/deepseek.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3](experiments/verified-drafts/glm.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
+**C++ patches** · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3](experiments/verified-drafts/glm.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
 
 ## Models
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-vd7db79443196.svg">
-    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-ve41d12e47d8a.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-v4b3fe05fc77e.svg">
+    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-vbb64837abb2c.svg">
   </picture>
 </a>
 
@@ -31,7 +31,7 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 **[56 tasks](experiments/verified-drafts/)** compares two builds on the same pair. The engine counts generated tokens divided by total decode time, including failed checks. Each column has its own scale. A dash means no matched measurement.
 
-For **DeepSeek**, the 56-task columns compare two successive accelerated builds. [A](experiments/verified-drafts/deepseek.patch) is the previous profile. [B](experiments/block-schedule/span.patch) adds the new transfer order. [Original pair](experiments/verified-drafts/results/deepseek.json) · [New pair](experiments/block-schedule/results/deepseek.json) The current API median for this row was measured on A.
+For **DeepSeek**, the 56-task columns compare two successive accelerated builds. [A](experiments/verified-drafts/deepseek.patch) is the previous profile. [B](experiments/block-schedule/span.patch) adds the new transfer order. [Original pair](experiments/verified-drafts/results/deepseek.json) · [New pair](experiments/block-schedule/results/deepseek.json). The API column uses a separate 72-request retest on B.
 
 <!-- models -->
 | Model · context | Single | Pair | Gain | Source | 56 tasks · before → after |
@@ -40,7 +40,7 @@ For **DeepSeek**, the 56-task columns compare two successive accelerated builds.
 | [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101.32 | **123.52** | +21.91% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 204.45 → **227.11** |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65.87 | **92.99** | +41.18% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139.58 → **154.79** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56.83 | **76.96** | +35.41% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118.61 → **131.68** |
-| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **43.20** | — | [DSpark](experiments/deepseek-overlap/) | 58.34 → **59.60** |
+| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42.84** | — | [DSpark](experiments/deepseek-overlap/) | 58.34 → **59.60** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31.33 | **40.93** | +30.63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43.09 → **89.24** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20.34 | **35.69** | +75.50% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 44.30 → **46.43** |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.97** | +29.95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54.55 → **57.47** |
@@ -88,8 +88,8 @@ The rates and gains come from the same API calls as the [model table](#models). 
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ve48a5b501d4a.svg">
-    <img alt="API speed, gain over one host and response times on two hosts for all eight models." src="assets/api-latency-ve41e972e6c4d.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-vc9cbfed92f59.svg">
+    <img alt="API speed, gain over one host and response times on two hosts for all eight models." src="assets/api-latency-v4fb1bc0632d6.svg">
   </picture>
 </a>
 
@@ -105,15 +105,15 @@ The rates and gains come from the same API calls as the [model table](#models). 
 
 <a href="models/deepseek-v41-flash/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small-v9dfa21d65119.svg">
-    <img alt="DeepSeek at 1M. Code and prose speeds, plus a separate test of the C++ loader." src="assets/deepseek-1214-v19dbdec68c9b.svg">
+    <source media="(max-width: 600px)" srcset="assets/deepseek-1214-small-vcd9ce91f2638.svg">
+    <img alt="DeepSeek at 1M. Code and prose speeds, plus a separate test of the C++ loader." src="assets/deepseek-1214-vb273f5c72c9c.svg">
   </picture>
 </a>
 
 <!-- deepseek -->
-[Deployed API](experiments/verified-drafts/api/deepseek-v41-flash.json) · **43.20 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 245 ms.
+[Deployed API](experiments/verified-drafts/api/deepseek-v41-flash.json) · **42.84 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 244 ms.
 
-Pooled throughput reached **61.40** tok/s on code, **39.35** on prose and **45.95** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
+Pooled throughput reached **62.46** tok/s on code, **39.28** on prose and **46.12** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
 <!-- /deepseek -->
 
 [Patches and measurements](experiments/deepseek-overlap/) · [Chat settings and first token](experiments/deepseek-overlap/SAMPLING.md) · [Long answers](experiments/deepseek-projections/) · [Routers](experiments/stream-languages/#router-pair)

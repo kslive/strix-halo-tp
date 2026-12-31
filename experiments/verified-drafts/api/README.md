@@ -12,13 +12,22 @@ Each speed request uses temperature zero, reasoning off and a 320-token output. 
 
 The fresh 10-answer API median is **40.93 tok/s**. The earlier published value was 43.25 tok/s. All ten text hashes differ from that archive, so this is a change across runs, with no causal attribution. We reran the original binary on the current system with the same requests. It measured **41.14 tok/s**. All **62/62** response and reasoning hashes match between the two fresh builds. Both passed 3/4 smoke checks and 36/48 quality checks. There was no speed gain on this small text suite. The tool-call gain on the [mixed benchmark](../) is workload-specific.
 
-The optional `control` object records all three series from an unmodified build. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
+The optional `control` object records all three series from the paired baseline. For DeepSeek the control is the previous verified-draft build. Other controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
 
 ### DeepSeek V4.1 Flash
 
+The [new transfer order](../../block-schedule/span.patch) was retested on the pair after deployment. A fresh copy of the previous C++ build ran first. The [first-round API pair](../../block-schedule/previous/deepseek-v41-flash.json) remains available separately.
+
 The two-host run uses the 1M DSpark profile. The [earlier run](../../../models/deepseek-v41-flash/deployed.json) remains available. The [latest snapshot](deepseek-v41-flash.json) includes a contemporary control on all 72 requests. Speed, smoke checks and quality checks have separate rows. Every case must preserve the response, reasoning hash, token counts, cache use, finish reason and grade. The client calls the same alias on both builds. The measurements cover time after loading.
 
-An earlier run of the patched build stopped after 57 of the 72 requests. It overlapped with compilation on the test hardware. The cause of the stop is unresolved. Its 20 speed samples had a median of 41.96 tok/s. The chart uses the full pair of runs repeated without concurrent compilation. Both complete runs used the same request order. The decode medians are effectively tied on this workload. See the [mixed workloads](../README.md) for a separate test of structured output and tool calls.
+An earlier run of the patched build stopped after 57 of the 72 requests. It overlapped with compilation on the test hardware. The cause of the stop is unresolved. Its 20 speed samples had a median of 41.96 tok/s. That first comparison was repeated from the start. In each round both complete runs used the same request order, with no concurrent compilation. The chart uses B from the second comparison. See the [mixed workloads](../README.md) for a separate test of structured output and tool calls.
+
+<!-- schedule-api -->
+| Build pair | API, tok/s | Change | First token, ms | Smoke | Checks |
+|---|---:|---:|---:|---:|---:|
+| Original → A | 43.15 → 43.20 | +0.13% | 244.4 → 245.1 | 3/4 | 39/48 |
+| A → B | 43.18 → 42.84 | -0.78% | 250.2 → 244.4 | 3/4 | 39/48 |
+<!-- /schedule-api -->
 
 ## Replay
 

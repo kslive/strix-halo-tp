@@ -1,6 +1,6 @@
 # DeepSeek V4.1 Flash 1214 · UD-Q2_K_XL
 
-**[Latest C++ build](../../experiments/block-schedule/)** · [Source](../../experiments/block-schedule/span.patch) · [56 paired requests](../../experiments/block-schedule/results/deepseek.json) · [Sampling](../../experiments/block-schedule/sampling/deepseek.json). Use `native/build/prepare --profile deepseek41-q2-pair --out work/deepseek` for the full chain. The earlier recipes below show the components. The API median below was measured on A.
+**[Latest C++ build](../../experiments/block-schedule/)** · [Source](../../experiments/block-schedule/span.patch) · [56 paired requests](../../experiments/block-schedule/results/deepseek.json) · [Sampling](../../experiments/block-schedule/sampling/deepseek.json). Use `native/build/prepare --profile deepseek41-q2-pair --out work/deepseek` for the full chain. The earlier recipes below show the components. The API median below comes from a 72-request retest on B.
 
 [Optional verified drafts](../../experiments/verified-drafts/) · Apply [deepseek.patch](../../experiments/verified-drafts/deepseek.patch) before compilation, after the combined overlap patch. Use a separate source tree.
 
@@ -10,12 +10,12 @@
 
 [GPU transfers](../../experiments/deepseek-overlap/) · [First token and sampling](../../experiments/deepseek-overlap/SAMPLING.md) · [Earlier API and HIP trace](../../experiments/deepseek-pair/)
 
-![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214-v19dbdec68c9b.svg)
+![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214-vb273f5c72c9c.svg)
 
 <!-- api-snapshot -->
-[Deployed API](../../experiments/verified-drafts/api/deepseek-v41-flash.json) · **43.20 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 245 ms.
+[Deployed API](../../experiments/verified-drafts/api/deepseek-v41-flash.json) · **42.84 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 244 ms.
 
-Pooled throughput reached **61.40** tok/s on code, **39.35** on prose and **45.95** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
+Pooled throughput reached **62.46** tok/s on code, **39.28** on prose and **46.12** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
 <!-- /api-snapshot -->
 
 An earlier [API repeat](../../experiments/stream-languages/#deepseek-full) reached **39.87 tok/s median**. With the extra C++ stream reader it reached **39.75**. Both use the same ten prompts in forward and reverse order. The [model table](../../README.md#models) uses the [deployed 1M API run](../../experiments/verified-drafts/api/deepseek-v41-flash.json).

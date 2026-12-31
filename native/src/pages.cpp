@@ -439,6 +439,13 @@ void publish(bool edit){
             block_doc=region(block_doc,"schedule-table",drafts::table(compared,ru));
             block_doc=region(block_doc,"schedule-extra",schedule::additional(block_runs,ru));
             block_doc=region(block_doc,"schedule-sampling",paired_settings::summary(compared_settings,ru));
+            const auto prior=json(root()/"experiments/block-schedule/previous/deepseek-v41-flash.json");
+            const auto rates=deep_pairs(prior,snapshots.at(Text(deep)),ru);
+            block_doc=region(block_doc,"schedule-api",rates);
+            if(!ru) {
+                auto& detail=files.page("experiments/verified-drafts/api/README.md");
+                detail=region(detail,"schedule-api",rates);
+            }
             for (bool phone:{false,true}) {
                 auto stem=Text(phone?"block-speed-small":"block-speed")+suffix;
                 files.image(doc,stem,schedule::chart(block_runs,ru,phone),

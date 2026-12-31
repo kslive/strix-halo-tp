@@ -120,6 +120,21 @@ int main(){return command([]{
     const auto historic=json(root()/"experiments/read-ahead/runs.json");
     const auto snapshots=api_snapshots();
     auto list=serving(models(),historic,snapshots);
+    {
+        const auto first=json(root()/"experiments/block-schedule/previous/deepseek-v41-flash.json");
+        const auto& second=snapshots.at(Text(deep));
+        for(auto ru:{false,true}){
+            const auto table=deep_pairs(first,second,ru);
+            require(table.find("A → B")!=Text::npos && table.find("/48")!=Text::npos,"missing serving pair");
+        }
+        auto bad=first;
+        bad["control"]["speed"]["rows"][5][3]=0.0;
+        bad["control"]["speed"]["rows"][5][4]=0.0;
+        rejects([&]{(void)deep_pairs(bad,second,false);});
+        bad=second;
+        bad["sets"]["quality"]["requests"][12]="";
+        rejects([&]{(void)deep_pairs(first,bad,false);});
+    }
     for(auto suite:{"speed","smoke","quality"}){
         for(auto key:{"requests","cached","rows","reason"}){
             auto bad=snapshots;

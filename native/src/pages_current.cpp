@@ -85,6 +85,39 @@ Measurements deep_retest(const Json& file){
     return m;
 }
 
+// Expose the paired 320-token rates separately from the mixed engine tests.
+// Each row has its own control. Do not compare across the two rounds.
+Text deep_pairs(const Json& previous,const Json& current,bool ru){
+    auto number=[ru](double x,int precision=2){
+        auto v=fixed(x,precision);
+        if(ru) std::replace(v.begin(),v.end(),'.',',');
+        return v;
+    };
+    auto show=[&](Text title,const Json& test){
+        auto b=deep_retest(test);
+        Json reverse=test;
+        reverse.at("sets").swap(reverse.at("control"));
+        auto a=deep_retest(reverse);
+        auto scores=[&](Text group){
+            const auto& rows=test.at("sets").at(group).at("rows");
+            size_t correct=0;
+            for(const auto& row:rows)if(row.at(7).get<bool>())++correct;
+            return std::to_string(correct)+"/"+std::to_string(rows.size());
+        };
+        const auto speed=100*(b.central()/a.central()-1);
+        return "| "+title+" | "+number(a.central())+" → "+number(b.central())+
+               " | "+(speed>0?"+":"")+number(speed)+"% | "+number(a.first_ms(),1)+
+               " → "+number(b.first_ms(),1)+" | "+scores("smoke")+" | "+scores("quality")+" |\n";
+    };
+    Text table=ru ?
+        "| Пара сборок | API, ток/с | Изменение | Первый токен, мс | Быстрые проверки | Задания |\n" :
+        "| Build pair | API, tok/s | Change | First token, ms | Smoke | Checks |\n";
+    table+="|---|---:|---:|---:|---:|---:|\n";
+    table+=show(ru?"Исходная → A":"Original → A",previous);
+    table+=show("A → B",current);
+    return table;
+}
+
 List serving(List list,const Json& history,const Json& snapshots) {
     auto readers=snapshots;
     if(readers.contains(deep)){
