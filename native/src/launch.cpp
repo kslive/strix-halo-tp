@@ -88,7 +88,9 @@ Launch::Launch(Words words,bool pair_format):
 void Launch::overrides(){
     auto set=[&](View key,const Text& v){argv.at(value_index(argv,key))=v;};
     if(args.has("--branch-cache")){
-        require((model==deep) && one_of(role,{"rank0","rank1"}),
+        const bool glimmer=model==muse && engine=="gufo-rx4" &&
+                           args.get("--read-ahead")=="stride-draft";
+        require((model==deep || glimmer) && one_of(role,{"rank0","rank1"}),
                 "use --branch-cache only on a tested two-rank profile");
         const auto choice=args.need("--branch-cache");
         require(one_of(choice,{"off","1"}),"choose off or 1 GiB per rank");

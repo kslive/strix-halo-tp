@@ -85,6 +85,8 @@ In the build guide, set `profile=glimmer-pair` on both hosts. To verify the patc
 [Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/muse.json)
 <!-- /accelerated-source -->
 
+**Switching between files?** The [optional branch build](../../experiments/dialogue/README.md#return-to-a-branch-with-1-gib) adds [short-fork deferral](../../experiments/dialogue/early-fork.patch) on top of the profile above. Its 1 GiB limit and timing tests are specific to the conversation experiment.
+
 [Patch](../../engines/muse/engine.patch)
 
 <details>

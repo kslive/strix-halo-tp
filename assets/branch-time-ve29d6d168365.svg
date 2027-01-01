@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="866" viewBox="0 0 1280 866" role="img" aria-labelledby="t d">
+<title id="t">Resume a branch</title><desc id="d">First text on 27 returns and 37 direct turns. Elapsed time for all 72 requests.</desc>
+<defs>
+<linearGradient id="base" x2="1" y2="1"><stop stop-color="#0e101d"/><stop offset="1" stop-color="#17192e"/></linearGradient>
+<linearGradient id="warm"><stop stop-color="#ff9c5e"/><stop offset="1" stop-color="#f55048"/></linearGradient>
+<linearGradient id="cool"><stop stop-color="#26bdbb"/><stop offset="1" stop-color="#4ef4dc"/></linearGradient>
+<linearGradient id="shade"><stop stop-color="#3b285e" stop-opacity="0"/><stop offset="1" stop-color="#8374d9" stop-opacity=".17"/></linearGradient>
+<pattern id="grid" width="72" height="36" patternUnits="userSpaceOnUse"><path d="M0 18 36 0 72 18 36 36Z" fill="none" stroke="#b5acff" stroke-width=".8" opacity=".17"/></pattern>
+</defs>
+<rect x="0" y="0" width="1280" height="866" rx="26" fill="url(#base)"/>
+<path d="M735 0H1254Q1280 0 1280 26V154H735Z" fill="url(#shade)"/>
+<path d="M735 0H1254Q1280 0 1280 26V145H861Z" fill="url(#grid)"/>
+<g font-family="Inter,Arial,Helvetica,sans-serif" style="font-variant-numeric:tabular-nums">
+<g transform="translate(1092 12)" fill="none" stroke-width="4" stroke-linecap="round">
+<path d="M4 20 57 47Q66 52 76 47L143 13" stroke="url(#warm)"/>
+<path d="M4 33 57 60Q66 65 76 60L143 26" stroke="url(#cool)"/>
+<path d="M4 46 57 73Q66 78 76 73L143 39" stroke="#a795fd"/>
+</g>
+<text x="48" y="77" fill="#f6f7ff" text-anchor="start" font-size="54" font-weight="750">Resume a branch</text>
+<text x="48" y="123" fill="#c3cbe1" text-anchor="start" font-size="28" font-weight="600">Two GPUs · Median to first text</text>
+<rect x="48" y="155" width="36" height="12" rx="6" fill="url(#warm)"/>
+<text x="97" y="170" fill="#c3cbe1" text-anchor="start" font-size="25" font-weight="600">Live session</text>
+<rect x="415" y="155" width="36" height="12" rx="6" fill="url(#cool)"/>
+<text x="464" y="170" fill="#c3cbe1" text-anchor="start" font-size="25" font-weight="600">1 GiB cache</text>
+<text x="48" y="223" fill="#4aebdb" text-anchor="start" font-size="29" font-weight="660">Muse · C++ at equal cache sizes  −7.22%</text>
+<rect x="38" y="254" width="1204" height="247" rx="18" fill="#1d2138"/>
+<text x="61" y="301" fill="#f6f7ff" text-anchor="start" font-size="32" font-weight="700">Muse Glimmer 1.5 30B + C++</text>
+<text x="1220" y="301" fill="#4aebdb" text-anchor="end" font-size="32" font-weight="750" font-family="ui-monospace,Menlo,Consolas,monospace">−61.8%</text>
+<text x="62" y="355" fill="#c3cbe1" text-anchor="start" font-size="23" font-weight="600">27 returns, ms</text>
+<rect x="62" y="385" width="231" height="14" rx="6" fill="#323a54"/>
+<rect x="62" y="385" width="231" height="14" rx="6" fill="url(#warm)"/>
+<text x="415" y="401" fill="#ff975f" text-anchor="end" font-size="24" font-weight="660" font-family="ui-monospace,Menlo,Consolas,monospace">2904</text>
+<rect x="62" y="434" width="231" height="14" rx="6" fill="#323a54"/>
+<rect x="62" y="434" width="18" height="14" rx="6" fill="url(#cool)"/>
+<text x="415" y="450" fill="#4aebdb" text-anchor="end" font-size="24" font-weight="660" font-family="ui-monospace,Menlo,Consolas,monospace">222</text>
+<text x="447" y="355" fill="#c3cbe1" text-anchor="start" font-size="23" font-weight="600">37 direct turns, ms</text>
+<rect x="447" y="385" width="231" height="14" rx="6" fill="#323a54"/>
+<rect x="447" y="385" width="229" height="14" rx="6" fill="url(#warm)"/>
+<text x="800" y="401" fill="#ff975f" text-anchor="end" font-size="24" font-weight="660" font-family="ui-monospace,Menlo,Consolas,monospace">212</text>
+<rect x="447" y="434" width="231" height="14" rx="6" fill="#323a54"/>
+<rect x="447" y="434" width="231" height="14" rx="6" fill="url(#cool)"/>
+<text x="800" y="450" fill="#4aebdb" text-anchor="end" font-size="24" font-weight="660" font-family="ui-monospace,Menlo,Consolas,monospace">214</text>
+<text x="832" y="355" fill="#c3cbe1" text-anchor="start" font-size="23" font-weight="600">72 requests, seconds</text>
+<rect x="832" y="385" width="231" height="14" rx="6" fill="#323a54"/>
+<rect x="832" y="385" width="231" height="14" rx="6" fill="url(#warm)"/>
+<text x="1185" y="401" fill="#ff975f" text-anchor="end" font-size="24" font-weight="660" font-family="ui-monospace,Menlo,Consolas,monospace">114.65</text>
+<rect x="832" y="434" width="231" height="14" rx="6" fill="#323a54"/>
+<rect x="832" y="434" width="88" height="14" rx="6" fill="url(#cool)"/>
+<text x="1185" y="450" fill="#4aebdb" text-anchor="end" font-size="24" font-weight="660" font-family="ui-monospace,Menlo,Consolas,monospace">43.75</text>
+<rect x="38" y="521" width="1204" height="247" rx="18" fill="#1d2138"/>
+<text x="61" y="568" fill="#f6f7ff" text-anchor="start" font-size="32" font-weight="700">DeepSeek V4.1 Flash</text>
+<text x="1220" y="568" fill="#4aebdb" text-anchor="end" font-size="32" font-weight="750" font-family="ui-monospace,Menlo,Consolas,monospace">−56.9%</text>
+<text x="62" y="622" fill="#c3cbe1" text-anchor="start" font-size="23" font-weight="600">27 returns, ms</text>
+<rect x="62" y="652" width="231" height="14" rx="6" fill="#323a54"/>
+<rect x="62" y="652" width="148" height="14" rx="6" fill="url(#warm)"/>
+<text x="415" y="668" fill="#ff975f" text-anchor="end" font-size="24" font-weight="660" font-family="ui-monospace,Menlo,Consolas,monospace">1854</text>
+<rect x="62" y="701" width="231" height="14" rx="6" fill="#323a54"/>
+<rect x="62" y="701" width="14" height="14" rx="6" fill="url(#cool)"/>
+<text x="415" y="717" fill="#4aebdb" text-anchor="end" font-size="24" font-weight="660" font-family="ui-monospace,Menlo,Consolas,monospace">179</text>
+<text x="447" y="622" fill="#c3cbe1" text-anchor="start" font-size="23" font-weight="600">37 direct turns, ms</text>
+<rect x="447" y="652" width="231" height="14" rx="6" fill="#323a54"/>
+<rect x="447" y="652" width="181" height="14" rx="6" fill="url(#warm)"/>
+<text x="800" y="668" fill="#ff975f" text-anchor="end" font-size="24" font-weight="660" font-family="ui-monospace,Menlo,Consolas,monospace">168</text>
+<rect x="447" y="701" width="231" height="14" rx="6" fill="#323a54"/>
+<rect x="447" y="701" width="183" height="14" rx="6" fill="url(#cool)"/>
+<text x="800" y="717" fill="#4aebdb" text-anchor="end" font-size="24" font-weight="660" font-family="ui-monospace,Menlo,Consolas,monospace">169</text>
+<text x="832" y="622" fill="#c3cbe1" text-anchor="start" font-size="23" font-weight="600">72 requests, seconds</text>
+<rect x="832" y="652" width="231" height="14" rx="6" fill="#323a54"/>
+<rect x="832" y="652" width="161" height="14" rx="6" fill="url(#warm)"/>
+<text x="1185" y="668" fill="#ff975f" text-anchor="end" font-size="24" font-weight="660" font-family="ui-monospace,Menlo,Consolas,monospace">80.12</text>
+<rect x="832" y="701" width="231" height="14" rx="6" fill="#323a54"/>
+<rect x="832" y="701" width="70" height="14" rx="6" fill="url(#cool)"/>
+<text x="1185" y="717" fill="#4aebdb" text-anchor="end" font-size="24" font-weight="660" font-family="ui-monospace,Menlo,Consolas,monospace">34.53</text>
+<text x="48" y="820" fill="#c3cbe1" text-anchor="start" font-size="24" font-weight="600">Shared scale per metric. Model load and warm-up excluded.</text>
+</g>
+</svg>

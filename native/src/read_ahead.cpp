@@ -51,7 +51,8 @@ void Launch::read_ahead(){
     require(one_of(model,{fast,quality,dense27,q4,uncensored,muse,glm}) &&
             one_of(role,{"rank0","rank1"}),"unsupported read-ahead model or rank");
     for (const auto& opt:args.flags)
-        require(one_of(opt.first,{"--read-ahead","--root","--rail","--build","--rocm","--sockets","--run"}),
+        require(one_of(opt.first,{"--read-ahead","--root","--rail","--build","--rocm","--sockets","--run"}) ||
+                (opt.first=="--branch-cache" && model==muse && args.need("--read-ahead")=="stride-draft"),
                 "use read-ahead profiles in isolation");
     const auto& id=args.need("--read-ahead");
     const auto profiles=json(root()/"experiments/read-ahead/profiles.json");

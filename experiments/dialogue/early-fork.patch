@@ -1,0 +1,52 @@
+diff --git a/src/serving/text/text_model_runner.cpp b/src/serving/text/text_model_runner.cpp
+--- a/src/serving/text/text_model_runner.cpp
++++ b/src/serving/text/text_model_runner.cpp
+@@ -1,3 +1,5 @@
++#include "split_cost.hpp"
++#include "src/serving/text/tp_executor.hpp"
+ #include "src/serving/text/text_model_runner.hpp"
+
+ #include <algorithm>
+@@ -389,6 +391,8 @@
+         shared_state_cap(validated.shared_state, state_count,
+                          validated.descriptor.max_context) {
+     {
++      single_ram = state_count == 1 && !disk_cache_options &&
++                   ram_cache_options.enabled && ram_cache_options.capacity_bytes;
+       const auto resources = validated.runner->ResourceClaim();
+       // State sessions were promised but have not written can hold cache
+       // payloads until a session needs the pages back
+@@ -560,6 +564,7 @@
+   // Publish a live checkpoint before another admission can fall back to the
+   // older prompt snapshot. Decode/prefill work never holds this mutex.
+   std::timed_mutex admission_mutex;
++  bool single_ram{false};
+   std::size_t shared_prefix_min_tokens{0};
+   std::size_t shared_prefix_max_boundaries{0};
+ };
+@@ -2122,7 +2127,24 @@
+     if (reuse_prompt && capture) {
+       const auto common = impl_->component_cache->CachedPrefixTokens(
+           request.prompt(), request.impl_->CacheInputs(), true);
+-      if (common >=
++      // Avoid splitting a long fresh prefill for a short speculative prefix.
++      // Shared consumers and checkpoints captured inside a pass are unaffected.
++      // TP owns a per-request context even when no images were submitted.
++      // An unknown context, adapters or non-text identities keep all captures.
++      const auto* tp = dynamic_cast<const TpRequestContext*>(
++          request.impl_->CacheInputs());
++      // Some providers attach text-only output flags in the image slot.
++      const bool plain =
++          tp && (!tp->images || tp->images->TokenizationIndependent()) &&
++          !request.impl_->lora.active() && tp->cache_identity.empty() &&
++          tp->cache_prefixes.empty();
++      const bool defer = strix::history::defer_fork({
++          common, request.prompt_tokens(), request.prefill_position(),
++          Request::kSharedPrefixMinTokens, impl_->single_ram,
++          plain,
++          waited_checkpoint != 0,
++          impl_->validated.descriptor.capabilities.in_pass_checkpoint});
++      if (!defer && common >=
+               request.prefill_position() + Request::kSharedBranchMinTokens &&
+           (common + Request::kSharedCheckpointSlack < request.prompt_tokens() ||
+            (impl_->shared_prefix_max_boundaries &&

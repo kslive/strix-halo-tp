@@ -92,7 +92,9 @@ native/build/launch "$MODEL" rank1 --root "$ROOT" --rail "$RAIL" --run
 
 The bootstrap setting in the preset is TCP. Check the runtime logs for the negotiated tensor data path. Extra SSH forwarding overhead can change throughput. The same procedure covers Gufo’s integrated Muse extension and both Qwen4 variants.
 
-For **DeepSeek V4.1 Flash**, add `--branch-cache 1` on both ranks to keep up to 1 GiB of extra conversation state per process in RAM. The option is off by default. See [measurements, memory checks and replay commands](../experiments/dialogue/README.md#return-to-a-branch-with-1-gib)
+For **DeepSeek V4.1 Flash**, add `--branch-cache 1` on both ranks to keep up to 1 GiB of extra conversation state per process in RAM. The option is off by default. See [measurements, memory checks and replay commands](../experiments/dialogue/README.md#return-to-a-branch-with-1-gib).
+
+For **Muse Glimmer 1.5** use the [two-build instructions](../experiments/dialogue/README.md#return-to-a-branch-with-1-gib) to test early edits. Set `--defer-short-forks` during preparation and use `--read-ahead stride-draft --branch-cache 1` at launch on both hosts.
 
 ## 2b. GLM-5.3 Flash
 

@@ -1,6 +1,7 @@
 // Check the source pin and every overlay before fetching. Never reuse an output tree.
 #include "weights.hpp"
 #include "before.hpp"
+#include "branch_prepare.hpp"
 #include <sys/wait.h>
 using namespace st;
 namespace {
@@ -87,6 +88,11 @@ void profile(const Json& db,const Args& args){
     require(args.positional.empty(),"choose one profile or supply engine names");
     auto index=json(root()/"experiments/verified-drafts/profiles.json");
     auto recipe=verified_profile::parse(index,id,root());
+    if(args.has("--defer-short-forks")){
+        require(!args.has("--through") && !args.has("--before"),
+                "use the full profile for short-fork deferral");
+        verified_profile::defer_short_forks(recipe,id,root());
+    }
     std::optional<verified_profile::Boundary> cut;
     const auto through=args.has("--through");
     require(!through || !args.has("--before"),"choose one experiment boundary");
@@ -125,10 +131,11 @@ void profile(const Json& db,const Args& args){
 }
 }
 int main(int argc,char** argv){return command([&]{
-    Args a({argv+1,argv+argc},{"--out","--mirror","--profile","--before","--through"},{"--help","--check"});
-    if(a.has("--help")){std::cout<<"prepare [--out DIR] [--mirror DIR] [--check] ENGINE ...\nprepare --profile ID [--before EXPERIMENT | --through EXPERIMENT] [--mirror DIR] (--out NEW_DIR | --check)\n";return;}
+    Args a({argv+1,argv+argc},{"--out","--mirror","--profile","--before","--through"},{"--help","--check","--defer-short-forks"});
+    if(a.has("--help")){std::cout<<"prepare [--out DIR] [--mirror DIR] [--check] ENGINE ...\nprepare --profile ID [--before EXPERIMENT | --through EXPERIMENT | --defer-short-forks] [--mirror DIR] (--out NEW_DIR | --check)\n";return;}
     auto db=json(root()/"engines/lock.json");
     if(a.has("--profile")){profile(db,a);return;}
+    require(!a.has("--defer-short-forks"),"short-fork deferral requires --profile glimmer-pair");
     require(!a.has("--before") && !a.has("--through"),"experiment selection requires --profile");
     if(a.has("--check")&&a.positional.empty())a.positional=keys(db);
     require(!a.positional.empty(),"supply engine names");

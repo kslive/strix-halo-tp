@@ -8,7 +8,7 @@ int main(){
         Suite suite;
         unsigned count=0;
         for(auto family:{"qwen","glm","muse","deepseek"}){
-            for(unsigned seed:{1U,8161U,2551U,100000U}){
+            for(unsigned seed:{1U,8161U,2551U,8779U,3331U,100000U}){
                 const Text model="test-pair";
                 for(bool second:{false,true}){
                     Json previous=Json::array();
@@ -55,6 +55,6 @@ int main(){
         for(const auto name:{"build_z2","build_a00","build_a14","build_b9","build_c8","build_x5","build_a-","build_x0x"}){
             rejects([&]{(void)build_history(name,1);});
         }
-        require(count==(1152U),"coverage");
+        require(count==(1728U),"coverage");
     });
 }

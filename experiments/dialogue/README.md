@@ -4,38 +4,82 @@
 
 [Generation](../verified-drafts/) · [Run the test](#run-the-branch-test) · [Seven profiles](#initial-comparison-across-seven-profiles)
 
-**One request at a time, temperature 0.** We measure the first visible text at the loopback client. Reasoning-only chunks do not end the timer. Both runs use the same binary, weights, quantization and context capacity.
+**One request at a time, temperature 0.** Both sides use the same weights, quantization and context capacity. The timer starts at dispatch and stops at the first visible text. Reasoning chunks do not stop the timer.
 
 ## Return to a branch with 1 GiB
 
-**DeepSeek V4.1 Flash.** If you switch tasks and return to long conversations, add `--branch-cache 1` to the launch command on **both** machines. The [C++ launcher](../../native/src/launch.cpp) sets the existing `--cache-ram-bytes 1073741824` limit. Each server can retain additional snapshots in RAM. The disk cache stays off. Omitting the flag or specifying `--branch-cache off` keeps the original settings on these profiles.
+The left side can continue the live session. On the right, the [C++ launcher](../../native/src/launch.cpp) gives each server up to 1 GiB of RAM to retain previous states. Disk caching stays off.
+
+- **DeepSeek V4.1 Flash** runs the same executable with two memory settings.
+- **Muse Glimmer 1.5** also gets a [C++ patch](early-fork.patch) on the right. A separate comparison below holds the memory limit fixed.
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/branch-time-small-v965139e9e9ff.svg">
-    <img alt="Time to first text on branch returns and direct continuations, plus elapsed time for 72 requests with and without snapshots." src="../../assets/branch-time-v4027a39b46fe.svg" width="100%">
+    <source media="(max-width: 600px)" srcset="../../assets/branch-time-small-vc301e6ac6a05.svg">
+    <img alt="Time to first text on branch returns and direct continuations, plus elapsed time for 72 requests with and without snapshots." src="../../assets/branch-time-ve29d6d168365.svg" width="100%">
 </picture>
 
 <!-- switch-table -->
 | Model | Correct | Direct, ms | Return, ms | Hits on return | Total, s | Saved |
 | :-- | --: | --: | --: | --: | --: | --: |
+| [Muse Glimmer 1.5 30B](switches/muse.json) | 72/72 | 212.0 → 213.6 | 2903.5 → 222.0 | 27/27 | 114.65 → 43.75 | **61.8%** |
 | [DeepSeek V4.1 Flash](switches/deepseek.json) | 72/72 | 167.6 → 169.1 | 1854.3 → 179.3 | 27/27 | 80.12 → 34.53 | **56.9%** |
 
 **Separate ordinary API replay**
 
 | Model | Matched | Generation, tok/s | New, ms | Repeat, ms | Total, s |
 | :-- | --: | --: | --: | --: | --: |
+| Muse Glimmer 1.5 30B | 62/62 | 43.68 → 44.08 | 399.4 → 399.4 | — | 118.81 → 119.04 |
 | DeepSeek V4.1 Flash | 72/72 | 42.50 → 43.11 | 262.5 → 250.5 | 246.7 → 3.7 | 191.65 → 188.51 |
+
+**Muse with the same cache · C++ only**
+
+1 GiB per GPU and 64 hits on each build. All 72 responses matched. Elapsed time **47.20 → 43.79 s** (−7.22%).
+
+| Order | All 36 requests, s | After the edit, s |
+| :-- | --: | --: |
+| Stock first | 23.65 → 21.87 | 4.265 → 2.647 |
+| Patch first | 23.55 → 21.92 | 4.231 → 2.650 |
 <!-- /switch-table -->
 
-Each pair runs from the live session alone to the same session with additional snapshots. The first table shows median time to **first visible text**. Hits count only the 27 branch returns. Totals include 37 direct continuations and eight new requests, including lookups in an edited file. All 72 output pairs matched. The correct column counts answers that passed a lookup against the file.
+The first table reports median time to first text. The totals cover 37 direct continuations, 27 returns and eight new requests. A lookup against the source file checks each answer. The API table measures generation and time to first event on 320-token responses. Both models receive ten new prompts. DeepSeek also repeats them in reverse order. Elapsed time includes four short checks and 48 quality tasks. Matching responses can include identical errors. The [main comparison](../../RESULTS.md) keeps the original settings.
 
-In the second table, speed and time to **first API event** use 320-token responses. DeepSeek receives ten new prompts followed by the same ten in reverse order. Elapsed time also includes four short checks and 48 quality tasks. Matching outputs include identical mistakes. Repeated inputs could hit the cache, so this replay is separate from the [main comparison](../../RESULTS.md).
+**What changed in Muse.** After an early edit, the engine had to read almost the whole file again. It split the work into two passes to save a short shared prefix. The [new condition](split_cost.hpp) lets it process the text in a single pass. The two requests after an edit each saved about 1.6 seconds to first text. Capture counts stayed the same on the other 70 requests. A future switch may have to read that short prefix again.
 
 ### Run the branch test
 
-1. Choose a profile from the [screening table](#reproduce-the-comparison). Follow its build instructions. Keep the same weights and engine options. Run `--branch-cache off` on both ranks, then `--branch-cache 1`. Restart both processes between runs. Snapshots can persist across requests in a server process. Use them only where this is acceptable.
-2. Set `PORT`, `MODEL` and `FAMILY` for the running profile. From the repository root, run the first schedule in each mode. For the second schedule reverse the mode order and use `ORDER=second SET=2551`. Exclude the first output row as warm-up.
-3. For the API checks start a clean pair in each mode. Set `OUT` to a new file in each run and use the second command.
+1. For **DeepSeek**, build the [full profile](../../models/deepseek-v41-flash/README.md#accelerated-build) and switch between `--branch-cache off` and `--branch-cache 1` on both hosts. For **Muse**, prepare both builds below.
+2. Restart both processes between runs. A process can retain conversation state across requests. Use this mode only where that is acceptable.
+3. Set `PORT`, `MODEL` and `FAMILY` using the [profile table](#reproduce-the-comparison). Run from the repository root and exclude the warm-up row.
+
+| Model | First order, cache off first | Reverse order, cache on first |
+| :-- | :-- | :-- |
+| DeepSeek | `ORDER=first SET=8161` | `ORDER=second SET=2551` |
+| Muse | `ORDER=first SET=8779` | `ORDER=second SET=3331` |
+
+<details>
+<summary>Build both Muse variants and measure the C++ change separately</summary>
+
+On each host [prepare the dependencies](../../docs/BUILD.md) and run the commands for `VARIANT=stock` and `VARIANT=patched` in new directories. Set `ROOT`, `RAIL` and `ROLE` as in the [launch guide](../../docs/RUN.md). The main comparison uses `CACHE=off` on stock and `CACHE=1` on the patch. To isolate the C++ change, set `CACHE=1` for both builds.
+
+~~~bash
+set -eu
+VARIANT=patched
+CACHE=1
+export SRC_DIR="$PWD/work/glimmer-$VARIANT"
+export BUILD_DIR="$PWD/build/glimmer-$VARIANT"
+opts=()
+if [ "$VARIANT" = patched ]; then
+    opts+=(--defer-short-forks)
+fi
+native/build/prepare --profile glimmer-pair "${opts[@]}" --out "$SRC_DIR"
+bash tools/build.sh gufo-rx4
+native/build/launch muse-glimmer-15-30b "$ROLE" --root "$ROOT" --rail "$RAIL" \
+    --build "$BUILD_DIR" --read-ahead stride-draft --branch-cache "$CACHE" --run
+~~~
+
+</details>
+
+Set `ORDER` and `SET` from the table. For the separate API run, choose a fresh `OUT` path each time. This example starts with the first DeepSeek schedule.
 
 ~~~bash
 ORDER=first SET=8161

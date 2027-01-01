@@ -33,7 +33,7 @@ Orange shows the earlier single-station runs. Teal shows the tuned pair, includi
 **28 min 54 s → 25 min 02 s across 448 requests per build** (-13.41%). All 448 output pairs matched. Both builds passed 359 checks.
 <!-- /patch-speed -->
 
-Both builds used the **same two GPUs**, weights, quantization and settings. The second build adds the full patch series starting with verified drafts. Bars show engine decode speed. Total time includes prompt processing and delivery.
+Both builds used the **same two GPUs**, weights, quantization and settings. The second build adds the standard profile patches starting with verified drafts. Long conversations have a separate test. Bars show engine decode speed. Total time includes prompt processing and delivery.
 
 <a href="experiments/engine-pairs/README.md">
 <picture>
@@ -48,7 +48,7 @@ Total time by task · Tool calls **-47.34%**, data and edits **-17.53%**, free-f
 
 The workloads and timers differ between charts. Compare percentages within each chart.
 
-[Per-model gains and uncertainty](experiments/engine-pairs/README.md) · [Time by task](PATCHES.md#time-by-task) · [Source and patch order](PATCHES.md) · [Branch cache and latency](experiments/dialogue/README.md#return-to-a-branch-with-1-gib)
+[Per-model gains and uncertainty](experiments/engine-pairs/README.md) · [Time by task](PATCHES.md#time-by-task) · [Source and patch order](PATCHES.md) · [DeepSeek cache and Muse patch](experiments/dialogue/README.md#return-to-a-branch-with-1-gib)
 
 ## Run it
 

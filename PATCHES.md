@@ -209,9 +209,7 @@ An earlier 56-request comparison isolates [edit prediction from recent tokens](e
 
 ## Prompt processing
 
-Splitting the last prefill block changes the time to the first token. A RAM snapshot can reuse earlier work when switching conversations. The latter is a separate configuration trial. Its results are excluded from the patch speedup.
-
-[GLM 5.3 prompt blocks](experiments/prompt-partition/README.md) · [Dialogue branches](experiments/dialogue/README.md)
+[Prompt blocks on GLM 5.3](experiments/prompt-partition/README.md) affect time to first token. [Snapshots in RAM](experiments/dialogue/README.md#return-to-a-branch-with-1-gib) can save work on a branch return. DeepSeek changes the cache limit. Muse also has an [optional C++ patch](experiments/dialogue/early-fork.patch) to avoid a second pass after an early edit. The dialogue report measures that change at equal cache capacity. The 448-pair comparison excludes this mode.
 
 ## Startup
 

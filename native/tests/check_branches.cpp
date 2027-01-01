@@ -46,6 +46,20 @@ int main(){return command([]{
         reject([](Json& d){d["ordinary"]["samples"][2]["off"]["calls"]=500;});
         reject([](Json& d){d["ordinary"]["samples"][3]["ram"]["processed"]=0;});
         reject([](Json& d){d["ordinary"]["samples"].back()["ram"]["sha256"]=Text(64,'c');});
+        if(item.id=="muse"){
+            reject([](Json& d){d.erase("equal_cache");});
+            reject([](Json& d){d["equal_cache"]["gib_per_rank"]=2;});
+            reject([](Json& d){d["equal_cache"]["runs"][1]["seed"]=8161;});
+            reject([](Json& d){d["equal_cache"]["runs"][1]["samples"][1]["captures"][1]=2;});
+            reject([](Json& d){d["equal_cache"]["runs"][0]["samples"][2]["request"]=Text(64,'c');});
+            reject([](Json& d){d["equal_cache"]["runs"][0]["samples"][0]["stock"]["seconds"]=0;});
+            reject([](Json& d){d["equal_cache"]["runs"][1]["patched"][0]["swap_out"]=1;});
+            reject([](Json& d){d["equal_cache"]["runs"][0]["samples"][0]["patched"]["sha256"]=Text(64,'a');});
+            reject([](Json& d){
+                for(auto& row:d["equal_cache"]["runs"][0]["samples"])
+                    if(row.at("captures").at(0)==2)row["captures"][0]=1;
+            });
+        }
         auto poor=item;
         poor.branch=poor.direct;
         rejects([&]{dialogue::verify_switch(data,poor);});

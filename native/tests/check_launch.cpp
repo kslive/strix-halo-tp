@@ -26,6 +26,21 @@ void branch_cache(){
             rejects([&]{plan(model,role,{"--branch-cache","off","--branch-cache","1"});});
         }
     }
+    for(auto role:{"rank0","rank1"}){
+        auto setup=[&](Words extra){
+            Words options={Text(muse),role,"--root","/weights","--rail","mock0",
+                           "--read-ahead","stride-draft"};
+            options.insert(options.end(),extra.begin(),extra.end());
+            return Launch(std::move(options));
+        };
+        auto stock=setup({});
+        require(arg(stock,"--cache-ram-bytes")=="off" &&
+                setup({"--branch-cache","off"}).preview()==stock.preview(),"Muse default changed");
+        auto key=std::find(stock.argv.begin(),stock.argv.end(),"--cache-ram-bytes");
+        *++key="1073741824";
+        require(setup({"--branch-cache","1"}).preview()==stock.preview(),"unexpected Muse option");
+        rejects([&]{setup({"--branch-cache","2"});});
+    }
     for(auto model:{q4,muse})rejects([&]{plan(model,"rank0",{"--branch-cache","1"});});
 }
 void defaults(){
