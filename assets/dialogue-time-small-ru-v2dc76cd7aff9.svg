@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="660" height="1452" viewBox="0 0 660 1452" font-family="Inter,Arial,sans-serif"><title>Время до первого текста</title><desc>Медиана до первого текста при продолжении и смене ветки. В обоих режимах сервер помнит текущий диалог.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1A2041"/><stop offset="1" stop-color="#091926"/></linearGradient><linearGradient id="run"><stop stop-color="#319FD0"/><stop offset="1" stop-color="#5DF4D8"/></linearGradient><linearGradient id="base"><stop stop-color="#C2624A"/><stop offset="1" stop-color="#FFAB73"/></linearGradient></defs><rect x="0" y="0" width="660" height="1452" rx="28" fill="url(#bg)"/>
+<text x="30" y="50" font-size="22" fill="#B5ACFF" font-weight="700" text-anchor="start">STRIX HALO   /   TP2   /   T=0</text>
+<text x="30" y="110" font-size="42" fill="#F6FAFF" font-weight="700" text-anchor="start">Время до первого текста</text>
+<text x="30" y="159" font-size="23" fill="#B9C9E1" font-weight="500" text-anchor="start">Медианы в секундах. Своя шкала в столбце.</text>
+<rect x="30" y="201" width="17" height="17" rx="5" fill="#FFAB73"/>
+<text x="60" y="218" font-size="23" fill="#F6FAFF" font-weight="600" text-anchor="start">Текущая ветка</text>
+<rect x="317" y="201" width="17" height="17" rx="5" fill="#5DF4D8"/>
+<text x="347" y="218" font-size="23" fill="#F6FAFF" font-weight="600" text-anchor="start">Ветка + снимки</text>
+<rect x="30" y="262" width="600" height="2" rx="0" fill="#334366"/>
+<text x="30" y="308" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Qwen3.8 Flash Next Q2</text>
+<text x="630" y="308" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="end">2 ГиБ</text>
+<text x="30" y="353" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Продолжение · 9</text>
+<text x="30" y="406" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">0,144 с</text>
+<rect x="30" y="418" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="418" width="228.825" height="13" rx="6" fill="url(#base)"/>
+<text x="30" y="475" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0,163 с</text>
+<rect x="30" y="487" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="487" width="258.375" height="13" rx="6" fill="url(#run)"/>
+<text x="350" y="353" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Смена ветки · 5</text>
+<text x="350" y="406" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">4,284 с</text>
+<rect x="350" y="418" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="418" width="276.607" height="13" rx="6" fill="url(#base)"/>
+<text x="350" y="475" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0,197 с</text>
+<rect x="350" y="487" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="487" width="12.7232" height="13" rx="6" fill="url(#run)"/>
+<rect x="30" y="534" width="600" height="2" rx="0" fill="#334366"/>
+<text x="30" y="580" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Qwen3.8 Flash Next Q4</text>
+<text x="630" y="580" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="end">2 ГиБ</text>
+<text x="30" y="625" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Продолжение · 9</text>
+<text x="30" y="678" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">0,159 с</text>
+<rect x="30" y="690" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="690" width="251.95" height="13" rx="6" fill="url(#base)"/>
+<text x="30" y="747" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0,176 с</text>
+<rect x="30" y="759" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="759" width="280" height="13" rx="6" fill="url(#run)"/>
+<text x="350" y="625" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Смена ветки · 5</text>
+<text x="350" y="678" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">4,336 с</text>
+<rect x="350" y="690" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="690" width="280" height="13" rx="6" fill="url(#base)"/>
+<text x="350" y="747" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0,209 с</text>
+<rect x="350" y="759" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="759" width="13.5059" height="13" rx="6" fill="url(#run)"/>
+<rect x="30" y="806" width="600" height="2" rx="0" fill="#334366"/>
+<text x="30" y="852" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Qwen4 35B A3B</text>
+<text x="630" y="852" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="end">8 ГиБ</text>
+<text x="30" y="897" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Продолжение · 9</text>
+<text x="30" y="950" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">0,094 с</text>
+<rect x="30" y="962" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="962" width="149.656" height="13" rx="6" fill="url(#base)"/>
+<text x="30" y="1019" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0,108 с</text>
+<rect x="30" y="1031" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="1031" width="171.574" height="13" rx="6" fill="url(#run)"/>
+<text x="350" y="897" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Смена ветки · 5</text>
+<text x="350" y="950" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">2,770 с</text>
+<rect x="350" y="962" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="962" width="178.864" height="13" rx="6" fill="url(#base)"/>
+<text x="350" y="1019" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0,123 с</text>
+<rect x="350" y="1031" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="1031" width="7.92002" height="13" rx="6" fill="url(#run)"/>
+<rect x="30" y="1078" width="600" height="2" rx="0" fill="#334366"/>
+<text x="30" y="1124" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Qwen4 35B Uncensored</text>
+<text x="630" y="1124" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="end">8 ГиБ</text>
+<text x="30" y="1169" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Продолжение · 9</text>
+<text x="30" y="1222" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">0,094 с</text>
+<rect x="30" y="1234" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="1234" width="149.168" height="13" rx="6" fill="url(#base)"/>
+<text x="30" y="1291" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0,109 с</text>
+<rect x="30" y="1303" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="1303" width="172.438" height="13" rx="6" fill="url(#run)"/>
+<text x="350" y="1169" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Смена ветки · 5</text>
+<text x="350" y="1222" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">2,761 с</text>
+<rect x="350" y="1234" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="1234" width="178.321" height="13" rx="6" fill="url(#base)"/>
+<text x="350" y="1291" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0,122 с</text>
+<rect x="350" y="1303" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="1303" width="7.90939" height="13" rx="6" fill="url(#run)"/>
+<rect x="30" y="1350" width="600" height="2" rx="0" fill="#334366"/>
+<text x="30" y="1391" font-size="23" fill="#B9C9E1" font-weight="500" text-anchor="start">Одинаковые диалоги в обоих режимах.</text>
+<text x="30" y="1428" font-size="23" fill="#B9C9E1" font-weight="500" text-anchor="start">Без загрузки модели и прогрева.</text>
+</svg>

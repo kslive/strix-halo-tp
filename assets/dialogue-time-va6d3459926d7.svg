@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1280" height="1071" viewBox="0 0 1280 1071" font-family="Inter,Arial,sans-serif"><title>Time to first text</title><desc>Median visible latency on direct follow-ups and on branches, with the live session alone and with extra RAM snapshots.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1A2041"/><stop offset="1" stop-color="#091926"/></linearGradient><linearGradient id="run"><stop stop-color="#319FD0"/><stop offset="1" stop-color="#5DF4D8"/></linearGradient><linearGradient id="base"><stop stop-color="#C2624A"/><stop offset="1" stop-color="#FFAB73"/></linearGradient></defs><rect x="0" y="0" width="1280" height="1071" rx="28" fill="url(#bg)"/>
+<text x="48" y="50" font-size="22" fill="#B5ACFF" font-weight="700" text-anchor="start">STRIX HALO   /   TP2   /   T=0</text>
+<text x="48" y="121" font-size="60" fill="#F6FAFF" font-weight="700" text-anchor="start">Time to first text</text>
+<text x="48" y="171" font-size="28" fill="#B9C9E1" font-weight="500" text-anchor="start">Medians in seconds. One scale per column.</text>
+<rect x="950" y="48" width="197" height="34" rx="12" fill="#2A3B60"/>
+<rect x="964" y="57" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="988" y="57" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="1012" y="57" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="1036" y="57" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="1060" y="57" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="1084" y="57" width="17" height="16" rx="4" fill="#FFAB73"/>
+<rect x="1108" y="57" width="17" height="16" rx="4" fill="#FFAB73"/>
+<rect x="1022" y="89" width="197" height="34" rx="12" fill="#2A3B60"/>
+<rect x="1036" y="98" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="1060" y="98" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="1084" y="98" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="1108" y="98" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="1132" y="98" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="1156" y="98" width="17" height="16" rx="4" fill="#B5ACFF"/>
+<rect x="1180" y="98" width="17" height="16" rx="4" fill="#B5ACFF"/>
+<rect x="950" y="130" width="197" height="34" rx="12" fill="#2A3B60"/>
+<rect x="964" y="139" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="988" y="139" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="1012" y="139" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="1036" y="139" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="1060" y="139" width="17" height="16" rx="4" fill="#5DF4D8"/>
+<rect x="1084" y="139" width="17" height="16" rx="4" fill="#FFAB73"/>
+<rect x="1108" y="139" width="17" height="16" rx="4" fill="#FFAB73"/>
+<rect x="48" y="208" width="17" height="17" rx="5" fill="#FFAB73"/>
+<text x="78" y="225" font-size="26" fill="#F6FAFF" font-weight="600" text-anchor="start">Live only</text>
+<rect x="386" y="208" width="17" height="17" rx="5" fill="#5DF4D8"/>
+<text x="416" y="225" font-size="26" fill="#F6FAFF" font-weight="600" text-anchor="start">Live + snapshots</text>
+<text x="48" y="277" font-size="24" fill="#B5ACFF" font-weight="600" text-anchor="start">Model and RAM limit</text>
+<text x="462" y="277" font-size="24" fill="#B5ACFF" font-weight="600" text-anchor="start">Direct reply · 9</text>
+<text x="876" y="277" font-size="24" fill="#B5ACFF" font-weight="600" text-anchor="start">Branch change · 5</text>
+<rect x="48" y="301" width="1184" height="2" rx="0" fill="#334366"/>
+<text x="48" y="375" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Qwen3.8 Flash Next Q2</text>
+<text x="48" y="415" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="start">2 GiB</text>
+<text x="462" y="351" font-size="30" fill="#FFAB73" font-weight="700" text-anchor="start">0.144 s</text>
+<rect x="462" y="363" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="462" y="363" width="289.301" height="13" rx="6" fill="url(#base)"/>
+<text x="462" y="421" font-size="30" fill="#5DF4D8" font-weight="700" text-anchor="start">0.163 s</text>
+<rect x="462" y="433" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="462" y="433" width="326.659" height="13" rx="6" fill="url(#run)"/>
+<text x="876" y="351" font-size="30" fill="#FFAB73" font-weight="700" text-anchor="start">4.284 s</text>
+<rect x="876" y="363" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="876" y="363" width="349.71" height="13" rx="6" fill="url(#base)"/>
+<text x="876" y="421" font-size="30" fill="#5DF4D8" font-weight="700" text-anchor="start">0.197 s</text>
+<rect x="876" y="433" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="876" y="433" width="16.0858" height="13" rx="6" fill="url(#run)"/>
+<rect x="48" y="473" width="1184" height="2" rx="0" fill="#334366"/>
+<text x="48" y="547" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Qwen3.8 Flash Next Q4</text>
+<text x="48" y="587" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="start">2 GiB</text>
+<text x="462" y="523" font-size="30" fill="#FFAB73" font-weight="700" text-anchor="start">0.159 s</text>
+<rect x="462" y="535" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="462" y="535" width="318.537" height="13" rx="6" fill="url(#base)"/>
+<text x="462" y="593" font-size="30" fill="#5DF4D8" font-weight="700" text-anchor="start">0.176 s</text>
+<rect x="462" y="605" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="462" y="605" width="354" height="13" rx="6" fill="url(#run)"/>
+<text x="876" y="523" font-size="30" fill="#FFAB73" font-weight="700" text-anchor="start">4.336 s</text>
+<rect x="876" y="535" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="876" y="535" width="354" height="13" rx="6" fill="url(#base)"/>
+<text x="876" y="593" font-size="30" fill="#5DF4D8" font-weight="700" text-anchor="start">0.209 s</text>
+<rect x="876" y="605" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="876" y="605" width="17.0753" height="13" rx="6" fill="url(#run)"/>
+<rect x="48" y="645" width="1184" height="2" rx="0" fill="#334366"/>
+<text x="48" y="719" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Qwen4 35B A3B</text>
+<text x="48" y="759" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="start">8 GiB</text>
+<text x="462" y="695" font-size="30" fill="#FFAB73" font-weight="700" text-anchor="start">0.094 s</text>
+<rect x="462" y="707" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="462" y="707" width="189.208" height="13" rx="6" fill="url(#base)"/>
+<text x="462" y="765" font-size="30" fill="#5DF4D8" font-weight="700" text-anchor="start">0.108 s</text>
+<rect x="462" y="777" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="462" y="777" width="216.918" height="13" rx="6" fill="url(#run)"/>
+<text x="876" y="695" font-size="30" fill="#FFAB73" font-weight="700" text-anchor="start">2.770 s</text>
+<rect x="876" y="707" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="876" y="707" width="226.135" height="13" rx="6" fill="url(#base)"/>
+<text x="876" y="765" font-size="30" fill="#5DF4D8" font-weight="700" text-anchor="start">0.123 s</text>
+<rect x="876" y="777" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="876" y="777" width="10.0132" height="13" rx="6" fill="url(#run)"/>
+<rect x="48" y="817" width="1184" height="2" rx="0" fill="#334366"/>
+<text x="48" y="891" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Qwen4 35B Uncensored</text>
+<text x="48" y="931" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="start">8 GiB</text>
+<text x="462" y="867" font-size="30" fill="#FFAB73" font-weight="700" text-anchor="start">0.094 s</text>
+<rect x="462" y="879" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="462" y="879" width="188.591" height="13" rx="6" fill="url(#base)"/>
+<text x="462" y="937" font-size="30" fill="#5DF4D8" font-weight="700" text-anchor="start">0.109 s</text>
+<rect x="462" y="949" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="462" y="949" width="218.011" height="13" rx="6" fill="url(#run)"/>
+<text x="876" y="867" font-size="30" fill="#FFAB73" font-weight="700" text-anchor="start">2.761 s</text>
+<rect x="876" y="879" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="876" y="879" width="225.448" height="13" rx="6" fill="url(#base)"/>
+<text x="876" y="937" font-size="30" fill="#5DF4D8" font-weight="700" text-anchor="start">0.122 s</text>
+<rect x="876" y="949" width="354" height="13" rx="6" fill="#2A3B54"/>
+<rect x="876" y="949" width="9.99973" height="13" rx="6" fill="url(#run)"/>
+<rect x="48" y="989" width="1184" height="2" rx="0" fill="#334366"/>
+<text x="48" y="1038" font-size="25" fill="#B9C9E1" font-weight="500" text-anchor="start">Same conversations in both runs. Excludes loading and warm-up.</text>
+</svg>

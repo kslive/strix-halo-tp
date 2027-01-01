@@ -25,6 +25,7 @@
 #include "sampling.hpp"
 #include "ahead_report.hpp"
 #include "drafts.hpp"
+#include "dialogue.hpp"
 #include "startup.hpp"
 #include "prompt_partition.hpp"
 #include "../../experiments/prompt-partition/row_interval.hpp"
@@ -383,6 +384,7 @@ void publish(bool edit){
     auto devices=json(root()/"experiments/serving/devices.json");
     auto serving_data=json(root()/"experiments/serving/streams.json");
     const auto draft_runs=drafts::published();
+    const auto dialogs=dialogue::published();
     const auto starts=startup::published();
     const auto prompts=root()/"experiments/prompt-partition";
     const auto measured_input=partition::compare(json(prompts/"results/glm.json"),
@@ -746,6 +748,15 @@ void publish(bool edit){
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"load-time-small":"load-time")+suffix;
                 files.image(doc,stem,startup::chart(starts,ru,phone),Words{location});
+            }
+        }
+        {
+            Text location=ru?"experiments/dialogue/README.ru.md":"experiments/dialogue/README.md";
+            auto& timing=files.page(location);
+            timing=region(timing,"dialog-table",dialogue::table(dialogs,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"dialogue-time-small":"dialogue-time")+suffix;
+                files.image(doc,stem,dialogue::chart(dialogs,ru,phone),Words{location});
             }
         }
         if(!ru) {

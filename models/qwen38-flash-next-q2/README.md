@@ -10,6 +10,8 @@ In the build guide, set `profile=qwen-fast-pair` on both hosts. To verify the pa
 [Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/flash-q2.json)
 <!-- /accelerated-source -->
 
+[Prefix reuse test](../../experiments/dialogue/) · 2 GiB of RAM cache per process in the comparison. See the first visible text, total time and correction checks.
+
 [Two-host loader tests](../../experiments/paired-rows/) · [Reader patch](../../experiments/paired-rows/rows.patch) · [Reproduce the loader comparison](../../experiments/paired-rows/#reproduce-the-comparison)
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)

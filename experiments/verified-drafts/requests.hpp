@@ -194,7 +194,50 @@ Test external_case(View model, View family, Text task,unsigned seed) {
     return {{{"task",task},{"body",body}},kind,validator};
 }
 
+// Same start, distinct questions. No server state or previous response
+// needs to be copied between A and B. The canonical dialogue is replayed.
+Test chat_case(View model, View family, Text task, unsigned seed) {
+    auto body=settings(family,false,0);
+    unsigned n=384;
+    const bool other=task=="chat_switch"||task=="chat_branch";
+    const bool correction=task=="chat_fix"||task=="chat_later";
+    const unsigned base=seed+(other?191:0);
+    const auto reference=[&](unsigned i) {
+        return parcel(base+(correction && i==11 ? 53:0),i);
+    };
+    Text intro="Use the following manifest for this conversation. Answer with only the requested ref, without quotes or extra text.\n";
+    for(unsigned i=0;i<n;++i)
+        intro+="invoice "+std::to_string(3000+i)+" ref "+reference(i)+"\n";
+    auto query=[](unsigned k){
+        return "Give the exact ref for invoice "+std::to_string(3000+k)+".";
+    };
+    unsigned depth=0;
+    if(task=="chat_new"||task=="chat_switch"||task=="chat_fix")depth=0;
+    else if(task=="chat_one"||task=="chat_branch"||task=="chat_later")depth=1;
+    else if(task=="chat_two")depth=2;
+    else if(task=="chat_back")depth=3;
+    else if(task=="chat_four")depth=4;
+    else if(task=="chat_fork")depth=2;
+    else fail("unknown dialogue step");
+    std::array<unsigned,5> plan={11,203,351,57,172};
+    if(task=="chat_fork")plan[2]=301;
+    if(task=="chat_later")plan[1]=80;
+    Json messages=Json::array({{{"role","user"},{"content",intro+"\n"+query(plan[0])}}});
+    for(unsigned i=1;i<=depth;++i){
+        messages.push_back({{"role","assistant"},{"content",reference(plan[i-1])}});
+        messages.push_back({{"role","user"},{"content",query(plan[i])}});
+    }
+    const auto expected=reference(plan[depth]);
+    body["messages"]=std::move(messages);
+    body["model"]=model;body["max_tokens"]=35;body["temperature"]=0.0;
+    body["stream"]=true;body["stream_options"]={{"include_usage",true}};
+    return {{{"task",task},{"body",body}}, depth?"followup":"initial",[expected](const Stream&s){
+        return s.done&&s.finish=="stop"&&s.calls.empty()&&trim(s.content)==expected;
+    }};
+}
+
 [[maybe_unused]] Test fixed_task(const Suite& suite, View model,View family,Text task,unsigned seed){
+    if(task.starts_with("chat_"))return chat_case(model,family,task,seed);
     if(one_of(task,{"deliver","exclude","bundle","edit_py","migration","ledger","flagged","locate","archive","warehouse"}))
         return external_case(model,family,task,seed);
     if(task.starts_with("extended_")){

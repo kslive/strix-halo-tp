@@ -10,6 +10,8 @@ In the build guide, set `profile=qwen4-gufo-pair` on both hosts. To verify the p
 [Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/a3b.json)
 <!-- /accelerated-source -->
 
+[Prefix reuse test](../../experiments/dialogue/) · 8 GiB of RAM cache per process in the comparison. See the first visible text, total time and correction checks.
+
 [C++ expert row loader and timing data](../../experiments/fast-start/)
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md) · [Long answers](../../experiments/gufo-cover/long/)
