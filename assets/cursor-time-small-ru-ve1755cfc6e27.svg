@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="632" viewBox="0 0 620 632" role="img" font-family="Arial, sans-serif">
+<title>Время на 12 правок</title>
+<defs><linearGradient id="shade" x2="0.7" y2="1"><stop stop-color="#101C30"/><stop offset="1" stop-color="#17172A"/></linearGradient><linearGradient id="speed"><stop stop-color="#2CB4D1"/><stop offset="1" stop-color="#63E8CF"/></linearGradient></defs>
+<rect x="0" y="0" width="620" height="632" rx="28" fill="url(#shade)"/>
+<text x="29" y="45" font-size="22" font-weight="690" fill="#63E8CF" text-anchor="start">Повторяющиеся правки</text>
+<text x="591" y="45" font-size="21" font-weight="580" fill="#B5C8E7" text-anchor="end">2 × Strix Halo</text>
+<text x="29" y="99" font-size="39" font-weight="740" fill="#F7FAFF" text-anchor="start">Время на 12 правок</text>
+<rect x="29" y="138" width="17" height="17" rx="5" fill="#8FA7CD"/>
+<text x="54" y="154" font-size="22" font-weight="550" fill="#B5C8E7" text-anchor="start">До</text>
+<rect x="182" y="138" width="17" height="17" rx="5" fill="#63E8CF"/>
+<text x="207" y="154" font-size="22" font-weight="550" fill="#B5C8E7" text-anchor="start">Прогноз правок</text>
+<text x="29" y="229" font-size="25" font-weight="640" fill="#F7FAFF" text-anchor="start">DeepSeek V4.1 Flash</text>
+<text x="591" y="229" font-size="26" font-weight="710" fill="#63E8CF" text-anchor="end">−21,76%</text>
+<text x="29" y="264" font-size="23" font-weight="580" fill="#B5C8E7" text-anchor="start">108,14 → 84,61 с</text>
+<rect x="29" y="280" width="562" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="29" y="293" width="439.719" height="11" rx="6" fill="url(#speed)"/>
+<text x="29" y="337" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">63 обычных запроса  −1,48%</text>
+<text x="591" y="337" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Верно 69/85</text>
+<text x="29" y="388" font-size="25" font-weight="640" fill="#F7FAFF" text-anchor="start">Qwen4 35B A3B</text>
+<text x="591" y="388" font-size="26" font-weight="710" fill="#63E8CF" text-anchor="end">−21,86%</text>
+<text x="29" y="423" font-size="23" font-weight="580" fill="#B5C8E7" text-anchor="start">32,75 → 25,59 с</text>
+<rect x="29" y="439" width="170.182" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="29" y="452" width="132.978" height="11" rx="6" fill="url(#speed)"/>
+<text x="29" y="496" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">63 обычных запроса  −0,72%</text>
+<text x="591" y="496" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Верно 72/85</text>
+<rect x="29" y="523" width="562" height="1" rx="0" fill="#394762"/>
+<text x="29" y="561" font-size="21" font-weight="640" fill="#63E8CF" text-anchor="start">Все 85 ответов совпали</text>
+<text x="29" y="600" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">Учтено и время ошибочных ответов</text>
+</svg>

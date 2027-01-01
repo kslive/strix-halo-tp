@@ -1,0 +1,29 @@
+diff --git a/src/families/qwen/qwen4exp_engine/engine.cpp b/src/families/qwen/qwen4exp_engine/engine.cpp
+--- a/src/families/qwen/qwen4exp_engine/engine.cpp
++++ b/src/families/qwen/qwen4exp_engine/engine.cpp
+@@ -1,3 +1,5 @@
++#include "cursor.hpp"
++#include "paired.hpp"
+ #include "paired_reads.hpp"
+ #include "src/formats/gguf/cpp/gguf_identity.hpp"
+ #include <sys/stat.h>
+@@ -2228,6 +2230,19 @@
+           draft.assign(plan.ids.begin(),plan.ids.begin()+plan.count);
+         }
+       }
++      // Only propose on the ordinary greedy path. Verification uses the
++      // request's sampler and applies its penalties at each row, including
++      // rows beyond the first group. A proposed ID cannot select itself.
++      if (draft.empty() && !ms_tool_active_ && gpu_greedy && !sampled &&
++          !sampler.config().constraint && !sampler.config().reasoning_budget) {
++        const auto fix = strix_rewrite::joined::linked(tokens_,anchor,slot,rows-1);
++        const auto end = fix.ids.begin()+fix.n;
++        if (fix.n && std::all_of(fix.ids.begin(),end,[&](std::int32_t id){
++              return id>=0 && static_cast<std::size_t>(id)<model_->VocabSize() && !is_stop(id);
++            })) {
++          draft.assign(fix.ids.begin(),end);
++        }
++      }
+       if (!draft.empty() && std::all_of(draft.begin(),draft.end(),[&](auto id){
+              return id>=0 && static_cast<std::size_t>(id)<model_->VocabSize();
+           })) {

@@ -13,11 +13,20 @@ inline Words requests(size_t i){
     if(i)std::reverse(list.begin(),list.end());
     return list;
 }
-inline Set read_study(const Json& data){
+// The public reader checks the recorded alias and launch seeds against the
+// selected profile. The two edit batches are shared by all profiles.
+struct StudyProfile {
+    View id,alias,title,family;
+    u64 forward,reverse;
+};
+inline constexpr StudyProfile original_profile{
+    "deepseek","deepseek41-q2-pair","DeepSeek V4.1 Flash","deepseek",2659,5827
+};
+inline Set read_paired_study(const Json& data,const StudyProfile& profile){
     require(data.is_object()&&data.size()==3&&count(data.at("version"))==1&&
-            data.at("alias")=="deepseek41-q2-pair","unknown study");
-    Set result{"deepseek41-q2-pair","DeepSeek V4.1 Flash",{}};
-    constexpr std::array<u64,4> seeds{3481,7883,2659,5827};
+            data.at("alias")==Text(profile.alias),"unknown study");
+    Set result{Text(profile.alias),Text(profile.title),{}};
+    const std::array<u64,4> seeds{3481,7883,profile.forward,profile.reverse};
     const auto& pairs=data.at("pairs");
     require(pairs.is_array()&&pairs.size()==seeds.size(),"missing launch");
     std::set<Text> distinct;
@@ -56,6 +65,9 @@ inline Set read_study(const Json& data){
     require(result.samples.size()==85&&distinct.size()==18&&fixed.size()==2,"missing case");
     return result;
 }
+inline Set read_study(const Json& data){
+    return read_paired_study(data,original_profile);
+}
 inline Set published(){
     return read_study(json(root()/"experiments/repeated-edits/deepseek.json"));
 }
@@ -92,13 +104,15 @@ inline void check_gate(const Totals& g){
         require(window->all.saving()>-2.5&&window->valid.saving()>-2.5,"regression on controls");
     }
 }
-template<class Make>void verify_inputs(Make make){
-    auto run=published();
+template<class Make>void verify_requests(const Set& run,View family,Make make){
     for(const auto& x:run.samples){
-        const auto body=make(run.alias,"deepseek",x.task,static_cast<unsigned>(x.seed));
+        const auto body=make(run.alias,family,x.task,static_cast<unsigned>(x.seed));
         require(sha256(body.dump())==x.request,"input mismatch for "+x.task);
         require(x.replies.front().tokens<=count(body.at("max_tokens")),"response exceeds request budget");
     }
     std::cout<<run.alias<<": verified "<<run.samples.size()<<" requests\n";
+}
+template<class Make>void verify_inputs(Make make){
+    verify_requests(published(),original_profile.family,make);
 }
 } // namespace st::repeated_edits

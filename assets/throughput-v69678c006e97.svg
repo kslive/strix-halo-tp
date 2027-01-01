@@ -25,7 +25,7 @@
 <text x="876" y="245" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">228.76</text>
 <text x="1240" y="242" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+9.88%</text>
 <rect x="876" y="257" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="876" y="257" width="364" height="9" rx="4" fill="url(#mix)"/>
+<rect x="876" y="257" width="363" height="9" rx="4" fill="url(#mix)"/>
 <rect x="876" y="271" width="331" height="4" rx="2" fill="#8698BB"/>
 <text x="876" y="300" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Before  208.20</text>
 <rect x="40" y="309" width="1200" height="2" rx="0" fill="#26324C"/>
@@ -37,12 +37,12 @@
 <rect x="453" y="361" width="346" height="9" rx="4" fill="url(#api)"/>
 <rect x="453" y="375" width="288" height="4" rx="2" fill="#8698BB"/>
 <text x="453" y="404" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Single  101.32</text>
-<text x="876" y="349" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">227.11</text>
-<text x="1240" y="346" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+11.09%</text>
+<text x="876" y="349" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">229.28</text>
+<text x="1240" y="346" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+1.46%</text>
 <rect x="876" y="361" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="876" y="361" width="361" height="9" rx="4" fill="url(#mix)"/>
-<rect x="876" y="375" width="325" height="4" rx="2" fill="#8698BB"/>
-<text x="876" y="404" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Before  204.45</text>
+<rect x="876" y="361" width="364" height="9" rx="4" fill="url(#mix)"/>
+<rect x="876" y="375" width="359" height="4" rx="2" fill="#8698BB"/>
+<text x="876" y="404" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Before  225.98</text>
 <rect x="40" y="413" width="1200" height="2" rx="0" fill="#26324C"/>
 <text x="40" y="458" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q2</text>
 <text x="40" y="491" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">256K context</text>
@@ -70,8 +70,8 @@
 <text x="876" y="557" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">131.68</text>
 <text x="1240" y="554" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+11.02%</text>
 <rect x="876" y="569" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="876" y="569" width="210" height="9" rx="4" fill="url(#mix)"/>
-<rect x="876" y="583" width="189" height="4" rx="2" fill="#8698BB"/>
+<rect x="876" y="569" width="209" height="9" rx="4" fill="url(#mix)"/>
+<rect x="876" y="583" width="188" height="4" rx="2" fill="#8698BB"/>
 <text x="876" y="612" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Before  118.61</text>
 <rect x="40" y="621" width="1200" height="2" rx="0" fill="#26324C"/>
 <text x="40" y="666" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">DeepSeek V4.1 Flash</text>
@@ -84,7 +84,7 @@
 <text x="876" y="661" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">61.39</text>
 <text x="1240" y="658" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+1.65%</text>
 <rect x="876" y="673" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="876" y="673" width="98" height="9" rx="4" fill="url(#mix)"/>
+<rect x="876" y="673" width="97" height="9" rx="4" fill="url(#mix)"/>
 <rect x="876" y="687" width="96" height="4" rx="2" fill="#8698BB"/>
 <text x="876" y="716" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Before  60.39</text>
 <rect x="40" y="725" width="1200" height="2" rx="0" fill="#26324C"/>
@@ -100,7 +100,7 @@
 <text x="1240" y="762" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+107.11%</text>
 <rect x="876" y="777" width="364" height="9" rx="4" fill="#26324C"/>
 <rect x="876" y="777" width="142" height="9" rx="4" fill="url(#mix)"/>
-<rect x="876" y="791" width="69" height="4" rx="2" fill="#8698BB"/>
+<rect x="876" y="791" width="68" height="4" rx="2" fill="#8698BB"/>
 <text x="876" y="820" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Before  43.09</text>
 <rect x="40" y="829" width="1200" height="2" rx="0" fill="#26324C"/>
 <text x="40" y="874" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">GLM-5.3 Flash</text>

@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: MIT
+#include "../../experiments/edit-cursor/paired.hpp"
+#include <iostream>
+#include <random>
+#include <stdexcept>
+#include <vector>
+namespace {
+using namespace strix_rewrite;
+using row=std::vector<token>;
+void check(bool v){if(!v)throw std::runtime_error("invalid cursor result");}
+size slow(const row& all,token next,size boundary){
+    if(all.size()>1048576||boundary>all.size()||all.size()-boundary<23||
+       boundary<30||next<0)return 0;
+    row tail(all.begin()+boundary,all.end());
+    tail.push_back(next);
+    std::vector<std::pair<size,size>> choices;
+    for(size p=24;p+6<=boundary;++p){
+        if(boundary-p>4096)continue;
+        size n=0;
+        while(n<96&&n<p&&n<tail.size()&&all[p-1-n]==tail[tail.size()-1-n])++n;
+        if(n>=4)choices.emplace_back(n,p);
+    }
+    if(choices.size()>32||choices.empty())return 0;
+    std::sort(choices.begin(),choices.end());
+    if(choices.size()>1&&choices.back().first==choices[choices.size()-2].first)return 0;
+    return choices.back().second;
+}
+}
+// Generated IDs, independent of the model vocabulary. A second edit
+// follows an earlier change across a variable number of intervening tokens.
+void check_joined(){
+    using namespace strix_rewrite;
+    std::mt19937 rng(7919);
+    size recovered=0,avoided=0,examined=0;
+    for(unsigned seed=0;seed<128;++seed){
+        row before,after;
+        std::vector<size> anchors;
+        for(unsigned j=0;j<52;++j){
+            const bool change=(j+seed)%4!=1;
+            auto same=[&](token id){before.push_back(id);after.push_back(id);};
+            same(51);same(52);same(3000+static_cast<token>(j));same(70+static_cast<token>(j%3));same(54);same(55);
+            same(change?56:57);
+            anchors.push_back(after.size()-1);
+            before.push_back(90);after.push_back(change?91:90);
+            same(58);same(59);same(60);
+            const auto width=1+rng()%3;
+            for(unsigned k=0;k<width;++k)same(200+static_cast<token>(rng()%401));
+            same(61);same(62);same(63);
+            if(change)after.push_back(92);
+            same(64);same(65);same(66);
+            same(2000+static_cast<token>(j));same(67);same(68);same(69);
+        }
+        row both=before;
+        both.insert(both.end(),after.begin(),after.end());
+        const auto boundary=before.size();
+        for(size j=13;j+4<anchors.size();++j){
+            const auto i=anchors[j];
+            const auto part=span(both).first(boundary+i);
+            const auto anchor=after[i];
+            const auto alt=joined::linked(part,anchor,boundary,63);
+            const auto raw=predict(part,anchor,boundary,63);
+            check(alt.n==63&&alt.first<alt.n&&alt.changes>=2);
+            check(std::equal(alt.ids.begin(),alt.ids.begin()+alt.n,after.begin()+i+1));
+            recovered+=raw.n>0&&!std::equal(raw.ids.begin(),raw.ids.begin()+raw.n,after.begin()+i+1);
+            avoided+=alt.ids[0]==90;
+            for(size limit:{0,5,6,14,32,63,64,65}){
+                const auto p=joined::linked(part,anchor,boundary,limit);
+                check(p.n==0||(p.n>=6&&p.n<=limit&&p.n<=max_block&&p.first<p.n));
+                check(std::equal(p.ids.begin(),p.ids.begin()+p.n,after.begin()+i+1));
+                if(limit<6||limit>max_block)check(!p.n);
+                ++examined;
+            }
+        }
+        row duplicate=before;
+        duplicate.insert(duplicate.end(),before.begin(),before.end());
+        const auto i=anchors[20];
+        duplicate.insert(duplicate.end(),after.begin(),after.begin()+i);
+        check(!joined::linked(duplicate,after[i],2*boundary,63).n);
+    }
+    row crowded;
+    for(int k=0;k<60;++k)crowded.insert(crowded.end(),{2000+k,11,12,13,14,15,16});
+    const auto boundary=crowded.size();
+    for(int k=0;k<15;++k)crowded.insert(crowded.end(),{11,12,13,14,15,16});
+    crowded.insert(crowded.end(),{2023,11,12,13});
+    check(!joined::linked(crowded,14,boundary,63).n);
+    check(recovered>3000&&avoided>900);
+    std::cout<<examined<<" linked width cases, "<<recovered<<" recovered blocks and "
+             <<avoided<<" unchanged lead tokens\n";
+}
+// An insertion follows a different number of variable tokens on each
+// repetition. Two possible causes or one counterexample must disable it.
+void check_right_boundary(){
+    using namespace strix_rewrite;
+    size accepted=0,unchanged_count=0,withheld=0;
+    for(unsigned key=0;key<80;++key){
+        std::mt19937 rng(key+348239);
+        for(unsigned mode=0;mode<3;++mode){
+            row before,after;
+            std::vector<size> anchors;
+            std::vector<bool> changed;
+            for(unsigned j=0;j<20;++j){
+                const bool active=(j+key)%5!=1;
+                auto same=[&](token id){before.push_back(id);after.push_back(id);};
+                same(80);same(81);same(82);same(83);
+                same(active?41:42);
+                before.push_back(90);after.push_back(active?91:90);
+                same(43);same(44);same(45);same(active?46:47);
+                before.push_back(93);after.push_back(mode==1&&active?94:93);
+                same(51);same(52);same(53);
+                const auto n=4+rng()%4;
+                for(unsigned i=0;i<n;++i)same(2000+static_cast<token>(j*100+i));
+                anchors.push_back(after.size()-1);
+                changed.push_back(active);
+                if(active&&(mode!=2||(j!=6&&j!=7)))after.push_back(95);
+                same(56);same(57);same(58);same(59);
+            }
+            row both=before;
+            both.insert(both.end(),after.begin(),after.end());
+            for(size j=10;j<17;++j){
+                const auto pos=anchors[j];
+                const auto ids=span(both).first(before.size()+pos);
+                const auto guess=joined::linked(ids,after[pos],before.size(),63);
+                if(mode){
+                    check(!guess.n||guess.ids[0]!=95);
+                    ++withheld;
+                    continue;
+                }
+                check(guess.n==63);
+                check(std::equal(guess.ids.begin(),guess.ids.begin()+guess.n,after.begin()+pos+1));
+                if(changed[j]){check(guess.ids[0]==95);++accepted;}
+                else {check(guess.ids[0]==56);++unchanged_count;}
+            }
+        }
+    }
+    check(accepted==448&&unchanged_count==112&&withheld==1120);
+    std::cout<<accepted<<" linked insertions, "<<unchanged_count<<" preserved and "
+             <<withheld<<" conflicting cases\n";
+}
+
+int main(){
+    check_right_boundary();
+    check_joined();
+    using namespace strix_rewrite;
+    std::mt19937 rng(11471);
+    size found=0,rejected=0;
+    for(unsigned t=0;t<40000;++t){
+        const size boundary=rng()%600;
+        const size extra=rng()%150;
+        row ids(boundary+extra);
+        unsigned vocab=1+rng()%23;
+        for(auto& id:ids)id=static_cast<token>(rng()%vocab);
+        token anchor=static_cast<token>(rng()%vocab);
+        if(t%3&&boundary>=31&&extra>23){
+            size source=24+rng()%(boundary-29);
+            auto copy=std::min({size(3+rng()%105),extra,source-1});
+            std::copy_n(ids.begin()+source-copy-1,copy,ids.end()-copy);
+            anchor=ids[source-1];
+        }
+        auto p=locate(ids,anchor,boundary);
+        check(p==slow(ids,anchor,boundary));
+        if(p)++found;else ++rejected;
+        for(auto n:{size(0),size(5),size(6),size(15),size(32),size(64),size(65)}){
+            auto a=predict(ids,anchor,boundary,n);
+            const auto plus=joined::linked(ids,anchor,boundary,n);
+            check(plus.n==0||(n<=max_block&&plus.n<=n&&plus.n>=6&&plus.changes&&plus.first<plus.n));
+            check(!joined::linked(ids,-1,boundary,n).n&&!joined::linked(ids,anchor,ids.size()+1,n).n);
+            auto b=propose(ids,anchor,boundary,p,n);
+            check(a.n==b.n&&a.changes==b.changes&&a.first==b.first&&a.ids==b.ids);
+        }
+        check(!locate(ids,-1,boundary)&&!locate(ids,anchor,ids.size()+1));
+    }
+    row ids(5100,18);
+    for(size x=0;x<24;++x)ids[5020+x]=token(9847+x);
+    check(!locate(ids,18,5000));
+    for(auto at:{903,904,905,4994,4995}){
+        row test(5040,3);
+        for(unsigned j=0;j<20;++j)test[at-20+j]=test[5021+j-1]=token(891+j);
+        check(locate(test,910,5000)==0);
+        // The last committed token immediately precedes the anchor.
+        for(unsigned j=0;j<19;++j)test[5021+j]=token(891+j);
+        check(locate(test,910,5000)==slow(test,910,5000));
+        check(locate(test,910,5000)==(at>=904&&at<=4994?size(at):0));
+    }
+    ids.assign(1048577,9);
+    check(!locate(ids,9,500));
+    check(found>10000&&rejected>10000);
+    std::cout<<found<<" unique cursors and "<<rejected<<" rejected or missing cases\n";
+}

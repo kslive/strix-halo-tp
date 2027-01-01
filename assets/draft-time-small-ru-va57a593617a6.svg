@@ -55,14 +55,14 @@
 <rect x="33" y="903" width="195.13" height="18" rx="5" fill="url(#fast)"/>
 <text x="632" y="921" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2,88 с</text>
 <rect x="33" y="954" width="614" height="1" rx="0" fill="#27314A"/>
-<text x="33" y="990" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 35B A3B · 46</text>
-<text x="647" y="990" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-6,8%</text>
+<text x="33" y="990" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 35B A3B · 45</text>
+<text x="647" y="990" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-0,7%</text>
 <rect x="33" y="1011" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="1011" width="127.836" height="18" rx="5" fill="url(#original)"/>
-<text x="632" y="1029" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,89 с</text>
+<rect x="33" y="1011" width="120.796" height="18" rx="5" fill="url(#original)"/>
+<text x="632" y="1029" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,79 с</text>
 <rect x="33" y="1047" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="1047" width="119.154" height="18" rx="5" fill="url(#fast)"/>
-<text x="632" y="1065" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,76 с</text>
+<rect x="33" y="1047" width="119.983" height="18" rx="5" fill="url(#fast)"/>
+<text x="632" y="1065" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,77 с</text>
 <rect x="33" y="1098" width="614" height="1" rx="0" fill="#27314A"/>
 <text x="33" y="1134" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 Uncensored · 44</text>
 <text x="647" y="1134" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-6,2%</text>

@@ -15,7 +15,7 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 <details>
 <summary>C++ source and patches by model</summary>
 
-**C++ patches** · [Qwen sampling](experiments/sampled-rows/README.md) · [Repeated edits](experiments/repeated-edits/README.md) · [Field prediction](experiments/field-transfer/README.md) · [Flash Q2 loader](experiments/paired-rows/rows.patch) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [DeepSeek startup](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [GLM 5.3 startup](experiments/striped-load/stripes.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
+**C++ patches** · [Predicting edits](experiments/edit-cursor/README.md) · [Qwen sampling](experiments/sampled-rows/README.md) · [Repeated edits](experiments/repeated-edits/README.md) · [Field prediction](experiments/field-transfer/README.md) · [Flash Q2 loader](experiments/paired-rows/rows.patch) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [DeepSeek startup](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [GLM 5.3 startup](experiments/striped-load/stripes.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
 
 </details>
 
@@ -23,8 +23,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-v23d4ecae596e.svg">
-    <img alt="Decode speed in tok/s. API medians for eight active profiles and one archived result. Engine rates cover 56 requests per active profile before and after the patch." src="assets/throughput-vce902f3afc73.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-v680c05f0c4d1.svg">
+    <img alt="Decode speed in tok/s. API medians for eight active profiles and one archived result. Engine rates cover 56 requests per active profile before and after the patch." src="assets/throughput-v69678c006e97.svg">
   </picture>
 </a>
 
@@ -54,7 +54,7 @@ For [GLM‑5.3](experiments/field-transfer/results/glm.json), the 56-task test c
 | Model · context | Single | Pair | Gain | Source | 56 tasks · before → after |
 | :-- | --: | --: | --: | :-- | --: |
 | [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104.66 | **128.16** | +22.46% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | 208.20 → **228.76** |
-| [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101.32 | **121.73** | +20.14% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 204.45 → **227.11** |
+| [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101.32 | **121.73** | +20.14% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 225.98 → **229.28** |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65.87 | **93.08** | +41.30% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139.58 → **154.79** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56.83 | **77.03** | +35.53% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118.61 → **131.68** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42.80** | — | [DSpark](experiments/deepseek-overlap/) | 60.39 → **61.39** |
@@ -63,6 +63,11 @@ For [GLM‑5.3](experiments/field-transfer/results/glm.json), the 56-task test c
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.97** | +29.95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54.55 → **57.47** |
 | [GLM-5.4](models/glm54-pair/) · 32K | — | **10.31** | — | [llama.cpp](engines/llama-glm/engine.patch) | — |
 <!-- /models -->
+
+<!-- cursor-runs -->
+The 56-task column compares each listed model with and without [edit prediction from recent tokens](experiments/edit-cursor/README.md). The separate 12-edit test measures response time.
+[Qwen4 35B A3B](experiments/edit-cursor/results/a3b.json)
+<!-- /cursor-runs -->
 
 [Repeat the chart test in C++](experiments/verified-drafts/api/#repeat-the-chart-test) · `native/build/bench --model glm-pair --family glm --port 8080 --suite api --out glm-api.jsonl`
 
@@ -82,6 +87,17 @@ Each pair starts from the same random state and produces the same output. Elapse
 </a>
 
 [**C++ patches, modes and input checks**](experiments/sampled-rows/)
+
+## Predicting repeated edits
+
+We compare two builds of each model on identical inputs. When the same substitution recurs in a response, the engine proposes future occurrences. The main model verifies each token. The chart shows total response time, including prompt processing and incorrect answers. We measure open generation separately.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/cursor-time-small-vefe9e1f26678.svg">
+  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="assets/cursor-time-v398ce7f41a75.svg" width="100%">
+</picture>
+
+[Model comparisons, measurements and C++ source](experiments/edit-cursor/README.md)
 
 ## Repeated edits with DeepSeek
 
@@ -124,7 +140,7 @@ Each pair starts from the same random state and produces the same output. Elapse
 | Qwen3.8 27B | 42/56 | 286.22 → 275.96 | **3.6%** | 50.3 → 53.0 |
 | Qwen3.8 Flash Next Q2 | 43/56 | 117.99 → 110.92 | **6.0%** | 131.0 → 144.7 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 146.27 → 135.57 | **7.3%** | 118.2 → 131.5 |
-| Qwen4 35B A3B | 46/56 | 86.93 → 81.02 | **6.8%** | 195.1 → 216.9 |
+| Qwen4 35B A3B | 45/56 | 80.35 → 79.81 | **0.7%** | 213.3 → 215.6 |
 | Qwen4 35B Uncensored | 44/56 | 82.31 → 77.20 | **6.2%** | 197.6 → 217.0 |
 | GLM-5.3 Flash | 47/56 | 308.65 → 308.75 | **-0.0%** | 45.1 → 45.0 |
 | DeepSeek V4.1 Flash | 44/56 | 199.03 → 194.87 | **2.1%** | 60.1 → 61.1 |
@@ -136,8 +152,8 @@ Both builds produced identical responses in **448/448** comparisons, including f
 
 <a href="experiments/verified-drafts/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/draft-time-small-v737381c49cc5.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-vdcaed1b22d36.svg">
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-v1c77ee11db18.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-v090fe6ebfbd2.svg">
   </picture>
 </a>
 

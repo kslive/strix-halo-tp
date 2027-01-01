@@ -1,3 +1,4 @@
+#include "../../experiments/edit-cursor/observations.hpp"
 #include "../../experiments/repeated-edits/overview.hpp"
 #include "pages.hpp"
 #include "drafts.hpp"
@@ -129,7 +130,7 @@ Focus focus(const Entry& ds){
 const TaskRates& task_speeds(){
     static const auto rates=[]{
         TaskRates rows;
-        for(const auto& record:repeated_edits::latest(field_transfer::latest(schedule::current(drafts::published(), schedule::results())))){
+        for(const auto& record:edit_cursor::latest(repeated_edits::latest(field_transfer::latest(schedule::current(drafts::published(), schedule::results()))))){
             const auto& v=record.at("all");
             require(v.n==56 && v.base.tokens==v.patch.tokens &&
                     std::count_if(labels.begin(),labels.end(),[&](const auto& m){

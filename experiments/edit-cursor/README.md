@@ -1,0 +1,150 @@
+# Predicting repeated edits
+
+[Русский](README.ru.md) · [Overview](../../README.md)
+
+We compare two builds of each model on identical inputs. When the same substitution recurs in a response, the engine proposes future occurrences. The main model verifies each token. The chart shows total response time, including prompt processing and incorrect answers. We measure open generation separately.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-vefe9e1f26678.svg">
+  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="../../assets/cursor-time-v398ce7f41a75.svg" width="100%">
+</picture>
+
+<!-- cursor-table -->
+| Model | 12 edits, s | Change | 10 controls | 63 mixed prompts | All 85 | Passed |
+|:--|--:|--:|--:|--:|--:|--:|
+| DeepSeek V4.1 Flash | 108.14 → 84.61 | −21.76% | +0.04% | −1.48% | −6.27% | 69/85 |
+| Qwen4 35B A3B | 32.75 → 25.59 | −21.86% | −1.68% | −0.72% | −4.28% | 72/85 |
+
+### How much does one type of edit matter?
+
+Each edit type has two inputs. We count wins on total time for each type and wins on both inputs. We then remove each type in turn and report the range of changes in total time for the ten remaining edits. The last column shows mean time to first token on all twelve inputs.
+
+| Model | Faster in total | Faster on both | Without one type | First token, ms |
+|:--|--:|--:|--:|--:|
+| DeepSeek V4.1 Flash | 6/6 | 4/6 | −24.55% … −17.41% | 737.7 → 714.4 |
+| Qwen4 35B A3B | 6/6 | 6/6 | −24.80% … −19.24% | 435.4 → 434.8 |
+<!-- /cursor-table -->
+
+The first table reports changes in total time. A minus sign means less time. Per model we compare 12 edits, 10 controls and 63 mixed requests in both launch orders. A matched response can still be incorrect. “Passed” counts successful checks on the full set.
+
+## How the proposal is found
+
+The [DeepSeek implementation](../repeated-edits/README.md) starts at a position returned by its copy routine. Other engines can find a position using the [confirmed suffix](cursor.hpp). They search up to 4,096 prompt tokens, compare up to 96 tokens per match and give up after 32 candidate positions. A tie for the longest match cancels the proposal.
+
+Both methods use the [same substitution rules](../repeated-edits/rewrite.hpp). A change must already have appeared in two separate places in this answer. Conflicts prevent reuse. The proposals contain no task-specific instructions. They are discarded after the request.
+
+The [linked edit predictor](paired.hpp) also handles two changes separated by variable text. It aligns up to 512 recent tokens against the input. If a replacement would also affect unchanged phrases, it looks for an earlier edit that preceded this one at least twice and distinguished the copies. It rejects competing explanations and stops before an unfamiliar variant of a recurring edit. The algorithm uses token IDs from this request alone.
+
+For insertions after a variable-length field, a stable boundary to the right can supply the missing context. This requires at least three examples with the same earlier edit, two stable adjacent tokens on the right, and no competing relation or contradictory copy in the observed context.
+
+On Qwen4 and Flash Next the new proposal is eligible only at temperature zero, without a tool or grammar, a reasoning budget or a log probability request. A repetition penalty can change the winning token. The existing GPU verifier applies the request’s penalties to each successive row using the tentative prefix. At the first disagreement the rest of the proposal is discarded. Other sampling modes keep their previous path.
+
+DeepSeek serves as a reference using the [previously published pairs](../repeated-edits/deepseek.json). The other rows measure the extra suffix search.
+
+## Qwen4 35B A3B
+
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-a3b-small-v154bebb35f8f.svg">
+  <img alt="Qwen4 35B A3B · time for six types of edits with two prompts per row." src="../../assets/cursor-a3b-v589bbd75194c.svg" width="100%">
+</picture>
+
+[C++](a3b.patch) · [85 requests](a3b.json) · [56 engine measurements](results/a3b.json)
+
+<!-- cursor-data-a3b -->
+| Group | Passed | Total seconds A → B | Change | AB | BA | Passing only | B faster |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Edits | 12/12 | 32.747 → 25.588 | −21.86% | −20.38% | −23.44% | −21.86% | 12/12 |
+| Controls | 8/10 | 16.992 → 16.706 | −1.68% | −0.66% | −2.69% | −2.04% | 5/10 |
+| Mixed prompts | 52/63 | 149.147 → 148.072 | −0.72% | −0.22% | −1.89% | −0.57% | 32/63 |
+| All | 72/85 | 198.886 → 190.366 | −4.28% | −2.88% | −6.92% | −4.41% | 49/85 |
+
+| Edit | Passed | Total seconds A → B | Change |
+|---|---:|---:|---:|
+| Swift · cases | 2/2 | 3.936 → 3.923 | −0.32% |
+| Python · calls | 2/2 | 5.384 → 3.490 | −35.18% |
+| TS · routes | 2/2 | 4.615 → 3.305 | −28.40% |
+| SQL · table names | 2/2 | 7.012 → 5.172 | −26.24% |
+| Russian labels | 2/2 | 6.425 → 5.647 | −12.10% |
+| Kotlin · metrics | 2/2 | 5.375 → 4.051 | −24.63% |
+
+Median time per edit 2.61 → 1.96 s. The median paired time change was −25.65%. Removing one edit type at a time gives total time changes from −24.80% to −19.24%. This range describes sensitivity to task selection.
+<!-- /cursor-data-a3b -->
+
+## Six additional editing tasks
+
+Each input file contains 42 records. The first 12 pairs helped identify a slowdown on paths during development. We measured those inputs again on the final candidate. The next 12 use new values and the same six transformations. The tables include mistakes. These requests are separate from the 85 above.
+
+| Model | Inputs | Exact | Correct | A → B, s | Time change | A first | B first |
+|:--|:--|--:|--:|--:|--:|--:|--:|
+| [Qwen4 35B A3B](independent/a3b.json) | Retest | 12/12 | 11/12 | 42.36 → 33.32 | -21.33% | -22.86% | -19.83% |
+| [Qwen4 35B A3B](independent/a3b.json) | New | 12/12 | 11/12 | 43.58 → 33.60 | -22.90% | -23.40% | -22.42% |
+
+### Four pairs per edit type
+
+| Model | Task | Correct | A → B, s | Time change | New inputs only |
+|:--|:--|--:|--:|--:|--:|
+| Qwen4 35B A3B | C# | 4/4 | 14.38 → 10.39 | -27.74% | -28.20% |
+| Qwen4 35B A3B | Rust | 4/4 | 15.74 → 10.62 | -32.53% | -32.50% |
+| Qwen4 35B A3B | Unit labels | 2/4 | 18.07 → 18.33 | +1.43% | +1.19% |
+| Qwen4 35B A3B | C++ up to a comment | 4/4 | 11.23 → 8.66 | -22.89% | -24.78% |
+| Qwen4 35B A3B | Quoted export | 4/4 | 12.67 → 8.61 | -32.07% | -32.85% |
+| Qwen4 35B A3B | nginx paths | 4/4 | 13.84 → 10.31 | -25.50% | -27.07% |
+
+Use the [generator](additional.hpp) with the model, family and port in the instructions below. Start fresh processes for each line. Run the first and third commands on A then B. Run the second and fourth on B then A.
+
+~~~bash
+native/build/edit-probe "$PORT" "$model" "$family" 43613 warm held_routing held_rust held_units held_scope held_export held_mounts
+native/build/edit-probe "$PORT" "$model" "$family" 70381 warm held_mounts held_export held_scope held_units held_rust held_routing
+native/build/edit-probe "$PORT" "$model" "$family" 91349 warm held_routing held_rust held_units held_scope held_export held_mounts
+native/build/edit-probe "$PORT" "$model" "$family" 85943 warm held_mounts held_export held_scope held_units held_rust held_routing
+~~~
+
+## Reproduce the comparison
+
+Build the [native tools](../../docs/BUILD.md) and run the offline checks from the repository root. Start in empty source and build directories. Run the build commands on each Linux host. B uses the prepared profile. A removes just the cursor patch, leaving the previous changes in place.
+
+~~~bash
+cmake --build native/build --target prepare launch draft-probe edit-probe check_edit_cursor check_cursor_examples check_observations pages
+native/build/check_edit_cursor
+native/build/check_cursor_examples
+native/build/check_observations
+native/build/edit-probe --check
+native/build/edit-probe --check-requests
+native/build/pages --check
+~~~
+
+For each probe line, start a fresh copy on both hosts. Run A then B for the first and third lines, and B then A for the second and fourth. Set `PORT` to the coordinator port. Exclude the warm-up request on each launch. Each build receives 11 + 11 edit and control requests, then 35 + 28 mixed requests. Only the first 28 from each mixed pass count toward the 56-prompt chart.
+
+<details>
+<summary>Reproduce the two builds · Qwen4 35B A3B</summary>
+
+~~~bash
+set -eu
+D="$PWD/experiments/edit-cursor"
+profile=qwen4-gufo-pair
+for v in A B; do
+    export SRC_DIR="$PWD/work/$profile-cursor-$v"
+    export BUILD_DIR="$PWD/build/$profile-cursor-$v"
+    native/build/prepare --profile "$profile" --out "$SRC_DIR"
+    g="$SRC_DIR/gufo-rx4"
+    if [ "$v" = A ]; then
+        git -C "$g" apply --reverse --check "$D/a3b.patch"
+        git -C "$g" apply --reverse "$D/a3b.patch"
+    fi
+    bash tools/build.sh gufo-rx4
+done
+~~~
+
+[Launch instructions](../../models/qwen4-35b-a3b/). Use the same weights and options on both hosts. Point both ranks at the matching build directory. The server name below matches the public launch preset. The recorded model name was `qwen4-gufo-pair`. The request digest changes if the name differs.
+
+~~~bash
+model=qwen4-35b-a3b
+family=qwen
+BIN=native/build
+"$BIN/edit-probe" "$PORT" "$model" "$family" 3481 warm sync_swift sync_python sync_routes sync_query sync_labels sync_events flagged tools exclude en_sky ts_queue
+"$BIN/edit-probe" "$PORT" "$model" "$family" 7883 warm ts_queue en_sky exclude tools flagged sync_events sync_labels sync_query sync_routes sync_python sync_swift
+"$BIN/draft-probe" "$PORT" "$model" "$family" 4681 $(cat experiments/block-schedule/broad.txt)
+"$BIN/draft-probe" "$PORT" "$model" "$family" 7679 $(cat experiments/verified-drafts/mirror.txt)
+~~~
+
+</details>

@@ -85,14 +85,14 @@
 <text x="1078" y="705" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2,88 с</text>
 <rect x="51" y="730" width="1178" height="1" rx="0" fill="#27314A"/>
 <text x="51" y="777" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 35B A3B</text>
-<text x="51" y="806" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Запросы · 46</text>
-<text x="1229" y="790" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-6,8%</text>
+<text x="51" y="806" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Запросы · 45</text>
+<text x="1229" y="790" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-0,7%</text>
 <rect x="388" y="755" width="559" height="18" rx="5" fill="#202B41"/>
-<rect x="388" y="755" width="155.012" height="18" rx="5" fill="url(#original)"/>
-<text x="1078" y="773" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,89 с</text>
+<rect x="388" y="755" width="146.475" height="18" rx="5" fill="url(#original)"/>
+<text x="1078" y="773" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,79 с</text>
 <rect x="388" y="786" width="559" height="18" rx="5" fill="#202B41"/>
-<rect x="388" y="786" width="144.484" height="18" rx="5" fill="url(#fast)"/>
-<text x="1078" y="804" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,76 с</text>
+<rect x="388" y="786" width="145.489" height="18" rx="5" fill="url(#fast)"/>
+<text x="1078" y="804" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,77 с</text>
 <rect x="51" y="829" width="1178" height="1" rx="0" fill="#27314A"/>
 <text x="51" y="876" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 Uncensored</text>
 <text x="51" y="905" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Запросы · 44</text>

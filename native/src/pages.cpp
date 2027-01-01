@@ -1,3 +1,4 @@
+#include "../../experiments/edit-cursor/comparison.hpp"
 #include "../../experiments/paired-rows/mix_report.hpp"
 #include "../../experiments/repeated-edits/results.hpp"
 #include "../../experiments/repeated-edits/overview.hpp"
@@ -389,7 +390,7 @@ void publish(bool edit){
     const auto prompt_modes=paired_settings::verify(json(prompts/"sampling/glm.json"));
     require(prompt_modes.id=="glm","wrong sampling data for GLM");
     const auto block_runs=schedule::results();
-    const auto current_runs=repeated_edits::latest(field_transfer::latest(schedule::current(draft_runs,block_runs)));
+    const auto current_runs=edit_cursor::latest(repeated_edits::latest(field_transfer::latest(schedule::current(draft_runs,block_runs))));
     drafts::List compared_settings;
     for (const auto& test:block_runs) {
         auto path=root()/"experiments/block-schedule/sampling"/(test.primary.id+".json");
@@ -586,6 +587,25 @@ void publish(bool edit){
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"expert-load-small":"expert-load")+suffix;
                 files.image(doc,stem,relay::chart(stats,ru,phone),Words{path});
+            }
+        }
+        {
+            const Text report=ru?"experiments/edit-cursor/README.ru.md":"experiments/edit-cursor/README.md";
+            auto& detail=files.page(report);
+            const auto trials=edit_cursor::comparisons();
+            detail=region(detail,"cursor-table",edit_cursor::summary(trials,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"cursor-time-small":"cursor-time")+suffix;
+                files.image(doc,stem,edit_cursor::comparison(trials,ru,phone),Words{report});
+            }
+            for(const auto& item:edit_cursor::series){
+                const auto key=Text(item.id);
+                const auto run=edit_cursor::read(item);
+                detail=region(detail,"cursor-data-"+key,repeated_edits::details(run,ru));
+                for(bool phone:{false,true}){
+                    const auto stem="cursor-"+key+(phone?"-small":"")+suffix;
+                    files.image(detail,stem,repeated_edits::chart(run,ru,phone));
+                }
             }
         }
         {

@@ -2,6 +2,9 @@
 #include "../../experiments/verified-drafts/requests.hpp"
 #include "../../experiments/repeated-edits/changed.hpp"
 #include "../../experiments/repeated-edits/measurements.hpp"
+#include "../../experiments/edit-cursor/observations.hpp"
+#include "../../experiments/edit-cursor/additional.hpp"
+#include "../../experiments/edit-cursor/independent.hpp"
 namespace {
 Test transformations(View model,View family,Text task,unsigned seed){
     const auto key=task.substr(5);
@@ -46,9 +49,58 @@ void check_transform(){
     std::cout<<count<<" migration fixtures passed\n";
 }
 
+Test holdout(View model,View family,Text task,unsigned seed){
+    const auto key=task.substr(5);
+    require(one_of(key,{"routing","rust","units","scope","export","mounts"}),"invalid transformation key");
+    auto [src,dest]=independent_changes::sample(key,seed,42);
+    auto body=settings(family,false,0);
+    body["messages"]=Json::array({{{"role","user"},{"content",src}}});
+    body["temperature"]=0.0;body["max_tokens"]=2048;body["model"]=model;
+    body["cache_prompt"]=false;
+    body["stream"]=true;body["stream_options"]={{"include_usage",true}};
+    return {{{"task",task},{"body",body}},"code",
+        [goal=dest](const Stream&s){
+            if(!s.done||s.finish!="stop"||!s.calls.empty())return false;
+            return trim(s.content)==goal;
+        }};
+}
+void check_more(){
+    unsigned count=0;
+    for(const Text name:{"routing","rust","units","scope","export","mounts"}){
+        for(const unsigned seed:{2u,5961u,7251u,100000u}){
+            const auto t=holdout("deepseek41-q2-pair","deepseek","held_"+name,seed);
+            const auto e=independent_changes::sample(name,seed,42);
+            require(!e.first.empty()&&!e.second.empty()&&e.first.find(e.second)==Text::npos,"unexpected full output in input");
+            const auto &b=t.spec.at("body");
+            require(b.at("temperature")==0&&b.at("max_tokens")==2048&&b.at("cache_prompt")==false&&
+                    b.at("messages").size()==1&&b.at("messages").at(0).at("content")==e.first,"body");
+            Stream m;
+            m.finish="stop";m.content=e.second;
+            require(!t.valid(m),"partial");
+            m.done=true;
+            require(t.valid(m),"correct transformation");
+            m.finish="length";require(!t.valid(m),"truncated");
+            m.finish="stop";m.content=independent_changes::sample(name,seed+1,42).second;
+            require(!t.valid(m),"stale input");
+            m.content=independent_changes::sample(name,seed,41).second;
+            require(!t.valid(m),"missing entry");
+            m.content=independent_changes::sample(name,seed,43).second;
+            require(!t.valid(m),"extra entry");
+            ++count;
+        }
+    }
+    std::cout<<count<<" independent fixtures passed\n";
+}
+
 Test edit_case(const Suite& suite, View model,View family,Text task,unsigned seed){
     require((family=="deepseek"&&one_of(model,{"deepseek41-q2-pair","deepseek-v41-flash"}))||
-            (family=="glm"&&one_of(model,{"glm-pair","glm53-flash"})),"unsupported profile");
+            (family=="glm"&&one_of(model,{"glm-pair","glm53-flash"}))||
+            (family=="muse"&&one_of(model,{"glimmer-pair","muse-glimmer-15-30b"}))||
+            (family=="qwen"&&one_of(model,{"qwen-27b-pair","qwen-fast-pair","qwen-quality-pair",
+                                           "qwen4-gufo-pair","qwen4-uncensored-pair",
+                                           "qwen38-27b","qwen38-flash-next-q2","qwen38-flash-next-q4",
+                                           "qwen4-35b-a3b","qwen4-35b-a3b-uncensored"})),"unsupported profile");
+    if(task.starts_with("held_"))return holdout(model,family,task,seed);
     if(task.starts_with("sync_"))return transformations(model,family,task,seed);
     require(one_of(task,{"warm","flagged","tools","exclude","en_sky","ts_queue"}),"unexpected case");
     return fixed_task(suite,model,family,task,seed);
@@ -56,13 +108,21 @@ Test edit_case(const Suite& suite, View model,View family,Text task,unsigned see
 }
 int main(int argc,char** argv){
     try{
-        if(argc==2&&Text(argv[1])=="--check"){check_transform();return 0;}
+        if(argc==2&&Text(argv[1])=="--check"){check_transform();check_more();return 0;}
         if(argc==2&&Text(argv[1])=="--check-requests"){
             Suite suite;
-            repeated_edits::verify_inputs([&](View model,View family,Text task,unsigned seed){
-                if(task.starts_with("sync_"))return edit_case(suite,model,family,task,seed).spec.at("body");
+            auto one=[&](View model,View family,Text task,unsigned seed){
+                if(task.starts_with("sync_")||task.starts_with("held_"))return edit_case(suite,model,family,task,seed).spec.at("body");
                 return fixed_task(suite,model,family,task,seed).spec.at("body");
-            });
+            };
+            repeated_edits::verify_inputs(one);
+            for(const auto& item:edit_cursor::series){
+                const auto run=edit_cursor::read(item);
+                repeated_edits::verify_requests(run,item.family,one);
+                const auto data=json(edit_cursor::directory()/"independent"/edit_cursor::name(item));
+                const auto held=edit_cursor::independent(item,data);
+                repeated_edits::verify_requests(held,item.family,one);
+            }
             return 0;
         }
         if(argc>=6&&Text(argv[1])=="--plan"){
