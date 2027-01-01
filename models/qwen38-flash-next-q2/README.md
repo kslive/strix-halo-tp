@@ -40,7 +40,7 @@ Serving profile · `--read-ahead line6` · [Engine change](../../experiments/rea
 <details>
 <summary>Reproduce the read-ahead test on both hosts</summary>
 
-For the deployed build, use [the full patch set](#accelerated-build). These commands reproduce only the earlier read-ahead comparison.
+For the standard accelerated build, use [the full patch set](#accelerated-build). These commands reproduce only the earlier read-ahead comparison.
 
 Start in the repository root with the [native tools](../../docs/BUILD.md) and [verified weights](../../docs/WEIGHTS.md). Use fresh directories for this build. The source preparation step checks the original engine patches first.
 
@@ -93,6 +93,8 @@ In the build guide, set `profile=qwen-fast-pair` on both hosts. To verify the pa
 <summary>Related experiments on this model</summary>
 
 [Prefix reuse test](../../experiments/dialogue/) · 2 GiB of RAM cache per process in the comparison. See the first visible text, total time and correction checks.
+
+[Branch switching with C++](../../experiments/dialogue/README.md#flash-next-with-2-gib) · Add `--defer-short-turns` to the full `qwen-fast-pair` recipe. Use `--read-ahead line6 --branch-cache 2` on both hosts. The [measurement file](../../experiments/dialogue/switches/flash-q2.json) includes the same-cache comparison.
 
 [Two-host loader tests](../../experiments/paired-rows/) · [Reader patch](../../experiments/paired-rows/rows.patch) · [Reproduce the loader comparison](../../experiments/paired-rows/#reproduce-the-comparison)
 

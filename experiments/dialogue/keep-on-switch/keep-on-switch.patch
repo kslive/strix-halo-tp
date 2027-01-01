@@ -1,0 +1,168 @@
+diff --git a/src/serving/text/component_text_cache.cpp b/src/serving/text/component_text_cache.cpp
+--- a/src/serving/text/component_text_cache.cpp
++++ b/src/serving/text/component_text_cache.cpp
+@@ -1,3 +1,4 @@
++#include "reply_anchor.hpp"
+ #include "src/serving/text/component_text_cache.hpp"
+
+ #include <algorithm>
+@@ -74,6 +75,7 @@
+     // frontier, until Acquire takes it or the ticket is destroyed.
+     bool reserved{};
+     bool frontier_active{};
++    strix::history::Pending pending_frontier;
+     std::thread frontier_worker;
+     // The session's account of its demand-mapped state: known from load when
+     // sessions share that state (#715), else from the first lease.
+@@ -1928,6 +1930,7 @@
+   // False skips all RAM, disk, and live-frontier retention for this lease.
+   bool capture{true};
+   bool generated_frontier{false};
++  bool deferred_copy{false};
+   cache::CheckpointId source{};
+   std::array<cache::CheckpointId, cache::RetentionPolicy::kRecordLimit>
+       edit_boundaries{};
+@@ -1991,7 +1994,7 @@
+         .reused_tokens = cached,
+         .turn = entry->used,
+         .persistable = persist,
+-        .optional_frontier = generated_frontier,
++        .optional_frontier = generated_frontier && !deferred_copy,
+     };
+   }
+   [[nodiscard]] bool DiskGrid(std::size_t boundary) const noexcept {
+@@ -2601,6 +2604,30 @@
+       }
+       if (!entry)
+         throw cache::SlotBusy();
++      // A live continuation needs no copy. On a switch, preserve the
++      // previous short reply while this slot still holds its generation.
++      // No index handle may survive publication. Look up the request
++      // again after retention has run, including any resulting eviction.
++      if (auto work = entry->pending_frontier.take(
++              !live && !pin && !entry->reserved && !entry->busy,
++              bool(entry->live))) {
++        entry->frontier_active = true;
++        entry->busy = true;
++        found = {};
++        lock.unlock();
++        try {
++          work();
++        } catch (...) {
++          // Reuse is optional. Admission can fall back to prefill.
++        }
++        lock.lock();
++        entry->frontier_active = false;
++        entry->busy = false;
++        impl_->frontier_ready.notify_all();
++        entry = nullptr;
++        common = 0;
++        continue;
++      }
+       // Taking this slot cold fails disk writes that read its rows in
+       // place. Wait once for those worth it, with only `busy` set, so a
+       // cancelled or timed-out wait leaves the frontier usable; then select
+@@ -3541,6 +3568,25 @@
+       impl_->cache->WithinDiskStep(tokens, At(impl_->input, tokens.size()),
+                                    impl_->cache->Digest(impl_->adapted.get())))
+     return false;
++  // Keep the live slot, branch, grid, compatibility and disk policies.
++  // The slot remains eligible for normal restore and eviction.
++  const strix::history::Turn turn{
++      impl_->cached, boundary, impl_->prompt.size(),
++      impl_->cache->entries.size() == 1, impl_->cache->ram_enabled,
++      impl_->cache->queue != nullptr, impl_->adapted != nullptr,
++      !impl_->input.Complete().empty(),
++      purpose == SnapshotPurpose::kContinuation || purpose == SnapshotPurpose::kRetry};
++  if (strix::history::defer_copy(turn, [&](std::size_t count,
++                                            std::size_t minimum) {
++        auto key = std::span<const cache::Token>(impl_->prompt).first(count);
++        const std::lock_guard lock(impl_->cache->mutex);
++        return impl_->cache->index.HasCheckpoint(
++            {impl_->cache->Compatibility(impl_->adapted.get()), key,
++             cache::InputIdentity(count, At(impl_->input, count))}, minimum);
++      })) {
++    impl_->deferred_copy = true;
++    return false;
++  }
+   impl_->capture_boundary = boundary;
+   impl_->capture_tokens.assign(tokens.begin(), tokens.end());
+   impl_->preserve_source = preserve;
+@@ -4052,12 +4098,13 @@
+       const std::lock_guard launch_lock(cache->mutex);
+       // All task inputs are independent of the completed request facade.
+       // Teardown joins the bounded per-slot task before draining disk jobs.
+-      entry->frontier_worker =
+-          std::thread([cache, entry, location, input = impl_->input,
++      auto preserve =
++          [cache, entry, location, input = impl_->input,
+                        adapted = impl_->adapted, prompt = impl_->prompt,
+                        stable = impl_->stable, cached = impl_->cached,
+                        source = impl_->source, persist = impl_->persist,
+-                       live = entry->live_tokens] {
++                       owed = impl_->deferred_copy,
++                       live = entry->live_tokens](bool wake) {
+             try {
+               auto slot = entry->slot->Acquire(location);
+               std::unique_ptr<Impl> request;
+@@ -4076,6 +4123,16 @@
+                 task.impl_->cached = cached;
+                 task.impl_->source = source;
+                 task.impl_->generated_frontier = true;
++                // Preserve generated-state identity and the two-copy
++                // headroom check even when replacing a deferred prompt.
++                task.impl_->deferred_copy =
++                    strix::history::substitutes(owed, prompt, live);
++                // Only a confirmed branch switch can replace an omitted
++                // continuation. Keep the latest boundary on this path,
++                // subject to normal age, replacement and capacity rules.
++                if (strix::history::on_handoff(wake, task.impl_->deferred_copy,
++                                              cached, prompt.size()))
++                  task.impl_->purpose = SnapshotPurpose::kBranchPoint;
+                 task.impl_->capture_tokens = live;
+                 task.impl_->capture_boundary = live.size();
+                 if (auto frontier = task.Capture())
+@@ -4089,13 +4146,33 @@
+               Logger::Info("cache", "event=frontier_capture_refused " +
+                                         FrontierRefusal(error));
+             }
++            // A cold handoff releases the barrier on the admitting thread.
++            if (!wake)
++              return;
+             {
+               const std::lock_guard lock(cache->mutex);
+               entry->frontier_active = false;
+             }
+             cache->frontier_ready.notify_all();
+-          });
+-      barrier.armed = false;
++          };
++      // The exact state stays in the live slot. Hold at most one capture
++      // intent, only for short text with a nearby checkpoint in RAM.
++      if (indexed && entry->live_tokens.size() <= strix::history::Pending::limit &&
++          strix::history::can_wait(
++              impl_->deferred_copy, cache->entries.size() == 1, cache->ram_enabled,
++              cache->queue != nullptr, impl_->adapted != nullptr,
++              !impl_->input.Complete().empty(), impl_->prompt, entry->live_tokens,
++              [&](std::size_t count, std::size_t minimum) {
++                // launch_lock already protects the exact checkpoint index.
++                return cache->index.HasCheckpoint(
++                    {cache->Compatibility(impl_->adapted.get()), impl_->prompt,
++                     cache::InputIdentity(count, At(impl_->input, count))}, minimum);
++              })) {
++        entry->pending_frontier.stage([job = std::move(preserve)] { job(false); });
++      } else {
++        entry->frontier_worker = std::thread(std::move(preserve), true);
++        barrier.armed = false;
++      }
+     } catch (...) {
+       // The barrier releases admission; the live frontier stays reusable.
+     }
+@@ -4497,6 +4574,7 @@
+         entry->live.reset();
+       }
+       entry->live_tokens.clear();
++      entry->pending_frontier.clear();
+       entry->reply_starts.clear();
+       entry->reply_ends.clear();
+       entry->branch = std::make_shared<const std::uint8_t>(0);

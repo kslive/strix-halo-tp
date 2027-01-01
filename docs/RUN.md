@@ -96,6 +96,8 @@ For **DeepSeek V4.1 Flash**, add `--branch-cache 1` on both ranks to keep up to 
 
 For **Muse Glimmer 1.5** use the [two-build instructions](../experiments/dialogue/README.md#return-to-a-branch-with-1-gib) to test early edits. Set `--defer-short-forks` during preparation and use `--read-ahead stride-draft --branch-cache 1` at launch on both hosts.
 
+For **Flash Next**, see the [two-build check](../experiments/dialogue/README.md#flash-next-with-2-gib). Use `--defer-short-turns` during preparation and `--branch-cache 2` at launch. Match the read settings on both hosts for **Q2** (`qwen-fast-pair`, `--read-ahead line6`), **Q4** (`qwen-quality-pair`, `--read-ahead width-fixed`).
+
 ## 2b. GLM-5.3 Flash
 
 Laguna uses two inherited Unix sockets for control and RDMA initialization. Have a private, short path for the sockets on each node. A creates its listeners when the launcher starts. On B, use the **absolute path on A** for the forward destinations. OpenSSH must permit Unix socket forwarding. Do not copy sockets from the other station.

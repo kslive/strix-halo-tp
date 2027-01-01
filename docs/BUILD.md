@@ -58,7 +58,7 @@ Run preparation once per tree. A nonempty destination stops the checkout. Use `-
 
 ## Compare two versions of an engine
 
-Use the same profile on both hosts. Choose two new directories. A keeps the prerequisites that were in use before the first experiment. B includes all accepted changes for the profile.
+Use the same profile on both hosts. Choose two new directories. A keeps the prerequisites that were in use before the first experiment. B includes all patches in the standard profile. Both builds omit the [optional settings for conversation history](../PATCHES.md#conversation-history).
 
 ~~~bash
 set -eu

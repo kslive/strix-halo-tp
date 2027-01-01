@@ -16,7 +16,7 @@ int main(){return command([]{
             require(copy!=data,"mutation was a no-op");
             rejects([&]{dialogue::verify_switch(copy,item);});
         };
-        reject([](Json& d){d.at("allocated_gib")=2;});
+        reject([](Json& d){d.at("allocated_gib")=8;});
         reject([](Json& d){d["runs"][1]["seed"]=d["runs"][0]["seed"];});
         reject([](Json& d){d["runs"][1]["order"]="AB";});
         reject([](Json& d){d["runs"][0]["samples"].erase(1);});
@@ -60,8 +60,31 @@ int main(){return command([]{
                     if(row.at("captures").at(0)==2)row["captures"][0]=1;
             });
         }
+        if(item.id.starts_with("flash-")){
+            reject([](Json& d){d.erase("screen");});
+            reject([](Json& d){d["compatibility"][1]["order"]="AB";});
+            reject([](Json& d){d["compatibility"][1]["samples"].erase(0);});
+            reject([](Json& d){d["compatibility"][0]["samples"][0]["stock"]["processed"]=0;});
+            reject([](Json& d){d["compatibility"][1]["samples"][0]["patched"]["seconds"]=600;});
+            reject([](Json& d){
+                auto& row=d["compatibility"][1]["samples"][2];
+                for(auto mode:{"stock","patched"})row[mode]["sha256"]=sha256("changed");
+            });
+            reject([](Json& d){d["screen"]["runs"][1]["ram"][0]["swap_out"]=1;});
+            reject([](Json& d){d["screen"]["runs"][0]["samples"][1]["ram"]["reason"]=Text(64,'c');});
+            reject([](Json& d){d["equal_cache"]["gib_per_rank"]=1;});
+            reject([](Json& d){d["equal_cache"]["runs"][0]["samples"][0]["patched"]["sha256"]=Text(64,'a');});
+            reject([](Json& d){d["equal_cache"]["runs"][1]["stock"][0]["swap_out"]=1;});
+            reject([](Json& d){d["equal_cache"]["runs"][0]["samples"][1]["patched"]["seconds"]=600;});
+            reject([](Json& d){
+                for(auto& run:d["equal_cache"]["runs"])for(auto& sample:run["samples"]){
+                    sample["patched"]["visible"]=sample["patched"]["seconds"];
+                }
+            });
+        }
         auto poor=item;
-        poor.branch=poor.direct;
+        if(item.id.starts_with("flash-"))poor.id="wrong-profile";
+        else poor.branch=poor.direct;
         rejects([&]{dialogue::verify_switch(data,poor);});
         for(bool ru:{false,true}){
             const auto view=dialogue::switches(list,ru);

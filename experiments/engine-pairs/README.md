@@ -4,7 +4,7 @@
 
 [Analysis code](results.hpp) · [Measurements](results/)
 
-Each comparison uses the same two GPUs. **A** is the engine before the verified draft experiments. **B** is the deployed engine with all accepted patches for that model. Both builds use the same weights, quantization and launch settings.
+Each comparison uses the same two GPUs. **A** is the engine before the verified draft experiments. **B** is the [standard accelerated profile](../../PATCHES.md#patch-order-by-model). Both builds use the same weights, quantization and launch settings. We tested the [optional conversation history settings](../../PATCHES.md#conversation-history) separately.
 
 We ran 28 tasks on A and then B. On the second pass we reversed task order and ran B then A. We changed the inputs for 14 tasks and repeated 14 requests exactly. That gives 56 comparisons on 42 distinct inputs per model. Each request ran alone at temperature zero. Timings exclude loading and warm-up.
 

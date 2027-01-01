@@ -4,7 +4,7 @@
 
 The [main chart](../../../README.md#models) uses the median of the per-answer rates in these snapshots. The single-host reference is unchanged. For the controlled benchmark of code, tools and prose, see the [full engine comparison](../../engine-pairs/). Timings across different measurement dates can drift. Use the matched controls for estimates of the patch effect.
 
-**Which build to use.** To reproduce the main chart, use the [standard patch order](../../../PATCHES.md#patch-order-by-model) without the optional `--branch-cache 1` or `--defer-short-forks` switches. The [separate dialogue comparison](../../dialogue/README.md#return-to-a-branch-with-1-gib) measures those changes on DeepSeek and Muse.
+**Which build to use.** For the main chart, use the [standard patch order](../../../PATCHES.md#patch-order-by-model) without any branch options. The [dialogue tests](../../dialogue/README.md#branch-latency) cover the optional RAM limits and C++ changes for DeepSeek, Muse and Flash Next.
 
 ## Measurement
 

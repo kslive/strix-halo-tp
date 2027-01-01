@@ -6,22 +6,39 @@
 
 **One request at a time, temperature 0.** Both sides use the same weights, quantization and context capacity. The timer starts at dispatch and stops at the first visible text. Reasoning chunks do not stop the timer.
 
-## Return to a branch with 1 GiB
+## Branch latency
 
-The left side can continue the live session. On the right, the [C++ launcher](../../native/src/launch.cpp) gives each server up to 1 GiB of RAM to retain previous states. Disk caching stays off.
+The control keeps the live session. The [C++ launcher](../../native/src/launch.cpp) adds a bounded RAM cache on both hosts for the second run. Disk caching stays off. Each percentage compares elapsed time across 72 requests. The last line of each card compares the two builds at equal memory limits where available.
+
+### Return to a branch with 1 GiB
 
 - **DeepSeek V4.1 Flash** runs the same executable with two memory settings.
 - **Muse Glimmer 1.5** also gets a [C++ patch](early-fork.patch) on the right. A separate comparison below holds the memory limit fixed.
 
+### Flash Next with 2 GiB
+
+Prepare the patched build with `--defer-short-turns`. For the equal-memory comparison, launch both builds with `--branch-cache 2` on each host. For the live-session baseline, launch the standard build with `--branch-cache off`.
+
+The [early-edit check](early-fork.patch) used in Muse also applies here. A second patch controls when to copy a short continuation. It requires a checkpoint for a matching prefix up to 64 tokens behind the live context. Both hosts keep a single text session. No prompt, sampling setting or weight changes.
+
+**Q2, Q4.** The engine keeps one pending copy. A direct continuation can reuse the live state and discard the copy. A branch switch requests a snapshot before replacing the slot, then repeats the lookup. The standard admission and memory checks still apply. When a switch replaces a deferred continuation, the cache gives the latest saved reply the retention priority of a branch point. The reply keeps its generated token identity. Later turns can replace it within the same budget. This also covers a short first reply when a matching prompt checkpoint exists.
+
+| Quant | Preparation profile and patch | Read profile |
+| :-- | :-- | :-- |
+| Q2 | [`qwen-fast-pair`](keep-on-switch/keep-on-switch.patch) | `line6` |
+| Q4 | [`qwen-quality-pair`](keep-on-switch/keep-on-switch.patch) | `width-fixed` |
+
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/branch-time-small-vc301e6ac6a05.svg">
-    <img alt="Time to first text on branch returns and direct continuations, plus elapsed time for 72 requests with and without snapshots." src="../../assets/branch-time-ve29d6d168365.svg" width="100%">
+    <source media="(max-width: 600px)" srcset="../../assets/branch-time-small-v3b7a56b39199.svg">
+    <img alt="Time to first text on branch returns and direct continuations, plus elapsed time for 72 requests with and without snapshots." src="../../assets/branch-time-v00a3ccf9338f.svg" width="100%">
 </picture>
 
 <!-- switch-table -->
 | Model | Correct | Direct, ms | Return, ms | Hits on return | Total, s | Saved |
 | :-- | --: | --: | --: | --: | --: | --: |
 | [Muse Glimmer 1.5 30B](switches/muse.json) | 72/72 | 212.0 → 213.6 | 2903.5 → 222.0 | 27/27 | 114.65 → 43.75 | **61.8%** |
+| [Qwen3.8 Flash Next Q2](switches/flash-q2.json) | 72/72 | 147.7 → 148.9 | 3231.1 → 183.6 | 27/27 | 120.34 → 40.40 | **66.4%** |
+| [Qwen3.8 Flash Next Q4](switches/flash-q4.json) | 72/72 | 160.9 → 160.7 | 3253.2 → 196.1 | 27/27 | 122.86 → 42.15 | **65.7%** |
 | [DeepSeek V4.1 Flash](switches/deepseek.json) | 72/72 | 167.6 → 169.1 | 1854.3 → 179.3 | 27/27 | 80.12 → 34.53 | **56.9%** |
 
 **Separate ordinary API replay**
@@ -29,6 +46,8 @@ The left side can continue the live session. On the right, the [C++ launcher](..
 | Model | Matched | Generation, tok/s | New, ms | Repeat, ms | Total, s |
 | :-- | --: | --: | --: | --: | --: |
 | Muse Glimmer 1.5 30B | 62/62 | 43.68 → 44.08 | 399.4 → 399.4 | — | 118.81 → 119.04 |
+| Qwen3.8 Flash Next Q2 | 72/72 | 91.76 → 92.80 | 185.5 → 202.3 | 181.4 → 6.9 | 105.14 → 103.36 |
+| Qwen3.8 Flash Next Q4 | 72/72 | 77.04 → 76.96 | 177.7 → 195.0 | 178.4 → 6.7 | 118.81 → 117.17 |
 | DeepSeek V4.1 Flash | 72/72 | 42.50 → 43.11 | 262.5 → 250.5 | 246.7 → 3.7 | 191.65 → 188.51 |
 
 **Muse with the same cache · C++ only**
@@ -39,9 +58,35 @@ The left side can continue the live session. On the right, the [C++ launcher](..
 | :-- | --: | --: |
 | Stock first | 23.65 → 21.87 | 4.265 → 2.647 |
 | Patch first | 23.55 → 21.92 | 4.231 → 2.650 |
+
+**Qwen3.8 Flash Next Q2 with the same cache · C++ only**
+
+2 GiB per GPU. Both builds had 64 hits. All 72 responses matched.
+
+| Time to first text | Stock, ms | Patched, ms |
+| :-- | --: | --: |
+| Direct, median | 162.1 | 148.5 |
+| Direct, p90 | 169.2 | 164.7 |
+| Return, median | 208.1 | 184.1 |
+| New branch, median | 3159.5 | 3038.6 |
+
+Elapsed time for all 72 requests **42.40 → 40.51 s**. A separate run of text, data and tool calls matched 56/56 responses. Correct in both builds 42/56. Elapsed time 127.17 → 128.93 s.
+
+**Qwen3.8 Flash Next Q4 with the same cache · C++ only**
+
+2 GiB per GPU. Both builds had 64 hits. All 72 responses matched.
+
+| Time to first text | Stock, ms | Patched, ms |
+| :-- | --: | --: |
+| Direct, median | 172.3 | 159.4 |
+| Direct, p90 | 179.9 | 176.7 |
+| Return, median | 208.8 | 197.1 |
+| New branch, median | 3122.0 | 3098.7 |
+
+Elapsed time for all 72 requests **43.44 → 42.15 s**. A separate run of text, data and tool calls matched 56/56 responses. Correct in both builds 47/56. Elapsed time 141.18 → 142.49 s.
 <!-- /switch-table -->
 
-The first table reports median time to first text. The totals cover 37 direct continuations, 27 returns and eight new requests. A lookup against the source file checks each answer. The API table measures generation and time to first event on 320-token responses. Both models receive ten new prompts. DeepSeek also repeats them in reverse order. Elapsed time includes four short checks and 48 quality tasks. Matching responses can include identical errors. The [main comparison](../../RESULTS.md) keeps the original settings.
+The first table reports median time to first text. The totals cover 37 direct continuations, 27 returns and eight new requests. A lookup against the source file checks each answer. The API table measures generation and time to first event on 320-token responses. All models receive ten new prompts. DeepSeek and Flash Next repeat them in reverse order. The new and repeated groups are separate because their latencies can move in opposite directions. Elapsed time includes four short checks and 48 quality tasks. Matching responses can include identical errors. The [main comparison](../../RESULTS.md) keeps the original settings.
 
 **What changed in Muse.** After an early edit, the engine had to read almost the whole file again. It split the work into two passes to save a short shared prefix. The [new condition](split_cost.hpp) lets it process the text in a single pass. The two requests after an edit each saved about 1.6 seconds to first text. Capture counts stayed the same on the other 70 requests. A future switch may have to read that short prefix again.
 
@@ -55,6 +100,61 @@ The first table reports median time to first text. The totals cover 37 direct co
 | :-- | :-- | :-- |
 | DeepSeek | `ORDER=first SET=8161` | `ORDER=second SET=2551` |
 | Muse | `ORDER=first SET=8779` | `ORDER=second SET=3331` |
+| Flash Next | `ORDER=first SET=8779` | `ORDER=second SET=3331` |
+
+For **Flash Next**, set `ROOT`, `RAIL` and `ROLE` using the [launch guide](../../docs/RUN.md). Run each variant in a fresh directory. Compare `VARIANT=stock CACHE=off` with `VARIANT=patched CACHE=2`. For the code-only check run the stock build again with `CACHE=2` and repeat the patched run. Keep both hosts in sync.
+
+<details>
+<summary>Flash Next Q2 · build and run on both hosts</summary>
+
+~~~bash
+set -eu
+ID=qwen38-flash-next-q2
+PROFILE=qwen-fast-pair
+HINT=line6
+VARIANT=patched
+CACHE=2
+
+case "$VARIANT:$CACHE" in
+    stock:off|stock:2) opts=() ;;
+    patched:2) opts=(--defer-short-turns) ;;
+    *) exit 2 ;;
+esac
+export SRC_DIR="$PWD/work/$PROFILE-$VARIANT-$CACHE"
+export BUILD_DIR="$PWD/build/$PROFILE-$VARIANT-$CACHE"
+native/build/prepare --profile "$PROFILE" "${opts[@]}" --out "$SRC_DIR"
+bash tools/build.sh gufo-rx4
+native/build/launch "$ID" "$ROLE" --root "$ROOT" --rail "$RAIL" \
+    --build "$BUILD_DIR" --read-ahead "$HINT" --branch-cache "$CACHE" --run
+~~~
+
+</details>
+
+<details>
+<summary>Flash Next Q4 · build and run on both hosts</summary>
+
+~~~bash
+set -eu
+ID=qwen38-flash-next-q4
+PROFILE=qwen-quality-pair
+HINT=width-fixed
+VARIANT=patched
+CACHE=2
+
+case "$VARIANT:$CACHE" in
+    stock:off|stock:2) opts=() ;;
+    patched:2) opts=(--defer-short-turns) ;;
+    *) exit 2 ;;
+esac
+export SRC_DIR="$PWD/work/$PROFILE-$VARIANT-$CACHE"
+export BUILD_DIR="$PWD/build/$PROFILE-$VARIANT-$CACHE"
+native/build/prepare --profile "$PROFILE" "${opts[@]}" --out "$SRC_DIR"
+bash tools/build.sh gufo-rx4
+native/build/launch "$ID" "$ROLE" --root "$ROOT" --rail "$RAIL" \
+    --build "$BUILD_DIR" --read-ahead "$HINT" --branch-cache "$CACHE" --run
+~~~
+
+</details>
 
 <details>
 <summary>Build both Muse variants and measure the C++ change separately</summary>
@@ -94,9 +194,11 @@ native/build/bench --port "$PORT" --model "$MODEL" --family "$FAMILY" --suite ap
 
 The [C++ check](../../native/src/branch_check.inc) requires matched outputs, at least 66 correct lookups, correct new and edited values and hits on at least 24 of 27 returns. Each run order has to save more than 20% overall. Median return latency must fall by a factor of three or more. Direct continuations may cost up to 5% more in median and total time, with a 15% limit on their 90th percentile. The limit on median new-request latency is 8%. The ordinary API replay requires matching outputs, at most 3% more time, at most 2% lower median stream rate and at most 15 ms extra to the median first event. The memory checks match the screening study. All timings exclude loading and warm-up.
 
+**Flash Next controls.** Repeat the 20-request screen with the new build. At 2 GiB on both builds, require a reduction of at least 3% in median direct latency. Allow at most 5% more for its p90 and the median on new requests, 20% for median returns and 3% for elapsed time. On 56 [mixed requests](../engine-pairs/README.md) require both outputs to match the recorded response, including errors. Allow up to 3% more wall time and at most a 2% drop in aggregate decode rate. The equal-cache tables measure both C++ patches together.
+
 ## Initial comparison across seven profiles
 
-The 2 and 8 GiB limits in these tables belong to this screening run. Each “measurement only” label applies to the size in its row.
+These tables use the original binaries. Each “measurement only” label applies to the tested build and memory limit. The Flash Next patches above have a separate screen in their data files.
 
 <picture>
     <source media="(max-width: 600px)" srcset="../../assets/dialogue-time-small-vc1d431e4edd5.svg">

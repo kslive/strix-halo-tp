@@ -16,6 +16,7 @@ Study inspect(const Json&);
 Study verify(const Json&);
 List published();
 void verify_switch(const Json&,const Study&);
+Text branch_summary(const List& list,bool ru);
 Text switches(const List&,bool ru);
 Text branch_chart(const List&,bool ru,bool phone);
 Text table(const List&,bool ru);

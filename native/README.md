@@ -49,6 +49,8 @@ For **DeepSeek V4.1 Flash**, add `--branch-cache 1` on both ranks to keep up to 
 
 For **Muse Glimmer 1.5** use the [two-build instructions](../experiments/dialogue/README.md#return-to-a-branch-with-1-gib) to test early edits. Set `--defer-short-forks` during preparation and use `--read-ahead stride-draft --branch-cache 1` at launch on both hosts.
 
+For **Flash Next**, see the [two-build check](../experiments/dialogue/README.md#flash-next-with-2-gib). Use `--defer-short-turns` during preparation and `--branch-cache 2` at launch. Match the read settings on both hosts for **Q2** (`qwen-fast-pair`, `--read-ahead line6`), **Q4** (`qwen-quality-pair`, `--read-ahead width-fixed`).
+
 ## Recheck the experiments
 
 These commands work offline with the files in the repository. The prefix check also needs a C++20 compiler on the path. Set `CXX` to a single compiler executable if needed.

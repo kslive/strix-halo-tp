@@ -41,6 +41,28 @@ void branch_cache(){
         require(setup({"--branch-cache","1"}).preview()==stock.preview(),"unexpected Muse option");
         rejects([&]{setup({"--branch-cache","2"});});
     }
+    auto flash=[](View model,View hint){
+        for(auto role:{"rank0","rank1"}){
+            auto select=[&](View name,View size){
+                Words options={Text(model),role,"--root","/weights","--rail","mock0",
+                               "--read-ahead",Text(name)};
+                if(!size.empty())options.insert(options.end(),{"--branch-cache",Text(size)});
+                return Launch(std::move(options));
+            };
+            auto stock=select(hint,"");
+            require(stock.preview()==select(hint,"off").preview() &&
+                    arg(stock,"--cache-ram-bytes")=="off","Flash default changed");
+            auto it=std::find(stock.argv.begin(),stock.argv.end(),"--cache-ram-bytes");
+            *++it="2147483648";
+            require(stock.preview()==select(hint,"2").preview(),"unexpected Flash option");
+            for(auto bad:{"1","0","2GiB","3","-1","02"})
+                rejects([&]{select(hint,bad);});
+            rejects([&]{select("base","2");});
+            rejects([&]{plan(model,role,{"--branch-cache","2"});});
+        }
+    };
+    flash("qwen38-flash-next-q2","line6");
+    flash("qwen38-flash-next-q4","width-fixed");
     for(auto model:{q4,muse})rejects([&]{plan(model,"rank0",{"--branch-cache","1"});});
 }
 void defaults(){

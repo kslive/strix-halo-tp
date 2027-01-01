@@ -492,6 +492,7 @@ void publish(bool edit){
         doc=region(doc,"patch-map",front.patches(ru));
         doc=region(doc,"response-cost",front.by_task(ru));
         home=region(home,"response-cost",front.contrast(ru));
+        home=region(home,"branch-summary",dialogue::branch_summary(dialogs,ru));
         const auto [times,checks]=detailed(list,ru);
         results=region(region(results,"results",times),"quality",checks);
         for(bool software:{false,true}){
@@ -697,9 +698,9 @@ void publish(bool edit){
         for(const auto& item:list)require(snapshots.contains(item.id),"missing reference API series");
         results=region(results,"current-api",tr(ru,
             "[API test and data](experiments/verified-drafts/api/) · The table uses the same 320-token test for each build. "
-            "The [later dialogue tests](experiments/dialogue/README.md#return-to-a-branch-with-1-gib) cover the 1 GiB branch cache for DeepSeek and Muse and the extra C++ patch for Muse.",
+            "The [dialogue tests](experiments/dialogue/README.md#branch-latency) use 1 GiB per GPU for DeepSeek and Muse and 2 GiB for Flash Next. Muse and Flash Next also have a same-cache C++ comparison.",
             "[Методика и данные API](experiments/verified-drafts/api/) · Таблица основана на едином тесте с ответами по 320 токенов. "
-            "В [отдельных замерах диалогов](experiments/dialogue/README.ru.md#возврат-к-ветке-с-1-гиб) проверили кэш веток в 1 ГиБ для DeepSeek и Muse и дополнительный патч C++ для Muse."));
+            "В [замерах диалогов](experiments/dialogue/README.ru.md#задержка-при-смене-ветки) использовано по 1 ГиБ на GPU для DeepSeek и Muse и по 2 ГиБ для Flash Next. Для Muse и Flash Next отдельно измерен вклад C++ при равном кэше."));
         {
             Text location=ru?"experiments/verified-drafts/README.ru.md":"experiments/verified-drafts/README.md";
             auto& report_doc=files.page(location);

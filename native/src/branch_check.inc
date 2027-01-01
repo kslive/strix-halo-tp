@@ -79,9 +79,11 @@ General check_general(const Json& trial, const Text& alias, const Text& family){
 struct ForkEffect {
     drafts::Pair total;
     drafts::Pair order[2], edit[2];
+    drafts::Pair direct, back, fresh;
 };
-ForkEffect same_memory(const Json& study,const Json& reference) {
-    require(study.size()==2 && count(study.at("gib_per_rank"))==1,"cache capacity changed");
+double quantile90(const drafts::Timing&);
+ForkEffect same_memory(const Json& study,const Json& reference,bool flash) {
+    require(study.size()==2 && count(study.at("gib_per_rank"))==(flash?2U:1U),"cache capacity changed");
     const auto& runs=study.at("runs");
     require(runs.is_array() && runs.size()==2,"missing same-memory trial");
     ForkEffect result;
@@ -98,31 +100,94 @@ ForkEffect same_memory(const Json& study,const Json& reference) {
             const auto& r=samples.at(j);
             const auto& ref=original.at("samples").at(j);
             const auto& task=ref.at("task");
-            require(r.size()==4 && r.at("request")==ref.at("request"),"unmatched control");
+            require(r.size()==(flash?3U:4U) && r.at("request")==ref.at("request"),"unmatched control");
             const auto prompt=count(ref.at("prompt"));
             const auto a=response(r.at("stock"),prompt), b=response(r.at("patched"),prompt);
             drafts::verify_pair(a,b,35,str(task));
             drafts::verify_pair(response(ref.at("ram"),prompt),b,35,str(task));
-            require(a.at("ok")==true,"incorrect control response");
-            const auto& saves=r.at("captures");
-            require(saves.is_array() && saves.size()==2 &&
-                    count(saves.at(0))==(task=="build_x0"?2U:1U) && count(saves.at(1))==1,
-                    "capture schedule changed");
+            if(flash){
+                const auto& group=ref.at("group");
+                (group=="new"?result.fresh:group=="direct"?result.direct:result.back).append(a,b);
+            }else{
+                require(a.at("ok")==true,"incorrect control response");
+                const auto& saves=r.at("captures");
+                require(saves.is_array() && saves.size()==2 &&
+                        count(saves.at(0))==(task=="build_x0"?2U:1U) && count(saves.at(1))==1,
+                        "capture schedule changed");
+            }
             hits[0]+=count(r.at("stock").at("cached"))>0;
             hits[1]+=count(r.at("patched").at("cached"))>0;
             result.total.append(a,b);
             result.order[i].append(a,b);
             if(task=="build_x0")result.edit[i].append(a,b);
         }
+        if(flash)continue;
         const auto& t=result.edit[i];
         require(t.n==1 && t.patch.median_first()<0.85*t.base.median_first() &&
                 result.order[i].saved()>0,"short-fork improvement not reproduced");
     }
     require(hits[0]==64 && hits[1]==64,"different prefix hit count");
+    if(flash){
+        const auto& d=result.direct;
+        require(d.n==37 && result.back.n==27 && result.fresh.n==8 &&
+                d.patch.median_first()<=0.97*d.base.median_first() &&
+                quantile90(d.patch)<=1.05*quantile90(d.base) &&
+                result.fresh.patch.median_first()<=1.05*result.fresh.base.median_first() &&
+                result.back.patch.median_first()<=1.20*result.back.base.median_first() &&
+                result.total.patch.seconds<=1.03*result.total.base.seconds,
+                "same-cache comparison failed");
+    }
     return result;
 }
 
+// These 56 prompts were also used to measure the original engine pair.
+// Check both newly captured responses against the then-published result.
+// Keep cache hits out of output equality but account for every input token.
+drafts::Pair replay_check(const Json& runs,const Text& id) {
+    const auto prior=json(location().parent_path()/"engine-pairs/results"/(id+".json"));
+    const auto alias=str(prior.at("alias")), family=str(prior.at("family"));
+    require(runs.is_array() && runs.size()==2 && prior.at("runs").size()==2,"missing mixed trial");
+    Suite suite;
+    drafts::Pair out;
+    for(size_t i=0;i<2;++i){
+        const auto& original=prior.at("runs").at(i);
+        const auto& run=runs.at(i);
+        const auto& rows=run.at("samples");
+        require(run.size()==5 && run.at("seed")==original.at("seed") &&
+                run.at("order")==original.at("order") && rows.is_array() && rows.size()==28 &&
+                original.at("samples").size()==28,"invalid mixed replay order");
+        for(auto mode:{"stock","patched"})check_memory(run.at(mode),true);
+        for(size_t j=0;j<rows.size();++j){
+            const auto& r=rows.at(j);
+            const auto& ref=original.at("samples").at(j);
+            const auto task=str(ref.at("task"));
+            const auto fixture=fixed_task(suite,alias,family,task,static_cast<unsigned>(count(run.at("seed"))));
+            const auto& body=fixture.spec.at("body");
+            const auto prompt=count(r.at("prompt"));
+            const auto limit=count(body.at("max_tokens"));
+            require(r.size()==4 && r.at("request")==ref.at("request") && prompt==count(ref.at("prompt")) &&
+                    r.at("request")==sha256(body.dump()) && body.at("temperature")==0,"mixed prompt changed");
+            auto normalize=[&](const Text& key){
+                auto t=r.at(key);
+                const auto n=count(t.at("cached"));
+                require(t.size()==13 && n<=prompt && count(t.at("processed"))==prompt-n,
+                        "mixed token budget changed");
+                t.erase("processed");t.at("cached")=0;
+                return t;
+            };
+            const auto a=normalize("stock"),b=normalize("patched");
+            drafts::verify_pair(a,b,limit,task);
+            drafts::verify_pair(ref.at("patch"),b,limit,task);
+            out.append(a,b);
+        }
+    }
+    require(out.n==56 && out.saved()>=-3 && out.patch.rate()>=0.98*out.base.rate(),
+            "mixed replay outside measured limits");
+    return out;
+}
+
 struct SwitchRun {
+    drafts::Pair mixed;
     ForkEffect effect;
     General ordinary;
     drafts::Pair all,ab,ba,initial,direct,back;
@@ -134,15 +199,21 @@ double quantile90(const drafts::Timing& time) {
     std::sort(values.begin(),values.end());
     return values.at((9*values.size()+9)/10-1);
 }
-SwitchRun read_switch(const Json& data,const Study& screen){
+SwitchRun read_switch(const Json& data,const Study& baseline){
+    const bool flash=one_of(baseline.id,{"flash-q2","flash-q4"});
+    // The second pass has its own patched 20-request screen. Keep the
+    // unchanged baseline report available for comparison with the first pass.
+    const auto screen=flash?inspect(data.at("screen")):baseline;
+    require(screen.id==baseline.id && screen.model==baseline.model &&
+            (!flash || (screen.ab.saved()>20 && screen.ba.saved()>20)),"wrong screen");
     const auto alias=str(data.at("alias")),family=str(data.at("family"));
     const auto it=std::find_if(std::begin(profiles),std::end(profiles),[&](const Profile& p){
         return p.alias==alias && p.id==screen.id && p.model==screen.model && p.family==family;
     });
     const bool fork=screen.id=="muse";
-    require((fork || screen.id=="deepseek") && it!=std::end(profiles) &&
-            data.size()==(fork?7U:6U) && data.at("model")==screen.model &&
-            count(data.at("allocated_gib"))==1 && !screen.existing && screen.gib==2,
+    require((flash || fork || screen.id=="deepseek") && it!=std::end(profiles) &&
+            data.size()==(flash?9U:fork?7U:6U) && data.at("model")==screen.model &&
+            count(data.at("allocated_gib"))==(flash?2U:1U) && !screen.existing && screen.gib==2,
             "different switching profile");
     require(screen.all.ok>=18 && screen.initial.ok==6 && screen.all.saved()>=20 &&
             screen.direct.patch.median_first()<=1.05*screen.direct.base.median_first() &&
@@ -155,7 +226,7 @@ SwitchRun read_switch(const Json& data,const Study& screen){
     for(size_t i=0;i<2;++i){
         const auto& trial=runs.at(i);
         const auto& samples=trial.at("samples");
-        const auto seed=fork?(i?3331U:8779U):(i?2551U:8161U);
+        const auto seed=(fork || flash)?(i?3331U:8779U):(i?2551U:8161U);
         require(trial.size()==5 && trial.at("order")==Text(i?"BA":"AB") && count(trial.at("seed"))==seed &&
                 samples.is_array() && samples.size()==36,"switching schedule changed");
         for(auto mode:{"off","ram"})check_memory(trial.at(mode),true);
@@ -206,12 +277,37 @@ SwitchRun read_switch(const Json& data,const Study& screen){
             d.patch.seconds<=1.05*d.base.seconds &&
             result.initial.patch.median_first()<=1.08*result.initial.base.median_first(),
             "switching performance gate not met");
-    if(fork)result.effect=same_memory(data.at("equal_cache"),runs);
+    if(fork || flash)result.effect=same_memory(data.at("equal_cache"),runs,flash);
+    if(flash)result.mixed=replay_check(data.at("compatibility"),screen.id);
     result.ordinary=check_general(data.at("ordinary"),alias,family);
     return result;
 }
 }
 void verify_switch(const Json& data,const Study& screen){(void)read_switch(data,screen);}
+Text branch_summary(const List& list,bool ru){
+    std::ostringstream s;
+    s<<(ru?"[Возврат к диалогу](experiments/dialogue/README.ru.md#задержка-при-смене-ветки) · "
+           "У Qwen3.8 Flash Next с патчами C++ и кэшем 2 ГиБ на GPU сократилось ожидание первого видимого текста. "
+           "Медиана по 27 возвратам"
+          :"[Resuming a conversation](experiments/dialogue/README.md#branch-latency) · "
+           "Qwen3.8 Flash Next with C++ patches and 2 GiB of cache per GPU displayed the first text sooner. "
+           "Median across 27 returns");
+    unsigned rows=0;
+    for(const auto& item:list){
+        if(!one_of(item.id,{"flash-q2","flash-q4"}))continue;
+        const auto path=location()/"switches"/(item.id+".json");
+        if(!fs::exists(path))continue;
+        const auto trial=read_switch(json(path),item);
+        const auto& back=trial.back;
+        require(back.n==27 && back.patch.median_first()<back.base.median_first(),"unexpected branch summary");
+        s<<(rows?", ":" · ")<<(item.id=="flash-q2"?"Q2":"Q4")<<" **"
+         <<num(1000*back.base.median_first(),ru,0)<<" → "<<num(1000*back.patch.median_first(),ru,0)
+         <<(ru?" мс**":" ms**");
+        ++rows;
+    }
+    require(rows,"missing Flash Next results");
+    return s.str()+".";
+}
 Text switches(const List& list,bool ru){
     std::ostringstream s,api,effect;
     s<<(ru?"| Модель | Верно | Прямые, мс | Возврат, мс | Попадания | Всего, с | Экономия |"
@@ -240,6 +336,32 @@ Text switches(const List& list,bool ru){
                                  <<num(1000*ordinary.repeat.patch.median_first(),ru,1);
         else api<<"—";
         api<<" | "<<num(ordinary.all.base.seconds,ru)<<" → "<<num(ordinary.all.patch.seconds,ru)<<" |";
+        if(trial.effect.direct.n){
+            const auto& e=trial.effect;
+            effect<<"\n\n**"<<screen.model
+                  <<(ru?" при равном кэше · только C++**\n\n":" with the same cache · C++ only**\n\n")
+                  <<(ru?"На каждом GPU по 2 ГиБ. У обеих сборок по 64 попадания. Все 72 ответа совпали."
+                        :"2 GiB per GPU. Both builds had 64 hits. All 72 responses matched.")
+                  <<(ru?"\n\n| До первого текста | Базовая, мс | С патчем, мс |"
+                        :"\n\n| Time to first text | Stock, ms | Patched, ms |")
+                  <<"\n| :-- | --: | --: |";
+            auto row=[&](View name,const drafts::Pair& p,bool tail=false){
+                auto latency=[&](const auto& t){return num(1000*(tail?quantile90(t):t.median_first()),ru,1);};
+                effect<<"\n| "<<name<<" | "<<latency(p.base)<<" | "<<latency(p.patch)<<" |";
+            };
+            row(ru?"Продолжение, медиана":"Direct, median",e.direct);
+            row(ru?"Продолжение, p90":"Direct, p90",e.direct,true);
+            row(ru?"Возврат, медиана":"Return, median",e.back);
+            row(ru?"Новая ветка, медиана":"New branch, median",e.fresh);
+            effect<<(ru?"\n\nСуммарное время 72 запросов **":"\n\nElapsed time for all 72 requests **")
+                  <<num(e.total.base.seconds,ru)<<" → "<<num(e.total.patch.seconds,ru)
+                  <<(ru?" с**.":" s**.");
+            const auto& m=trial.mixed;
+            effect<<(ru?" Отдельный прогон текста, данных и инструментов дал ":" A separate run of text, data and tool calls matched ")
+                  <<m.n<<"/"<<m.n<<(ru?" совпадений, верно ":" responses. Correct in both builds ")
+                  <<m.ok<<"/"<<m.n<<(ru?". Время ":". Elapsed time ")<<num(m.base.seconds,ru)
+                  <<" → "<<num(m.patch.seconds,ru)<<(ru?" с.":" s.");
+        }
         if(screen.id=="muse"){
             const auto& test=trial.effect;
             const auto& both=test.total;
@@ -270,7 +392,7 @@ Text switches(const List& list,bool ru){
 Text branch_chart(const List& list,bool ru,bool phone){
     using namespace result_canvas;
     auto word=[=](View en,View local){return Text(ru?local:en);};
-    const int w=phone?660:1280, margin=phone?32:48, row=phone?478:267;
+    const int w=phone?660:1280, margin=phone?32:48, row=phone?526:320;
     const int top=phone?263:254;
     std::vector<std::pair<Text,SwitchRun>> trials;
     for(const auto& item:list){
@@ -279,15 +401,12 @@ Text branch_chart(const List& list,bool ru,bool phone){
     }
     require(!trials.empty(),"missing branch report");
     double back_max=0,direct_max=0,total_max=0;
-    Text isolated;
+
     for(const auto& item:trials){
         const auto& t=item.second;
         back_max=std::max({back_max,t.back.base.median_first(),t.back.patch.median_first()});
         direct_max=std::max({direct_max,t.direct.base.median_first(),t.direct.patch.median_first()});
         total_max=std::max({total_max,t.all.base.seconds,t.all.patch.seconds});
-        if(t.effect.total.n)
-            isolated=word("Muse · C++ at equal cache sizes  −","Muse · C++ при равном кэше  −")
-                     +num(t.effect.total.saved(),ru)+"%";
     }
     const int bottom=top+int(trials.size())*row;
     const auto title=word("Resume a branch","Возврат к ветке");
@@ -302,13 +421,17 @@ Text branch_chart(const List& list,bool ru,bool phone){
         c.text(x+49,phone?174:170,phone?24:25,text,dim);
     };
     label(margin,word("Live session","Только сессия"),"url(#warm)");
-    label(phone?338:415,word("1 GiB cache","Кэш до 1 ГиБ"),"url(#cool)");
-    if(!isolated.empty())c.text(margin,phone?225:223,phone?26:29,isolated,cyan,"start",660);
+    label(phone?338:415,word("RAM snapshots","Кэш в памяти"),"url(#cool)");
+    c.text(margin,phone?225:223,phone?25:29,
+           word("Percent change in time for all 72 requests",
+                "Изменение времени всех 72 запросов"),cyan,"start",660);
     int y=top;
     for(const auto& [model,trial]:trials){
         c.box(margin-10,y,w-2*margin+20,row-20,"#1d2138",18);
-        const auto caption=model+(trial.effect.total.n?" + C++":"");
-        c.text(margin+13,y+47,phone?29:32,caption,ink,"start",700);
+        const auto name=model.starts_with("Qwen3.8 Flash Next") ? "Qwen3.8 Flash"+model.substr(18) : model;
+        const auto caption=name+" · "+(trial.effect.direct.n?"2":"1")+
+                           word(" GiB"," ГиБ")+(trial.effect.total.n?" + C++":"");
+        c.text(margin+13,y+47,phone?26:32,caption,ink,"start",700);
         c.text(w-margin-12,y+47,phone?28:32,"−"+num(trial.all.saved(),ru,1)+"%",cyan,"end",750,true);
         const int col=(w-2*margin-28)/3;
         auto pair=[&](int i,View caption,double a,double b,double high){
@@ -332,9 +455,18 @@ Text branch_chart(const List& list,bool ru,bool phone){
              1000*trial.direct.base.median_first(),1000*trial.direct.patch.median_first(),1000*direct_max);
         pair(2,word("72 requests, seconds","Все 72 запроса, с"),
              trial.all.base.seconds,trial.all.patch.seconds,total_max);
+        const auto& at_limit=trial.effect.total;
+        auto detail=word("Same engine in both runs","В обеих сериях один и тот же движок");
+        if(at_limit.n){
+            const auto delta=at_limit.saved();
+            detail=word("C++ alone","Только C++")+"   "+
+                   num(at_limit.base.seconds,ru)+" → "+num(at_limit.patch.seconds,ru)+
+                   word(" s    "," с    ")+(delta>=0?"−":"+")+num(std::abs(delta),ru)+"%";
+        }
+        c.text(margin+14,y+row-48,phone?24:23,detail,at_limit.n?cyan:dim,"start",600);
         y+=row;
     }
-    const auto footer=word("Shared scale per metric.","Общая шкала для каждой метрики.");
+    const auto footer=word("C++ alone uses equal cache limits.","Только C++ — при равном кэше.");
     const auto detail=word("Model load and warm-up excluded.","Загрузка и прогрев исключены.");
     if(phone){
         c.text(margin,bottom+30,24,footer,dim);

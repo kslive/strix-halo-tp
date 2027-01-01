@@ -12,6 +12,13 @@ int main(){return command([]{
     auto recipe=verified_profile::parse(index,"glimmer-pair",root());
     auto add=[&](View id){verified_profile::defer_short_forks(recipe,id,root());};
     rejects([&]{add("deepseek41-q2-pair");});
+    rejects([&]{verified_profile::defer_short_turns(recipe,"glimmer-pair",root());});
+    for(auto id:{"qwen-fast-pair","qwen-quality-pair"}){
+        auto flash=verified_profile::parse(index,id,root());
+        rejects([&]{verified_profile::defer_short_forks(flash,id,root());});
+        verified_profile::defer_short_turns(flash,id,root());
+        rejects([&]{verified_profile::defer_short_turns(flash,id,root());});
+    }
     add("glimmer-pair");
     rejects([&]{add("glimmer-pair");});
     constexpr auto big=std::numeric_limits<std::size_t>::max();

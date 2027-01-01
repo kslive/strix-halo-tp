@@ -2,11 +2,11 @@
 
 **[Русский](PATCHES.ru.md) · [Home](README.md) · [Setup](docs/README.md) · [Models](MODELS.md) · [Results](RESULTS.md) · [Experiments](LAB.md) · [Archive](ARCHIVE.md)**
 
-[Patch order](#patch-order-by-model) · [Time by task](#time-by-task) · [Decode](#generating-tokens) · [Input](#prompt-processing) · [Loading](#startup) · [Tests](#reproduction)
+[Patch order](#patch-order-by-model) · [Time by task](#time-by-task) · [History](#conversation-history) · [Decode](#generating-tokens) · [Input](#prompt-processing) · [Loading](#startup) · [Tests](#reproduction)
 
 ## Patch order by model
 
-The table compares the engine before the verified draft series with the complete profile on the same pair of GPUs. It includes **all 56 requests** for each build, including failed checks. Open a timing to inspect the data. [Run order, uncertainty and task breakdown](experiments/engine-pairs/README.md).
+The table compares the engine before the verified draft series with the standard accelerated profile on the same pair of GPUs. It includes **all 56 requests** for each build, including failed checks. Open a timing to inspect the data. [Run order, uncertainty and task breakdown](experiments/engine-pairs/README.md).
 
 <!-- patch-map -->
 | Model | Profile | 56 requests, s | Time saved |
@@ -137,6 +137,21 @@ We summed the elapsed seconds for all eight models, including incorrect replies.
 | Short checks | 80 | 38 | 32.45 | 32.49 | +0.14% |
 | **All** | 448 | 359 | 1734.37 | 1501.80 | -13.41% |
 <!-- /response-cost -->
+
+## Conversation history
+
+For the two main charts, use the standard profile without `--branch-cache`, `--defer-short-forks` or `--defer-short-turns`. Keep `--read-ahead stride-draft` in both Muse builds. To switch between branches, use the matching settings on **both hosts**. The cache keeps context across requests in a process. Each host has its own limit.
+
+| Model | Prepare (`prepare`) | Run (`launch`) |
+| :-- | :-- | :-- |
+| DeepSeek V4.1 Flash | No change | `--branch-cache 1` |
+| Muse Glimmer 1.5 | [`--defer-short-forks`](experiments/dialogue/early-fork.patch) | `--read-ahead stride-draft --branch-cache 1` |
+| Qwen3.8 Flash Next Q2 | [`--defer-short-turns`](experiments/dialogue/keep-on-switch/keep-on-switch.patch) | `--read-ahead line6 --branch-cache 2` |
+| Qwen3.8 Flash Next Q4 | [`--defer-short-turns`](experiments/dialogue/keep-on-switch/keep-on-switch.patch) | `--read-ahead width-fixed --branch-cache 2` |
+
+**Isolating the code change.** The DeepSeek comparison changes only the memory limit. For Muse, compare two builds with the same 1 GiB limit. In [that test](experiments/dialogue/README.md#return-to-a-branch-with-1-gib), the Muse patch cut the time for 72 requests by 7.22%. Most of the saving came from two edits near the beginning of a file.
+
+For [Flash Next](experiments/dialogue/README.md#flash-next-with-2-gib), keep 2 GiB per GPU on both builds to isolate the C++ changes. Check the first direct reply, the time to return to a branch and the total separately.
 
 ## Generating tokens
 

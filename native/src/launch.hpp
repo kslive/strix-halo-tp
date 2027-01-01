@@ -15,6 +15,7 @@ struct Launch{
 private:
     void overrides();
     void read_ahead();
+    bool flash_snapshots() const;
     void llama_options();
 };
 Text endpoints(View nic,View a,View b);

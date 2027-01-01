@@ -24,7 +24,7 @@ The rates are **API medians in tok/s**, measured after the first token. The sing
 The context column shows configured capacity. The last column gives the median time to the first token on the pair. Each model links to its settings and measurement files.
 
 <!-- current-api -->
-[API test and data](experiments/verified-drafts/api/) · The table uses the same 320-token test for each build. The [later dialogue tests](experiments/dialogue/README.md#return-to-a-branch-with-1-gib) cover the 1 GiB branch cache for DeepSeek and Muse and the extra C++ patch for Muse.
+[API test and data](experiments/verified-drafts/api/) · The table uses the same 320-token test for each build. The [dialogue tests](experiments/dialogue/README.md#branch-latency) use 1 GiB per GPU for DeepSeek and Muse and 2 GiB for Flash Next. Muse and Flash Next also have a same-cache C++ comparison.
 <!-- /current-api -->
 
 ## Response time

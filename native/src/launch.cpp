@@ -90,15 +90,16 @@ void Launch::overrides(){
     if(args.has("--branch-cache")){
         const bool glimmer=model==muse && engine=="gufo-rx4" &&
                            args.get("--read-ahead")=="stride-draft";
-        require((model==deep || glimmer) && one_of(role,{"rank0","rank1"}),
+        const bool flash=engine=="gufo-rx4" && flash_snapshots();
+        require((model==deep || glimmer || flash) && one_of(role,{"rank0","rank1"}),
                 "use --branch-cache only on a tested two-rank profile");
         const auto choice=args.need("--branch-cache");
-        require(one_of(choice,{"off","1"}),"choose off or 1 GiB per rank");
+        require(choice=="off" || choice==(flash?"2":"1"),"untested snapshot size for this profile");
         require(argv.at(value_index(argv,"--sessions"))=="1" &&
                 argv.at(value_index(argv,"--cache-ram-bytes"))=="off" &&
                 std::none_of(argv.begin(),argv.end(),[](View key){return key.starts_with("--cache-disk");}),
                 "expected the single-session RAM-only baseline");
-        set("--cache-ram-bytes",choice=="1"?"1073741824":"off");
+        set("--cache-ram-bytes",choice=="off"?"off":flash?"2147483648":"1073741824");
     }
     if(model==deep){
         const auto mode=args.get("--read-slice","1");

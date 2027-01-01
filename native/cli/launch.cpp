@@ -4,6 +4,7 @@ int main(int argc,char** argv){return command([&]{
     if(argc==2&&View(argv[1])=="--help"){
         std::cout<<"launch MODEL ROLE --root DATA --rail DEVICE [--build PATH] [--rocm PATH] [--run]\n"
             "Branch snapshots (DeepSeek or Muse with stride-draft)  --branch-cache off|1  (GiB per rank, same on both)\n"
+            "Flash snapshots (flash-q2 with line6, flash-q4 with width-fixed)  --branch-cache off|2  (GiB per rank, same on both)\n"
             "Read-ahead trials  --read-ahead NAME (see experiments/read-ahead/profiles.json)\n"
             "GLM 5.4  --glm54-set iq1-m|loop-iq2  --glm54-mode base|mask|join|range  --glm54-draft 0..7  --glm54-upload serial|paired|original\n"
             "GLM 5.4  --glm54-context N  --glm54-kv q8_0|f16  --glm54-ubatch 128|256|512|1024|2048  --glm54-cache 0|512|1024|2048\n"

@@ -42,7 +42,7 @@ Serving profile · `--read-ahead size3` · [Engine change](../../experiments/rea
 <details>
 <summary>Reproduce the read-ahead test on both hosts</summary>
 
-For the deployed build, use [the full patch set](#accelerated-build). These commands reproduce only the earlier read-ahead comparison.
+For the standard accelerated build, use [the full patch set](#accelerated-build). These commands reproduce only the earlier read-ahead comparison.
 
 Start in the repository root with the [native tools](../../docs/BUILD.md) and [verified weights](../../docs/WEIGHTS.md). Use fresh directories for this build. The source preparation step checks the original engine patches first.
 
