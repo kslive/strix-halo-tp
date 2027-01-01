@@ -1,6 +1,10 @@
 # GLM · repeated output and tool calls
 
-[Русский](README.ru.md) · [Home](../../README.md) · [C++](diagnostics.hpp) · [CLI](../../native/cli/loop-probe.cpp)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[Observed behavior](#observed-behavior) · [What the checks mean](#what-the-checks-mean) · [Reproduce](#reproduce)
+
+[C++](diagnostics.hpp) · [CLI](../../native/cli/loop-probe.cpp)
 
 The client runs bounded exercises with verifiable answers. It can only read synthetic meter values held in memory. It stops after five responses at most. A correct answer must have the expected final text and exactly one valid call for each requested value.
 

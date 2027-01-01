@@ -1,6 +1,10 @@
 # GLM-5.3 Flash · деление последнего блока запроса
 
-[English](README.md) · [Обзор](../../README.ru.md) · [Модель](../../models/glm53-flash/)
+**[English](README.md) · [Главная](../../README.ru.md) · [Опыты](../../LAB.ru.md) · [Замеры](../../RESULTS.ru.md) · [C++ и HIP](../../PATCHES.ru.md)**
+
+[Время и проверки](#время-и-проверки) · [Длинные запросы](#длинные-запросы) · [Изменение в C++](#изменение-в-c) · [Проверка с семплированием](#проверка-с-семплированием) · [Воспроизведение](#воспроизведение)
+
+[Модель](../../models/glm53-flash/)
 
 <picture>
   <source media="(max-width: 600px)" srcset="../../assets/prompt-time-small-ru-v694cb0dfc666.svg">

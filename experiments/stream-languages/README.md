@@ -1,5 +1,9 @@
 # Live token streams · where the time goes
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[Router pair](#router-pair) · [DeepSeek full](#deepseek-full) · [Same data, same chunk boundaries](#same-data-same-chunk-boundaries) · [What reached the client](#what-reached-the-client) · [Check the data](#check-the-data) · [Run the C++ comparison](#run-the-c-comparison)
+
 [C++ scanner](worker.cpp) · [Client](../../native/cli/streams.cpp) · [Checks](../../native/src/replay.cpp) · [Raw timings](results.json) · [Original experiment](https://github.com/kslive/strix-halo-tp/tree/584afea15dec56ac16a25a527279e187d4ee1fdf/experiments/stream-languages)
 
 **The C++ scanner saved 0.626–0.662 ms per 320-token answer compared with Python.** This is a small fraction of a response that takes several seconds to generate. The fastest live client varied by model. The [router test](#router-pair) measures the server side separately.
@@ -63,7 +67,7 @@ Both readers used the same local API on the first system with two GPUs serving a
 | Direct | 8 | 44.48 | 46.25 | 45.72 | 46.79 |
 | C++ subprocess | 8 | 44.59 | 47.10 | 47.15 | 47.05 |
 
-The median difference was **0.11 tok/s**. The first and second blocks disagree on the size of the gain. Replaying a complete response took **2.93 µs** on the CPU. These timings do not establish a model speedup. The [original 1M control](../../models/deepseek-v41-flash/speed-1m.json) reached 38.35 tok/s. The [main chart](../../README.md#models) uses the [later API run](../../models/deepseek-v41-flash/deployed.json).
+The median difference was **0.11 tok/s**. The first and second blocks disagree on the size of the gain. Replaying a complete response took **2.93 µs** on the CPU. These timings do not establish a model speedup. The [original 1M control](../../models/deepseek-v41-flash/speed-1m.json) reached 38.35 tok/s. The [main chart](../../README.md#models) uses the [later API run](../verified-drafts/api/deepseek-v41-flash.json).
 
 ## Same data, same chunk boundaries
 

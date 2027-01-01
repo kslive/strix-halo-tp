@@ -1,6 +1,12 @@
 # GLM-5.4 · Parallel weight upload
 
-[Русский](README.ru.md) · [Run GLM-5.4](../../models/glm54-pair/) · [Engine patch](../../engines/llama-glm/engine.patch)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Archive](../../ARCHIVE.md) · [Models](../../MODELS.md)**
+
+[Measurements](#measurements) · [Comparing the same 72 requests](#comparing-the-same-72-requests) · [Short requests and DFlash2](#short-requests-and-dflash2) · [Reproduction](#reproduction)
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
+[Run GLM-5.4](../../models/glm54-pair/) · [Engine patch](../../engines/llama-glm/engine.patch)
 
 The original coordinator waited for each upload before continuing. Two [reader threads](whole_tensor.hpp) now prepare complete tensors from the same files on A. Each [transfer](paired_upload.hpp) can submit disjoint parts of the same rows to two independent GPU queues. The input stays live until both submissions return. The second machine needs no checkpoint files.
 

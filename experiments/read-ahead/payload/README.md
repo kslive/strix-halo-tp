@@ -1,5 +1,9 @@
 # Read limits for Flash Next
 
+**[Home](../../../README.md) · [Experiments](../../../LAB.md) · [Results](../../../RESULTS.md) · [C++ & HIP](../../../PATCHES.md)**
+
+[Fixed and adaptive limits](#fixed-and-adaptive-limits) · [First pass](#first-pass) · [What the adaptive rule adds](#what-the-adaptive-rule-adds) · [Reverse pass](#reverse-pass) · [Reproduce](#reproduce)
+
 [Two-host study](../) · [Patch](payload.patch) · [Limit calculation](strix_payload.hpp) · [Tests](verify.cpp) · [Build guide](../METHOD.md)
 
 Each GPU waits for a partial result from its peer twice in a layer. While data travels over USB4, the GPU can read some weights for the next operation. Too large a read competes with the current operation for bandwidth. Here we use the size of the pending transfer to decide how much to read.

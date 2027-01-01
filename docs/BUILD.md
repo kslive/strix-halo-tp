@@ -1,10 +1,12 @@
 # Building the engines
 
-[Results](../README.md) · [Source lock](../engines/lock.json) · [Weight layouts](WEIGHTS.md)
+**[Home](../README.md) · [Setup](README.md) · [Models](../MODELS.md) · [Weights](WEIGHTS.md) · [Launch](RUN.md) · [C++ & HIP](../PATCHES.md) · [Results](../RESULTS.md)**
+
+[Requirements](#linux-prerequisites) · [Tools](#build-the-local-tools) · [Current build](#current-accelerated-build) · [A/B test](#compare-two-versions-of-an-engine) · [Checks](#sanity-checks)
 
 The patches target Linux x86-64 on AMD Strix Halo. Use two matching source trees. Initial checks were done on Radeon 8060S with the RADV Vulkan driver, Vulkan 1.4.341, GNU C++ 15.2, a Clang 24 HIP compiler and the gfx1151 target.
 
-For a [named C++/HIP profile](../experiments/read-ahead/), build the local tools first. Then open the [model page](../MODELS.md) and expand **Build and preview this profile**. Its commands select the pinned engine tree and apply any extra patches in order. The generic build below is the original preset.
+For the measured profiles, start with the local tools and choose a [source profile](../PATCHES.md#patch-order-by-model). The [source lock](../engines/lock.json) pins the upstream code. Build the same profile on both hosts.
 
 ## Build the local tools
 
@@ -18,23 +20,41 @@ ctest --test-dir native/build --output-on-failure
 
 ## Choose a path
 
+### Current accelerated build
+
+<!-- verified-preparation -->
+**[Prepare the accelerated engines](../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** with `native/build/prepare --profile ID --out NEW_DIR`. This includes the dependencies and final C++ patch for the measured two-host profile. Use the commands below for the base engines.
+<!-- /verified-preparation -->
+
+Run `native/build/prepare --profile ID --check` to verify the local patch inputs without fetching engine sources. For the full preparation, compilation and launch sequence see [Qwen4 on two hosts](README.md) or [all eight profiles](../experiments/verified-drafts/README.md#prepare-the-accelerated-engines). The profile includes its prerequisites. Applying the patches a second time will fail.
+
+### Base engines and earlier experiments
+
+These are starting points for the individual studies. For a matched timing comparison, use [two versions of the same profile](#compare-two-versions-of-an-engine).
+
 | Model | Prepare | Build |
 | :-- | :-- | :-- |
 | Qwen4 35B, Flash Next Q4 | `native/build/prepare gufo-rx4 muse` | `bash tools/build.sh gufo-rx4` |
 | Flash Next Q2 | `native/build/prepare gufo-rx4 muse llama-qwen` | `bash tools/build.sh gufo-rx4` and `bash tools/build.sh llama-qwen` for the converter |
 | Qwen4 Uncensored, Qwen3.8 27B, Muse | `native/build/prepare gufo muse` | `bash tools/build.sh gufo` |
 | [DeepSeek V4.1 Flash](../models/deepseek-v41-flash/) | [Build the transfer patch](../experiments/deepseek-overlap/#reproduce) | Use `V=combined` and run `bash "$D/combined/apply.sh" "$G"` at the patch step on both hosts. The patch includes the sliced loader. |
-| [GLM-5.4](../models/glm54-pair/) | `native/build/prepare llama-glm llama-glm-gpu` on A, only `llama-glm-gpu` on B | `bash tools/build.sh llama-glm` on A and `bash tools/build.sh llama-glm-gpu` on B |
 | GLM-5.3 Flash | `native/build/prepare gufo muse laguna` | Build Gufo first, then `bash tools/build.sh laguna` |
+
+<details>
+<summary>Archived configurations · GLM-5.4, Qwen3.5 397B and MiniMax</summary>
+
+[Measurements and limitations](../ARCHIVE.md)
+
+| Model | Prepare | Build |
+| :-- | :-- | :-- |
+| [GLM-5.4](../models/glm54-pair/) | `native/build/prepare llama-glm llama-glm-gpu` on A, only `llama-glm-gpu` on B | `bash tools/build.sh llama-glm` on A and `bash tools/build.sh llama-glm-gpu` on B |
 | Qwen3.5 397B | `native/build/prepare llama-qwen` | `bash tools/build.sh llama-qwen` |
 | MiniMax M3.1 Flash | `native/build/prepare llama-minimax` | `bash tools/build.sh llama-minimax` |
 | [MiniMax EXL3 pilot](../engines/strix/) | `native/build/prepare strix strix-trellis` | `bash tools/build-strix.sh` |
 
-Run preparation once per tree. A nonempty destination stops the checkout. Use `--out` with the preparation tool and set `SRC_DIR` on the build command for an alternate location. Set `JOBS` for parallel compilation and `BUILD_DIR` for an alternate build root. Additional arguments after the engine go to CMake.
+</details>
 
-<!-- verified-preparation -->
-**[Prepare the accelerated engines](../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** with `native/build/prepare --profile ID --out NEW_DIR`. This includes the dependencies and final C++ patch for the measured two-host profile. Use the commands below for the base engines.
-<!-- /verified-preparation -->
+Run preparation once per tree. A nonempty destination stops the checkout. Use `--out` with the preparation tool and set `SRC_DIR` on the build command for an alternate location. Set `JOBS` for parallel compilation and `BUILD_DIR` for an alternate build root. Additional arguments after the engine go to CMake.
 
 ## Compare two versions of an engine
 

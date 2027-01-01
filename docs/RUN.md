@@ -1,10 +1,14 @@
 # Running the two stations
 
+**[Home](../README.md) · [Setup](README.md) · [Models](../MODELS.md) · [Build](BUILD.md) · [Weights](WEIGHTS.md) · [C++ & HIP](../PATCHES.md) · [Results](../RESULTS.md)**
+
+[Link checks](#1-check-the-link-and-data) · [Gufo and Muse](#2a-gufo-and-muse) · [Laguna](#2b-glm-53-flash) · [Smoke test](#3-check-one-answer-before-benchmarking) · [Archived RPC](#2c-qwen-397b-and-minimax)
+
 The recipes here are for one model at a time on two isolated Linux hosts. **A** is the coordinator, **B** the other station. On A the HTTP server listens on loopback port 8080 for the standard presets. DeepSeek and selected experiments use port 19561. Send one stream at a time. Stop both ranks before switching models. The launcher runs in the foreground and performs no installation or service changes.
 
-**Using a tuned profile?** Keep the connection setup below. Replace the two generic launch lines with the example under **Build and preview this profile** on the [model page](../MODELS.md). Use the same profile and matching build on both ranks. Omitting `--read-ahead` selects the original preset.
+**Using a tuned profile?** Keep the connection setup below. For an [accelerated build](README.md), use its own build directory and the serving flags from the [model page](../MODELS.md). For the earlier read-ahead test, follow **Reproduce the read-ahead test on both hosts** on that page. Omitting `--read-ahead` selects the original preset for that option. Use matching builds and settings on the two ranks.
 
-Build the [binaries](BUILD.md) on each host and follow the [weight layouts](WEIGHTS.md). For [GLM-5.4](../models/glm54-pair/), keep the weights on A only. Replace the example device names with the local names on that host. Use a private, local filesystem for inputs and run the commands from the repository root. The following shell examples assume Bash.
+Build the [binaries](BUILD.md) on each host and follow the [weight layouts](WEIGHTS.md). Replace the example device names with the local names on that host. Use a private, local filesystem for inputs and run the commands from the repository root. The following shell examples assume Bash.
 
 | Engine | Host A | Host B | Model examples |
 | :-- | :-- | :-- | :-- |
@@ -12,8 +16,18 @@ Build the [binaries](BUILD.md) on each host and follow the [weight layouts](WEIG
 | Gufo RX4 + DSpark | rank0 | rank1 | [DeepSeek V4.1 Flash](../models/deepseek-v41-flash/#run-it) · port 19561 |
 | Gufo + HIP | rank0 | rank1 | [Qwen4 Uncensored](../models/qwen4-35b-a3b-uncensored/), [Qwen3.8 27B](../models/qwen38-27b/), [Muse](../models/muse-glimmer-15-30b/) |
 | Laguna + HIP | rank0 | rank1 | [GLM-5.3 Flash](../models/glm53-flash/) |
+
+<details>
+<summary>Archived configurations · GLM-5.4, Qwen3.5 397B and MiniMax</summary>
+
+[Measurements and limitations](../ARCHIVE.md)
+
+| Engine | Host A | Host B | Model examples |
+| :-- | :-- | :-- | :-- |
 | llama.cpp + Vulkan | rpc0 and http | rpc1 | [Qwen3.5 397B](../models/qwen35-397b-a17b/), [MiniMax M3.1 Flash](../models/minimax-m31-flash/) |
 | llama.cpp GLM-5.4 | rpc0 + http | rpc1 | [GLM-5.4, weights on A only](../models/glm54-pair/#start-one-session) |
+
+</details>
 
 ## 1. Check the link and data
 
@@ -107,6 +121,8 @@ The launchers pass the connected descriptors to the patched engine. Start B with
 
 ## 2c. Qwen 397B and MiniMax
 
+These are [archived RPC configurations](../ARCHIVE.md). For the separate GLM-5.4 recipe, see [its launch instructions](../models/glm54-pair/#start-one-session).
+
 For MiniMax, only the HTTP process on A loads the draft. Both RPC processes use the same target shards. The default uses DSpark with two proposals. To [repeat the comparison](../models/minimax-m31-flash/#which-draft-to-use), pass `--minimax-draft dflash2` to the HTTP command after preparing the alternative draft on A.
 
 Build the matching Vulkan variant on **both** stations. The RPC server on A is local only. B accepts mutually authenticated TLS from A over a single selected IPv6 link-local interface. Both machines need identical model files in their local data roots. The process starts in that root because the expert index uses relative paths.
@@ -163,16 +179,16 @@ The two RPC processes and the coordinator need to stay alive. These presets read
 
 ## 3. Check one answer before benchmarking
 
-Run on A once the model is loaded. Select the matching family from the card. Use fresh output filenames for repeated trials.
+Run on A once the model is loaded. Check `MODEL` against the server response and select the matching family from the model page. Use fresh output filenames for repeated trials.
 
 ```bash
 export FAMILY=qwen                      # qwen, muse, glm, minimax or deepseek
 PORT=8080
 if [ "$FAMILY" = deepseek ]; then PORT=19561; fi
 curl --fail --silent --show-error "http://127.0.0.1:$PORT/v1/models"
-native/build/bench --model "$MODEL" --family "$FAMILY" --suite smoke --out "$ROOT/smoke.jsonl"
-native/build/bench --model "$MODEL" --family "$FAMILY" --suite speed --out "$ROOT/speed.jsonl"
-native/build/bench --model "$MODEL" --family "$FAMILY" --suite quality --out "$ROOT/quality.jsonl"
+native/build/bench --model "$MODEL" --family "$FAMILY" --port "$PORT" --suite smoke --out "$ROOT/smoke.jsonl"
+native/build/bench --model "$MODEL" --family "$FAMILY" --port "$PORT" --suite speed --out "$ROOT/speed.jsonl"
+native/build/bench --model "$MODEL" --family "$FAMILY" --port "$PORT" --suite quality --out "$ROOT/quality.jsonl"
 ```
 
-Check both GPU activity counters, the server logs and the finish reasons. A short control response is useful for checking the route. It cannot establish sustained speed. On MiniMax, also check time to visible text and the reasoning budget. See the [benchmark notes](../README.md#measurement-method) for what is counted.
+Check both GPU activity counters, the server logs and the finish reasons. A short control response is useful for checking the route. It cannot establish sustained speed. On MiniMax, also check time to visible text and the reasoning budget. See the [benchmark notes](../RESULTS.md#method) for what is counted.

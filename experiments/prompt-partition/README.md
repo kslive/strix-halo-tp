@@ -1,6 +1,10 @@
 # GLM-5.3 Flash · splitting the last prompt block
 
-[По-русски](README.ru.md) · [Overview](../../README.md) · [Model](../../models/glm53-flash/)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[Timing and checks](#timing-and-checks) · [What happens on long prompts](#what-happens-on-long-prompts) · [The C++ change](#the-c-change) · [Sampling check](#sampling-check) · [Reproduce](#reproduce)
+
+[Model](../../models/glm53-flash/)
 
 <picture>
   <source media="(max-width: 600px)" srcset="../../assets/prompt-time-small-va8b1619430c2.svg">

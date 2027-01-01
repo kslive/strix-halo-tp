@@ -1,12 +1,12 @@
 # Модели и изменения в движках
 
-[Обзор](README.ru.md) · [Модели](MODELS.ru.md) · [Замеры](RESULTS.md) · [Эксперименты](LAB.ru.md) · [Архив](ARCHIVE.md) · [English](MODELS.md)
+**[English](MODELS.md) · [Главная](README.ru.md) · [Запуск](docs/README.ru.md) · [C++ и HIP](PATCHES.ru.md) · [Замеры](RESULTS.ru.md) · [Опыты](LAB.ru.md) · [Архив](ARCHIVE.ru.md)**
 
 [Сборка](docs/BUILD.md) · [Веса](docs/WEIGHTS.md) · [Запуск](docs/RUN.md) · [Версии движков](engines/lock.json)
 
 ## Сборки и результаты
 
-В столбце API указана медиана рабочего профиля. Последний столбец сравнивает два профиля на тех же двух станциях по суммарному времени генерации. Откройте результат, чтобы посмотреть настройки и команды сборки.
+На странице модели есть список весов и параметры запуска. В столбце API указана текущая медиана. Последний столбец ведёт к отдельному опыту на двух станциях. У большинства моделей это опережающее чтение, у DeepSeek — повторные правки. Суммарный эффект изменений показан [в сравнении сборок](PATCHES.ru.md#порядок-патчей-по-моделям).
 
 <!-- model-index -->
 | Модель · окно | API, ток/с | Рабочие настройки | Сравнение на стенде |
@@ -19,8 +19,9 @@
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | **42,68** | [DSpark](models/deepseek-v41-flash/#run-it) | [Повторяющиеся правки](experiments/repeated-edits/README.ru.md) |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | **35,64** | [`read8`](models/glm53-flash/#matched-engine-tests) | [`read8` · +0,88%](models/glm53-flash/#matched-engine-tests) |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | **33,86** | [`both-full`](models/qwen38-27b/#matched-engine-tests) | [`both-full` · +1,53%](models/qwen38-27b/#matched-engine-tests) |
-| [GLM-5.4](models/glm54-pair/) · 32K | **10,31** | [Настройки](models/glm54-pair/README.ru.md) | [Ответы API](models/glm54-pair/measurements.json) |
 <!-- /model-index -->
+
+[Пример с Qwen4](docs/README.ru.md) · [Порядок патчей](PATCHES.ru.md) · [GLM-5.4, Qwen3.5 397B и MiniMax](ARCHIVE.ru.md)
 
 ## Изменения в исходных движках
 
@@ -45,6 +46,6 @@
 
 На обеих станциях лежат полные файлы весов. Первый процесс принимает HTTP-запрос и согласует вычисления со вторым. Gufo передаёт части тензоров по RDMA. Для служебного трафика используется отдельная сеть.
 
-[Выбор движка и версии патчей](MODELS.md#engine-patches) · [Проверка скорости](RESULTS.md) · [Параметры запроса](experiments/effort/)
+[Выбор движка и версии патчей](MODELS.md#engine-patches) · [Проверка скорости](RESULTS.ru.md) · [Параметры запроса](experiments/effort/)
 
 Для изменений [Strix](LICENSES/strix/) и [Trellis](LICENSES/strix-trellis/) действует Apache-2.0. [MIT](LICENSE) применяется к собственным инструментам и документации. Отдельный патч драйвера USB4 распространяется по [GPL-2.0](LICENSES/driver/LICENSE). У стороннего кода и весов свои лицензии.

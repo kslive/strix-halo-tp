@@ -1,6 +1,22 @@
 # Verified drafts for tools and structured edits
 
-[Русский](README.ru.md) · [Overview](../../README.md) · [Muse build](../../models/muse-glimmer-15-30b/)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+<details>
+<summary>On this page</summary>
+
+- [What changed](#what-changed)
+- [Results](#results)
+- [Checks and limits](#checks-and-limits)
+- [DeepSeek beyond 100k input tokens](#deepseek-beyond-100k-input-tokens)
+- [Prepare the accelerated engines](#prepare-the-accelerated-engines)
+- [Manual builds for this experiment](#manual-builds-for-this-experiment)
+- [Compare two builds](#compare-two-builds)
+- [Replay published results](#replay-published-results)
+
+</details>
+
+[Muse build](../../models/muse-glimmer-15-30b/)
 
 This report preserves the first round. The [next DeepSeek round](../block-schedule/) uses its winning build as the control for a separate C++ patch. The preparation command below applies the full chain, including [shared weight reads](../paired-load/), [field prediction](../field-transfer/) and [repeated edits](../repeated-edits/). To build this first round, follow the manual recipe or use build A in the next report.
 
@@ -551,6 +567,8 @@ native/build/draft-probe 8080 deepseek41-q2-pair deepseek 4289 warm tool warehou
 
 ## Reproduce the test
 
+Use the [full patch list](../../PATCHES.md) for the deployed configuration. To reconstruct this earlier experiment, use the [manual control and patch sequence](#manual-builds-for-this-experiment). To inspect the measurements locally, [replay the results](#replay-published-results).
+
 <!-- verified-preparation -->
 ## Prepare the accelerated engines
 
@@ -587,6 +605,10 @@ The [C++ command](../../native/cli/prepare.cpp) fetches pinned source revisions,
 
 For an offline check of the local patches, run `native/build/prepare --profile glm-pair --check`. The output hashes are checked during preparation. Download weights and launch the selected model separately using its model page and the new build directory. Use the manual instructions below to build a control.
 <!-- /verified-preparation -->
+
+## Manual builds for this experiment
+
+Use fresh directories. The accelerated profile above includes these changes already.
 
 ### Build a control
 

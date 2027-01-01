@@ -1,10 +1,16 @@
 # GLM-5.4 · Verified edits
 
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Archive](../../ARCHIVE.md) · [Models](../../MODELS.md)**
+
+[Six tasks](#six-tasks) · [Edits](#edits) · [How the verifier advances](#how-the-verifier-advances) · [Tools](#tools) · [Twelve shorter requests](#twelve-shorter-requests) · [Reproduce](#reproduce) · [Related work](#related-work)
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
 Each proposal uses only the current request and its verified continuation. The proposer aligns the last 112 verified tokens against the input, allowing gaps of up to four tokens. A substitution needs at least two observations and a clear winning alignment. The next candidate span includes the same substitutions, even across changing numbers or identifiers. The target model checks every proposal. No prompts, answers, syntax rules or vocabulary are bundled with the proposer. No state persists across requests.
 
 This experiment covers repeated edits in code. The rates below apply to these requests. For general generation see the [20-answer API comparison](../paired-upload/). The data contain timings, counters and digests of synthetic requests and replies. The grades use exact content after trimming and validated tool calls.
 
-[Русский](README.ru.md) · [Run the model](../../models/glm54-pair/) · [C++](study.hpp) · [SVG](plot.hpp) · [JSON](edits.json)
+[Run the model](../../models/glm54-pair/) · [C++](study.hpp) · [SVG](plot.hpp) · [JSON](edits.json)
 
 <picture>
   <source media="(max-width: 600px)" srcset="../../assets/glm-edits-small-ve83df59edd6e.svg">

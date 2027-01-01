@@ -1,6 +1,8 @@
 # Qwen4 35B · long answers on two GPUs
 
-[Русский](README.ru.md) · [Short answers](../) · [HIP change](../cover.patch) · [Timings](runs.json) · [C++ report](../../../native/src/readers.cpp)
+**[Русский](README.ru.md) · [Home](../../../README.md) · [Experiments](../../../LAB.md) · [Results](../../../RESULTS.md) · [C++ & HIP](../../../PATCHES.md)**
+
+[Short answers](../) · [HIP change](../cover.patch) · [Timings](runs.json) · [C++ report](../../../native/src/readers.cpp)
 
 Cutting the number of GPU blocks that read ahead from **40 to 20** helped Uncensored in both passes. Pooled throughput rose **1.99%** against the same RX4 binary in mode 0. Most of the gain came from code. The regular A3B model gained **0.80%** overall and lost ground when we reversed the prompt order.
 
@@ -19,7 +21,7 @@ Cutting the number of GPU blocks that read ahead from **40 to 20** helped Uncens
 | Uncensored | Prose | 104.15 | 106.20 | 106.78 | +0.55% | 9/12 | 12/12 |
 <!-- /readers -->
 
-**How to read this table.** All rates are tokens per second for one stream. Divide the total number of tokens after each first token by the sum of decode times. A 2,048-token limit lets prose stop naturally. Code reached the limit on all eight attempts per configuration. Each configuration produced 28,798 tokens on A3B and 28,568 on Uncensored. The main [model table](../../../README.md#models) uses medians at 320 tokens.
+**How to read this table.** All rates are tokens per second for one stream. Divide the total number of tokens after each first token by the sum of decode times. A 2,048-token limit lets prose stop naturally. Code reached the limit on all eight attempts per configuration. Each configuration produced 28,798 tokens on A3B and 28,568 on Uncensored. The main [model table](../../../RESULTS.md#one-stream-on-two-machines) uses medians at 320 tokens.
 
 - Each pass starts fresh, checks a short known answer and warms up once. The ten [prompts](../../../bench/prompts.json) run forward in pass one and backward in pass two. Sampling uses temperature zero, reasoning off and a 1,048,576-token context window.
 - A3B ran stock, 0, 4, then 4, 0, stock. Uncensored ran stock, 4, 0, then 0, 4, stock. Stock uses the published [A3B](../../../models/qwen4-35b-a3b/) or [Uncensored](../../../models/qwen4-35b-a3b-uncensored/) preset. Uncensored switches from Gufo to RX4 for both experimental modes. Only the comparison of 4 with 0 isolates the choice of reader blocks.

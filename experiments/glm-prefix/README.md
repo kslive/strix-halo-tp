@@ -1,5 +1,7 @@
 # GLM-5.3 Flash · choosing a speculative prefix
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
 [Model and baseline](../../models/glm53-flash/) · [Engine diff](prefix.patch) · [Raw timings](runs.json) · [Check the numbers](../../native/src/trials.cpp)
 
 **52.50 tok/s on one Python request, 33.30 across the same run.** Mode 3 made the most impressive single example. Mode 2 finished the initial mixed workload fastest at **34.56 tok/s**, just 0.65% ahead of the control. It won five of the ten prompt pairs.

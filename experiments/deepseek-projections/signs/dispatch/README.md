@@ -1,6 +1,8 @@
 # DeepSeek · choosing a kernel per layer
 
-[Model timings](../../../deepseek-overlap/) · [Sign recovery](../) · [IQ3_XXS](../iq3/) · [Русский](README.ru.md)
+**[Русский](README.ru.md) · [Home](../../../../README.md) · [Experiments](../../../../LAB.md) · [Results](../../../../RESULTS.md) · [C++ & HIP](../../../../PATCHES.md)**
+
+[Model timings](../../../deepseek-overlap/) · [Sign recovery](../) · [IQ3_XXS](../iq3/)
 
 We checked all 120 expert projection tensors across the 40 layers of this DeepSeek V4.1 Flash checkpoint. The format depends on the operation.
 

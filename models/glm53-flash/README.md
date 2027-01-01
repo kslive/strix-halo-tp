@@ -1,18 +1,10 @@
 # GLM-5.3 Flash · AJ-IQ2_XXS
 
-<!-- accelerated-source -->
-**[Build the accelerated profile](../../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `glm-pair` · [Patch order and checksums](../../experiments/verified-drafts/profiles.json)
+**[Home](../../README.md) · [Models](../../MODELS.md) · [Setup](../../docs/README.md) · [C++ & HIP](../../PATCHES.md) · [Results](../../RESULTS.md)**
 
-In the build guide, set `profile=glm-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile glm-pair --check` from the repository root.
+[What changed](#what-changed) · [Measurement details](#measurement-details) · [How many candidates to verify](#how-many-candidates-to-verify) · [Client-side streaming](#client-side-streaming) · [Reproduce](#reproduce)
 
-[Final C++ patch](../../experiments/edit-cursor/glm.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/glm.json) · [First draft patch](../../experiments/verified-drafts/glm.patch)
-
-[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/glm.json)
-<!-- /accelerated-source -->
-
-[Partial prompt blocks on two GPUs](../../experiments/prompt-partition/)
-
-[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/laguna/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
+[Build `glm-pair`](#accelerated-build) · [Preset](preset.json) · [Weights](weights.json) · [Connect the hosts](../../docs/RUN.md)
 
 <!-- profile -->
 ## Current two-GPU API
@@ -46,7 +38,9 @@ We count a prompt as faster if its two responses together improved. A match requ
 Serving profile · `--read-ahead read8` · [Engine change](../../experiments/read-ahead/laguna/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
 <details>
-<summary>Build and preview this profile on both hosts</summary>
+<summary>Reproduce the read-ahead test on both hosts</summary>
+
+For the deployed build, use [the full patch set](#accelerated-build). These commands reproduce only the earlier read-ahead comparison.
 
 Start in the repository root with the [native tools](../../docs/BUILD.md) and [verified weights](../../docs/WEIGHTS.md). Use fresh directories for this build. The source preparation step checks the original engine patches first.
 
@@ -80,6 +74,29 @@ STRIX_ROUTER_MIB=3
 
 </details>
 <!-- /profile -->
+
+## Accelerated build
+
+<!-- accelerated-source -->
+**[Build the accelerated profile](../../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `glm-pair` · [Patch order and checksums](../../experiments/verified-drafts/profiles.json)
+
+In the build guide, set `profile=glm-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile glm-pair --check` from the repository root.
+
+[Final C++ patch](../../experiments/edit-cursor/glm.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/glm.json) · [First draft patch](../../experiments/verified-drafts/glm.patch)
+
+[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/glm.json)
+<!-- /accelerated-source -->
+
+[Patch](../../engines/laguna/engine.patch)
+
+<details>
+<summary>Related experiments on this model</summary>
+
+[Partial prompt blocks on two GPUs](../../experiments/prompt-partition/)
+
+</details>
+
+## Earlier measurements
 
 <details>
 <summary>Original preset and per-prompt chart</summary>

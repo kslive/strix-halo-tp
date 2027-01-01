@@ -1,8 +1,14 @@
 # MiniMax M3.1 Flash · UD-IQ3_S
 
+**[Home](../../README.md) · [Models](../../MODELS.md) · [Archive](../../ARCHIVE.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md)**
+
+[What changed](#what-changed) · [Why decode is still expensive](#why-decode-is-still-expensive) · [Does drafting actually help?](#does-drafting-actually-help) · [Which draft to use](#which-draft-to-use) · [Reasoning budget](#reasoning-budget) · [What reached the user](#what-reached-the-user) · [Reproduce](#reproduce)
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
 > **Archived experiment.** The final DSpark repeat reached 16.96 tok/s median and 17.39 tok/s pooled. The fastest single prompt reached 21.40 tok/s. The scripts and settings below reproduce the GGUF experiments.
 
-[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/llama-minimax/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
+[Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/llama-minimax/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
 **Experimental · two systems · 1,000,000 configured positions · Q4_0 K/V**
 

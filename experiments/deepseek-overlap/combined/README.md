@@ -1,6 +1,8 @@
 # DeepSeek · Split FFN transfers with read-ahead
 
-[Overview](../../../README.md) · [Measurements](../) · [Patch](combined.patch) · [Handshake](../strix_split.hpp)
+**[Русский](README.ru.md) · [Home](../../../README.md) · [Experiments](../../../LAB.md) · [Results](../../../RESULTS.md) · [C++ & HIP](../../../PATCHES.md)**
+
+[Measurements](../) · [Patch](combined.patch) · [Handshake](../strix_split.hpp)
 
 Mode **2** led the modified configurations at **45.83 tok/s** pooled, compared with 44.93 for the control (+2.01%). It won 18 of 20 paired comparisons. All responses matched. The two passes gave +1.97% and +2.06%. It won in both orders on 8 of 10 tasks.
 

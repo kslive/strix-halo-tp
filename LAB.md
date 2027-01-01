@@ -1,75 +1,105 @@
-# Experiments
+# Experiment index
 
-[Overview](README.md) · [Recipes](MODELS.md) · [Results](RESULTS.md) · [Experiments](LAB.md) · [Archive](ARCHIVE.md) · [Русский](LAB.ru.md)
+**[Русский](LAB.ru.md) · [Home](README.md) · [Setup](docs/README.md) · [Models](MODELS.md) · [C++ & HIP](PATCHES.md) · [Results](RESULTS.md) · [Archive](ARCHIVE.md)**
 
-## Verified drafts on two GPUs
+Use [results](RESULTS.md) for the current API and [the patch map](PATCHES.md) for the exact changes in each build. This index also includes earlier controls, unsuccessful variants and tests of individual kernels. Rates from different workloads cannot be added together.
 
-[C++ patches, measurements and reproduction](experiments/verified-drafts/)
+[Benchmarks](#benchmarks) · [Draft verification](#draft-verification) · [Loading and communication](#loading-and-communication) · [DeepSeek](#deepseek) · [Qwen4 and Qwen3.8](#qwen4-and-qwen38) · [GLM-5.3 Flash](#glm-53-flash) · [Retired profiles](#retired-profiles)
 
-## Reading weights during GPU transfers
+## Benchmarks
 
-[Compare profiles](experiments/read-ahead/) · [Patches and launch commands](experiments/read-ahead/METHOD.md) · [Per-response timings](experiments/read-ahead/runs.json)
+- [Full patch set on the same pair](experiments/engine-pairs/README.md)
+- [Current API test with 320 tokens per answer](experiments/verified-drafts/api/README.md)
+- [First visible text when switching conversation branches](experiments/dialogue/README.md)
+- [Earlier API benchmark across eight models](experiments/serving/README.md)
+- [How much the C++, Rust and Python stream readers cost](experiments/stream-languages/README.md)
+- [Reasoning settings by engine](experiments/effort/README.md)
+
+## Draft verification
+
+- [Models checking proposed tokens for tool calls and edits](experiments/verified-drafts/README.md)
+- [Predicting values from earlier fields](experiments/field-transfer/README.md)
+- [Tracking repeated edits in source code](experiments/edit-cursor/README.md)
+- [Reusing rows with sampling enabled](experiments/sampled-rows/README.md)
+
+## Loading and communication
+
+- [Reading only the expert rows assigned to each rank](experiments/fast-start/README.md)
+- [Parallel expert reads on Flash Next Q2](experiments/paired-rows/README.md)
+- [Which SSD reads each part of the Qwen weights](experiments/paired-rows/mixed.md)
+- [Fetching weights while the other GPU sends data](experiments/read-ahead/README.md)
+- [Reproducing the read-ahead comparison](experiments/read-ahead/METHOD.md)
+- [One USB4 rail, small and large RDMA messages](experiments/strix-control/README.md)
+- [C++ and Rust polling the receive queue](experiments/rdma-ready/README.md)
+
+<details>
+<summary>RDMA time saved at each message size</summary>
+
+[![RDMA time saved at each message size](assets/strix-rdma-v469555e5a629.svg)](experiments/strix-control/README.md)
+
+</details>
 
 ## DeepSeek
-
-[Repeated edits](experiments/repeated-edits/) · [C++ predictor](experiments/repeated-edits/rewrite.hpp) · [85 pairs](experiments/repeated-edits/deepseek.json) · [56 engine timings](experiments/repeated-edits/results/deepseek.json)
-
-Earlier tests isolate [field prediction](experiments/field-transfer/), [shared weight reads](experiments/paired-load/) and [transfer scheduling](experiments/block-schedule/).
 
 <!-- current-api -->
 [Current API](models/deepseek-v41-flash/) · **42.68 tok/s** median over 20 answers. [GPU transfers](experiments/deepseek-overlap/) · [Sampling and first-token latency](experiments/deepseek-overlap/SAMPLING.md).
 <!-- /current-api -->
 
-[Long answers and kernel tests](experiments/deepseek-projections/) · Changing draft width raised pooled throughput from **44.88 to 45.72 tok/s** on 24 pairs of 1,024-token answers. Every pair matched.
+- [Predicting the next edit and checking it against the model](experiments/repeated-edits/README.md)
+- [Overlapping transfers with model execution](experiments/block-schedule/README.md)
+- [Sharing SSD reads across the pair](experiments/paired-load/README.md)
+- [Skipping the other rank’s rows](experiments/deepseek-load/README.md)
+- [Transferring parts of the feed-forward block](experiments/deepseek-overlap/README.md)
+- [Sampling and time to first token](experiments/deepseek-overlap/SAMPLING.md)
+- [Fetching weights for the shared down projection](experiments/deepseek-overlap/mid/README.md)
+- [Breaking up the vocabulary projection](experiments/deepseek-overlap/vocab/README.md)
+- [Split transfers and read-ahead together](experiments/deepseek-overlap/combined/README.md)
+- [Draft width and long answers](experiments/deepseek-projections/README.md)
+- [Reading sign bits on the Radeon 8060S](experiments/deepseek-projections/signs/README.md)
+- [Choosing a kernel by layer](experiments/deepseek-projections/signs/dispatch/README.md)
+- [IQ3_XXS lookup cost](experiments/deepseek-projections/signs/iq3/README.md)
+- [Initial API rates and GPU profile](experiments/deepseek-pair/README.md)
+- [Eight programming tasks with hidden tests](experiments/repair/README.md)
 
-[Baseline API and GPU profile](experiments/deepseek-pair/) · **39.54 tok/s** median and 131 verification cycles per GPU.
+## Qwen4 and Qwen3.8
 
-[![Eight code repairs on the paired model](assets/repair.svg)](experiments/repair/)
-
-[Code repair](experiments/repair/) · The model was given a broken JavaScript function and a contract. We kept the tests hidden and scored 35 answers in isolated WebAssembly runtimes.
-
-[DeepSeek 1214 · selective weight loading](experiments/deepseek-load/) · Both ranks skipped the peer’s data on 46,080 expert ranges each. Startup reads fell from about 396 to 205 GB across the two hosts.
-
-## Qwen4 35B
-
-[![Qwen4 35B RDMA polling. The ordering changed on repeat.](assets/rdma-repeats.svg)](experiments/rdma-ready/)
-
-[Qwen4 35B · C++ and Rust in the RDMA loop](experiments/rdma-ready/) · Eleven runs, **220 matched responses**. C++ led once and Rust led once. The control remains deployed.
-
-[Qwen4 verifier experiment](experiments/gufo-width/) · See why a faster median can still mean more time to generate all 6,400 tokens. The [Uncensored repeat](experiments/gufo-width/#uncensored-repeat) shrank the apparent gain from 1.58% to **0.13%**. Eight runs and the patch are included.
-
-[Qwen4 35B · GPU work distribution](experiments/gufo-cover/) · Using 20 reader blocks instead of 40 raised pooled throughput by **1.48%** across two rounds (124.33 → 126.17 tok/s). In a [separate Q8 test](experiments/q8-rows/), grouping projection rows gained 0.69% and won 10 of 20 requests.
-
-[Qwen4 35B · up to 2,048 output tokens](experiments/gufo-cover/long/) · Mode 4 changed pooled throughput by **+0.80%** on A3B and **+1.99%** on Uncensored against the same RX4 control. All 40 paired answers matched. Only Uncensored improved in both orders.
-
-[Qwen4 prefetch](experiments/gufo-prefetch/) · Six side-stream variants matched the control on 234 requests. The best pooled result was only 0.10% above the original.
-
-[Short follow-up](experiments/gufo-cover/long/#short-answers-and-correctness) · All 288 comparisons matched stock. The 320-token result varied by less than 1% in both variants.
+- [How many DFlash2 tokens to check at once](experiments/gufo-width/README.md)
+- [GPU blocks waiting for the peer](experiments/gufo-cover/README.md)
+- [Answers up to 2,048 tokens](experiments/gufo-cover/long/README.md)
+- [Reading weights on a side stream](experiments/gufo-prefetch/README.md)
+- [Grouping Q8 projection rows](experiments/q8-rows/README.md)
+- [Choosing which Gufo weights to read in advance](experiments/read-ahead/gufo/README.md)
+- [Read limits for Flash Next](experiments/read-ahead/payload/README.md)
+- [DFlash verification cost on the pair](experiments/read-ahead/price/README.md)
+- [Weight transfers in Qwen3.8 27B](experiments/read-ahead/dense/README.md)
+- [Qwen3.8 27B kernel schedules](experiments/read-ahead/sliced/README.md)
+- [Q5_K timings by matrix shape](experiments/read-ahead/sliced/RESULTS.md)
+- [IQ4_XS timings by matrix shape](experiments/read-ahead/sliced/IQ4.md)
 
 ## GLM-5.3 Flash
 
-[GLM draft length](experiments/glm-prefix/) · Six policies, two control runs and 160 measured responses. The fastest Python request reached **52.50 tok/s**. The first-pass winner reached **34.48 vs 34.29 tok/s** over both rounds and lost one thinking check. We kept the original policy.
+- [Reading large tensors once](experiments/striped-load/README.md)
+- [Splitting the last block of the prompt](experiments/prompt-partition/README.md)
+- [Q6_K kernels in isolation and in the full model](experiments/glm-q6/README.md)
+- [Draft length, speed and reasoning checks](experiments/glm-prefix/README.md)
+- [Read-ahead in Laguna](experiments/read-ahead/laguna/README.md)
 
-[GLM dense Q6_K](experiments/glm-q6/) · Two HIP kernels saved a median of **9.12%** in isolation. The complete model went from **34.28 to 34.68 tok/s (+1.14%)** over two rounds. All 100 timed replies after the control matched it. [32-case heatmap](assets/glm-q6.svg)
+## Retired profiles
 
-## GPU transfers
+[Reference configurations and limitations](ARCHIVE.md)
 
-[![Median time saved by direct transfers](assets/strix-rdma-v469555e5a629.svg)](experiments/strix-control/)
+- [GLM-5.4 · parallel upload and API timings](experiments/paired-upload/README.md)
+- [GLM-5.4 · sparse expert tiles](experiments/expert-tiles/README.md)
+- [GLM-5.4 · code with repeated sections](experiments/verified-edits/README.md)
+- [GLM-5.4 · structured records](experiments/record-drafts/README.md)
+- [GLM-5.4 · reusing history](experiments/loop-history/README.md)
+- [GLM-5.4 · masked attention checks](experiments/hidden-kv/README.md)
+- [GLM · repetition and tool errors across versions](experiments/decoding-loops/README.md)
+- [397B · dense projection precision](experiments/q397-dense/README.md)
+- [397B · routing and DFlash](experiments/q397-router/README.md)
+- [397B · caching computation graphs](experiments/dflash-graphs/README.md)
+- [397B · Q8_0 dense kernels](experiments/q8-0/README.md)
+- [397B · IQ3_S expert projections](experiments/iq3-s/README.md)
+- [MiniMax · computation graphs by draft length](experiments/minimax-graphs/README.md)
 
-[Strix control ring](experiments/strix-control/) · Direct RDMA reduced the median for 12 KiB by **30.09%**. At 96 KiB it took **17.75% longer**. The test covered one USB4 rail and 17,280 timed exchanges without a model.
-
-## Client and reasoning settings
-
-[Reasoning effort on eight models](experiments/effort/) · Off through max, the underlying engine levels, exact-output checks and an OMP configuration snippet.
-
-[Eight models through the C++ API](experiments/serving/) · 150 answers, separate code and prose rates, and the number of replies above 50 tok/s. [Two routers, one loaded DeepSeek](experiments/stream-languages/#router-pair) isolates the effect of replacing the server.
-
-[![Runtime experiment across four models](assets/stream-languages.svg)](experiments/stream-languages/)
-
-[Python, Rust and C++ on four running models](experiments/stream-languages/) · 80 matching replies. C++ saved **0.63–0.66 ms per complete answer** scanning event boundaries. No consistent decode gain across models.
-
-[DeepSeek C++ check](experiments/stream-languages/deepseek-cpp.json) · 16 of 16 responses matched. Median throughput was 44.48 tok/s for direct reads and 44.59 with the additional scanner. No clear decode gain.
-
-## Reproduction
-
-[Native launchers and stream reader](native/) · [Public build settings](MODELS.md) · [Method](RESULTS.md#method) · [Older 397B and MiniMax experiments](ARCHIVE.md)
+[Sensor method](bench/SENSORS.md) · [Native tools](native/) · [Engine revisions](engines/lock.json)

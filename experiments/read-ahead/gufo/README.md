@@ -1,5 +1,9 @@
 # Which weights should a GPU touch while it waits?
 
+**[Home](../../../README.md) · [Experiments](../../../LAB.md) · [Results](../../../RESULTS.md) · [C++ & HIP](../../../PATCHES.md)**
+
+[Flash Next](#flash-next) · [Muse Glimmer 1.5 30B](#muse-glimmer-15-30b) · [Reproduce](#reproduce)
+
 [Study](../) · [HIP change](hint.patch) · [Reader settings](strix_hint.hpp) · [Tests](verify.cpp) · [Build guide](../METHOD.md)
 
 Each GPU has a local weight buffer and receives a partial result from its peer. Some workgroups handle the incoming result. The others touch weights for the next operation. If several reads fetch data from the same cache line, the extra instructions may add work without bringing in more useful data.

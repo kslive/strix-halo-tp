@@ -1,6 +1,8 @@
 # DeepSeek · Read-ahead for the shared FFN down projection
 
-[Overview](../../../README.md) · [Measurements](../) · [Patch](exchange.patch) · [Modes](strix_mid.hpp)
+**[Русский](README.ru.md) · [Home](../../../README.md) · [Experiments](../../../LAB.md) · [Results](../../../RESULTS.md) · [C++ & HIP](../../../PATCHES.md)**
+
+[Measurements](../) · [Patch](exchange.patch) · [Modes](strix_mid.hpp)
 
 Mode **2** led the modified configurations at **45.53 tok/s** pooled, compared with 44.94 for the control (+1.31%). It won 15 of 20 paired comparisons. All responses matched. The two passes gave +1.69% and +0.93%. It won in both orders on 6 of 10 tasks.
 

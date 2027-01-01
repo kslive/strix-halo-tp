@@ -1,5 +1,7 @@
 # Measuring two systems during one response stream
 
+**[Home](../README.md) · [Setup](../docs/README.md) · [Models](../MODELS.md) · [C++ & HIP](../PATCHES.md) · [Experiments](../LAB.md)**
+
 [Benchmark client](../native/src/stream.cpp) · [Paired analysis](../native/src/paired.cpp) · [GLM example](../experiments/glm-q6/)
 
 ## What is in the readings?

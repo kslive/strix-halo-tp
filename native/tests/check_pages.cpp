@@ -92,6 +92,13 @@ int main(){return command([]{
     rejects([]{region("incomplete","models","x");});
     rejects([]{region("<!-- /x -->\n<!-- x -->","x","a");});
     require(targets("<source media=\"(max-width: 600px)\" srcset=\"assets/m.svg\">")==Words{"assets/m.svg"},"picture tag");
+    size_t columns=0;
+    check_table("| Model | Rate | Data |",columns);
+    rejects([&]{check_table("|:--|--:|",columns);});
+    check_table("|:--|--:|:--|",columns);
+    check_table("| A | 1 | a\\|b |",columns);
+    check_table("",columns);
+    require(!columns,"table should end at a blank line");
     require(targets("[![a](chart.svg)](RESULTS.md#details)")==Words{"chart.svg","RESULTS.md#details"},"nested links");
     const auto live=json(model_dir(deep)/"deployed.json");
     require(deployment(live).samples.size()==20,"deployed series");
@@ -414,31 +421,37 @@ int main(){return command([]{
             const auto asset=deep_summary.find("(../../experiments/verified-drafts/api/deepseek-v41-flash.json)");
             require(asset!=Text::npos,"missing current deployment link");
             deep_summary.erase(asset+1,6);
-            require(results_page.find(deep_summary)!=Text::npos,"different DeepSeek deployment summaries");
+            deep_summary.replace(0,Text("<!-- api-snapshot -->").size(),"<!-- deepseek -->");
+            require(results_page.find(deep_summary+"<!-- /deepseek -->")!=Text::npos,
+                    "different DeepSeek deployment summaries");
         }
         for(bool ru:{false,true}){
             const auto directory=read_file(root()/(ru?"MODELS.ru.md":"MODELS.md"));
             const auto row="["+Text(model.name)+"](models/"+Text(model.id)+"/) · "+model.window()+
                            " | **"+fmt(model.pair.central(),ru)+"** |";
-            require(directory.find(row)!=Text::npos,"model index uses a different median");
+            if(model.id==glm54){
+                auto archive=read_file(root()/(ru?"ARCHIVE.ru.md":"ARCHIVE.md"));
+                require(directory.find(row)==Text::npos && archive.find("models/glm54-pair/")!=Text::npos &&
+                        archive.find(fmt(model.pair.central(),ru))!=Text::npos,"missing archived GLM API");
+            }else require(directory.find(row)!=Text::npos,"model index uses a different median");
         }
     }
     for(bool ru:{false,true}){
-        auto readme=read_file(root()/(ru?"README.ru.md":"README.md"));auto page=table(full,ru);
+        auto results=read_file(root()/(ru?"RESULTS.ru.md":"RESULTS.md"));auto page=table(list,ru);
         for(bool narrow:{false,true}){
-            auto chart=overview(full,ru,narrow),ds=detail(*i,f,ru,narrow);
-            const auto timing=response_chart(full,ru,narrow);
+            auto chart=overview(list,ru,narrow),ds=detail(*i,f,ru,narrow);
+            const auto timing=response_chart(list,ru,narrow);
             require(timing.find(ru?"Медиана API":"API median")!=Text::npos &&
-                    readme.find("assets/read-ahead-")==Text::npos,"separate engine tests from API medians");
+                    results.find("assets/read-ahead-")==Text::npos,"separate engine tests from API medians");
             size_t timing_cursor=0;
-            require(readme.find(trim(page))!=Text::npos,"README numbers differ from the model table");
+            require(results.find(trim(page))!=Text::npos,"Results numbers differ from the model table");
             require(chart.find(ru?"Медиана API":"API median")!=Text::npos,"missing API label");
             size_t cursor=0;
-            for(size_t n=0;n<full.size();++n){
-                const auto& m=full.at(n);
+            for(size_t n=0;n<list.size();++n){
+                const auto& m=list.at(n);
                 auto start=chart.find(">"+Text(m.name)+"</text>",cursor);
                 require(start!=Text::npos,"missing or out-of-order model");
-                auto end=n+1==full.size()?chart.size():chart.find(">"+Text(full.at(n+1).name)+"</text>",start+1);
+                auto end=n+1==list.size()?chart.size():chart.find(">"+Text(list.at(n+1).name)+"</text>",start+1);
                 require(end!=Text::npos&&end>start,"unknown chart row");
                 auto row=chart.substr(start,end-start);
                 auto pair=fmt(m.pair.central(),ru);
@@ -456,8 +469,8 @@ int main(){return command([]{
                 require(page.find(line)!=Text::npos,"main table does not match the chart row");
                 const auto at=timing.find(">"+Text(m.name)+"</text>",timing_cursor);
                 require(at!=Text::npos,"missing model in API timing table");
-                const auto until=n+1==full.size()?timing.size():
-                    timing.find(">"+Text(full.at(n+1).name)+"</text>",at+1);
+                const auto until=n+1==list.size()?timing.size():
+                    timing.find(">"+Text(list.at(n+1).name)+"</text>",at+1);
                 require(until!=Text::npos&&until>at,"unexpected API timing row order");
                 const auto t=timing.substr(at,until-at);
                 std::vector<double> completion;
@@ -478,7 +491,7 @@ int main(){return command([]{
             Text tail=narrow?"-small":"";if(ru)tail+="-ru";
             for(auto& [stem,pic]:std::array<std::pair<Text,Text>,3>{{
                     {"throughput"+tail,chart},{"api-latency"+tail,timing},{"deepseek-1214"+tail,ds}}}){
-                auto path=current_asset(readme,stem);
+                auto path=current_asset(results,stem);
                 require(read_file(root()/path)==pic,"chart differs from "+path+" generated "+fingerprint(stem,pic));
                 require(path==fingerprint(stem,pic),"old cache key");
             }

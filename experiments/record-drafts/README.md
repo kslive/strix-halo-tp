@@ -1,5 +1,11 @@
 # GLM-5.4 · Inferring fields from a partial response
 
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Archive](../../ARCHIVE.md) · [Models](../../MODELS.md)**
+
+[Results](#results) · [How it works](#how-it-works) · [Individual requests](#individual-requests) · [Reproducing the runs](#reproducing-the-runs)
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
 A new list of numbers goes in. C++ declarations come out. The model generates the first few declarations. A C++ proposer then looks for repeated positions in the output that track changing values in the input. It proposes upcoming declarations and the full model checks each position. The proposer does not contain a C++ grammar, a JSON schema, prompt examples or saved answers.
 
 This is a test of **structured generation**. The first six tasks in the table each transform 68 new records. Use the [main chart](../../README.md) for free generation.

@@ -1,6 +1,10 @@
 # DeepSeek · sampling and the first token
 
-[GPU transfers](README.md) · [Model](../../models/deepseek-v41-flash/) · [Measurements](requests.json) · [Русский](SAMPLING.ru.md)
+**[Русский](SAMPLING.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[Speed](#speed) · [Short answer checks](#short-answer-checks) · [Test settings](#test-settings) · [When to send the first token](#when-to-send-the-first-token) · [Grouped sampling on the GPU](#grouped-sampling-on-the-gpu) · [Draft confidence filter](#draft-confidence-filter) · [Reproduce](#reproduce)
+
+[GPU transfers](README.md) · [Model](../../models/deepseek-v41-flash/) · [Measurements](requests.json)
 
 [Speed](#speed) · [Checks](#short-answer-checks) · [Settings](#test-settings) · [First token](#when-to-send-the-first-token) · [Drafts](#draft-confidence-filter) · [Reproduce](#reproduce)
 

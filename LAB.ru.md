@@ -1,65 +1,105 @@
-# Эксперименты
+# Указатель экспериментов
 
-[Обзор](README.ru.md) · [Модели](MODELS.ru.md) · [Замеры](RESULTS.md) · [Эксперименты](LAB.ru.md) · [Архив](ARCHIVE.md) · [English](LAB.md)
+**[English](LAB.md) · [Главная](README.ru.md) · [Запуск](docs/README.ru.md) · [Модели](MODELS.ru.md) · [C++ и HIP](PATCHES.ru.md) · [Замеры](RESULTS.ru.md) · [Архив](ARCHIVE.ru.md)**
 
-## Проверка черновика на двух GPU
+В [замерах](RESULTS.ru.md) собраны текущие результаты API. В [списке патчей](PATCHES.ru.md) указаны изменения для каждой сборки. Здесь также есть ранние контрольные запуски, неудачные варианты и тесты отдельных ядер. Приросты на разных заданиях нельзя складывать. Пометка EN ведёт к материалу на английском.
 
-[Патчи C++, замеры и повторение теста](experiments/verified-drafts/README.ru.md)
+[Протоколы](#протоколы) · [Проверка черновиков](#проверка-черновиков) · [Загрузка и обмен данными](#загрузка-и-обмен-данными) · [DeepSeek](#deepseek) · [Qwen4 и Qwen3.8](#qwen4-и-qwen38) · [GLM-5.3 Flash](#glm-53-flash) · [Архивные профили](#архивные-профили)
 
-## Чтение весов во время обмена между GPU
+## Протоколы
 
-[Сравнение профилей](experiments/read-ahead/README.ru.md) · [Патчи и запуск](experiments/read-ahead/METHOD.md) · [Все замеры](experiments/read-ahead/runs.json)
+- [Полный набор патчей на одной паре GPU](experiments/engine-pairs/README.ru.md)
+- [Текущий тест API на ответах по 320 токенов (EN)](experiments/verified-drafts/api/README.md)
+- [Время до видимого текста при смене ветки диалога](experiments/dialogue/README.ru.md)
+- [Ранний тест API на восьми моделях](experiments/serving/README.ru.md)
+- [Затраты на чтение потока в C++, Rust и Python (EN)](experiments/stream-languages/README.md)
+- [Уровни рассуждения по движкам (EN)](experiments/effort/README.md)
+
+## Проверка черновиков
+
+- [Как модели проверяют подсказки для инструментов и правок](experiments/verified-drafts/README.ru.md)
+- [Предсказание значений по предыдущим полям](experiments/field-transfer/README.ru.md)
+- [Повторяющиеся правки в исходном коде](experiments/edit-cursor/README.ru.md)
+- [Повторное использование строк при семплировании](experiments/sampled-rows/README.ru.md)
+
+## Загрузка и обмен данными
+
+- [Чтение своей части строк экспертов на каждом узле](experiments/fast-start/README.ru.md)
+- [Параллельное чтение экспертов Flash Next Q2](experiments/paired-rows/README.ru.md)
+- [Распределение чтения весов Qwen между двумя SSD](experiments/paired-rows/mixed.ru.md)
+- [Чтение весов во время обмена между GPU](experiments/read-ahead/README.ru.md)
+- [Как повторить сравнение с опережающим чтением (EN)](experiments/read-ahead/METHOD.md)
+- [Малые и большие сообщения RDMA на одной линии USB4](experiments/strix-control/README.ru.md)
+- [Опрос очереди приёма в C++ и Rust (EN)](experiments/rdma-ready/README.md)
+
+<details>
+<summary>Экономия времени RDMA при разных размерах сообщения</summary>
+
+[![Экономия времени RDMA при разных размерах сообщения](assets/strix-rdma-ru-vf50c92087eff.svg)](experiments/strix-control/README.ru.md)
+
+</details>
 
 ## DeepSeek
-
-[Повторяющиеся правки](experiments/repeated-edits/README.ru.md) · [Прогноз на C++](experiments/repeated-edits/rewrite.hpp) · [85 пар ответов](experiments/repeated-edits/deepseek.json) · [56 замеров движка](experiments/repeated-edits/results/deepseek.json)
-
-В прошлых сериях отдельно измерили [прогноз полей](experiments/field-transfer/README.ru.md), [совместное чтение весов](experiments/paired-load/README.ru.md) и [порядок обмена](experiments/block-schedule/README.ru.md).
 
 <!-- current-api -->
 [Текущий API](models/deepseek-v41-flash/) · **42,68 ток/с** по медиане 20 ответов. [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) · [Выборка и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md).
 <!-- /current-api -->
 
-[Длинные ответы и тесты ядер](experiments/deepseek-projections/README.ru.md) · На 24 парах по 1 024 токена выбор длины черновика дал **44,88 → 45,72 ток/с**. Все 24 пары ответов совпали.
+- [Предсказание и проверка очередной правки](experiments/repeated-edits/README.ru.md)
+- [Совмещение обмена данными с вычислениями](experiments/block-schedule/README.ru.md)
+- [Совместное чтение с двух SSD](experiments/paired-load/README.ru.md)
+- [Пропуск строк другого узла при загрузке (EN)](experiments/deepseek-load/README.md)
+- [Передача частей блока FFN](experiments/deepseek-overlap/README.ru.md)
+- [Семплирование и ожидание первого токена](experiments/deepseek-overlap/SAMPLING.ru.md)
+- [Опережающее чтение для общей проекции FFN](experiments/deepseek-overlap/mid/README.ru.md)
+- [Разбиение проекции на словарь](experiments/deepseek-overlap/vocab/README.ru.md)
+- [Совмещение раздельной передачи и опережающего чтения](experiments/deepseek-overlap/combined/README.ru.md)
+- [Ширина черновика и длинные ответы](experiments/deepseek-projections/README.ru.md)
+- [Чтение знаковых битов на Radeon 8060S](experiments/deepseek-projections/signs/README.ru.md)
+- [Выбор ядра по слою](experiments/deepseek-projections/signs/dispatch/README.ru.md)
+- [Стоимость поиска по таблице IQ3_XXS](experiments/deepseek-projections/signs/iq3/README.ru.md)
+- [Исходная скорость API и нагрузка GPU](experiments/deepseek-pair/README.ru.md)
+- [Восемь задач на исправление кода со скрытыми тестами (EN)](experiments/repair/README.md)
 
-[Исходная сборка и профиль GPU](experiments/deepseek-pair/README.ru.md) · **39,54 ток/с** по медиане, замеры по 131 циклу проверки на каждой GPU.
+## Qwen4 и Qwen3.8
 
-[![Результат по каждой задаче и уровню рассуждения](assets/repair.svg)](experiments/repair/)
-
-[Исправление кода](experiments/repair/) · Модель получала неисправную функцию JavaScript и требования к результату. Тесты оставались скрытыми. Проверили 35 ответов в изолированных средах WebAssembly.
-
-- [DeepSeek 1214 и чтение весов](experiments/deepseek-load/) — каждая станция прочитала свою часть 46 080 диапазонов. Вместе они прочитали около 205 ГБ вместо 396 ГБ.
-
-## Qwen4 35B
-
-[![Скорости Qwen4 35B на повторных запусках](assets/rdma-repeats.svg)](experiments/rdma-ready/)
-
-- [Qwen4 35B и обмен между GPU](experiments/gufo-cover/) — 20 блоков чтения вместо 40 дали **124,33 → 126,17 ток/с** за два раунда (+1,48%). В [отдельном опыте с Q8](experiments/q8-rows/) получили +0,69% и 10 побед из 20.
-- [Предварительное чтение на Qwen4](experiments/gufo-prefetch/) проверили в семи режимах. С контрольной серией совпали все 234 ответа. Лучший результат по суммарному времени опередил исходный на 0,10%.
-- [Сравнение восьми запусков Qwen4 35B](experiments/gufo-width/) показывает, как у обычной версии выросла медиана, хотя вся серия заняла больше времени. На Uncensored при повторе преимущество по медиане сократилось с **1,58% до 0,13%**. В папке есть патч и данные по каждому запросу.
-- [Qwen4 35B, C++ и Rust внутри RDMA](experiments/rdma-ready/). В 11 сериях совпали **220 ответов**. Сначала лидировал C++, при повторе быстрее оказался Rust. Оставили штатный режим.
-
-[Длинные ответы и повторный короткий тест](experiments/gufo-cover/long/README.ru.md#короткие-ответы-и-точность) · На длинных ответах Uncensored ускорилась на 1,99% относительно режима 0. На 320 токенах разница у обеих моделей меньше 1%. Во всех 288 сравнениях ответы совпали со штатной версией.
+- [Сколько токенов DFlash2 проверять за раз (EN)](experiments/gufo-width/README.md)
+- [Блоки GPU в ожидании другой станции (EN)](experiments/gufo-cover/README.md)
+- [Ответы до 2048 токенов](experiments/gufo-cover/long/README.ru.md)
+- [Чтение весов в отдельном потоке (EN)](experiments/gufo-prefetch/README.md)
+- [Группировка строк проекции Q8 (EN)](experiments/q8-rows/README.md)
+- [Выбор весов Gufo для опережающего чтения (EN)](experiments/read-ahead/gufo/README.md)
+- [Объём чтения для Flash Next (EN)](experiments/read-ahead/payload/README.md)
+- [Затраты на проверку DFlash на паре (EN)](experiments/read-ahead/price/README.md)
+- [Передача весов Qwen3.8 27B (EN)](experiments/read-ahead/dense/README.md)
+- [Варианты запуска ядер Qwen3.8 27B (EN)](experiments/read-ahead/sliced/README.md)
+- [Замеры Q5_K по размерам матриц (EN)](experiments/read-ahead/sliced/RESULTS.md)
+- [Замеры IQ4_XS по размерам матриц (EN)](experiments/read-ahead/sliced/IQ4.md)
 
 ## GLM-5.3 Flash
 
-- [Выбор длины черновика GLM](experiments/glm-prefix/) проверили на 160 ответах. Пик на Python составил **52,50 ток/с**. Режим 2 за обе серии дал **34,48 против 34,29 ток/с** и потерял одну задачу с размышлением. Сохранили исходный режим.
-- [Плотные слои GLM в Q6_K](experiments/glm-q6/) ускорили два ядра HIP. Медианное время отдельной операции снизилось на **9,12%**. В двух парных сериях скорость модели выросла с **34,28 до 34,68 ток/с (+1,14%)**. Все 100 ответов на скорость после первого прогона совпали с контрольными. [Карта 32 замеров](assets/glm-q6.svg)
+- [Однократное чтение крупных тензоров](experiments/striped-load/README.ru.md)
+- [Разбиение последнего блока запроса](experiments/prompt-partition/README.ru.md)
+- [Ядра Q6_K отдельно и в полной модели (EN)](experiments/glm-q6/README.md)
+- [Длина черновика, скорость и проверка рассуждений (EN)](experiments/glm-prefix/README.md)
+- [Опережающее чтение в Laguna (EN)](experiments/read-ahead/laguna/README.md)
 
-## Обмен между GPU
+## Архивные профили
 
-[![Экономия времени при прямых передачах](assets/strix-rdma-ru-vf50c92087eff.svg)](experiments/strix-control/README.ru.md)
+[Конфигурации и ограничения](ARCHIVE.ru.md)
 
-[Кольцевой буфер Strix](experiments/strix-control/README.ru.md) · На 12 КиБ прямой обмен сократил медиану на **30,09%**. На 96 КиБ время выросло на **17,75%**. Проверили 17 280 обменов по одному каналу USB4 без модели.
+- [GLM-5.4 · параллельная загрузка и API](experiments/paired-upload/README.ru.md)
+- [GLM-5.4 · блоки вычислений разреженных экспертов](experiments/expert-tiles/README.ru.md)
+- [GLM-5.4 · код с повторяющимися фрагментами](experiments/verified-edits/README.ru.md)
+- [GLM-5.4 · структурированные записи](experiments/record-drafts/README.ru.md)
+- [GLM-5.4 · повторное использование истории](experiments/loop-history/README.ru.md)
+- [GLM-5.4 · проверка масок внимания](experiments/hidden-kv/README.ru.md)
+- [GLM · повторы и ошибки вызова инструментов в разных версиях](experiments/decoding-loops/README.ru.md)
+- [397B · точность плотной проекции (EN)](experiments/q397-dense/README.md)
+- [397B · маршрутизация и DFlash (EN)](experiments/q397-router/README.md)
+- [397B · кэширование графов (EN)](experiments/dflash-graphs/README.md)
+- [397B · плотные ядра Q8_0 (EN)](experiments/q8-0/README.md)
+- [397B · проекции экспертов IQ3_S (EN)](experiments/iq3-s/README.md)
+- [MiniMax · графы вычислений для каждой длины черновика (EN)](experiments/minimax-graphs/README.md)
 
-## Сколько времени занимает обработка потока
-
-[Восемь моделей через API на C++](experiments/serving/README.ru.md) · 150 ответов, медианы для кода и текста, число ответов от 50 ток/с. Влияние замены роутера проверили [на одном загруженном DeepSeek](experiments/stream-languages/#router-pair).
-
-[![Время разбора ответа на четырёх моделях](assets/stream-languages.svg)](experiments/stream-languages/)
-
-[Python, Rust и C++ на живых ответах четырёх моделей](experiments/stream-languages/) · Совпали все 80 ответов. C++ сэкономил **0,63–0,66 мс за весь ответ** при проверке границ потока. Устойчивой прибавки в токенах в секунду не было.
-
-[DeepSeek на C++](experiments/stream-languages/deepseek-cpp.json) · 16 из 16 ответов совпали. Медиана 44,48 ток/с при прямом чтении и 44,59 с дополнительным разбором. Ускорение генерации не подтверждено.
-
-[Настройки рассуждения для восьми моделей](experiments/effort/) · [Инструменты на C++](native/) · [Архив MiniMax и 397B](ARCHIVE.md)
+[Показания датчиков](bench/SENSORS.md) · [Инструменты](native/) · [Версии движков](engines/lock.json)

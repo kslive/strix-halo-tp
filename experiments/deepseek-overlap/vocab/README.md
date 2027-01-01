@@ -1,6 +1,8 @@
 # DeepSeek · Pipelining the vocabulary projection
 
-[Overview](../../../README.md) · [Measurements](../) · [Patch](projection.patch) · [Handshake](strix_vocab.hpp)
+**[Русский](README.ru.md) · [Home](../../../README.md) · [Experiments](../../../LAB.md) · [Results](../../../RESULTS.md) · [C++ & HIP](../../../PATCHES.md)**
+
+[Measurements](../) · [Patch](projection.patch) · [Handshake](strix_vocab.hpp)
 
 Keep mode 0 for serving. Splitting the vocabulary in half (mode 1) moved pooled throughput from **44.67 to 44.81 tok/s**. The first run gained 1.26% and the reverse run lost 0.61%. Only two of ten prompts ran faster in both orders. Across both runs, code lost 1.02% and prose gained 0.89%.
 

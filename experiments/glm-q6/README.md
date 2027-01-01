@@ -1,5 +1,19 @@
 # GLM-5.3 Flash · tuning the dense Q6_K layers
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+<details>
+<summary>On this page</summary>
+
+- [One stream on two machines](#one-stream-on-two-machines)
+- [Two-machine cost](#two-machine-cost)
+- [Which projections actually switched?](#which-projections-actually-switched)
+- [Why Q6_K on an IQ2_XXS model?](#why-q6_k-on-an-iq2_xxs-model)
+- [Numerical checks on gfx1151](#numerical-checks-on-gfx1151)
+- [Reproduce](#reproduce)
+
+</details>
+
 [Model and baseline](../../models/glm53-flash/) · [Engine diff](rows.patch) · [Single-kernel timings](kernels.json) · [Paired runs](runs.json) · [Report](../../native/src/trials.cpp)
 
 **34.28 → 34.68 tok/s on one stream (+1.14%).** The automatic selector won 38 of 40 requests across the two matched rounds. All 100 timed responses after the first control matched it exactly. The median time saving in the isolated kernel was 9.12%.

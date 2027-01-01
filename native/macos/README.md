@@ -1,5 +1,7 @@
 # Paired model launcher for macOS
 
+**[Home](../../README.md) · [Native tools](../README.md) · [Setup](../../docs/README.md) · [Models](../../MODELS.md) · [C++ & HIP](../../PATCHES.md) · [Experiments](../../LAB.md)**
+
 [Objective-C++ source](launch.mm) · [Local checks](check.mjs) · [Reasoning options](../../experiments/effort/)
 
 Four Apple silicon clients used this launcher with the paired profile. Each invocation resolves its own directory, reads a local configuration and hands control to the installed OMP executable with `execve`. The client does no network discovery. It never loads weights.

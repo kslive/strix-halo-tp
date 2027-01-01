@@ -1,20 +1,10 @@
 # Qwen4-35B-A3B Uncensored · UD-Q4_K_XL
 
-<!-- accelerated-source -->
-**[Build the accelerated profile](../../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `qwen4-uncensored-pair` · [Patch order and checksums](../../experiments/verified-drafts/profiles.json)
+**[Home](../../README.md) · [Models](../../MODELS.md) · [Setup](../../docs/README.md) · [C++ & HIP](../../PATCHES.md) · [Results](../../RESULTS.md)**
 
-In the build guide, set `profile=qwen4-uncensored-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile qwen4-uncensored-pair --check` from the repository root.
+[What changed](#what-changed) · [Measurement details](#measurement-details) · [Client-side streaming](#client-side-streaming) · [Reproduce](#reproduce)
 
-[Final C++ patch](../../experiments/paired-rows/uncensored.patch) · [Loading across two hosts](../../experiments/paired-rows/mixed.md) · [First draft patch](../../experiments/verified-drafts/qwen.patch)
-
-[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/uncensored.json)
-<!-- /accelerated-source -->
-
-[Prefix reuse test](../../experiments/dialogue/) · 8 GiB of RAM cache per process in the comparison. See the first visible text, total time and correction checks.
-
-[C++ expert row loader and timing data](../../experiments/fast-start/)
-
-[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md) · [Long answers](../../experiments/gufo-cover/long/)
+[Build `qwen4-uncensored-pair`](#accelerated-build) · [Preset](preset.json) · [Weights](weights.json) · [Connect the hosts](../../docs/RUN.md)
 
 <!-- profile -->
 ## Current two-GPU API
@@ -50,7 +40,9 @@ We count a prompt as faster if its two responses together improved. A match requ
 Serving profile · `--read-ahead size3` · [Engine change](../../experiments/read-ahead/payload/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
 <details>
-<summary>Build and preview this profile on both hosts</summary>
+<summary>Reproduce the read-ahead test on both hosts</summary>
+
+For the deployed build, use [the full patch set](#accelerated-build). These commands reproduce only the earlier read-ahead comparison.
 
 Start in the repository root with the [native tools](../../docs/BUILD.md) and [verified weights](../../docs/WEIGHTS.md). Use fresh directories for this build. The source preparation step checks the original engine patches first.
 
@@ -84,6 +76,31 @@ STRIX_PAYLOAD=3
 
 </details>
 <!-- /profile -->
+
+## Accelerated build
+
+<!-- accelerated-source -->
+**[Build the accelerated profile](../../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `qwen4-uncensored-pair` · [Patch order and checksums](../../experiments/verified-drafts/profiles.json)
+
+In the build guide, set `profile=qwen4-uncensored-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile qwen4-uncensored-pair --check` from the repository root.
+
+[Final C++ patch](../../experiments/paired-rows/uncensored.patch) · [Loading across two hosts](../../experiments/paired-rows/mixed.md) · [First draft patch](../../experiments/verified-drafts/qwen.patch)
+
+[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/uncensored.json)
+<!-- /accelerated-source -->
+
+[Patch](../../engines/gufo/engine.patch) · [Long answers](../../experiments/gufo-cover/long/)
+
+<details>
+<summary>Related experiments on this model</summary>
+
+[Prefix reuse test](../../experiments/dialogue/) · 8 GiB of RAM cache per process in the comparison. See the first visible text, total time and correction checks.
+
+[C++ expert row loader and timing data](../../experiments/fast-start/)
+
+</details>
+
+## Earlier measurements
 
 <details>
 <summary>Original preset and per-prompt chart</summary>

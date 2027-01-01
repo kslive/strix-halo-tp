@@ -1,6 +1,12 @@
 # GLM-5.4 · Can a masked value change the answer?
 
-[Русский](README.ru.md) · [GLM-5.4](../../models/glm54-pair/) · [Shader patch](mask.patch) · [Measurements](checks.json)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Archive](../../ARCHIVE.md) · [Models](../../MODELS.md)**
+
+[Reproduce](#reproduce) · [Full model check](#full-model-check) · [Full API run on two GPUs](#full-api-run-on-two-gpus)
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
+[GLM-5.4](../../models/glm54-pair/) · [Shader patch](mask.patch) · [Measurements](checks.json)
 
 On a Radeon 8060S with RADV, changing values in masked cache rows sometimes changes the attention output. Even flipping the sign of a zero scale is enough. Here is a standalone test using GGML. No model weights or network connection are needed for the computation.
 

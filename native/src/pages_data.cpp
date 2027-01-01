@@ -163,17 +163,19 @@ Text table(const List& list,bool ru){
     }
     return s.str();
 }
-std::pair<Text,Text> detailed(const List& list){
+std::pair<Text,Text> detailed(const List& list,bool ru){
     std::ostringstream times,quality;
-    times<<head;
-    quality<<"| Pair | Input tokens | Long tok/s | Standard | Thinking |\n| :-- | --: | --: | --: | --: |\n";
+    times<<tr(ru,head,"| Модель | Квантование | Окно | Одна | Две | Прирост | Первый токен |\n| :-- | :-- | --: | --: | --: | --: | --: |\n");
+    quality<<tr(ru,"| Pair | Input tokens | Long tok/s | Standard | Thinking |",
+        "| Пара | Токенов на входе | На длинном вводе, ток/с | Обычный | С рассуждением |")
+        <<"\n| :-- | --: | --: | --: | --: |\n";
     for(auto& m:list){
         auto path=model_dir(m.id);
         auto data=json(path/(m.id==deep?"checks.json":"measurements.json"));
         auto name=label(m.id==deep?"DeepSeek V4.1 Flash 1214":str(data.at("name")),m.id);
         auto q=str(data.at(m.id==deep?"format":"quant"));
-        times<<"| "<<name<<" | "<<q<<" | "<<m.window()<<" | "<<(m.single?fmt(*m.single):"—")<<" | **"
-             <<fmt(m.pair.central())<<"** | "<<gain(m,false)<<" | "<<group(std::nearbyint(m.pair.first_ms()))<<" ms |\n";
+        times<<"| "<<name<<" | "<<q<<" | "<<m.window()<<" | "<<(m.single?fmt(*m.single,ru):"—")<<" | **"
+             <<fmt(m.pair.central(),ru)<<"** | "<<gain(m,ru)<<" | "<<group(std::nearbyint(m.pair.first_ms()))<<tr(ru," ms"," мс")<<" |\n";
         quality<<"| "<<name<<" · "<<q<<" | ";
         if(m.id==glm54){
             const auto& [direct,thinking]=m.checks.value();
@@ -195,7 +197,7 @@ std::pair<Text,Text> detailed(const List& list){
                 passed(passes.at("one").at("standard"));passed(passes.at("one").at("thinking"));
             }
             const auto scores=m.checks.value_or(std::make_pair(passed(p.at("standard")),passed(p.at("thinking"))));
-            quality<<group(near_limit(end,m.context))<<" | "<<fmt(real(end.at("decode_tps")))<<" | "
+            quality<<group(near_limit(end,m.context))<<" | "<<fmt(real(end.at("decode_tps")),ru)<<" | "
                    <<scores.first<<"/24 | "<<scores.second<<"/24 |\n";
         }
     }

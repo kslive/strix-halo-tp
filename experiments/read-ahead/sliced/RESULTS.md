@@ -1,3 +1,9 @@
+# Qwen3.8 27B · Q5_K kernel timings
+
+**[Home](../../../README.md) · [Experiments](../../../LAB.md) · [Results](../../../RESULTS.md) · [C++ & HIP](../../../PATCHES.md)**
+
+[Method and interpretation](README.md) · [Source](strix_sliced.hpp)
+
 ## 240 launches per round
 
 | M | K | Rows | Schedule | GPU 1, µs | GPU 2, µs | GPU 1 gain | GPU 2 gain |

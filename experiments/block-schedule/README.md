@@ -1,6 +1,10 @@
 # DeepSeek V4.1 Flash · overlapping transfers
 
-[Русский](README.ru.md) · [Overview](../../README.md) · [Source patch](span.patch) · [First round](../verified-drafts/)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[What changed](#what-changed) · [Paired results](#paired-results) · [Uncertainty and longer inputs](#uncertainty-and-longer-inputs) · [Sampling and tools](#sampling-and-tools) · [API retest](#api-retest) · [Build and repeat](#build-and-repeat)
+
+[Source patch](span.patch) · [First round](../verified-drafts/)
 
 Both GPUs can start exchanging the shared expert’s output while the selected experts are still running. A is the previous C++ profile. B extends the scheduling rule to verified blocks up to 16 rows. Both builds use the same weights and draft model.
 

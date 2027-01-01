@@ -1,6 +1,12 @@
 # GLM-5.4 · один ответ на двух Radeon 8060S
 
-[English](README.md) · [Результаты](../../README.ru.md) · [C++](../../engines/llama-glm/engine.patch) · [Vulkan + RPC](../../engines/llama-glm-gpu/engine.patch) · [SHA-256](../../engines/lock.json)
+**[English](README.md) · [Главная](../../README.ru.md) · [Модели](../../MODELS.ru.md) · [Архив](../../ARCHIVE.ru.md) · [Опыты](../../LAB.ru.md) · [Замеры](../../RESULTS.ru.md)**
+
+[Замер API на двух GPU](#замер-api-на-двух-gpu) · [Память на каждой станции](#память-на-каждой-станции) · [Сборка для двух станций](#сборка-для-двух-станций) · [Веса и дополнительная модель на A](#веса-и-дополнительная-модель-на-a) · [Запуск одного сеанса](#запуск-одного-сеанса)
+
+**Архивная конфигурация.** См. [замеры и ограничения](../../ARCHIVE.ru.md).
+
+[C++](../../engines/llama-glm/engine.patch) · [Vulkan + RPC](../../engines/llama-glm-gpu/engine.patch) · [SHA-256](../../engines/lock.json)
 
 ## Замер API на двух GPU
 

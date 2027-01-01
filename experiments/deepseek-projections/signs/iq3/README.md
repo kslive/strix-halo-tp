@@ -1,6 +1,8 @@
 # DeepSeek · IQ3_XXS weight lookups
 
-[Sign recovery](../) · [Kernel selection](../dispatch/) · [Русский](README.ru.md)
+**[Русский](README.ru.md) · [Home](../../../../README.md) · [Experiments](../../../../LAB.md) · [Results](../../../../RESULTS.md) · [C++ & HIP](../../../../PATCHES.md)**
+
+[Sign recovery](../) · [Kernel selection](../dispatch/)
 
 In the 40-layer checkpoint tested here, IQ3_XXS appears in 20 expert down projections and 15 gate/up pairs. We tested five ways to stage its lookup tables while preserving the original accumulation order.
 

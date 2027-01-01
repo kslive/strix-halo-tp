@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1237" viewBox="0 0 1280 1237" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1133" viewBox="0 0 1280 1133" role="img" aria-labelledby="title description">
 <title id="title">Скорость генерации</title><desc id="description">Медиана API на одной и двух станциях для ответов по 320 токенов. Отдельно показана скорость движка у двух сборок на 28 заданиях в двух проходах.</desc>
-<rect width="1280" height="1237" rx="22" fill="#101426"/>
+<rect width="1280" height="1133" rx="22" fill="#101426"/>
 <g font-family="Inter, Arial, Helvetica, sans-serif">
 <defs><linearGradient id="api"><stop stop-color="#268DA9"/><stop offset="1" stop-color="#59F4CF"/></linearGradient><linearGradient id="mix"><stop stop-color="#7973E4"/><stop offset="1" stop-color="#C3ABFF"/></linearGradient></defs>
 <text x="40" y="64" text-anchor="start" font-size="48" font-weight="700" fill="#f4f7ff">Скорость генерации</text>
@@ -133,18 +133,6 @@
 <rect x="876" y="999" width="86" height="4" rx="2" fill="#8698BB"/>
 <text x="876" y="1028" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">До патча  53,31</text>
 <rect x="40" y="1037" width="1200" height="2" rx="0" fill="#26324C"/>
-<text x="40" y="1082" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">GLM-5.4</text>
-<rect x="190" y="1058" width="86" height="32" rx="8" fill="#303750"/>
-<text x="200" y="1082" text-anchor="start" font-size="21" font-weight="500" fill="#c7cfe3">Архив</text>
-<text x="40" y="1115" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">32K контекст</text>
-<text x="453" y="1077" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">10,31</text>
-<text x="817" y="1074" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">—</text>
-<rect x="453" y="1089" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="453" y="1089" width="29" height="9" rx="4" fill="url(#api)"/>
-<text x="453" y="1132" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна  —</text>
-<text x="876" y="1077" text-anchor="start" font-size="32" font-weight="700" fill="#b4c1d9">—</text>
-<text x="876" y="1132" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Нет сравнения</text>
-<rect x="40" y="1141" width="1200" height="2" rx="0" fill="#26324C"/>
-<text x="40" y="1194" text-anchor="start" font-size="22" font-weight="500" fill="#b4c1d9">API сравнивает две станции с одной.  28 заданий дважды на той же паре GPU.</text>
+<text x="40" y="1090" text-anchor="start" font-size="22" font-weight="500" fill="#b4c1d9">API сравнивает две станции с одной.  28 заданий дважды на той же паре GPU.</text>
 </g>
 </svg>

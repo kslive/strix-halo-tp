@@ -1,6 +1,8 @@
 # Первый общий замер API на C++
 
-[English](README.md) · [Исходные замеры](streams.json) · [Роутер](../../native/router/) · [Проверка](../../native/src/serving.cpp) · [Сводка](../../RESULTS.md)
+**[English](README.md) · [Главная](../../README.ru.md) · [Опыты](../../LAB.ru.md) · [Замеры](../../RESULTS.ru.md) · [C++ и HIP](../../PATCHES.ru.md)**
+
+[Исходные замеры](streams.json) · [Роутер](../../native/router/) · [Проверка](../../native/src/serving.cpp)
 
 **[Актуальные медианы API для восьми моделей](../../README.ru.md#модели)** · Здесь сохранён первый общий замер после перехода API и мониторинга на C++. Проверяли путь запроса и смену моделей. Две Radeon 8060S генерировали по одному ответу.
 

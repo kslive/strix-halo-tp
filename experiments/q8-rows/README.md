@@ -1,5 +1,9 @@
 # Qwen4 35B · grouping rows for Q8 matrix products
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[The selector](#the-selector) · [Two-machine cost](#two-machine-cost) · [Reading the numbers](#reading-the-numbers) · [Where the time goes](#where-the-time-goes) · [Which rows switch](#which-rows-switch) · [Reproduce](#reproduce)
+
 [Model](../../models/qwen4-35b-a3b/) · [Incremental HIP patch](rows.patch) · [Measurements](runs.json) · [Report](../../native/src/trials.cpp)
 
 **The combined selector gained 0.69% in pooled decoding and won 10 of 20 requests.** Its result ranges from −0.04% to +1.78% when omitting one prompt at a time. Neither isolated change gained 0.5%. The evidence is too weak to switch the default.

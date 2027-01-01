@@ -1,5 +1,7 @@
 # GLM-5.3 Flash on two GPUs
 
+**[Home](../../../README.md) · [Experiments](../../../LAB.md) · [Results](../../../RESULTS.md) · [C++ & HIP](../../../PATCHES.md)**
+
 [Study](../) · [C++ and HIP changes](kda.patch) · [Read limits](strix_kda.hpp) · [Tests](verify.cpp) · [Build guide](../METHOD.md)
 
 The two GPUs exchange partial results at several points in each layer. While the data moves, a GPU can bring some of the next matrix into its cache. A larger read may save time later, but it can also delay the next operation. The projection and the expert router use different matrices, so this test gives them separate budgets.

@@ -1,5 +1,9 @@
 # Strix HIP · GPU transport and the MiniMax pilot
 
+**[Home](../../README.md) · [Setup](../../docs/README.md) · [Models](../../MODELS.md) · [C++ & HIP](../../PATCHES.md) · [Experiments](../../LAB.md)**
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
 [Direct GPU transfers](../../experiments/strix-control/) · The optional C++ overlay supports devices with less than 64 bytes of inline capacity. It passed 17,280 timed exchanges on two Radeon 8060S GPUs. The results below cover the earlier host path.
 
 ## MiniMax M3.1 Flash

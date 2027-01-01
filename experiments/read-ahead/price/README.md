@@ -1,5 +1,20 @@
 # DFlash verification width on two GPUs
 
+**[Home](../../../README.md) · [Experiments](../../../LAB.md) · [Results](../../../RESULTS.md) · [C++ & HIP](../../../PATCHES.md)**
+
+<details>
+<summary>On this page</summary>
+
+- [Timing data](#timing-data)
+- [Select a width](#select-a-width)
+- [Complete responses](#complete-responses)
+- [Both orders on Flash Next Q4](#both-orders-on-flash-next-q4)
+- [Combining both changes on Flash Next Q4](#combining-both-changes-on-flash-next-q4)
+- [Where the time went](#where-the-time-went)
+- [Recompute and build](#recompute-and-build)
+
+</details>
+
 [Study](../) · [Engine change](price.patch) · [Cost model](strix_dflash.hpp) · [Samples](cycles.txt) · [Fitter](fit.cpp)
 
 Each decoding cycle verifies an anchor token and up to seven draft tokens. A longer draft can save another pass through the model. It also makes the current pass slower. This experiment measures that trade-off separately for four two-GPU configurations.

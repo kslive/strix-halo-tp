@@ -1,5 +1,7 @@
 # Which reasoning budget finishes the patch?
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
 [DeepSeek 1214](../../models/deepseek-v41-flash/) · [Cases and hidden checks](cases.json) · [Grader](grade.mjs) · [Results](results.json) · [Client](run.mjs)
 
 Eight small JavaScript repairs on the two-system UD-Q2_K_XL build. Each prompt supplied a contract and one broken function. The model never saw the tests. The original functions passed 14 of 49 assertions. The reference replacements passed 49.

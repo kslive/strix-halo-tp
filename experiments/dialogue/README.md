@@ -1,6 +1,8 @@
 # Switching conversation branches
 
-[Русский](README.ru.md) · [Home](../../README.md) · [Generation](../verified-drafts/)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[Generation](../verified-drafts/)
 
 **One request at a time, temperature 0.** We measure the first visible text at the loopback client. Reasoning-only chunks do not end the timer. Both runs use the same binary, weights, quantization and context capacity.
 

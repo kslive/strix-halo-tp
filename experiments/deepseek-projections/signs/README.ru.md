@@ -1,6 +1,8 @@
 # DeepSeek · распаковка знаков на Radeon 8060S
 
-[Проекции](../README.ru.md) · [Модель](../../../models/deepseek-v41-flash/) · [IQ3_XXS](iq3/README.ru.md) · [Выбор ядра](dispatch/README.ru.md) · [English](README.md)
+**[English](README.md) · [Главная](../../../README.ru.md) · [Опыты](../../../LAB.ru.md) · [Замеры](../../../RESULTS.ru.md) · [C++ и HIP](../../../PATCHES.ru.md)**
+
+[Проекции](../README.ru.md) · [Модель](../../../models/deepseek-v41-flash/) · [IQ3_XXS](iq3/README.ru.md) · [Выбор ядра](dispatch/README.ru.md)
 
 В форматах IQ2_XXS, IQ2_XS и IQ3_XXS восемь знаков кодируются семью битами. Восьмой бит дополняет число единиц до чётного. [Функция на C++](strix_signs.hpp) вычисляет его в регистре. [Чтение таблиц](strix_access.hpp) можно менять независимо для знаков и амплитуд.
 

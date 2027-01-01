@@ -1,10 +1,28 @@
 # Reading weights during GPU transfers
 
-[Русский](README.ru.md) · [Models](../../README.md#models) · [Reproduce](METHOD.md) · [Profiles](profiles.json) · [Timings](runs.json) · [Summary](summary.json)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+<details>
+<summary>On this page</summary>
+
+- [Two hosts before and after tuning](#two-hosts-before-and-after-tuning)
+- [Time saved on Qwen4](#time-saved-on-qwen4)
+- [What changed](#what-changed)
+- [Sizing each read on Uncensored](#sizing-each-read-on-uncensored)
+- [Separating the effects on A3B](#separating-the-effects-on-a3b)
+- [Repeated Qwen4 requests](#repeated-qwen4-requests)
+- [First requests after a reload](#first-requests-after-a-reload)
+- [Longer Qwen4 answers](#longer-qwen4-answers)
+- [Transfer to other prompts](#transfer-to-other-prompts)
+- [Run it](#run-it)
+
+</details>
+
+[Models](../../RESULTS.md#one-stream-on-two-machines) · [Reproduce](METHOD.md) · [Profiles](profiles.json) · [Timings](runs.json) · [Summary](summary.json)
 
 The largest gain in the short Qwen4 test came from adjusting the read limit to the size of the exchange. [Uncensored](#sizing-each-read-on-uncensored) finished faster on 19 of 20 short answers. On [twelve different prompts](#transfer-to-other-prompts) in both orders after fresh loads, it finished faster in 21 of 24 comparisons. All 44 output pairs matched.
 
-The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The [main table](../../README.md#models) uses serving API medians. We check separate prompts, output matches and graded tasks before promoting a new profile.
+The isolated engine tests use pooled decode rates on two Radeon 8060S GPUs. The [main table](../../RESULTS.md#one-stream-on-two-machines) uses serving API medians. We check separate prompts, output matches and graded tasks before promoting a new profile.
 
 ## Two hosts before and after tuning
 

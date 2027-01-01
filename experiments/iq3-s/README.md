@@ -1,5 +1,9 @@
 # IQ3_S expert projections on Radeon 8060S
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Archive](../../ARCHIVE.md) · [Models](../../MODELS.md)**
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
 [397B results](../../models/qwen35-397b-a17b/) · [Microbenchmark](micro.cpp) · [532 timing rows](timings.csv)
 
 **Result.** Keep the reference kernel. The most competitive alternatives were within a microsecond of their control. Combining the sign operations into packed integer code produced longer execution times here.

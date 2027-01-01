@@ -1,6 +1,10 @@
 # GLM-5.3 Flash · reading large tensors once
 
-[English](README.md) · [Русский](README.ru.md) · [C++](stripe.hpp) · [HIP](stripes.patch) · [JSON](starts.json) · [C++20](../../native/tests/check_stripe.cpp)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[Paired restarts](#paired-restarts) · [Rechecking long inputs](#rechecking-long-inputs) · [How the bytes move](#how-the-bytes-move) · [Build and repeat](#build-and-repeat)
+
+[English](README.md) · [C++](stripe.hpp) · [HIP](stripes.patch) · [JSON](starts.json) · [C++20](../../native/tests/check_stripe.cpp)
 
 Each host keeps a complete GGUF on disk. A reads the shared tensors from both disks in full. B partitions each large read between the hosts. Each GPU receives the same bytes as before. This experiment measures startup with fixed weights and sampling.
 

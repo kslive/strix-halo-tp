@@ -1,5 +1,9 @@
 # MiniMax · one computation graph per verification width
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Archive](../../ARCHIVE.md) · [Models](../../MODELS.md)**
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
 [MiniMax card](../../models/minimax-m31-flash/) · [Engine patch](graphs.patch) · [Measurements](runs.json) · [Report](../../native/src/graphs.cpp)
 
 ![Verification steps and graph rebuilds per prompt](../../assets/minimax-graphs.svg)

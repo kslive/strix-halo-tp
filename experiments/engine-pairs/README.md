@@ -1,6 +1,8 @@
 # How much time the full patch set saves
 
-[Русский](README.ru.md) · [Overview](../../README.md) · [Analysis code](results.hpp) · [Measurements](results/)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[Analysis code](results.hpp) · [Measurements](results/)
 
 Each comparison uses the same two GPUs. **A** is the engine before the verified draft experiments. **B** is the deployed engine with all accepted patches for that model. Both builds use the same weights, quantization and launch settings.
 

@@ -1,5 +1,9 @@
 # Q8_0 dense projections on the Radeon 8060S
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Archive](../../ARCHIVE.md) · [Models](../../MODELS.md)**
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
 [Qwen3.5 397B](../../models/qwen35-397b-a17b/) · [1,320 measurements](timings.csv) · [Recompute](../../native/src/csv.cpp)
 
 **Keep the stock kernel.** A loop unrolled twice looked promising on a single buffer. Its 6.50% reduction in microbenchmark time fell to 0.60% in the larger test. In four of the seven rounds the change made the run slower. We left the recommended build unchanged.

@@ -1,6 +1,12 @@
 # GLM-5.4 · Vulkan tiles for sparse experts
 
-[Русский](README.ru.md) · [Run the model](../../models/glm54-pair/) · [C++ selector](route_tiles.hpp) · [GPU patch](prefill.patch)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Archive](../../ARCHIVE.md) · [Models](../../MODELS.md)**
+
+[Measurements](#measurements) · [Exchanging partial sums](#exchanging-partial-sums) · [Reproduction](#reproduction) · [Byte checks](#byte-checks)
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
+[Run the model](../../models/glm54-pair/) · [C++ selector](route_tiles.hpp) · [GPU patch](prefill.patch)
 
 A 128-token microbatch sends eight routes per token to 256 experts. Each expert sees four rows on average. A workgroup covering 64 columns on the token axis spends most of its work on padding. The selector can use 32 × 16 (`routed`) or 64 × 16 (`wide`) for supported sparse multiplications on Strix Halo. It leaves the reduction width, expert IDs and quantized weights alone.
 

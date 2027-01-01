@@ -1,6 +1,8 @@
 # GLM 5.4 · cache join on the GPU
 
-[Русский](README.ru.md) · [All experiments](../../LAB.md)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Archive](../../ARCHIVE.md) · [Models](../../MODELS.md)**
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
 
 In the second pass, the patch copies just the local window and restores the original storage. At **8,192 Q8 rows** this operation ran **2.47–4.16×** faster. At 256 rows the original path won. These ratios cover one operation and cannot predict whole-model tok/s.
 

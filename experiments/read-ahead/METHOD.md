@@ -1,5 +1,9 @@
 # Reproducing the read-ahead measurements
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[Start with a control](#start-with-a-control) · [Build the optional kernels](#build-the-optional-kernels) · [Capture and compare](#capture-and-compare)
+
 [Results](README.md) · [Named profiles](profiles.json) · [Launch code](../../native/src/read_ahead.cpp) · [Report code](../../native/src/ahead_report.cpp)
 
 ## Start with a control
@@ -108,9 +112,9 @@ The reporter checks task order, limits, timestamps, profile references and paire
 
 ### Updating the model table
 
-The [speed chart](../../README.md#models), [response-time chart](../../README.md#response-time) and [results table](../../RESULTS.md) use the same API captures. Both charts show the same per-request median, gain and model order. The timing chart also reports the median time from the request to token 320, computed from the recorded final timestamps. The [engine study](README.md) uses pooled timings from separate paired experiments. A faster isolated run changes only the study.
+The [speed chart](../../README.md#models), [response-time chart](../../RESULTS.md#response-time) and [results table](../../RESULTS.md) use the same API captures. Both use the same per-request median, gain and model order. The second chart on the [home page](../../README.md#what-the-patches-changed) is a separate [engine comparison](../engine-pairs/). The timing chart also reports the median time from the request to token 320, computed from the recorded final timestamps. The [engine study](README.md) uses pooled timings from separate paired experiments. A faster isolated run changes only the study.
 
-For each model measured through the serving API, including a retest of the original `base` profile, record an `api` comparison for each of `speed`, `smoke` and `quality`. Pair a pilot and an API capture of the same suite, order and profile. Speed requires matching output digests, token counts and stop reasons. Checks must agree task by task. The [page generator](../../native/src/pages_current.cpp) keeps the measured single-host rate, computes the new paired median and gain, and ranks the rows again. DeepSeek uses its own [deployment series](../../models/deepseek-v41-flash/deployed.json).
+For each model measured through the serving API, including a retest of the original `base` profile, record an `api` comparison for each of `speed`, `smoke` and `quality`. Pair a pilot and an API capture of the same suite, order and profile. Speed requires matching output digests, token counts and stop reasons. Checks must agree task by task. The [page generator](../../native/src/pages_current.cpp) keeps the measured single-host rate, computes the new paired median and gain, and ranks the rows again. The [current API retest](../verified-drafts/api/) supplies the serving medians used on the home page. Its DeepSeek snapshot replaces the [earlier deployment series](../../models/deepseek-v41-flash/deployed.json).
 
 After adding measurements, rebuild the [native tools](../../native/README.md) and run these commands from the repository root.
 

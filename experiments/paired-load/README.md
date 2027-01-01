@@ -1,6 +1,8 @@
 # DeepSeek V4.1 Flash · sharing SSD reads
 
-[Русский](README.ru.md) · [Overview](../../README.md)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[Paired restarts](#paired-restarts) · [What moves over the link](#what-moves-over-the-link) · [Build and repeat](#build-and-repeat) · [Check the active loader](#check-the-active-loader)
 
 [C++](shared_rows.hpp) · [HIP](relay.patch) · [JSON](starts.json) · [C++20](../../native/tests/check_relay.cpp)
 

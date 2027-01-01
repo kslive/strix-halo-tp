@@ -1,5 +1,9 @@
 # Qwen3.8 27B on two GPUs
 
+**[Home](../../../README.md) · [Experiments](../../../LAB.md) · [Results](../../../RESULTS.md) · [C++ & HIP](../../../PATCHES.md)**
+
+[Q5_K results](#q5_k-results) · [IQ4_XS results](#iq4_xs-results) · [Complete responses](#complete-responses) · [Reproduce](#reproduce)
+
 [Study](../) · [Measured grids](RESULTS.md) · [Q5_K timings](samples.txt) · [IQ4_XS grids](IQ4.md) · [Dispatch](strix_sliced.hpp) · [Patch](sliced.patch)
 
 Splitting a 17,408-wide feed-forward layer in half gives each GPU 8,704 channels. The best grid for a full layer may leave the last wave on a smaller matrix underused. The patch selects existing Q5_K kernels for three shapes and IQ4_XS kernels for four more. It keeps the 32-lane reduction, tensor format, token order and FP32 output.

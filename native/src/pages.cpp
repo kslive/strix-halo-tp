@@ -14,6 +14,7 @@
 #include "../../experiments/paired-upload/trials.hpp"
 // Content-addressed URLs prevent a stale screenshot hiding a newly measured model.
 #include "pages.hpp"
+#include "scoreboard.hpp"
 #include "../../models/glm54-pair/allocations.hpp"
 #include "replay.hpp"
 #include "routes.hpp"
@@ -376,10 +377,6 @@ void publish(bool edit){
     replace(effects,"| Model | Profile |","| Control | Candidate |");
     price_page=region(price_page,"factorial",effects);
     const auto expanded=add_glm54(list);
-    auto [times,checks]=detailed(expanded);
-    auto& results=files.page("RESULTS.md");
-    results=region(region(results,"results",times),"quality",checks);
-    results=region(results,"api-snapshot",highlights(false,ds,f));
     auto& history=files.page("ARCHIVE.md");history=region(history,"archive",archive());
     auto devices=json(root()/"experiments/serving/devices.json");
     auto serving_data=json(root()/"experiments/serving/streams.json");
@@ -394,6 +391,7 @@ void publish(bool edit){
     require(prompt_modes.id=="glm","wrong sampling data for GLM");
     const auto block_runs=schedule::results();
     const auto current_runs=engine_pairs::direct(edit_cursor::latest(repeated_edits::latest(field_transfer::latest(schedule::current(draft_runs,block_runs)))));
+    const Scoreboard front(list,current_runs);
     drafts::List compared_settings;
     for (const auto& test:block_runs) {
         auto path=root()/"experiments/block-schedule/sampling"/(test.primary.id+".json");
@@ -483,7 +481,21 @@ void publish(bool edit){
         current=region(region(current,"speeds",check.speeds),"split",check.split);
         current=region(current,"devices",serving::hardware(reference,devices,ru));
         Text suffix=ru?"-ru":"";
-        auto& doc=files.page(ru?"README.ru.md":"README.md");
+        auto& home=files.page(ru?"README.ru.md":"README.md");
+        auto& results=files.page(ru?"RESULTS.ru.md":"RESULTS.md");
+        auto& archive_page=files.page(ru?"ARCHIVE.ru.md":"ARCHIVE.md");
+        auto& doc=files.page(ru?"PATCHES.ru.md":"PATCHES.md");
+        doc=region(doc,"patch-map",front.patches(ru));
+        doc=region(doc,"response-cost",front.by_task(ru));
+        home=region(home,"response-cost",front.contrast(ru));
+        const auto [times,checks]=detailed(list,ru);
+        results=region(region(results,"results",times),"quality",checks);
+        for(bool software:{false,true}){
+            const Text key=software?"patch-speed":"station-speed";
+            home=region(home,key,front.takeaway(software,ru));
+            for(bool phone:{false,true})
+                files.image(home,key+(phone?"-small":"")+suffix,front.chart(software,ru,phone));
+        }
         {
             const Text report=ru?"experiments/expert-tiles/README.ru.md":"experiments/expert-tiles/README.md";
             const auto stats=ingest::read(json(root()/"experiments/expert-tiles/prefill.json"));
@@ -492,21 +504,21 @@ void publish(bool edit){
             detail=region(detail,"effects",ingest::effects(stats,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"glm-input-small":"glm-input")+suffix;
-                files.image(doc,stem,ingest::chart(stats,ru,phone),Words{report});
+                files.image(files.page(report),stem,ingest::chart(stats,ru,phone));
             }
         }
         {
             const Text report=ru?"experiments/record-drafts/README.ru.md":"experiments/record-drafts/README.md";
             auto& detail=files.page(report);
             const auto trials=fields::check(json(root()/"experiments/record-drafts/times.json"));
-            doc=region(doc,"fields-intro",fields::headline(trials,ru));
+            archive_page=region(archive_page,"fields-intro",fields::headline(trials,ru));
             detail=region(detail,"fields-intro",fields::headline(trials,ru));
             detail=region(detail,"fields-filter",fields::filter_case(trials,ru));
             detail=region(detail,"records-total",fields::table(trials,ru));
             detail=region(detail,"records-cases",fields::comparison(trials,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"glm-fields-small":"glm-fields")+suffix;
-                files.image(doc,stem,fields::chart(trials,ru,phone),Words{report});
+                files.image(files.page(report),stem,fields::chart(trials,ru,phone));
             }
         }
         {
@@ -521,7 +533,7 @@ void publish(bool edit){
             detail=region(detail,"edit-short",edits::short_report(transfers,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"glm-edits-small":"glm-edits")+suffix;
-                files.image(doc,stem,edits::chart(runs,ru,phone),Words{report});
+                files.image(files.page(report),stem,edits::chart(runs,ru,phone));
             }
         }
         {
@@ -541,20 +553,20 @@ void publish(bool edit){
                                                    json(model_dir(glm54)/"measurements.json"));
             detail=region(detail,"api-pair",upload::compare_api_table(checked,ru));
             const auto code=edits::study(json(root()/"experiments/verified-edits/edits.json"));
-            doc=region(doc,"glm-api-result",upload::intro(checked,cycle::overview(),code,ru));
-            doc=region(doc,"glm-starts",upload::summary(stats,ru));
+            archive_page=region(archive_page,"glm-api-result",upload::intro(checked,cycle::overview(),code,ru));
+            archive_page=region(archive_page,"glm-starts",upload::summary(stats,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"glm-start-small":"glm-start")+suffix;
-                files.image(doc,stem,upload::chart(stats,ru,phone),Words{report});
+                files.image(files.page(report),stem,upload::chart(stats,ru,phone));
             }
         }
         {
             const Text report=ru?"experiments/decoding-loops/README.ru.md":"experiments/decoding-loops/README.md";
             const auto observations=cycle::overview();
-            doc=region(doc,"glm-checks",cycle::outcome_line(observations,ru));
+            archive_page=region(archive_page,"glm-checks",cycle::outcome_line(observations,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"glm-outcomes-small":"glm-outcomes")+suffix;
-                files.image(doc,stem,cycle::matrix(observations,ru,phone),Words{report});
+                files.image(files.page(report),stem,cycle::matrix(observations,ru,phone));
             }
         }
         {
@@ -568,7 +580,7 @@ void publish(bool edit){
             report=region(report,"sampling-paired",sampled_rows::paired(stats,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"sampling-time-small":"sampling-time")+suffix;
-                files.image(doc,stem,sampled_rows::chart(stats,ru,phone),Words{path});
+                files.image(files.page(path),stem,sampled_rows::chart(stats,ru,phone));
             }
         }
         {
@@ -578,7 +590,7 @@ void publish(bool edit){
             report_doc=region(report_doc,"history-table",history::table(stats,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"loop-history-small":"loop-history")+suffix;
-                files.image(doc,stem,history::chart(stats,ru,phone),Words{path});
+                files.image(files.page(path),stem,history::chart(stats,ru,phone));
             }
         }
         {
@@ -589,7 +601,7 @@ void publish(bool edit){
             doc=region(doc,"launch-ready",relay::intro(stats,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"expert-load-small":"expert-load")+suffix;
-                files.image(doc,stem,relay::chart(stats,ru,phone),Words{path});
+                files.image(files.page(path),stem,relay::chart(stats,ru,phone));
             }
         }
         {
@@ -608,7 +620,7 @@ void publish(bool edit){
             detail=region(detail,"cursor-table",edit_cursor::summary(trials,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"cursor-time-small":"cursor-time")+suffix;
-                files.image(doc,stem,edit_cursor::comparison(trials,ru,phone),Words{report});
+                files.image(files.page(report),stem,edit_cursor::comparison(trials,ru,phone));
             }
             for(const auto& item:edit_cursor::series){
                 const auto key=Text(item.id);
@@ -630,7 +642,7 @@ void publish(bool edit){
             detail=region(detail,"edit-table",repeated_edits::details(trials,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"edit-time-small":"edit-time")+suffix;
-                files.image(doc,stem,repeated_edits::chart(trials,ru,phone),Words{report});
+                files.image(files.page(report),stem,repeated_edits::chart(trials,ru,phone));
             }
         }
         {
@@ -643,7 +655,7 @@ void publish(bool edit){
             detail=region(detail,"fields-comparison",field_transfer::details(trials,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"field-time-small":"field-time")+suffix;
-                files.image(doc,stem,field_transfer::chart(trials,ru,phone),Words{report});
+                files.image(files.page(report),stem,field_transfer::chart(trials,ru,phone));
             }
         }
         {
@@ -653,7 +665,7 @@ void publish(bool edit){
             report=region(report,"mixed-data",mixed::tables(stats,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"qwen-start-small":"qwen-start")+suffix;
-                files.image(doc,stem,mixed::graph(stats,ru,phone),Words{path});
+                files.image(files.page(path),stem,mixed::graph(stats,ru,phone));
             }
         }
         {
@@ -664,7 +676,7 @@ void publish(bool edit){
             doc=region(doc,"qrows-ready",relay::intro(stats,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"qwen-load-small":"qwen-load")+suffix;
-                files.image(doc,stem,relay::chart(stats,ru,phone),Words{path});
+                files.image(files.page(path),stem,relay::chart(stats,ru,phone));
             }
         }
         {
@@ -675,7 +687,7 @@ void publish(bool edit){
             doc=region(doc,"stripe-ready",relay::intro(stats,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"glm-load-small":"glm-load")+suffix;
-                files.image(doc,stem,relay::chart(stats,ru,phone),Words{path});
+                files.image(files.page(path),stem,relay::chart(stats,ru,phone));
             }
         }
         Text names;
@@ -683,7 +695,7 @@ void publish(bool edit){
             if(!names.empty())names+=", ";
             names+=item.name;
         }
-        doc=region(doc,"current-api",Text(tr(ru,
+        results=region(results,"current-api",Text(tr(ru,
             "**[Latest API retest](experiments/verified-drafts/api/) on the installed builds** — ",
             "**[Повторный тест API](experiments/verified-drafts/api/) на установленных сборках** — "))+names+".");
         {
@@ -713,8 +725,7 @@ void publish(bool edit){
             }
             for (bool phone:{false,true}) {
                 auto stem=Text(phone?"block-speed-small":"block-speed")+suffix;
-                files.image(doc,stem,schedule::chart(block_runs,ru,phone),
-                            Words{ru?"experiments/block-schedule/README.ru.md":"experiments/block-schedule/README.md"});
+                files.image(block_doc,stem,schedule::chart(block_runs,ru,phone));
             }
             report_doc=region(report_doc,"draft-depth",drafts::depth_summary(drafts::published_depth(),ru));
             const auto summary=drafts::summary(draft_runs,ru);
@@ -738,7 +749,7 @@ void publish(bool edit){
             report=region(report,"prompt-modes",paired_settings::summary({prompt_modes},ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"prompt-time-small":"prompt-time")+suffix;
-                files.image(doc,stem,partition::chart(measured_input,ru,phone),Words{location});
+                files.image(files.page(location),stem,partition::chart(measured_input,ru,phone));
             }
         }
         {
@@ -747,7 +758,7 @@ void publish(bool edit){
             timing=region(timing,"start-table",startup::table(starts,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"load-time-small":"load-time")+suffix;
-                files.image(doc,stem,startup::chart(starts,ru,phone),Words{location});
+                files.image(files.page(location),stem,startup::chart(starts,ru,phone));
             }
         }
         {
@@ -756,7 +767,7 @@ void publish(bool edit){
             timing=region(timing,"dialog-table",dialogue::table(dialogs,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"dialogue-time-small":"dialogue-time")+suffix;
-                files.image(doc,stem,dialogue::chart(dialogs,ru,phone),Words{location});
+                files.image(files.page(location),stem,dialogue::chart(dialogs,ru,phone));
             }
         }
         if(!ru) {
@@ -766,18 +777,18 @@ void publish(bool edit){
             profile=region(profile,"api-snapshot",lead);
         }
         auto& index=files.page(ru?"MODELS.ru.md":"MODELS.md");
-        index=region(index,"model-index",model_index(expanded,selected,ru));
+        index=region(index,"model-index",model_index(list,selected,ru));
         auto& lab=files.page(ru?"LAB.ru.md":"LAB.md");
         const auto speed=fmt(ds.pair.central(),ru);
         const auto api=ru?"[Текущий API](models/deepseek-v41-flash/) · **"+speed+" ток/с** по медиане 20 ответов. [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) · [Выборка и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md).":
             "[Current API](models/deepseek-v41-flash/) · **"+speed+" tok/s** median over 20 answers. [GPU transfers](experiments/deepseek-overlap/) · [Sampling and first-token latency](experiments/deepseek-overlap/SAMPLING.md).";
         lab=region(lab,"current-api",api);
-        doc=region(region(doc,"models",table(expanded,ru)),"deepseek",highlights(ru,ds,f));
+        results=region(region(results,"models",table(list,ru)),"deepseek",highlights(ru,ds,f));
         auto cover="strix-halo"+suffix;
-        files.image(doc,cover,read_file(root()/current_asset(doc,cover)));
-        files.image(doc,"throughput"+suffix,overview(expanded,ru,false),ru?Words{}:Words{"RESULTS.md"});
-        files.image(doc,"deepseek-1214"+suffix,detail(ds,f,ru,false),ru?Words{}:Words{"models/deepseek-v41-flash/README.md"});
-        files.image(doc,"throughput-small"+suffix,overview(expanded,ru,true));
+        files.image(home,cover,read_file(root()/current_asset(home,cover)));
+        files.image(results,"throughput"+suffix,overview(list,ru,false));
+        files.image(results,"deepseek-1214"+suffix,detail(ds,f,ru,false),ru?Words{}:Words{"models/deepseek-v41-flash/README.md"});
+        files.image(results,"throughput-small"+suffix,overview(list,ru,true));
         auto& study=files.page(ru?"experiments/read-ahead/README.ru.md":"experiments/read-ahead/README.md");
         // Keep the main page on the deployed sample set. A different workload
         // or a pooled rate belongs in the engine study, never in the API table.
@@ -818,13 +829,14 @@ void publish(bool edit){
             files.image(study,more_stem+suffix,experiment_chart(extra_runs,true,ru,small));
             files.image(study,stem+suffix,experiment_chart(selected,false,ru,small));
             const Text timing=small?"api-latency-small":"api-latency";
-            files.image(doc,timing+suffix,response_chart(expanded,ru,small));
+            files.image(results,timing+suffix,response_chart(list,ru,small));
         }
-        files.image(doc,"deepseek-1214-small"+suffix,detail(ds,f,ru,true));
+        files.image(results,"deepseek-1214-small"+suffix,detail(ds,f,ru,true));
     }
     files.check(edit);
     check_links();
-    for(auto& m:expanded)std::cout<<std::left<<std::setw(32)<<m.id<<std::right<<std::setw(7)<<fmt(m.pair.central())
+    for(auto& m:expanded)std::cout<<(m.id==glm54?"Archived · ":"")
+        <<std::left<<std::setw(32)<<m.id<<std::right<<std::setw(7)<<fmt(m.pair.central())
         <<" tok/s · "<<fixed(m.pair.first_ms(),0)<<" ms · "<<m.pair.samples.size()<<" streams\n";
     std::cout<<"DeepSeek code "<<fmt(f.code)<<", prose "<<fmt(f.prose)<<", overall "<<fmt(ds.pair.pooled())<<", loader "<<fmt(f.before/f.after)<<"x\n";
 }

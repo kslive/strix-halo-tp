@@ -1,6 +1,22 @@
 # Predicting repeated edits
 
-[Русский](README.ru.md) · [Overview](../../README.md)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+<details>
+<summary>On this page</summary>
+
+- [How the proposal is found](#how-the-proposal-is-found)
+- [Qwen4 35B A3B](#qwen4-35b-a3b)
+- [DeepSeek V4.1 Flash](#deepseek-v41-flash)
+- [Qwen3.8 Flash Next Q2](#qwen38-flash-next-q2)
+- [GLM-5.3 Flash](#glm-53-flash)
+- [Muse Glimmer 1.5 30B](#muse-glimmer-15-30b)
+- [Qwen3.8 27B](#qwen38-27b)
+- [Qwen3.8 Flash Next Q4](#qwen38-flash-next-q4)
+- [Six additional editing tasks](#six-additional-editing-tasks)
+- [Reproduce the comparison](#reproduce-the-comparison)
+
+</details>
 
 We compare two builds of each model on identical inputs. When the same substitution recurs in a response, the engine proposes future occurrences. The main model verifies each token. The chart shows total response time, including prompt processing and incorrect answers. We measure open generation separately.
 

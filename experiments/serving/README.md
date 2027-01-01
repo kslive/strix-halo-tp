@@ -1,6 +1,8 @@
 # Original C++ API benchmark
 
-[Русский](README.ru.md) · [Raw timings](streams.json) · [Router](../../native/router/) · [Verification](../../native/src/serving.cpp) · [Engine results](../../RESULTS.md)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[Raw timings](streams.json) · [Router](../../native/router/) · [Verification](../../native/src/serving.cpp)
 
 **[Current API medians for all eight models](../../README.md#models)** · This page records the first full API run after switching serving and monitoring to C++. We checked the request path and model changes with two Radeon 8060S GPUs serving one response at a time.
 

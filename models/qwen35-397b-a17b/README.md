@@ -1,8 +1,26 @@
 # Qwen3.5-397B-A17B · UD-IQ4_XS
 
+**[Home](../../README.md) · [Models](../../MODELS.md) · [Archive](../../ARCHIVE.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md)**
+
+<details>
+<summary>On this page</summary>
+
+- [Same hardware, two builds](#same-hardware-two-builds)
+- [Experimental graph reuse](#experimental-graph-reuse)
+- [What changed](#what-changed)
+- [Measurement details](#measurement-details)
+- [Experimental Vulkan kernels](#experimental-vulkan-kernels)
+- [Dense precision](#dense-precision)
+- [Router and draft precision](#router-and-draft-precision)
+- [Reproduce](#reproduce)
+
+</details>
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
 > **Archived experiment.** The [BF16 router trial](../../experiments/q397-router/) reached a median of 25.78 tok/s with all 55 control verdicts unchanged. The [Q4 projection trial](../../experiments/q397-dense/) reached 27.75 tok/s and lost two reasoning checks. Both fell short of 30 tok/s on the mixed workload.
 
-[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/llama-qwen/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
+[Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/llama-qwen/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
 **24.82 tok/s on two systems**　/　No matched single-station measurement　/　262,144 context
 

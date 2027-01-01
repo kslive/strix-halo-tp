@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="910" viewBox="0 0 1280 910" role="img" aria-labelledby="t d">
+<title id="t">One station vs two</title><desc id="d">API median in tokens per second. One answer at a time, 320 tokens per answer. A dash marks an unavailable baseline.</desc>
+<defs>
+<linearGradient id="base" x2="1" y2="1"><stop stop-color="#0e101d"/><stop offset="1" stop-color="#17192e"/></linearGradient>
+<linearGradient id="warm"><stop stop-color="#ff9c5e"/><stop offset="1" stop-color="#f55048"/></linearGradient>
+<linearGradient id="cool"><stop stop-color="#26bdbb"/><stop offset="1" stop-color="#4ef4dc"/></linearGradient>
+<linearGradient id="shade"><stop stop-color="#3b285e" stop-opacity="0"/><stop offset="1" stop-color="#8374d9" stop-opacity=".17"/></linearGradient>
+<pattern id="grid" width="72" height="36" patternUnits="userSpaceOnUse"><path d="M0 18 36 0 72 18 36 36Z" fill="none" stroke="#b5acff" stroke-width=".8" opacity=".17"/></pattern>
+</defs>
+<rect x="0" y="0" width="1280" height="910" rx="26" fill="url(#base)"/>
+<path d="M735 0H1254Q1280 0 1280 26V154H735Z" fill="url(#shade)"/>
+<path d="M735 0H1254Q1280 0 1280 26V145H861Z" fill="url(#grid)"/>
+<g font-family="Inter,Arial,Helvetica,sans-serif" style="font-variant-numeric:tabular-nums">
+<g transform="translate(1092 12)" fill="none" stroke-width="4" stroke-linecap="round">
+<path d="M4 20 57 47Q66 52 76 47L143 13" stroke="url(#warm)"/>
+<path d="M4 33 57 60Q66 65 76 60L143 26" stroke="url(#cool)"/>
+<path d="M4 46 57 73Q66 78 76 73L143 39" stroke="#a795fd"/>
+</g>
+<rect x="44" y="28" width="13" height="13" rx="3" fill="#ff975f"/>
+<rect x="64" y="28" width="13" height="13" rx="3" fill="#4aebdb"/>
+<text x="93" y="42" fill="#c3cbe1" text-anchor="start" font-size="19" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">01  /  STRIX HALO   +   USB4</text>
+<text x="44" y="105" fill="#f6f7ff" text-anchor="start" font-size="54" font-weight="750">One station vs two</text>
+<text x="44" y="146" fill="#c3cbe1" text-anchor="start" font-size="26" font-weight="500">API median  /  320 tokens per reply</text>
+<text x="1236" y="140" fill="#c3cbe1" text-anchor="end" font-size="21" font-weight="600" font-family="ui-monospace,Menlo,Consolas,monospace">API  /  TOKENS PER SECOND</text>
+<text x="44" y="192" fill="#c3cbe1" text-anchor="start" font-size="21" font-weight="600">Model</text>
+<text x="925" y="192" fill="#ff975f" text-anchor="end" font-size="22" font-weight="600">Single</text>
+<text x="1070" y="192" fill="#4aebdb" text-anchor="end" font-size="22" font-weight="600">Pair</text>
+<text x="1236" y="192" fill="#b4a5ff" text-anchor="end" font-size="22" font-weight="600">Gain</text>
+<text x="385" y="192" fill="#c3cbe1" text-anchor="start" font-size="18" font-weight="500" font-family="ui-monospace,Menlo,Consolas,monospace">0</text>
+<text x="584" y="192" fill="#c3cbe1" text-anchor="middle" font-size="18" font-weight="500" font-family="ui-monospace,Menlo,Consolas,monospace">70</text>
+<text x="783" y="192" fill="#c3cbe1" text-anchor="end" font-size="18" font-weight="500" font-family="ui-monospace,Menlo,Consolas,monospace">140</text>
+<path d="M44 210L1236 210" stroke="#363951"/>
+<text x="44" y="257" fill="#f6f7ff" text-anchor="start" font-size="24" font-weight="660">Qwen4 35B Uncensored</text>
+<path d="M385 211L385 287" stroke="#30334b"/>
+<path d="M484 211L484 287" stroke="#30334b"/>
+<path d="M584 211L584 287" stroke="#30334b"/>
+<path d="M683 211L683 287" stroke="#30334b"/>
+<path d="M783 211L783 287" stroke="#30334b"/>
+<rect x="385" y="234" width="398" height="10" rx="5" fill="#292e45"/>
+<rect x="385" y="253" width="398" height="12" rx="6" fill="#292e45"/>
+<rect x="385" y="234" width="298" height="10" rx="5" fill="url(#warm)"/>
+<rect x="385" y="253" width="364" height="12" rx="6" fill="url(#cool)"/>
+<text x="925" y="258" fill="#ff975f" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">104.66</text>
+<text x="1070" y="258" fill="#4aebdb" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">128.16</text>
+<text x="1236" y="258" fill="#b4a5ff" text-anchor="end" font-size="24" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">+22.46%</text>
+<path d="M44 288L1236 288" stroke="#363951"/>
+<text x="44" y="335" fill="#f6f7ff" text-anchor="start" font-size="24" font-weight="660">Qwen4 35B A3B</text>
+<path d="M385 289L385 365" stroke="#30334b"/>
+<path d="M484 289L484 365" stroke="#30334b"/>
+<path d="M584 289L584 365" stroke="#30334b"/>
+<path d="M683 289L683 365" stroke="#30334b"/>
+<path d="M783 289L783 365" stroke="#30334b"/>
+<rect x="385" y="312" width="398" height="10" rx="5" fill="#292e45"/>
+<rect x="385" y="331" width="398" height="12" rx="6" fill="#292e45"/>
+<rect x="385" y="312" width="288" height="10" rx="5" fill="url(#warm)"/>
+<rect x="385" y="331" width="352" height="12" rx="6" fill="url(#cool)"/>
+<text x="925" y="336" fill="#ff975f" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">101.32</text>
+<text x="1070" y="336" fill="#4aebdb" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">123.84</text>
+<text x="1236" y="336" fill="#b4a5ff" text-anchor="end" font-size="24" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">+22.22%</text>
+<path d="M44 366L1236 366" stroke="#363951"/>
+<text x="44" y="413" fill="#f6f7ff" text-anchor="start" font-size="24" font-weight="660">Qwen3.8 Flash Next Q2</text>
+<path d="M385 367L385 443" stroke="#30334b"/>
+<path d="M484 367L484 443" stroke="#30334b"/>
+<path d="M584 367L584 443" stroke="#30334b"/>
+<path d="M683 367L683 443" stroke="#30334b"/>
+<path d="M783 367L783 443" stroke="#30334b"/>
+<rect x="385" y="390" width="398" height="10" rx="5" fill="#292e45"/>
+<rect x="385" y="409" width="398" height="12" rx="6" fill="#292e45"/>
+<rect x="385" y="390" width="187" height="10" rx="5" fill="url(#warm)"/>
+<rect x="385" y="409" width="265" height="12" rx="6" fill="url(#cool)"/>
+<text x="925" y="414" fill="#ff975f" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">65.87</text>
+<text x="1070" y="414" fill="#4aebdb" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">93.04</text>
+<text x="1236" y="414" fill="#b4a5ff" text-anchor="end" font-size="24" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">+41.26%</text>
+<path d="M44 444L1236 444" stroke="#363951"/>
+<text x="44" y="491" fill="#f6f7ff" text-anchor="start" font-size="24" font-weight="660">Qwen3.8 Flash Next Q4</text>
+<path d="M385 445L385 521" stroke="#30334b"/>
+<path d="M484 445L484 521" stroke="#30334b"/>
+<path d="M584 445L584 521" stroke="#30334b"/>
+<path d="M683 445L683 521" stroke="#30334b"/>
+<path d="M783 445L783 521" stroke="#30334b"/>
+<rect x="385" y="468" width="398" height="10" rx="5" fill="#292e45"/>
+<rect x="385" y="487" width="398" height="12" rx="6" fill="#292e45"/>
+<rect x="385" y="468" width="162" height="10" rx="5" fill="url(#warm)"/>
+<rect x="385" y="487" width="219" height="12" rx="6" fill="url(#cool)"/>
+<text x="925" y="492" fill="#ff975f" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">56.83</text>
+<text x="1070" y="492" fill="#4aebdb" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">76.98</text>
+<text x="1236" y="492" fill="#b4a5ff" text-anchor="end" font-size="24" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">+35.45%</text>
+<path d="M44 522L1236 522" stroke="#363951"/>
+<text x="44" y="569" fill="#f6f7ff" text-anchor="start" font-size="24" font-weight="660">Muse Glimmer 1.5 30B</text>
+<path d="M385 523L385 599" stroke="#30334b"/>
+<path d="M484 523L484 599" stroke="#30334b"/>
+<path d="M584 523L584 599" stroke="#30334b"/>
+<path d="M683 523L683 599" stroke="#30334b"/>
+<path d="M783 523L783 599" stroke="#30334b"/>
+<rect x="385" y="546" width="398" height="10" rx="5" fill="#292e45"/>
+<rect x="385" y="565" width="398" height="12" rx="6" fill="#292e45"/>
+<rect x="385" y="546" width="89" height="10" rx="5" fill="url(#warm)"/>
+<rect x="385" y="565" width="125" height="12" rx="6" fill="url(#cool)"/>
+<text x="925" y="570" fill="#ff975f" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">31.33</text>
+<text x="1070" y="570" fill="#4aebdb" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">43.81</text>
+<text x="1236" y="570" fill="#b4a5ff" text-anchor="end" font-size="24" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">+39.83%</text>
+<path d="M44 600L1236 600" stroke="#363951"/>
+<text x="44" y="647" fill="#f6f7ff" text-anchor="start" font-size="24" font-weight="660">DeepSeek V4.1 Flash</text>
+<path d="M385 601L385 677" stroke="#30334b"/>
+<path d="M484 601L484 677" stroke="#30334b"/>
+<path d="M584 601L584 677" stroke="#30334b"/>
+<path d="M683 601L683 677" stroke="#30334b"/>
+<path d="M783 601L783 677" stroke="#30334b"/>
+<rect x="385" y="624" width="398" height="10" rx="5" fill="#292e45"/>
+<rect x="385" y="643" width="398" height="12" rx="6" fill="#292e45"/>
+<rect x="385" y="643" width="121" height="12" rx="6" fill="url(#cool)"/>
+<text x="925" y="648" fill="#c3cbe1" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">—</text>
+<text x="1070" y="648" fill="#4aebdb" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">42.68</text>
+<text x="1236" y="648" fill="#c3cbe1" text-anchor="end" font-size="24" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">—</text>
+<path d="M44 678L1236 678" stroke="#363951"/>
+<text x="44" y="725" fill="#f6f7ff" text-anchor="start" font-size="24" font-weight="660">GLM-5.3 Flash</text>
+<path d="M385 679L385 755" stroke="#30334b"/>
+<path d="M484 679L484 755" stroke="#30334b"/>
+<path d="M584 679L584 755" stroke="#30334b"/>
+<path d="M683 679L683 755" stroke="#30334b"/>
+<path d="M783 679L783 755" stroke="#30334b"/>
+<rect x="385" y="702" width="398" height="10" rx="5" fill="#292e45"/>
+<rect x="385" y="721" width="398" height="12" rx="6" fill="#292e45"/>
+<rect x="385" y="702" width="58" height="10" rx="5" fill="url(#warm)"/>
+<rect x="385" y="721" width="101" height="12" rx="6" fill="url(#cool)"/>
+<text x="925" y="726" fill="#ff975f" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">20.34</text>
+<text x="1070" y="726" fill="#4aebdb" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">35.64</text>
+<text x="1236" y="726" fill="#b4a5ff" text-anchor="end" font-size="24" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">+75.26%</text>
+<path d="M44 756L1236 756" stroke="#363951"/>
+<text x="44" y="803" fill="#f6f7ff" text-anchor="start" font-size="24" font-weight="660">Qwen3.8 27B</text>
+<path d="M385 757L385 833" stroke="#30334b"/>
+<path d="M484 757L484 833" stroke="#30334b"/>
+<path d="M584 757L584 833" stroke="#30334b"/>
+<path d="M683 757L683 833" stroke="#30334b"/>
+<path d="M783 757L783 833" stroke="#30334b"/>
+<rect x="385" y="780" width="398" height="10" rx="5" fill="#292e45"/>
+<rect x="385" y="799" width="398" height="12" rx="6" fill="#292e45"/>
+<rect x="385" y="780" width="74" height="10" rx="5" fill="url(#warm)"/>
+<rect x="385" y="799" width="96" height="12" rx="6" fill="url(#cool)"/>
+<text x="925" y="804" fill="#ff975f" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">26.14</text>
+<text x="1070" y="804" fill="#4aebdb" text-anchor="end" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">33.86</text>
+<text x="1236" y="804" fill="#b4a5ff" text-anchor="end" font-size="24" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">+29.52%</text>
+<path d="M44 834L1236 834" stroke="#474a65"/>
+<text x="44" y="880" fill="#c3cbe1" text-anchor="start" font-size="22" font-weight="600">Earlier single-host runs</text>
+<text x="1236" y="880" fill="#c3cbe1" text-anchor="end" font-size="22" font-weight="600">—  No single-host result</text>
+</g>
+</svg>

@@ -1,8 +1,43 @@
 # Retired configurations
 
-[Overview](README.md) · [Recipes](MODELS.md) · [Results](RESULTS.md) · [Experiments](LAB.md) · [Archive](ARCHIVE.md)
+**[Русский](ARCHIVE.ru.md) · [Home](README.md) · [Setup](docs/README.md) · [Models](MODELS.md) · [C++ & HIP](PATCHES.md) · [Results](RESULTS.md) · [Experiments](LAB.md)**
 
-Both models stayed below 30 tok/s on the mixed workload. These results remain available for reproducing the earlier tests.
+These runs preserve the settings, source and limitations of older profiles. The main charts cover the eight [active profiles](MODELS.md).
+
+## GLM-5.4
+
+Repetition and tool-call failures limited this profile. A repeated edit can reuse much of its input. Use the fixed-length API median for ordinary generation. [Model and settings](models/glm54-pair/README.md) · [Measurements](models/glm54-pair/measurements.json) · [Engine patch](engines/llama-glm/engine.patch).
+
+<!-- glm-api-result -->
+**GLM-5.4 · LoopAware IQ2**. Both runs used the same weights on the same pair of GPUs. Medians across 20 answers of 320 tokens each were **7.55 → 10.31 tok/s** after the first token and **7.09 → 9.50 tok/s** including the prompt.
+
+**New code** · Median across eight replies after the first token was 7.55 → **12.69 tok/s**.
+
+**One repeated C++ edit** · 7.23 → **57.34 tok/s** after the first token. The model verified 1015 of 1047 output tokens from the input. The full request took 31.06 s. [C++ patch](experiments/verified-edits/sampled.patch) · [All edits](experiments/verified-edits/README.md)
+
+Graded exercises · **76/91 → 75/91**. The new build fixed 1 error and introduced 2. This profile is experimental. [API comparison](experiments/paired-upload/README.md) · [Code, dialogue and history](experiments/decoding-loops/README.md)
+<!-- /glm-api-result -->
+
+[Loading and API](experiments/paired-upload/README.md) · [Long inputs](experiments/expert-tiles/README.md) · [Code edits](experiments/verified-edits/README.md) · [Records](experiments/record-drafts/README.md) · [History](experiments/loop-history/README.md) · [KV cache](experiments/hidden-kv/README.md) · [Repetition and tools](experiments/decoding-loops/README.md)
+
+<details>
+<summary>Startup, structured output and failures</summary>
+
+<!-- glm-starts -->
+Median time until the API responds, four fresh starts per setting. **Compact IQ1M** 180.00 → 110.30 s (−38.7%). **LoopAware IQ2** 218.00 → 133.60 s (−38.7%). All 24 paired checks returned the same output. Generation speed is reported separately.
+<!-- /glm-starts -->
+
+<!-- fields-intro -->
+On 12 transformations the median decode rate was **15.51 → 52.49 tok/s**. Including input it was **13.95 → 38.75 tok/s**. The predictor passed 12/12 checks.
+<!-- /fields-intro -->
+
+<!-- glm-checks -->
+**GLM-5.3 Flash** passed 15/21 in dialogue, 12/12 with prior reasoning, 5/6 on source code. Repetition was flagged in 0 of 39 exercises.
+<!-- /glm-checks -->
+
+</details>
+
+## Earlier Vulkan profiles
 
 <!-- archive -->
 | Model | Quant | Window | One | Two | Gain | Pair TTFT |
@@ -47,31 +82,3 @@ The archive table uses the [latest DSpark repeat](models/minimax-m31-flash/) at 
 | :-- | :-- | :-- |
 | [Qwen3.5-397B-A17B](models/qwen35-397b-a17b/#what-changed) | [llama.cpp · Vulkan](engines/llama-qwen/engine.patch#L421) | Local expert reads, cached reductions, graph reuse and DFlash |
 | [MiniMax M3.1 Flash · pilot](models/minimax-m31-flash/#what-changed) | [llama.cpp · Vulkan](engines/llama-minimax/engine.patch#L32) | Sharded attention heads, Q4_0 K/V and DSpark with two proposals |
-
-<details>
-<summary>Кратко на русском</summary>
-
-В архивной таблице указан [последний полный прогон MiniMax](models/minimax-m31-flash/) с DSpark. Медиана составила **16,96 ток/с**. В первом сравнении с теми же настройками получили **16,82**. Тексты 20 длинных ответов совпали. [Расчёт по файлам весов](models/minimax-m31-flash/#why-decode-is-still-expensive) показывает, почему четырёх выбранных экспертов недостаточно для оценки скорости.
-
-[Для MiniMax сравнили два черновика](models/minimax-m31-flash/#which-draft-to-use) на тех же двух станциях. DSpark выиграл у DFlash2 в 19 из 20 запросов. Медиана выросла с **14,93 до 16,82 ток/с**. По датчикам обеих APU расход снизился с **14,39 до 12,65 Дж на токен**. В строке указан результат без рассуждения, при котором модель прошла 10 из 24 проверок.
-
-[Когда помогает черновик MiniMax?](models/minimax-m31-flash/#does-drafting-actually-help) На восьми ответах с кодом DSpark поднял суммарную скорость с **16,28 до 20,75 ток/с**. На двенадцати текстах она снизилась с **16,24 до 15,69 ток/с**. Для сравнения повторили те же задания с отключённым черновиком.
-
-### Сколько дали правки движка на 397B
-
-На одной и той же паре станций медиана выросла с **22,37 до 24,82 ток/с (+10,95%)**. Все 20 ответов стали быстрее. Время до первого токена почти не изменилось, с 826 до 833 мс. У всех 76 запросов совпали число токенов и контрольная сумма ответа. Семь ошибок в обычном режиме тоже сохранились. [График по каждому заданию и разбор кода](models/qwen35-397b-a17b/#same-hardware-two-builds).
-
-В [отдельном опыте с 375 матрицами](experiments/q397-dense/) скорость по общему времени генерации выросла с **24,72 до 27,28 ток/с** с Q4_0. Быстрее пришли 18 из 20 ответов. Текст изменился во всех 20 случаях. В режиме размышления получилось 22/24 при 24/24 у исходной версии. В архивной таблице указана сборка с исходными весами.
-
-В [опыте с маршрутизацией и черновиком](experiments/q397-router/) отдельно проверили BF16 и более крупный DFlash. При исходном черновике скорость с BF16 составила **25,33 ток/с** по общему времени против 24,72 у F32. С размышлением пройдено 24 из 24 проверок. Веса перенесены точно, тексты совпали в 2 из 20 замеров.
-
-[MiniMax M3.1 Flash](models/minimax-m31-flash/#reasoning-budget) без рассуждений выдаёт **16,82 ток/с** на 20 ответах длиной в 320 токенов. В отдельной проверке на 24 коротких задачах эта настройка дала 10 точных ответов. Бюджет в 128 токенов поднял результат до 24 из 24. Обе серии получили по 1 024 токена на ответ. В папке есть параметры DSpark, разбор изменений в механизме внимания и команды для повторения опыта.
-
-- [Кэш графов MiniMax](experiments/minimax-graphs/) сократил число перестроений с 1 153 до 114. В режиме с порогом уверенности 0,45 суммарная скорость выросла на **23,16%**. Базовый режим с двумя предложениями всё ещё быстрее.
-- [Сборка Strix HIP для MiniMax](engines/strix/) содержит исправление линковки, настройку транспорта и сравнение задержек TCP и RDMA.
-- [Сохранение графов DFlash на 397B](experiments/dflash-graphs/) сократило число перестроек с 773 до 95 на 1 251 шаге. Обычная версия с фиксированной длиной черновика пока быстрее по медиане.
-- [Плотные слои 397B](experiments/q8-0/) ускорились на 6,50% в тесте с повторным чтением одних данных. При чередовании буферов разница сократилась до 0,60%.
-
-- [Семь вариантов Vulkan для 397B](experiments/iq3-s/) прошли побитовое сравнение. Для каждого есть патч и результаты измерений. Стабильного ускорения добиться не удалось.
-
-</details>

@@ -1,10 +1,14 @@
 # DeepSeek V4.1 Flash · two Radeon 8060S GPUs
 
-[Русский](README.ru.md) · [Model](../../models/deepseek-v41-flash/) · [Timings](throughput.json) · [HIP events](phases.json) · [Build](#reproduce) · [Long answers and kernel tests](../deepseek-projections/)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[Deployment check](#deployment-check) · [Where a cycle spends time](#where-a-cycle-spends-time) · [Choosing the draft width](#choosing-the-draft-width) · [Joining two tensors in one launch](#joining-two-tensors-in-one-launch) · [Reproduce](#reproduce)
+
+[Model](../../models/deepseek-v41-flash/) · [Timings](throughput.json) · [HIP events](phases.json) · [Build](#reproduce) · [Long answers and kernel tests](../deepseek-projections/)
 
 [Current API results](../../models/deepseek-v41-flash/) · [Follow-up tests](../deepseek-overlap/)
 
-The earlier C++ route reached **39.54 tok/s median** across 20 answers. It cleared 50 tok/s on seven of eight coding answers and none of twelve prose answers. The [original 1M control](../../models/deepseek-v41-flash/speed-1m.json) reached 38.35 tok/s. The [model table](../../README.md#models) shows the later [deployment](../../models/deepseek-v41-flash/deployed.json). This repeat used the same weight split, 1,048,576-token window and greedy prompts. The actual prompts were short.
+The earlier C++ route reached **39.54 tok/s median** across 20 answers. It cleared 50 tok/s on seven of eight coding answers and none of twelve prose answers. The [original 1M control](../../models/deepseek-v41-flash/speed-1m.json) reached 38.35 tok/s. The [model table](../../RESULTS.md#one-stream-on-two-machines) shows the later [deployment](../verified-drafts/api/deepseek-v41-flash.json). This repeat used the same weight split, 1,048,576-token window and greedy prompts. The actual prompts were short.
 
 ## Deployment check
 

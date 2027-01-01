@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="669" viewBox="0 0 1120 669" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="614" viewBox="0 0 1120 614" role="img" aria-labelledby="title description">
 <title id="title">Время ответа на двух станциях</title><desc id="description">Те же медианы API, что на графике скорости. Полоса заканчивается на 320-м токене.</desc>
-<rect width="1120" height="669" rx="22" fill="#101426"/>
+<rect width="1120" height="614" rx="22" fill="#101426"/>
 <g font-family="Inter, Arial, Helvetica, sans-serif">
 <text x="32" y="50" text-anchor="start" font-size="31" font-weight="700" fill="#f4f7ff">Время ответа на двух станциях</text>
 <text x="1086" y="49" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">Медиана API, ток/с  ·  320 токенов в ответе</text>
@@ -16,7 +16,7 @@
 <text x="632" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+22,46%</text>
 <text x="782" y="148" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">68 мс</text>
 <rect x="805" y="134" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="134" width="14" height="12" rx="5" fill="#53e3d3"/>
+<rect x="805" y="134" width="47" height="12" rx="5" fill="#53e3d3"/>
 <text x="1085" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">2,56 с</text>
 <rect x="31" y="167" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="203" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B A3B</text>
@@ -25,7 +25,7 @@
 <text x="632" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+22,22%</text>
 <text x="782" y="203" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">67 мс</text>
 <rect x="805" y="189" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="189" width="14" height="12" rx="5" fill="#53e3d3"/>
+<rect x="805" y="189" width="48" height="12" rx="5" fill="#53e3d3"/>
 <text x="1085" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">2,65 с</text>
 <rect x="31" y="222" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="258" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q2</text>
@@ -34,7 +34,7 @@
 <text x="632" y="258" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+41,26%</text>
 <text x="782" y="258" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">181 мс</text>
 <rect x="805" y="244" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="244" width="19" height="12" rx="5" fill="#53e3d3"/>
+<rect x="805" y="244" width="66" height="12" rx="5" fill="#53e3d3"/>
 <text x="1085" y="258" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">3,61 с</text>
 <rect x="31" y="277" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="313" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q4</text>
@@ -43,7 +43,7 @@
 <text x="632" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+35,45%</text>
 <text x="782" y="313" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">176 мс</text>
 <rect x="805" y="299" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="299" width="23" height="12" rx="5" fill="#53e3d3"/>
+<rect x="805" y="299" width="79" height="12" rx="5" fill="#53e3d3"/>
 <text x="1085" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">4,34 с</text>
 <rect x="31" y="332" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="368" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Muse Glimmer 1.5 30B</text>
@@ -52,7 +52,7 @@
 <text x="632" y="368" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+39,83%</text>
 <text x="782" y="368" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">396 мс</text>
 <rect x="805" y="354" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="354" width="42" height="12" rx="5" fill="#53e3d3"/>
+<rect x="805" y="354" width="142" height="12" rx="5" fill="#53e3d3"/>
 <text x="1085" y="368" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">7,76 с</text>
 <rect x="31" y="387" width="1056" height="1" rx="0" fill="#28314c"/>
 <rect x="17" y="390" width="1086" height="51" rx="9" fill="#27213f"/>
@@ -62,7 +62,7 @@
 <text x="632" y="423" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">—</text>
 <text x="782" y="423" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">250 мс</text>
 <rect x="805" y="409" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="409" width="41" height="12" rx="5" fill="#bca7ff"/>
+<rect x="805" y="409" width="141" height="12" rx="5" fill="#bca7ff"/>
 <text x="1085" y="423" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">7,70 с</text>
 <rect x="31" y="442" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="478" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">GLM-5.3 Flash</text>
@@ -71,7 +71,7 @@
 <text x="632" y="478" text-anchor="end" font-size="22" font-weight="500" fill="#ff9b67">+75,26%</text>
 <text x="782" y="478" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">647 мс</text>
 <rect x="805" y="464" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="464" width="52" height="12" rx="5" fill="#53e3d3"/>
+<rect x="805" y="464" width="176" height="12" rx="5" fill="#53e3d3"/>
 <text x="1085" y="478" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">9,63 с</text>
 <rect x="31" y="497" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="533" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 27B</text>
@@ -80,21 +80,10 @@
 <text x="632" y="533" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+29,52%</text>
 <text x="782" y="533" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">322 мс</text>
 <rect x="805" y="519" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="519" width="53" height="12" rx="5" fill="#53e3d3"/>
+<rect x="805" y="519" width="179" height="12" rx="5" fill="#53e3d3"/>
 <text x="1085" y="533" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">9,78 с</text>
 <rect x="31" y="552" width="1056" height="1" rx="0" fill="#28314c"/>
-<text x="32" y="588" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">GLM-5.4</text>
-<rect x="172" y="566" width="86" height="30" rx="8" fill="#303750"/>
-<text x="182" y="588" text-anchor="start" font-size="19" font-weight="500" fill="#c7cfe3">Архив</text>
-<text x="391" y="588" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">—</text>
-<text x="500" y="588" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">10,31</text>
-<text x="632" y="588" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">—</text>
-<text x="782" y="588" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">2758 мс</text>
-<rect x="805" y="574" width="183" height="12" rx="5" fill="#29334d"/>
-<rect x="805" y="574" width="181" height="12" rx="5" fill="#53e3d3"/>
-<text x="1085" y="588" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">33,69 с</text>
-<rect x="31" y="607" width="1056" height="1" rx="0" fill="#28314c"/>
-<text x="32" y="645" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Чем короче полоса, тем быстрее готов весь ответ.</text>
-<text x="1085" y="645" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">Прирост к одной станции</text>
+<text x="32" y="590" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Чем короче полоса, тем быстрее готов весь ответ.</text>
+<text x="1085" y="590" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">Прирост к одной станции</text>
 </g>
 </svg>

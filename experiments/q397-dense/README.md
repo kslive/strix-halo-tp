@@ -1,5 +1,11 @@
 # Qwen3.5-397B · Dense projection precision
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Archive](../../ARCHIVE.md) · [Models](../../MODELS.md)**
+
+[Full repeat](#full-repeat) · [Per-task pooled decode](#per-task-pooled-decode) · [What changes on disk](#what-changes-on-disk) · [Reproduce](#reproduce)
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
 **Experimental.** The same pair of MS-S1 MAX systems generated one answer at a time. Moving 375 matrices from Q8_0 to Q4_0 changed pooled decode from **24.72 to 27.28 tok/s**. The output digest matched the control on 0 of 20 timed requests. Keep the [reference recipe](../../models/qwen35-397b-a17b/) when comparing model behaviour. These overlays change model weights and remain opt-in.
 
 ![Decode, answer checks and latency by precision](../../assets/q397-dense.svg)

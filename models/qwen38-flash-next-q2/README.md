@@ -1,20 +1,10 @@
 # Qwen3.8 Flash Next · GSQ-RCO Q2_0
 
-<!-- accelerated-source -->
-**[Build the accelerated profile](../../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `qwen-fast-pair` · [Patch order and checksums](../../experiments/verified-drafts/profiles.json)
+**[Home](../../README.md) · [Models](../../MODELS.md) · [Setup](../../docs/README.md) · [C++ & HIP](../../PATCHES.md) · [Results](../../RESULTS.md)**
 
-In the build guide, set `profile=qwen-fast-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile qwen-fast-pair --check` from the repository root.
+[What changed](#what-changed) · [Measurement details](#measurement-details) · [Client-side streaming](#client-side-streaming) · [Reproduce](#reproduce)
 
-[Final C++ patch](../../experiments/edit-cursor/flash-q2.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/flash-q2.json) · [First draft patch](../../experiments/verified-drafts/qwen.patch)
-
-[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/flash-q2.json)
-<!-- /accelerated-source -->
-
-[Prefix reuse test](../../experiments/dialogue/) · 2 GiB of RAM cache per process in the comparison. See the first visible text, total time and correction checks.
-
-[Two-host loader tests](../../experiments/paired-rows/) · [Reader patch](../../experiments/paired-rows/rows.patch) · [Reproduce the loader comparison](../../experiments/paired-rows/#reproduce-the-comparison)
-
-[All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
+[Build `qwen-fast-pair`](#accelerated-build) · [Preset](preset.json) · [Weights](weights.json) · [Connect the hosts](../../docs/RUN.md)
 
 <!-- profile -->
 ## Current two-GPU API
@@ -48,7 +38,9 @@ We count a prompt as faster if its two responses together improved. A match requ
 Serving profile · `--read-ahead line6` · [Engine change](../../experiments/read-ahead/payload/) · [Settings](../../experiments/read-ahead/profiles.json) · [Build and launch](../../experiments/read-ahead/METHOD.md) · [Results and controls](../../experiments/read-ahead/)
 
 <details>
-<summary>Build and preview this profile on both hosts</summary>
+<summary>Reproduce the read-ahead test on both hosts</summary>
+
+For the deployed build, use [the full patch set](#accelerated-build). These commands reproduce only the earlier read-ahead comparison.
 
 Start in the repository root with the [native tools](../../docs/BUILD.md) and [verified weights](../../docs/WEIGHTS.md). Use fresh directories for this build. The source preparation step checks the original engine patches first.
 
@@ -82,6 +74,31 @@ STRIX_HINT_STEP=4
 
 </details>
 <!-- /profile -->
+
+## Accelerated build
+
+<!-- accelerated-source -->
+**[Build the accelerated profile](../../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `qwen-fast-pair` · [Patch order and checksums](../../experiments/verified-drafts/profiles.json)
+
+In the build guide, set `profile=qwen-fast-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile qwen-fast-pair --check` from the repository root.
+
+[Final C++ patch](../../experiments/edit-cursor/flash-q2.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/flash-q2.json) · [First draft patch](../../experiments/verified-drafts/qwen.patch)
+
+[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/flash-q2.json)
+<!-- /accelerated-source -->
+
+[Patch](../../engines/gufo/engine.patch)
+
+<details>
+<summary>Related experiments on this model</summary>
+
+[Prefix reuse test](../../experiments/dialogue/) · 2 GiB of RAM cache per process in the comparison. See the first visible text, total time and correction checks.
+
+[Two-host loader tests](../../experiments/paired-rows/) · [Reader patch](../../experiments/paired-rows/rows.patch) · [Reproduce the loader comparison](../../experiments/paired-rows/#reproduce-the-comparison)
+
+</details>
+
+## Earlier measurements
 
 <details>
 <summary>Original preset and per-prompt chart</summary>

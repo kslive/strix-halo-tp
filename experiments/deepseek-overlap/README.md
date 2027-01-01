@@ -1,6 +1,25 @@
 # DeepSeek V4.1 Flash · transfers between two GPUs
 
-[Model](../../models/deepseek-v41-flash/) · [Kernel tests](../deepseek-projections/) · [Reproduce](#reproduce) · [Русский](README.ru.md)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+<details>
+<summary>On this page</summary>
+
+- [Reading the tables](#reading-the-tables)
+- [Draft width](#draft-width)
+- [Read during a transfer](#read-during-a-transfer)
+- [Stop when the peer is ready](#stop-when-the-peer-is-ready)
+- [Split one FFN transfer](#split-one-ffn-transfer)
+- [1,024-token answers](#1024-token-answers)
+- [Choosing expert kernels](#choosing-expert-kernels)
+- [Streaming the output projection](#streaming-the-output-projection)
+- [A fourth read-ahead site](#a-fourth-read-ahead-site)
+- [Split exchange with read-ahead](#split-exchange-with-read-ahead)
+- [Reproduce](#reproduce)
+
+</details>
+
+[Model](../../models/deepseek-v41-flash/) · [Kernel tests](../deepseek-projections/) · [Reproduce](#reproduce)
 
 An **8 MiB** read limit raised pooled decode throughput from **43.09 to 44.76 tok/s** on two Radeon 8060S GPUs. That is **+3.87%** with the same draft policy. It won 20 of 20 comparisons. All 20 response pairs matched.
 

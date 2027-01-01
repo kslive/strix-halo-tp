@@ -1,6 +1,8 @@
 # Current two-station API retest
 
-The [main chart](../../../README.md#models) uses the median of the per-answer rates in these snapshots. The single-host reference is unchanged. For the controlled benchmark of code, tools and prose, see [verified drafts](../). Timings across different measurement dates can drift. Use the matched controls for estimates of the patch effect.
+**[Home](../../../README.md) · [Experiments](../../../LAB.md) · [Results](../../../RESULTS.md) · [C++ & HIP](../../../PATCHES.md)**
+
+The [main chart](../../../README.md#models) uses the median of the per-answer rates in these snapshots. The single-host reference is unchanged. For the controlled benchmark of code, tools and prose, see the [full engine comparison](../../engine-pairs/). Timings across different measurement dates can drift. Use the matched controls for estimates of the patch effect.
 
 ## Measurement
 

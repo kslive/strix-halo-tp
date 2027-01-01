@@ -78,12 +78,13 @@ Text model_trials(const Json& report,View model,View profile);
 Text profile_chart(const Entry& previous,const Entry& live,bool small);
 Text experiment_chart(const Trials& samples,bool held,bool ru,bool narrow);
 Text detail(const Entry& ds,const Focus& f,bool ru,bool narrow);
-std::pair<Text,Text> detailed(const List& list);
+std::pair<Text,Text> detailed(const List& list,bool ru=false);
 Text archive();
 Text region(Text doc,View tag,View body);
 Text current_asset(View doc,View stem);
 Text fingerprint(View stem,View body);
 Words targets(View line);
+void check_table(View line,size_t& columns);
 void check_links();
 void publish(bool edit);
 }

@@ -1,6 +1,12 @@
 # GLM-5.4 · tensor parallel inference on two Radeon 8060S GPUs
 
-[Русский](README.ru.md) · [Results](../../README.md) · [C++](../../engines/llama-glm/engine.patch) · [Vulkan + RPC](../../engines/llama-glm-gpu/engine.patch) · [SHA-256](../../engines/lock.json)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Models](../../MODELS.md) · [Archive](../../ARCHIVE.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md)**
+
+[API measurement on two GPUs](#api-measurement-on-two-gpus) · [Memory on each station](#memory-on-each-station) · [Build the pair](#build-the-pair) · [Target and optional draft on A](#target-and-optional-draft-on-a) · [Start one session](#start-one-session)
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
+[C++](../../engines/llama-glm/engine.patch) · [Vulkan + RPC](../../engines/llama-glm-gpu/engine.patch) · [SHA-256](../../engines/lock.json)
 
 ## API measurement on two GPUs
 

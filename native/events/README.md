@@ -1,5 +1,7 @@
 # What the live router checks on each token
 
+**[Home](../../README.md) · [Native tools](../README.md) · [Setup](../../docs/README.md) · [Models](../../MODELS.md) · [C++ & HIP](../../PATCHES.md) · [Experiments](../../LAB.md)**
+
 [Language timings](../../experiments/stream-languages/) · [C++ scanner](src/sse.cpp) · [Observer](../src/events.cpp) · [Test CLI](../cli/events.cpp)
 
 The C++ observer tracks timing and output markers for a local router. The CLI is a small, independent harness. It copies stdin to stdout and prints only flags and an optional server rate on stderr.

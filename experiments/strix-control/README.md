@@ -1,6 +1,8 @@
 # Direct RDMA between two Radeon 8060S GPUs
 
-[Experiments](../../LAB.md) · [Русский](README.ru.md) · [Patch](control.patch) · [Control ring](strix_control_ring.hpp) · [Timing data](runs.json)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[Patch](control.patch) · [Control ring](strix_control_ring.hpp) · [Timing data](runs.json)
 
 **12 KiB took 98.53 µs with direct transfers and 140.93 µs via host buffers.** Direct transfers won all four pairs at this size. At 96 KiB they took 17.75% longer. These are transfer times on one USB4 rail. No model was loaded, so this test cannot predict a token rate.
 

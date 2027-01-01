@@ -1,6 +1,8 @@
 # Repeated edits with DeepSeek
 
-[Русский](README.ru.md) · [Overview](../../README.md)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[General API requests](#general-api-requests) · [How it works](#how-it-works) · [Reproduce the measurements](#reproduce-the-measurements)
 
 When a model edits many similar lines, ordinary prompt lookup can copy each unchanged span but hits the same mismatch on every line. This experiment predicts those edits from changes that the model has already confirmed in the same response.
 

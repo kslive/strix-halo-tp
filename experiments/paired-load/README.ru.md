@@ -1,6 +1,8 @@
 # DeepSeek V4.1 Flash · чтение с двух SSD
 
-[English](README.md) · [Обзор](../../README.ru.md)
+**[English](README.md) · [Главная](../../README.ru.md) · [Опыты](../../LAB.ru.md) · [Замеры](../../RESULTS.ru.md) · [C++ и HIP](../../PATCHES.ru.md)**
+
+[Парные запуски](#парные-запуски) · [Что передаётся по сети](#что-передаётся-по-сети) · [Сборка и повторение](#сборка-и-повторение) · [Как проверить, что загрузчик включён](#как-проверить-что-загрузчик-включён)
 
 [C++](shared_rows.hpp) · [HIP](relay.patch) · [JSON](starts.json) · [C++20](../../native/tests/check_relay.cpp)
 

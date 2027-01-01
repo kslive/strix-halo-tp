@@ -1,5 +1,7 @@
 # Read a rank's local expert rows · Gufo C++
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
 [DeepSeek 1214 results](../../models/deepseek-v41-flash/) · [Patch](rows.patch) · [Packing routine](strix_rows.hpp) · [All starts](starts.json)
 
 Each GPU needs a different range of a large expert row. The original loader reads the whole source and discards the peer's part. This change issues an aligned direct read for the local range and packs the result in host scratch space before the device copy. It leaves the GGUFs unchanged.

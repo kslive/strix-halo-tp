@@ -1,10 +1,14 @@
 # RDMA completion polling on Qwen4 35B
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
 [Model and baseline](../../models/qwen4-35b-a3b/) · [C++ transport patch](policy.patch) · [C++ reader](strix_ready.hpp) · [Eleven runs](runs.json)
 
 **C++ led the first pass. Rust led the repeat.** The C++ burst ran at 125.84 and 123.66 tok/s. Rust reached 123.95 and 125.51 tok/s. Three controls ranged from 123.68 to 124.84 tok/s. The ordering changed, so the deployed preset keeps mode 0.
 
 Use **0, 1, 3, 4 or 6** in this checkout. Modes 2 and 5 are historical controls from the [original experiment](https://github.com/kslive/strix-halo-tp/tree/584afea15dec56ac16a25a527279e187d4ee1fdf/experiments/rdma-ready). The C++ launcher rejects them. The recorded timings below belong to that experiment.
+
+![Qwen4 35B RDMA polling results in two orders](../../assets/rdma-repeats.svg)
 
 ## Where the change runs
 

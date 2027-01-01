@@ -1,5 +1,7 @@
 # Native tools
 
+**[Home](../README.md) · [Setup](../docs/README.md) · [Models](../MODELS.md) · [C++ & HIP](../PATCHES.md) · [Experiments](../LAB.md)**
+
 [Build the engines](../docs/BUILD.md) · [DeepSeek 1214](../models/deepseek-v41-flash/) · [Qwen4 RDMA test](../experiments/rdma-ready/)
 
 From the repository root, build with CMake 3.20+, a C++20 compiler, libcurl, OpenSSL and nlohmann/json. See [the build guide](../docs/BUILD.md#build-the-local-tools) for include paths. The tools read manifests from this checkout. Set `STRIX_ROOT` when running a copied binary from another checkout.

@@ -1,5 +1,9 @@
 # Qwen3.8 27B · read weights during the peer sum
 
+**[Home](../../../README.md) · [Experiments](../../../LAB.md) · [Results](../../../RESULTS.md) · [C++ & HIP](../../../PATCHES.md)**
+
+[Existing engine](#existing-engine) · [Combined kernel](#combined-kernel) · [Cost of a DFlash verification](#cost-of-a-dflash-verification) · [Reproduce](#reproduce)
+
 [Study](../) · [Implementation](prime27.patch) · [Shape checks](strix27.hpp) · [Tests](verify.cpp) · [Other 27B kernels](../sliced/)
 
 The two GPUs each contribute 5,120 FP32 values per token. For seven tokens that is 143,360 bytes, just above the original 128 KiB threshold for selecting the fast add. The `wide8` profile raises that threshold to 160 KiB so it covers up to eight tokens. It also enables fast addition and reads up to 8 MiB of local attention weights while the peer result arrives.

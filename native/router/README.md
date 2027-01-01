@@ -1,5 +1,7 @@
 # C++ loopback router
 
+**[Home](../../README.md) · [Native tools](../README.md) · [Setup](../../docs/README.md) · [Models](../../MODELS.md) · [C++ & HIP](../../PATCHES.md) · [Experiments](../../LAB.md)**
+
 [Quick start](#quick-start) · [Request path](#request-path) · [Paired measurement](../../experiments/stream-languages/#router-pair) · [Tests](tests/serve.cpp)
 
 One API queues requests to local inference servers and grants one active slot at a time. Both JSON and streaming requests use the same queue. The two GPU ranks stay inside the inference engine. Requests never split into separate answers.

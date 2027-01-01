@@ -1,5 +1,7 @@
 # Choosing how much DFlash2 work to verify
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
 [Qwen4 35B](../../models/qwen4-35b-a3b/) · [Uncensored](../../models/qwen4-35b-a3b-uncensored/) · [Source diff](width.patch) · [Measurements](runs.json)
 
 This experiment changes how many proposed tokens go to the target verifier. The target still decides which tokens to accept. Only rank 0 uses the extra policy.

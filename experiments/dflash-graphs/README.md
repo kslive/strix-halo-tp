@@ -1,5 +1,9 @@
 # Six draft lengths, one repeating cost
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Archive](../../ARCHIVE.md) · [Models](../../MODELS.md)**
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
 [397B recipe](../../models/qwen35-397b-a17b/) · [DFlash policy](policy.patch) · [Graph reuse](graphs.patch) · [Requests](runs.json) · [Step timings](steps.csv) · [Check the numbers](../../native/src/graphs.cpp)
 
 **Qwen3.5-397B-A17B · UD-IQ4_XS · 2 × MS-S1 MAX · single response · 262,144 configured context**

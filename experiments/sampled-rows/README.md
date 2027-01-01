@@ -1,6 +1,10 @@
 # Qwen · verified drafts while sampling
 
-[Русский](README.ru.md) · [Home](../../README.md) · [C++](modes.hpp) · [SVG](chart.hpp) · [CLI](../../native/cli/compare-runs.cpp)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[What the verifier checks](#what-the-verifier-checks) · [Timing at matched random starts](#timing-at-matched-random-starts) · [JSON key edits](#json-key-edits) · [Run it locally](#run-it-locally)
+
+[C++](modes.hpp) · [SVG](chart.hpp) · [CLI](../../native/cli/compare-runs.cpp)
 
 When the model edits a record, much of the next record can already be present in the prompt. A draft can suggest several tokens of that structure at once. The target model verifies each one. An incorrect suggestion ends the accepted prefix.
 

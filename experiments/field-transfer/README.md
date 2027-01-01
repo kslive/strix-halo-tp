@@ -1,6 +1,6 @@
 # Verified field predictions
 
-[Русский](README.ru.md) · [Overview](../../README.md)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
 
 The model can spend hundreds of steps writing near-identical records. This patch learns the relation between the input columns and the last confirmed output records, then proposes a short token block. The ordinary decoder checks every candidate against the target model and stops at the first mismatch. A proposal can be wrong.
 

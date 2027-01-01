@@ -1,5 +1,7 @@
 # Qwen4 35B · how much should the side stream read?
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
 The RX4 executor can read projection weights into cache while another stream works. The prefetch kernel accounted for about 9.7% of summed GPU kernel time in a trace. Some of that work overlaps computation. Disabling it also changes the cache hit rate later in the step.
 
 [Seven modes](prefetch.patch) change only the optional read on the TP cover path. The shared expert, reduction, MTP policy, quantization and model files are unchanged. Both nodes use the same test binary. **Mode 0** uses its original prefetch path. All comparisons below use that control from the same sweep.

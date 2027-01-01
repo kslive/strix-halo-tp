@@ -1,6 +1,8 @@
 # DeepSeek · decoding signs on Radeon 8060S
 
-[Projections](../) · [Model](../../../models/deepseek-v41-flash/) · [IQ3_XXS](iq3/) · [Kernel selection](dispatch/) · [Русский](README.ru.md)
+**[Русский](README.ru.md) · [Home](../../../README.md) · [Experiments](../../../LAB.md) · [Results](../../../RESULTS.md) · [C++ & HIP](../../../PATCHES.md)**
+
+[Projections](../) · [Model](../../../models/deepseek-v41-flash/) · [IQ3_XXS](iq3/) · [Kernel selection](dispatch/)
 
 IQ2_XXS, IQ2_XS and IQ3_XXS encode eight signs with seven bits. The eighth bit makes the population count even. A [C++ function](strix_signs.hpp) reconstructs it in a register. The [accessors](strix_access.hpp) let us change where the GPU reads magnitudes and signs independently.
 

@@ -1,6 +1,10 @@
 # DeepSeek V4.1 Flash · draft width and GPU kernels
 
-[Русский](README.ru.md) · [Model](../../models/deepseek-v41-flash/) · [GPU profile](../deepseek-pair/) · [Short answers](#short-answers) · [Reproduce](#reproduce)
+**[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+[Long answers](#long-answers) · [Short answers](#short-answers) · [What runs on each GPU](#what-runs-on-each-gpu) · [Reproduce](#reproduce)
+
+[Model](../../models/deepseek-v41-flash/) · [GPU profile](../deepseek-pair/) · [Short answers](#short-answers) · [Reproduce](#reproduce)
 
 **45.72 tok/s on long answers.** The same twelve prompts ran twice per policy on two Radeon 8060S GPUs. With adaptive draft width, all 12 code answers passed 50 tok/s. All 12 prose answers were faster than their controls, but none reached 50.
 

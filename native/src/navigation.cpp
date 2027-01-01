@@ -59,15 +59,37 @@ bool fragment(const fs::path& file,View name){
     return false;
 }
 }
+// A missing divider cell turns a whole GFM table into unformatted text.
+// All the repository's tables use leading and trailing pipes.
+void check_table(View line,size_t& columns){
+    if(!line.starts_with('|') || !line.ends_with('|')){
+        columns=0;
+        return;
+    }
+    size_t pipes=0;
+    bool escaped=false;
+    for(char c:line){
+        if(!escaped && c=='|')++pipes;
+        escaped=c=='\\' && !escaped;
+    }
+    require(pipes>=2 && (!columns || pipes-1==columns),"inconsistent Markdown table width");
+    columns=pipes-1;
+}
 void check_links(){
     std::set<fs::path> docs;scan(root(),docs);
     int links=0,anchors=0;
     for(auto& source:docs){
         std::ifstream input(source);require(input.good(),"missing guide");Text line;bool fence=false;
+        size_t columns=0,number=0;
         while(std::getline(input,line)){
+            ++number;
             View v=trim(line);
-            if(v.starts_with("~~~")||v.starts_with("\x60\x60\x60")){fence=!fence;continue;}
+            if(v.starts_with("~~~")||v.starts_with("\x60\x60\x60")){fence=!fence;columns=0;continue;}
             if(fence)continue;
+            try{check_table(v,columns);}
+            catch(const std::exception& e){
+                fail(source.lexically_relative(root()).string()+":"+std::to_string(number)+" "+e.what());
+            }
             for(auto& dest:targets(line)){
                 if(dest.starts_with("https://")||dest.starts_with("http://"))continue;
                 auto hash=dest.find('#');auto name=dest.substr(0,hash);

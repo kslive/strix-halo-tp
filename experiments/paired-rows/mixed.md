@@ -1,6 +1,21 @@
 # Loading Qwen expert weights across two SSDs
 
-[Русский](mixed.ru.md) · [Home](../../README.md) · [Flash Q2 starts](README.md)
+**[Русский](mixed.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
+
+<details>
+<summary>On this page</summary>
+
+- [Profiles and files](#profiles-and-files)
+- [Qwen3.8 Flash Next Q4](#qwen38-flash-next-q4)
+- [Qwen4 35B A3B](#qwen4-35b-a3b)
+- [Qwen4 35B Uncensored](#qwen4-35b-uncensored)
+- [Six additional pairs of starts](#six-additional-pairs-of-starts)
+- [What the comparison covers](#what-the-comparison-covers)
+- [Reproduce the runs](#reproduce-the-runs)
+
+</details>
+
+[Flash Q2 starts](README.md)
 
 Each host keeps a complete GGUF on disk. A reads locally. In B, the stations send selected columns to the other GPU over their existing USB4 connection. This reduces redundant reads where a single disk sector contains data for both GPUs. We keep the original precision, model split and verification path.
 
@@ -253,7 +268,7 @@ native/build/mixed-row-trace qwen4-uncensored-pair audit audit-rank0.log audit-r
 We ran the prior loader first, then the deployed build. All 72 outputs per model matched, including failures. Timings cover 20 streams of 320 tokens after warm-up. The loader acts at startup. A single fixed-order pass cannot establish a lasting change in generation speed.
 
 | Model | Median tok/s | First token, ms | Total, s | Smoke | Graded | Prior file |
-|:--|--:|--:|--:|--:|--:|
+|:--|--:|--:|--:|--:|--:|:--|
 | [Qwen3.8 Flash Next Q4](../edit-cursor/previous/qwen38-flash-next-q4.json) | 76.281 → 77.028 | 177.457 → 176.916 | 84.091 → 82.818 | 3/4 | 38/48 | [JSON](previous/qwen38-flash-next-q4.json) |
 | [Qwen4 35B A3B](../edit-cursor/previous/qwen4-35b-a3b.json) | 123.340 → 121.733 | 67.160 → 68.801 | 49.966 → 49.586 | 3/4 | 27/48 | [JSON](previous/qwen4-35b-a3b.json) |
 | [Qwen4 35B Uncensored](../verified-drafts/api/qwen4-35b-a3b-uncensored.json) | 126.074 → 128.159 | 67.904 → 67.504 | 49.912 → 49.339 | 3/4 | 30/48 | [JSON](previous/qwen4-35b-a3b-uncensored.json) |

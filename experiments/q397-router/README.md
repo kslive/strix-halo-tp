@@ -1,5 +1,11 @@
 # Qwen3.5-397B · Routing precision and DFlash
 
+**[Home](../../README.md) · [Experiments](../../LAB.md) · [Archive](../../ARCHIVE.md) · [Models](../../MODELS.md)**
+
+[Full repeat](#full-repeat) · [Paired screen](#paired-screen) · [Weights and draft](#weights-and-draft)
+
+**Archived configuration.** See the [earlier measurements and limits](../../ARCHIVE.md).
+
 **Two MS-S1 MAX systems, one answer at a time.** Does a larger draft pay for its extra work? Does a smaller router help when its stored values stay identical?
 
 ## Full repeat

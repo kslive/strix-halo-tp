@@ -1,6 +1,8 @@
 # DeepSeek · выбор ядра для каждого слоя
 
-[Замеры модели](../../../deepseek-overlap/README.ru.md) · [Распаковка знаков](../README.ru.md) · [IQ3_XXS](../iq3/README.ru.md) · [English](README.md)
+**[English](README.md) · [Главная](../../../../README.ru.md) · [Опыты](../../../../LAB.ru.md) · [Замеры](../../../../RESULTS.ru.md) · [C++ и HIP](../../../../PATCHES.ru.md)**
+
+[Замеры модели](../../../deepseek-overlap/README.ru.md) · [Распаковка знаков](../README.ru.md) · [IQ3_XXS](../iq3/README.ru.md)
 
 Для 40 слоёв в этой сборке DeepSeek V4.1 Flash проверены типы всех 120 матриц экспертов. Формат зависит от операции.
 

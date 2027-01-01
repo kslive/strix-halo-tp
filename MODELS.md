@@ -1,12 +1,12 @@
 # Model recipes
 
-[Overview](README.md) · [Recipes](MODELS.md) · [Results](RESULTS.md) · [Experiments](LAB.md) · [Archive](ARCHIVE.md) · [Русский](MODELS.ru.md)
+**[Русский](MODELS.ru.md) · [Home](README.md) · [Setup](docs/README.md) · [C++ & HIP](PATCHES.md) · [Results](RESULTS.md) · [Experiments](LAB.md) · [Archive](ARCHIVE.md)**
 
 [Build](docs/BUILD.md) · [Weights](docs/WEIGHTS.md) · [Launch](docs/RUN.md) · [Native client](native/) · [Engine revisions](engines/lock.json)
 
 ## Builds and results
 
-The API column shows the serving median. The last column compares two profiles on the same pair by total decode time. Open a result to see its settings and build commands.
+Start with the model page for its weight manifest and launch flags. The API column is the current median. The final column links to a separate tuning test on the pair, usually read-ahead. For DeepSeek it links to repeated edits. See [the full patch comparison](PATCHES.md#patch-order-by-model) for the combined software effect.
 
 <!-- model-index -->
 | Model · window | API, tok/s | Serving settings | Controlled test |
@@ -19,8 +19,9 @@ The API column shows the serving median. The last column compares two profiles o
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | **42.68** | [DSpark](models/deepseek-v41-flash/#run-it) | [Repeated edits](experiments/repeated-edits/README.md) |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | **35.64** | [`read8`](models/glm53-flash/#matched-engine-tests) | [`read8` · +0.88%](models/glm53-flash/#matched-engine-tests) |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | **33.86** | [`both-full`](models/qwen38-27b/#matched-engine-tests) | [`both-full` · +1.53%](models/qwen38-27b/#matched-engine-tests) |
-| [GLM-5.4](models/glm54-pair/) · 32K | **10.31** | [Settings](models/glm54-pair/) | [API capture](models/glm54-pair/measurements.json) |
 <!-- /model-index -->
+
+[Start with Qwen4](docs/README.md) · [Per-model patch order](PATCHES.md) · [GLM-5.4, Qwen3.5 397B and MiniMax](ARCHIVE.md)
 
 ## Base engine changes
 
@@ -54,7 +55,9 @@ The [USB4 driver patch](engines/donnerkeule/engine.patch#L38) uses the negotiate
 
 ## Engine patches
 
-The [source lock](engines/lock.json) pins six base patches and the four-window Gufo overlay by upstream commit and SHA-256 digest. The setup tool fetches the source, checks the revision, and verifies that the diff applies and can be reversed. Use a fresh directory for each run.
+Use [named profiles](PATCHES.md) for the measured builds. This example prepares the base engine for a control run.
+
+The [source lock](engines/lock.json) pins the base patches and the four-window Gufo overlay by upstream commit and SHA-256 digest. The setup tool fetches the source, checks the revision, and verifies that the diff applies and can be reversed. Use a fresh directory for each run.
 
 ~~~sh
 cmake -S native -B native/build -G Ninja -DCMAKE_BUILD_TYPE=Release
