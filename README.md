@@ -275,12 +275,14 @@ The short API test stayed flat at 35.65 → 35.63 tok/s. All 72 responses matche
 
 Both hosts keep the original files. The loader skips the other GPU’s part of large expert matrices.
 
+**Qwen4 35B A3B** · Across four pairs of launches, mean weight loading time fell from 12.3 to 9.7 s. The API was ready in 11.8 s on average, down from 14.4 s. All 60 responses matched, including errors. 48 passed the checks.
+
 Flash Q4 loaded faster in 3 of 4 pairs. The chart includes the slower run.
 
 <a href="experiments/fast-start/">
   <picture>
-      <source media="(max-width: 600px)" srcset="assets/load-time-small-v225e17cd14e6.svg">
-      <img alt="Mean time to load the model and bytes read by the two engine processes, before and after splitting reads." src="assets/load-time-v606ef20928dc.svg">
+      <source media="(max-width: 600px)" srcset="assets/load-time-small-v115ffb18a0f8.svg">
+      <img alt="Mean time to load the model and bytes read by the two engine processes, before and after splitting reads." src="assets/load-time-vdc5ddd26c2e2.svg">
   </picture>
 </a>
 

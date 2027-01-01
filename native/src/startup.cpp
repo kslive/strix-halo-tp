@@ -161,6 +161,41 @@ List published(){
     require(!list.empty(),"missing launch data");
     return list;
 }
+Text readiness(const List& list,const Json& data,bool ru){
+    require(data.is_object() && !list.empty() && list.size()==data.size(),"unexpected readiness profiles");
+    auto tr=[ru](View en,View local){return ru?local:en;};
+    std::ostringstream s;
+    s<<tr("### Time to a ready API","### Время до готовности API")<<"\n\n"
+     <<tr("The chart measures weight loading on the slower host. [These timings](readiness.json) start before the preflight checks and end when the coordinator confirms the model on the API. They include both process launches, polling and the final check. We poll about once per second and record elapsed time to 0.1 s. Small differences can be polling noise. The first generation request comes later.",
+           "На графике показано время загрузки весов на более медленной станции. [Эти замеры](readiness.json) начинаются до предварительных проверок и заканчиваются, когда координатор подтвердил доступность модели через API. Время включает запуск двух процессов, опрос и финальную проверку. Опрос идёт примерно раз в секунду, время записано с шагом 0,1 с. Небольшие различия возможны из-за частоты опроса. Первый запрос на генерацию идёт позже.")
+     <<"\n\n"<<tr("| Model | Order | Seed | A, s | B, s | B − A, s |","| Модель | Порядок | Набор | A, с | B, с | B − A, с |")
+     <<"\n| :-- | :-- | --: | --: | --: | --: |\n";
+    for(const auto& model:list){
+        const auto& group=data.at(model.id);
+        require(group.is_array() && group.size()==model.runs.size() && group.size()==4,
+                "need both initial and repeated launch timings");
+        for(size_t i=0;i<group.size();++i){
+            const auto& item=group.at(i);
+            const auto& row=model.runs[i];
+            const auto& load=item.at("load_ms");
+            const auto& clock=item.at("ready_ds");
+            require(item.size()==4 && item.at("order")==row.order && count(item.at("seed"))==row.seed &&
+                    load.is_array() && load.size()==2 && clock.is_array() && clock.size()==2 &&
+                    count(load.at(0))==row.ms_before && count(load.at(1))==row.ms_after,
+                    "mismatched readiness and load measurements");
+            auto value=[&](size_t side){
+                const auto t=count(clock.at(side));
+                require(t>0 && t<6000 && t*100>=count(load.at(side)),"unexpected ready time");
+                return double(t);
+            };
+            const auto a=value(0),b=value(1);
+            auto display=[&](double v){return num(v/10.,ru,1);};
+            s<<"| "<<model.model<<" | "<<row.order<<" | "<<row.seed<<" | "<<display(a)<<" | "
+             <<display(b)<<" | "<<display(b-a)<<" |\n";
+        }
+    }
+    return s.str();
+}
 Text table(const List& list,bool ru){
     std::ostringstream s;
     s<<(ru?"| Модель | Порядок | Набор | Секунды загрузки | Прочитано, ГиБ | Совпало | Успех |\n":
@@ -177,12 +212,13 @@ Text table(const List& list,bool ru){
         size_t faster=0;
         for(const auto& r:model.runs)faster+=r.ms_after<r.ms_before;
         s<<"- **"<<model.model<<"** · "<<model.rows<<(ru?" участков, ":" ranges, ")
-         <<model.checked<<(ru?" байт, среднее время запуска ":" bytes, mean load time ")
+         <<model.checked<<(ru?" байт, среднее время загрузки весов ":" bytes, mean load time ")
          <<num(model.seconds(false),ru)<<" → "<<num(model.seconds(true),ru)<<(ru?" с (":" s (")
          <<num(std::abs(model.saved()),ru,1)
          <<(model.saved()>=0 ? (ru?"% экономии)":"% saved)") : (ru?"% дольше)":"% longer)"))
          <<(ru?". B быстрее в ":". B was faster in ")<<faster<<"/"<<model.runs.size()<<(ru?" парах.":" pairs.")<<"\n";
     }
+    s<<'\n'<<readiness(list,json(root()/"experiments/fast-start/readiness.json"),ru);
     return s.str();
 }
 } // namespace st::startup

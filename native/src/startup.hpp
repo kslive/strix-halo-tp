@@ -19,6 +19,7 @@ using List=std::vector<Study>;
 Study verify(const Json&);
 void include_retests(Study&,const Json&);
 List published();
+Text readiness(const List&,const Json&,bool ru);
 Text table(const List&,bool ru);
 Text chart(const List&,bool ru,bool phone);
 } // namespace st::startup

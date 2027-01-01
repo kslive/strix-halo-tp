@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1280" height="563" viewBox="0 0 1280 563" font-family="Inter,Arial,sans-serif"><title>Loading split weights</title><desc>Mean load time of the slower rank and total process reads on both hosts. Lower is better.</desc>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1A2041"/><stop offset="1" stop-color="#091926"/></linearGradient><linearGradient id="new"><stop stop-color="#3BA6C8"/><stop offset="1" stop-color="#62F7CD"/></linearGradient></defs><rect x="0" y="0" width="1280" height="563" rx="28" fill="url(#bg)"/>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1280" height="805" viewBox="0 0 1280 805" font-family="Inter,Arial,sans-serif"><title>Loading split weights</title><desc>Mean load time of the slower rank and total process reads on both hosts. Lower is better.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1A2041"/><stop offset="1" stop-color="#091926"/></linearGradient><linearGradient id="new"><stop stop-color="#3BA6C8"/><stop offset="1" stop-color="#62F7CD"/></linearGradient></defs><rect x="0" y="0" width="1280" height="805" rx="28" fill="url(#bg)"/>
 <text x="44" y="49" font-size="21" fill="#66F1D1" font-weight="700" text-anchor="start">STRIX HALO    /    TP2    /    SSD</text>
 <text x="44" y="119" font-size="60" fill="#F6F7FF" font-weight="700" text-anchor="start">Loading split weights</text>
 <rect x="991" y="48" width="110" height="79" rx="14" fill="#283654"/>
@@ -79,5 +79,22 @@
 <rect x="661" y="380" width="399" height="18" rx="6" fill="#283755"/>
 <rect x="661" y="380" width="288.908" height="18" rx="6" fill="url(#new)"/>
 <text x="1078" y="398" font-size="26" fill="#66F1D1" font-weight="600" text-anchor="start">110.3 GiB</text>
-<text x="44" y="509" font-size="24" fill="#BCC7DE" font-weight="500" text-anchor="start">All starts included, even regressions. Each run uses the slower station’s load time.</text>
+<rect x="44" y="467" width="1192" height="225" rx="18" fill="#182842"/>
+<text x="68" y="514" font-size="34" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 35B A3B</text>
+<text x="1212" y="514" font-size="32" fill="#66F1D1" font-weight="700" text-anchor="end">Mean time saved  20.6%</text>
+<text x="68" y="563" font-size="24" fill="#BCC7DE" font-weight="600" text-anchor="start">Mean load · 4 pairs</text>
+<rect x="68" y="583" width="399" height="18" rx="6" fill="#283755"/>
+<rect x="68" y="583" width="110.843" height="18" rx="6" fill="#FFA079"/>
+<text x="485" y="601" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="start">12.3 s</text>
+<rect x="68" y="622" width="399" height="18" rx="6" fill="#283755"/>
+<rect x="68" y="622" width="88.0221" height="18" rx="6" fill="url(#new)"/>
+<text x="485" y="640" font-size="26" fill="#66F1D1" font-weight="600" text-anchor="start">9.7 s</text>
+<text x="661" y="563" font-size="24" fill="#BCC7DE" font-weight="600" text-anchor="start">Both drives combined</text>
+<rect x="661" y="583" width="399" height="18" rx="6" fill="#283755"/>
+<rect x="661" y="583" width="115.87" height="18" rx="6" fill="#FFA079"/>
+<text x="1078" y="601" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="start">44.2 GiB</text>
+<rect x="661" y="622" width="399" height="18" rx="6" fill="#283755"/>
+<rect x="661" y="622" width="84.1741" height="18" rx="6" fill="url(#new)"/>
+<text x="1078" y="640" font-size="26" fill="#66F1D1" font-weight="600" text-anchor="start">32.1 GiB</text>
+<text x="44" y="751" font-size="24" fill="#BCC7DE" font-weight="500" text-anchor="start">All starts included, even regressions. Each run uses the slower station’s load time.</text>
 </svg>

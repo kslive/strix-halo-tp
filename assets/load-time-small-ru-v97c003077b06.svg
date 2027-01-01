@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="660" height="1013" viewBox="0 0 660 1013" font-family="Inter,Arial,sans-serif"><title>Загрузка весов на паре</title><desc>Среднее время загрузки на более медленной станции и общий объём чтения. Чем меньше, тем лучше.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1A2041"/><stop offset="1" stop-color="#091926"/></linearGradient><linearGradient id="new"><stop stop-color="#3BA6C8"/><stop offset="1" stop-color="#62F7CD"/></linearGradient></defs><rect x="0" y="0" width="660" height="1013" rx="28" fill="url(#bg)"/>
+<text x="28" y="49" font-size="21" fill="#66F1D1" font-weight="700" text-anchor="start">STRIX HALO    /    TP2    /    SSD</text>
+<text x="28" y="106" font-size="42" fill="#F6F7FF" font-weight="700" text-anchor="start">Загрузка весов на паре</text>
+<rect x="28" y="142" width="16" height="16" rx="4" fill="#FFA079"/>
+<text x="56" y="159" font-size="24" fill="#F6F7FF" font-weight="600" text-anchor="start">Целые блоки</text>
+<rect x="298" y="142" width="16" height="16" rx="4" fill="#66F1D1"/>
+<text x="326" y="159" font-size="24" fill="#F6F7FF" font-weight="600" text-anchor="start">Только своя часть</text>
+<rect x="28" y="210" width="604" height="330" rx="18" fill="#182842"/>
+<text x="52" y="257" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 Flash Next Q4</text>
+<text x="608" y="257" font-size="28" fill="#66F1D1" font-weight="700" text-anchor="end">−19,4%</text>
+<text x="52" y="306" font-size="23" fill="#BCC7DE" font-weight="600" text-anchor="start">Загрузка · 4 пары</text>
+<rect x="52" y="326" width="411" height="18" rx="6" fill="#283755"/>
+<rect x="52" y="326" width="411" height="18" rx="6" fill="#FFA079"/>
+<text x="481" y="344" font-size="24" fill="#F6F7FF" font-weight="600" text-anchor="start">44,1 с</text>
+<rect x="52" y="365" width="411" height="18" rx="6" fill="#283755"/>
+<rect x="52" y="365" width="331.129" height="18" rx="6" fill="url(#new)"/>
+<text x="481" y="383" font-size="24" fill="#66F1D1" font-weight="600" text-anchor="start">35,5 с</text>
+<text x="52" y="433" font-size="23" fill="#BCC7DE" font-weight="600" text-anchor="start">С обоих дисков</text>
+<rect x="52" y="453" width="411" height="18" rx="6" fill="#283755"/>
+<rect x="52" y="453" width="411" height="18" rx="6" fill="#FFA079"/>
+<text x="481" y="471" font-size="24" fill="#F6F7FF" font-weight="600" text-anchor="start">152,3 ГиБ</text>
+<rect x="52" y="492" width="411" height="18" rx="6" fill="#283755"/>
+<rect x="52" y="492" width="297.597" height="18" rx="6" fill="url(#new)"/>
+<text x="481" y="510" font-size="24" fill="#66F1D1" font-weight="600" text-anchor="start">110,3 ГиБ</text>
+<rect x="28" y="557" width="604" height="330" rx="18" fill="#182842"/>
+<text x="52" y="604" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 35B A3B</text>
+<text x="608" y="604" font-size="28" fill="#66F1D1" font-weight="700" text-anchor="end">−20,6%</text>
+<text x="52" y="653" font-size="23" fill="#BCC7DE" font-weight="600" text-anchor="start">Загрузка · 4 пары</text>
+<rect x="52" y="673" width="411" height="18" rx="6" fill="#283755"/>
+<rect x="52" y="673" width="114.176" height="18" rx="6" fill="#FFA079"/>
+<text x="481" y="691" font-size="24" fill="#F6F7FF" font-weight="600" text-anchor="start">12,3 с</text>
+<rect x="52" y="712" width="411" height="18" rx="6" fill="#283755"/>
+<rect x="52" y="712" width="90.6694" height="18" rx="6" fill="url(#new)"/>
+<text x="481" y="730" font-size="24" fill="#66F1D1" font-weight="600" text-anchor="start">9,7 с</text>
+<text x="52" y="780" font-size="23" fill="#BCC7DE" font-weight="600" text-anchor="start">С обоих дисков</text>
+<rect x="52" y="800" width="411" height="18" rx="6" fill="#283755"/>
+<rect x="52" y="800" width="119.355" height="18" rx="6" fill="#FFA079"/>
+<text x="481" y="818" font-size="24" fill="#F6F7FF" font-weight="600" text-anchor="start">44,2 ГиБ</text>
+<rect x="52" y="839" width="411" height="18" rx="6" fill="#283755"/>
+<rect x="52" y="839" width="86.7057" height="18" rx="6" fill="url(#new)"/>
+<text x="481" y="857" font-size="24" fill="#66F1D1" font-weight="600" text-anchor="start">32,1 ГиБ</text>
+<text x="28" y="934" font-size="22" fill="#BCC7DE" font-weight="500" text-anchor="start">Среднее по всем запускам. </text>
+<text x="28" y="971" font-size="22" fill="#BCC7DE" font-weight="500" text-anchor="start">Время загрузки берём по последней станции.</text>
+</svg>

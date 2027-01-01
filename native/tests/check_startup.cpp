@@ -56,8 +56,28 @@ int main(){return command([]{
         }
         require(profile.seconds(true)>0 && profile.gib(false)>0 && profile.rows>0,"empty startup data");
     }
+    const auto clock=json(root()/"experiments/fast-start/readiness.json");
+    for(const auto& model:all){
+        auto invalid=[&](auto f){
+            auto altered=clock;
+            f(altered.at(model.id));
+            rejects([&]{(void)startup::readiness(all,altered,false);});
+        };
+        invalid([](auto& r){r.erase(0);});
+        invalid([](auto& r){r.at(0).swap(r.at(1));});
+        invalid([](auto& r){r[0]["ready_ds"][0]=0;});
+        invalid([](auto& r){r[1]["ready_ds"][1]=1;});
+        invalid([](auto& r){r[1]["ready_ds"][0]=6000;});
+        invalid([](auto& r){r[0]["load_ms"][1]=1;});
+        invalid([](auto& r){r[2]["seed"]=0;});
+        invalid([](auto& r){r[2]["ready_ds"].push_back(12);});
+        invalid([](auto& r){r[3]["extra"]="";});
+        invalid([](auto& r){r[3]["order"]="no";});
+    }
     for(bool ru:{false,true}){
-        require(!startup::table(all,ru).empty(),"empty startup table");
+        auto text=startup::readiness(all,clock,ru);
+        require(text.find("](readiness.json)")!=Text::npos &&
+                startup::table(all,ru).find(text)!=Text::npos,"missing readiness table");
         for(bool phone:{false,true})
             require(startup::chart(all,ru,phone).find("</svg>")!=Text::npos,"missing startup chart");
     }

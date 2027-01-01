@@ -3,8 +3,8 @@
 [Русский](README.ru.md) · [Home](../../README.md) · [Drafts](../verified-drafts/)
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/load-time-small-v225e17cd14e6.svg">
-    <img alt="Mean time to load the model and bytes read by the two engine processes, before and after splitting reads." src="../../assets/load-time-v606ef20928dc.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/load-time-small-v115ffb18a0f8.svg">
+    <img alt="Mean time to load the model and bytes read by the two engine processes, before and after splitting reads." src="../../assets/load-time-vdc5ddd26c2e2.svg">
 </picture>
 
 This experiment measures the time to load a model after a process restart. The result applies to switches and cold starts. It gives no estimate of steady-state generation speed.
@@ -16,10 +16,30 @@ This experiment measures the time to load a model after a process restart. The r
 | Qwen3.8 Flash Next Q4 | BA | 4338 | 49.13 → 40.32 | 152.32 → 110.29 | 28/28 | 23/28 |
 | Qwen3.8 Flash Next Q4 | AB | 4379 | 38.71 → 43.84 | 152.32 → 110.29 | 2/2 | 2/2 |
 | Qwen3.8 Flash Next Q4 | BA | 5109 | 38.93 → 29.21 | 152.32 → 110.29 | 2/2 | 2/2 |
+| Qwen4 35B A3B | AB | 3699 | 12.08 → 9.57 | 44.23 → 32.13 | 28/28 | 22/28 |
+| Qwen4 35B A3B | BA | 4338 | 11.98 → 9.78 | 44.23 → 32.13 | 28/28 | 22/28 |
+| Qwen4 35B A3B | AB | 4379 | 12.55 → 9.69 | 44.23 → 32.13 | 2/2 | 2/2 |
+| Qwen4 35B A3B | BA | 5109 | 12.41 → 9.90 | 44.23 → 32.13 | 2/2 | 2/2 |
 
 Buffer comparison before GPU upload
 
 - **Qwen3.8 Flash Next Q4** · 98304 ranges, 45508198400 bytes, mean load time 44.12 → 35.55 s (19.4% saved). B was faster in 3/4 pairs.
+- **Qwen4 35B A3B** · 40960 ranges, 13153337344 bytes, mean load time 12.26 → 9.73 s (20.6% saved). B was faster in 4/4 pairs.
+
+### Time to a ready API
+
+The chart measures weight loading on the slower host. [These timings](readiness.json) start before the preflight checks and end when the coordinator confirms the model on the API. They include both process launches, polling and the final check. We poll about once per second and record elapsed time to 0.1 s. Small differences can be polling noise. The first generation request comes later.
+
+| Model | Order | Seed | A, s | B, s | B − A, s |
+| :-- | :-- | --: | --: | --: | --: |
+| Qwen3.8 Flash Next Q4 | AB | 3699 | 52.3 | 31.3 | -21.0 |
+| Qwen3.8 Flash Next Q4 | BA | 4338 | 53.3 | 42.2 | -11.1 |
+| Qwen3.8 Flash Next Q4 | AB | 4379 | 41.4 | 46.5 | 5.1 |
+| Qwen3.8 Flash Next Q4 | BA | 5109 | 41.3 | 31.6 | -9.7 |
+| Qwen4 35B A3B | AB | 3699 | 13.8 | 11.7 | -2.1 |
+| Qwen4 35B A3B | BA | 4338 | 14.1 | 11.8 | -2.3 |
+| Qwen4 35B A3B | AB | 4379 | 14.8 | 11.8 | -3.0 |
+| Qwen4 35B A3B | BA | 5109 | 14.9 | 11.7 | -3.2 |
 <!-- /start-table -->
 
 ### Flash Q4 · repeated cold starts
