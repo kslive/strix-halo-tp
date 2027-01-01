@@ -67,12 +67,12 @@
 <rect x="453" y="569" width="219" height="9" rx="4" fill="url(#api)"/>
 <rect x="453" y="583" width="161" height="4" rx="2" fill="#8698BB"/>
 <text x="453" y="612" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна  56,83</text>
-<text x="876" y="557" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">131,68</text>
-<text x="1240" y="554" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+11,02%</text>
+<text x="876" y="557" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">131,73</text>
+<text x="1240" y="554" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+6,27%</text>
 <rect x="876" y="569" width="364" height="9" rx="4" fill="#26324C"/>
 <rect x="876" y="569" width="209" height="9" rx="4" fill="url(#mix)"/>
-<rect x="876" y="583" width="188" height="4" rx="2" fill="#8698BB"/>
-<text x="876" y="612" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">До патча  118,61</text>
+<rect x="876" y="583" width="197" height="4" rx="2" fill="#8698BB"/>
+<text x="876" y="612" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">До патча  123,96</text>
 <rect x="40" y="621" width="1200" height="2" rx="0" fill="#26324C"/>
 <text x="40" y="666" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">DeepSeek V4.1 Flash</text>
 <text x="40" y="699" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">1M контекст</text>

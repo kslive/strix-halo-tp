@@ -5,8 +5,8 @@
 We compare two builds of each model on identical inputs. When the same substitution recurs in a response, the engine proposes future occurrences. The main model verifies each token. The chart shows total response time, including prompt processing and incorrect answers. We measure open generation separately.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-v039d4abf2911.svg">
-  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="../../assets/cursor-time-v0d24b472c8b2.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-v99bcc0fb64fb.svg">
+  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="../../assets/cursor-time-ve25e24e9f53a.svg" width="100%">
 </picture>
 
 <!-- cursor-table -->
@@ -15,6 +15,7 @@ We compare two builds of each model on identical inputs. When the same substitut
 | DeepSeek V4.1 Flash | 108.14 → 84.61 | −21.76% | +0.04% | −1.48% | −6.27% | 69/85 |
 | Qwen4 35B A3B | 32.75 → 25.59 | −21.86% | −1.68% | −0.72% | −4.28% | 72/85 |
 | Qwen3.8 Flash Next Q2 | 53.06 → 42.70 | −19.52% | +0.55% | +0.10% | −3.43% | 65/85 |
+| Qwen3.8 Flash Next Q4 | 60.91 → 41.94 | −31.14% | −0.36% | −2.88% | −7.92% | 72/85 |
 
 ### How much does one type of edit matter?
 
@@ -25,6 +26,7 @@ Each edit type has two inputs. We count wins on total time for each type and win
 | DeepSeek V4.1 Flash | 6/6 | 4/6 | −24.55% … −17.41% | 737.7 → 714.4 |
 | Qwen4 35B A3B | 6/6 | 6/6 | −24.80% … −19.24% | 435.4 → 434.8 |
 | Qwen3.8 Flash Next Q2 | 6/6 | 6/6 | −22.10% … −17.62% | 667.8 → 669.4 |
+| Qwen3.8 Flash Next Q4 | 6/6 | 6/6 | −34.91% … −29.11% | 690.7 → 690.6 |
 <!-- /cursor-table -->
 
 The first table reports changes in total time. A minus sign means less time. Per model we compare 12 edits, 10 controls and 63 mixed requests in both launch orders. A matched response can still be incorrect. “Passed” counts successful checks on the full set.
@@ -103,6 +105,35 @@ Median time per edit 2.61 → 1.96 s. The median paired time change was −25.65
 Median time per edit 4.27 → 3.27 s. The median paired time change was −18.73%. Removing one edit type at a time gives total time changes from −22.10% to −17.62%. This range describes sensitivity to task selection.
 <!-- /cursor-data-flash-q2 -->
 
+## Qwen3.8 Flash Next Q4
+
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-flash-q4-small-ve99e64fe7833.svg">
+  <img alt="Qwen3.8 Flash Next Q4 · time for six types of edits with two prompts per row." src="../../assets/cursor-flash-q4-v499a728969cb.svg" width="100%">
+</picture>
+
+[C++](flash-q4.patch) · [85 requests](flash-q4.json) · [56 engine measurements](results/flash-q4.json)
+
+<!-- cursor-data-flash-q4 -->
+| Group | Passed | Total seconds A → B | Change | AB | BA | Passing only | B faster |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Edits | 12/12 | 60.909 → 41.944 | −31.14% | −34.32% | −27.72% | −31.14% | 12/12 |
+| Controls | 6/10 | 26.310 → 26.216 | −0.36% | −0.96% | +0.25% | −0.31% | 3/10 |
+| Mixed prompts | 54/63 | 240.977 → 234.037 | −2.88% | −3.90% | −0.43% | −2.93% | 45/63 |
+| All | 72/85 | 328.196 → 302.197 | −7.92% | −8.18% | −7.42% | −8.13% | 60/85 |
+
+| Edit | Passed | Total seconds A → B | Change |
+|---|---:|---:|---:|
+| Swift · cases | 2/2 | 6.781 → 6.710 | −1.05% |
+| Python · calls | 2/2 | 9.701 → 5.884 | −39.35% |
+| TS · routes | 2/2 | 8.889 → 5.796 | −34.80% |
+| SQL · table names | 2/2 | 13.235 → 8.907 | −32.70% |
+| Russian labels | 2/2 | 12.460 → 7.598 | −39.02% |
+| Kotlin · metrics | 2/2 | 9.843 → 7.049 | −28.38% |
+
+Median time per edit 4.78 → 3.43 s. The median paired time change was −32.75%. Removing one edit type at a time gives total time changes from −34.91% to −29.11%. This range describes sensitivity to task selection.
+<!-- /cursor-data-flash-q4 -->
+
 ## Six additional editing tasks
 
 Each input file contains 42 records. The first 12 pairs helped identify a slowdown on paths during development. We measured those inputs again on the final candidate. The next 12 use new values and the same six transformations. The tables include mistakes. These requests are separate from the 85 above.
@@ -116,6 +147,8 @@ For Qwen3.8 Flash Next Q2, both sets were already known before the last change. 
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | Retest | 12/12 | 9/12 | 67.16 → 58.40 | -13.04% | -14.86% | -11.22% |
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | Retest 2 | 12/12 | 10/12 | 66.34 → 57.94 | -12.66% | -14.04% | -11.28% |
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | New | 12/12 | 9/12 | 67.55 → 57.80 | -14.44% | -15.91% | -12.91% |
+| [Qwen3.8 Flash Next Q4](independent/flash-q4.json) | Retest | 12/12 | 9/12 | 76.28 → 57.27 | -24.92% | -25.57% | -24.27% |
+| [Qwen3.8 Flash Next Q4](independent/flash-q4.json) | New | 12/12 | 10/12 | 74.92 → 57.52 | -23.23% | -24.93% | -21.53% |
 
 ### Results by edit type
 
@@ -133,6 +166,12 @@ For Qwen3.8 Flash Next Q2, both sets were already known before the last change. 
 | Qwen3.8 Flash Next Q2 | C++ up to a comment | 6/6 | 26.35 → 22.30 | -15.34% | -13.87% |
 | Qwen3.8 Flash Next Q2 | Quoted export | 4/6 | 28.78 → 21.84 | -24.11% | -22.74% |
 | Qwen3.8 Flash Next Q2 | nginx paths | 6/6 | 32.06 → 26.06 | -18.70% | -18.89% |
+| Qwen3.8 Flash Next Q4 | C# | 4/4 | 25.89 → 17.93 | -30.73% | -26.18% |
+| Qwen3.8 Flash Next Q4 | Rust | 4/4 | 27.58 → 18.37 | -33.40% | -32.87% |
+| Qwen3.8 Flash Next Q4 | Unit labels | 0/4 | 32.75 → 31.66 | -3.31% | -3.66% |
+| Qwen3.8 Flash Next Q4 | C++ up to a comment | 4/4 | 19.36 → 14.71 | -24.01% | -24.77% |
+| Qwen3.8 Flash Next Q4 | Quoted export | 3/4 | 22.72 → 14.54 | -36.03% | -33.44% |
+| Qwen3.8 Flash Next Q4 | nginx paths | 4/4 | 22.89 → 17.57 | -23.24% | -24.91% |
 
 Use the [generator](additional.hpp) with the model, family and port in the instructions below. Start fresh processes for each line. Run the first and third commands on A then B. Run the second and fourth on B then A. Use the last two commands only for the third set. Run the fifth on A then B and the sixth on B then A.
 
@@ -219,6 +258,40 @@ done
 
 ~~~bash
 model=qwen38-flash-next-q2
+family=qwen
+BIN=native/build
+"$BIN/edit-probe" "$PORT" "$model" "$family" 3481 warm sync_swift sync_python sync_routes sync_query sync_labels sync_events flagged tools exclude en_sky ts_queue
+"$BIN/edit-probe" "$PORT" "$model" "$family" 7883 warm ts_queue en_sky exclude tools flagged sync_events sync_labels sync_query sync_routes sync_python sync_swift
+"$BIN/draft-probe" "$PORT" "$model" "$family" 3943 $(cat experiments/block-schedule/broad.txt)
+"$BIN/draft-probe" "$PORT" "$model" "$family" 8669 $(cat experiments/verified-drafts/mirror.txt)
+~~~
+
+</details>
+
+<details>
+<summary>Reproduce the two builds · Qwen3.8 Flash Next Q4</summary>
+
+~~~bash
+set -eu
+D="$PWD/experiments/edit-cursor"
+profile=qwen-quality-pair
+for v in A B; do
+    export SRC_DIR="$PWD/work/$profile-cursor-$v"
+    export BUILD_DIR="$PWD/build/$profile-cursor-$v"
+    native/build/prepare --profile "$profile" --out "$SRC_DIR"
+    g="$SRC_DIR/gufo-rx4"
+    if [ "$v" = A ]; then
+        git -C "$g" apply --reverse --check "$D/flash-q4.patch"
+        git -C "$g" apply --reverse "$D/flash-q4.patch"
+    fi
+    bash tools/build.sh gufo-rx4
+done
+~~~
+
+[Launch instructions](../../models/qwen38-flash-next-q4/). Use the same weights and options on both hosts. Point both ranks at the matching build directory. The server name below matches the public launch preset. The recorded model name was `qwen-quality-pair`. The request digest changes if the name differs.
+
+~~~bash
+model=qwen38-flash-next-q4
 family=qwen
 BIN=native/build
 "$BIN/edit-probe" "$PORT" "$model" "$family" 3481 warm sync_swift sync_python sync_routes sync_query sync_labels sync_events flagged tools exclude en_sky ts_queue

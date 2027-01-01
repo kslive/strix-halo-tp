@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="599" viewBox="0 0 1160 599" role="img" font-family="Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="711" viewBox="0 0 1160 711" role="img" font-family="Arial, sans-serif">
 <title>Время на 12 правок</title>
 <defs><linearGradient id="shade" x2="0.7" y2="1"><stop stop-color="#101C30"/><stop offset="1" stop-color="#17172A"/></linearGradient><linearGradient id="speed"><stop stop-color="#2CB4D1"/><stop offset="1" stop-color="#63E8CF"/></linearGradient></defs>
-<rect x="0" y="0" width="1160" height="599" rx="28" fill="url(#shade)"/>
+<rect x="0" y="0" width="1160" height="711" rx="28" fill="url(#shade)"/>
 <text x="48" y="52" font-size="24" font-weight="690" fill="#63E8CF" text-anchor="start">Повторяющиеся правки</text>
 <text x="1112" y="52" font-size="24" font-weight="580" fill="#B5C8E7" text-anchor="end">2 × Strix Halo</text>
 <text x="48" y="108" font-size="45" font-weight="740" fill="#F7FAFF" text-anchor="start">Время на 12 правок</text>
@@ -31,7 +31,14 @@
 <rect x="48" y="454" width="420.141" height="11" rx="6" fill="url(#speed)"/>
 <text x="48" y="494" font-size="22" font-weight="540" fill="#FFB084" text-anchor="start">63 обычных запроса  +0,10%</text>
 <text x="1112" y="494" font-size="22" font-weight="550" fill="#B5C8E7" text-anchor="end">Верно 65/85</text>
-<rect x="48" y="513" width="1064" height="1" rx="0" fill="#394762"/>
-<text x="48" y="562" font-size="23" font-weight="640" fill="#63E8CF" text-anchor="start">Все 85 ответов совпали</text>
-<text x="1112" y="562" font-size="23" font-weight="540" fill="#B5C8E7" text-anchor="end">Учтено и время ошибочных ответов</text>
+<text x="48" y="537" font-size="28" font-weight="640" fill="#F7FAFF" text-anchor="start">Qwen3.8 Flash Next Q4</text>
+<text x="1112" y="537" font-size="29" font-weight="710" fill="#63E8CF" text-anchor="end">−31,14%</text>
+<text x="937" y="537" font-size="26" font-weight="580" fill="#B5C8E7" text-anchor="end">60,91 → 41,94 с</text>
+<rect x="48" y="553" width="599.28" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="48" y="566" width="412.683" height="11" rx="6" fill="url(#speed)"/>
+<text x="48" y="606" font-size="22" font-weight="540" fill="#B5C8E7" text-anchor="start">63 обычных запроса  −2,88%</text>
+<text x="1112" y="606" font-size="22" font-weight="550" fill="#B5C8E7" text-anchor="end">Верно 72/85</text>
+<rect x="48" y="625" width="1064" height="1" rx="0" fill="#394762"/>
+<text x="48" y="674" font-size="23" font-weight="640" fill="#63E8CF" text-anchor="start">Все 85 ответов совпали</text>
+<text x="1112" y="674" font-size="23" font-weight="540" fill="#B5C8E7" text-anchor="end">Учтено и время ошибочных ответов</text>
 </svg>

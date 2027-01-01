@@ -47,13 +47,13 @@
 <text x="632" y="777" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2.61 s</text>
 <rect x="33" y="810" width="614" height="1" rx="0" fill="#27314A"/>
 <text x="33" y="846" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 Flash Q4 · 47</text>
-<text x="647" y="846" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-7.3%</text>
+<text x="647" y="846" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-4.7%</text>
 <rect x="33" y="867" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="867" width="210.529" height="18" rx="5" fill="url(#original)"/>
-<text x="632" y="885" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">3.11 s</text>
+<rect x="33" y="867" width="205.177" height="18" rx="5" fill="url(#original)"/>
+<text x="632" y="885" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">3.03 s</text>
 <rect x="33" y="903" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="903" width="195.13" height="18" rx="5" fill="url(#fast)"/>
-<text x="632" y="921" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2.88 s</text>
+<rect x="33" y="903" width="195.564" height="18" rx="5" fill="url(#fast)"/>
+<text x="632" y="921" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2.89 s</text>
 <rect x="33" y="954" width="614" height="1" rx="0" fill="#27314A"/>
 <text x="33" y="990" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 35B A3B · 45</text>
 <text x="647" y="990" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-0.7%</text>

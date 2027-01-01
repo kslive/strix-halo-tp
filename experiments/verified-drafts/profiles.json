@@ -15,6 +15,7 @@
     "experiments/edit-cursor/a3b.patch": "319d602f48c370d90b37e528f4f012026e9e3a0134480740a99bc7be0259bd73",
     "experiments/edit-cursor/cursor.hpp": "df8cc0ab73c9b06c80b7085922094e8b2578945de340bf755772a3b4698e52a7",
     "experiments/edit-cursor/flash-q2.patch": "20dbf87cbeb6903f4b8b0a81fbef881a216390ac3f6ead7ab622a082733d5ba6",
+    "experiments/edit-cursor/flash-q4.patch": "e15db4bc3cf7f0d2566ecc76b2053408a7d6f2504a7036a622138745fe798fdd",
     "experiments/edit-cursor/paired.hpp": "74db8b054077f4d6825377e233ce43933aa5b2553c9f86a76de3d8f3e5056191",
     "experiments/fast-start/expert-rows.patch": "a98d2940f360a7481bcba32a8c64927e7bd7679c5669e2c40b307e01ff1a0590",
     "experiments/field-transfer/deepseek.patch": "13ec287b14ac405e5e4f7c3391761418f9af4f920bb69bba2aedfdf6350c3b2f",
@@ -102,10 +103,25 @@
           {
             "file": "experiments/paired-rows/paired_reads.hpp",
             "copy": "src/families/qwen/qwen4exp_engine/paired_reads.hpp"
+          },
+          {
+            "file": "experiments/edit-cursor/flash-q4.patch"
+          },
+          {
+            "file": "experiments/edit-cursor/cursor.hpp",
+            "copy": "src/families/qwen/qwen4exp_engine/cursor.hpp"
+          },
+          {
+            "file": "experiments/repeated-edits/rewrite.hpp",
+            "copy": "src/families/qwen/qwen4exp_engine/rewrite.hpp"
+          },
+          {
+            "file": "experiments/edit-cursor/paired.hpp",
+            "copy": "src/families/qwen/qwen4exp_engine/paired.hpp"
           }
         ],
         "outputs": {
-          "src/families/qwen/qwen4exp_engine/engine.cpp": "d3e4025297f505a6df8a22952285b3a235fa5fbe459bde5a87325ee984cc113a",
+          "src/families/qwen/qwen4exp_engine/engine.cpp": "33e0e80f432c71870d61e28657a1d30ade0382ea194657de04bc9464f721c0f2",
           "src/families/qwen/qwen4exp_engine/field_draft.hpp": "76d0879d54ff4defde230898a82f71dfb2043d4fdcb5709214bfd18bec90a1b4",
           "src/families/qwen/qwen4exp_engine/mapped_draft.hpp": "09bd3618dad0b436bc828b0b6b1c726078d8b17eaa614cb82e7450d8685b8f87",
           "src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp": "5bdf68f58c45af5d580441de06e6e8c4fcdb21782db996f48834e84d561167dd",
@@ -118,7 +134,10 @@
           "src/runtime/hip/weight_upload.cpp": "f240594a21b53a1e61df838b778f0f3c6527316527a6ed9b441663d957c623c7",
           "src/runtime/hip/strix_rows.hpp": "1ca379e4756423df062fd624b5532494313c490d90463e77a3689d758c2e8c77",
           "src/families/qwen/qwen4exp_engine/rocm/device_model.cpp": "2bf4f3d32375d81333149139e354831b44d8b884224509bc9c25d3d5150563e1",
-          "src/families/qwen/qwen4exp_engine/paired_reads.hpp": "cc3f9fda89f700dc86d1b1d49a5fef5a7e1f231b3962edbbad9dcf4e8d7a7dcb"
+          "src/families/qwen/qwen4exp_engine/paired_reads.hpp": "cc3f9fda89f700dc86d1b1d49a5fef5a7e1f231b3962edbbad9dcf4e8d7a7dcb",
+          "src/families/qwen/qwen4exp_engine/cursor.hpp": "df8cc0ab73c9b06c80b7085922094e8b2578945de340bf755772a3b4698e52a7",
+          "src/families/qwen/qwen4exp_engine/paired.hpp": "74db8b054077f4d6825377e233ce43933aa5b2553c9f86a76de3d8f3e5056191",
+          "src/families/qwen/qwen4exp_engine/rewrite.hpp": "555154b60027e358758375172c278dfdbd7982c03a23b50915af9643b431ce2f"
         }
       },
       "muse": {
