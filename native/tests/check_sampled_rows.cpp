@@ -16,12 +16,36 @@ int main(){return command([]{
         require(item.fixed_rng.at("paired")==true && item.fixed_rng.at("all").at("same_response")==52 &&
                 item.independent.at("all").count==52 && item.greedy_count>=56,
                 "unexpected suite size");
+        size_t open=0,hits=0,capped=0;
+        for(const auto& block:paired.at("runs"))for(const auto& sample:block.at("samples")){
+            const auto& base=sample.at("base");
+            if(sample.at("group")=="free"){
+                ++open;
+                if(base.at("finish")=="length"){
+                    require(count(base.at("tokens"))==2048,"cap should match the request");
+                    ++capped;
+                }
+            }else if(base.at("ok")==true)++hits;
+        }
+        require(open==4 && hits==item.measured_passes && capped==item.open_caps,
+                "open responses must have separate counts");
         auto alter=[&](auto edit){
             auto a=paired,b=live,c=old;
             edit(a,b,c);
             rejects([&]{(void)sampled_rows::verify(a,b,c,depth);});
         };
         alter([](auto& p,auto&,auto&){p["runs"][1]["initial"]=0;});
+        alter([](auto& p,auto& w,auto&){
+            for(auto* data:{&p,&w})for(auto& sample:(*data)["runs"][0]["samples"])
+                if(sample.at("task")=="D_ts_queue")sample["group"]="tool";
+        });
+        alter([](auto& p,auto&,auto&){
+            for(auto& run:p["runs"])for(auto& sample:run["samples"])
+                if(sample.at("group")=="free")for(auto key:{"base","patch"}){
+                    sample[key]["finish"]="length";
+                    sample[key]["tokens"]=2047;
+                }
+        });
         alter([](auto&,auto& w,auto&){w["alias"]="different";});
         alter([](auto&,auto& w,auto&){w["runs"][0]["initial"]=1097;});
         alter([](auto&,auto& w,auto&){w["runs"][1]["samples"].erase(0);});
@@ -132,8 +156,18 @@ int main(){return command([]{
             const auto body=sampled_rows::chart(list,ru,phone);
             require(body.starts_with("<svg") && body.find("TP2")!=Text::npos &&
                     body.find("52")!=Text::npos && body.find("script")==Text::npos,"unexpected sampling chart");
-            for(const auto& item:list)
+            for(const auto& item:list){
                 require(body.find(item.model)!=Text::npos,"missing model");
+                require(body.find(std::to_string(item.measured_passes)+"/48</text>")!=Text::npos &&
+                        body.find(std::to_string(item.open_caps)+"/4</text>")!=Text::npos,
+                        "chart is missing a graded count or length limit");
+            }
+            auto impossible=list;
+            impossible.front().open_caps=5;
+            rejects([&]{(void)sampled_rows::chart(impossible,ru,phone);});
+            impossible=list;
+            impossible.front().fixed_rng["bootstrap_95"]["wall_change_pct"]={1.0,-1.0};
+            rejects([&]{(void)sampled_rows::chart(impossible,ru,phone);});
         }
         require(sampled_rows::paired(list,ru).find("72/72")!=Text::npos,"missing paired edits");
         const auto combined=sampled_rows::pooled(list,ru);

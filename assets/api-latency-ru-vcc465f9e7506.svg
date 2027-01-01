@@ -84,6 +84,8 @@
 <text x="1085" y="533" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">9,74 с</text>
 <rect x="31" y="552" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="588" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">GLM-5.4</text>
+<rect x="172" y="566" width="86" height="30" rx="8" fill="#303750"/>
+<text x="182" y="588" text-anchor="start" font-size="19" font-weight="500" fill="#c7cfe3">Архив</text>
 <text x="391" y="588" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">—</text>
 <text x="500" y="588" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">10,31</text>
 <text x="632" y="588" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">—</text>

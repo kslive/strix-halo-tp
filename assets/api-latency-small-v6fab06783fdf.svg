@@ -71,6 +71,8 @@
 <text x="24" y="991" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">First token  320 ms</text>
 <text x="534" y="991" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 tokens  9.74 s</text>
 <text x="24" y="1036" text-anchor="start" font-size="24" font-weight="700" fill="#f4f7ff">GLM-5.4</text>
+<rect x="171" y="1014" width="111" height="30" rx="8" fill="#303750"/>
+<text x="181" y="1036" text-anchor="start" font-size="19" font-weight="500" fill="#c7cfe3">Archived</text>
 <text x="534" y="1036" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">10.31</text>
 <text x="24" y="1062" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Single  —</text>
 <text x="534" y="1062" text-anchor="end" font-size="20" font-weight="500" fill="#b4c1d9">—</text>

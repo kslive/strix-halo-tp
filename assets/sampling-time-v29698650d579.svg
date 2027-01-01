@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1000" height="476" viewBox="0 0 1000 476" aria-labelledby="head desc" font-family="Arial,Helvetica,sans-serif"><title id="head">Qwen sampling</title><desc id="desc">Elapsed seconds. Every pair starts with the same random state and produces identical responses.</desc>
+<rect x="0" y="0" width="1000" height="476" rx="22" fill="#101426"/>
+<text x="36" y="40" fill="#f5f7ff" font-size="32" font-weight="700" text-anchor="start">Qwen sampling</text>
+<text x="964" y="39" fill="#c1b2ff" font-size="21" font-weight="700" text-anchor="end">TP2</text>
+<text x="36" y="72" fill="#bac8e3" font-size="20" font-weight="500" text-anchor="start">52 matched pairs per model · seconds</text>
+<text x="964" y="72" fill="#bac8e3" font-size="19" font-weight="500" text-anchor="end">Matched random starts and outputs</text>
+<rect x="36" y="106" width="928" height="278" rx="16" fill="#1a223a"/>
+<text x="62" y="142" fill="#f5f7ff" font-size="24" font-weight="700" text-anchor="start">Qwen4 35B A3B</text>
+<text x="938" y="142" fill="#54e3cf" font-size="26" font-weight="700" text-anchor="end">-9.98%</text>
+<text x="62" y="179" fill="#879ac0" font-size="19" font-weight="700" text-anchor="start">A</text>
+<rect x="88" y="166" width="396" height="15" rx="7" fill="#29344d"/>
+<rect x="88" y="166" width="396" height="15" rx="7" fill="#879ac0"/>
+<text x="574" y="180" fill="#bac8e3" font-size="19" font-weight="700" text-anchor="end">79.80</text>
+<text x="62" y="211" fill="#54e3cf" font-size="19" font-weight="700" text-anchor="start">B</text>
+<rect x="88" y="198" width="396" height="15" rx="7" fill="#29344d"/>
+<rect x="88" y="198" width="356" height="15" rx="7" fill="#54e3cf"/>
+<text x="574" y="212" fill="#54e3cf" font-size="19" font-weight="700" text-anchor="end">71.84</text>
+<text x="611" y="176" fill="#c1b2ff" font-size="16" font-weight="600" text-anchor="start">Reasoning · pairs</text>
+<text x="62" y="244" fill="#c1b2ff" font-size="17" font-weight="600" text-anchor="start">Time · 95% CI</text>
+<text x="574" y="244" fill="#bac8e3" font-size="18" font-weight="600" text-anchor="end">-20.28% … -3.47%</text>
+<text x="62" y="274" fill="#bac8e3" font-size="18" font-weight="500" text-anchor="start">Checks passed</text>
+<text x="574" y="274" fill="#f5f7ff" font-size="18" font-weight="600" text-anchor="end">45/48</text>
+<text x="62" y="304" fill="#bac8e3" font-size="18" font-weight="500" text-anchor="start">Open responses at the limit</text>
+<text x="574" y="304" fill="#ffa575" font-size="18" font-weight="600" text-anchor="end">2/4</text>
+<text x="611" y="208" fill="#f5f7ff" font-size="17" font-weight="600" text-anchor="start">Off · 32</text>
+<text x="844" y="208" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="end">62.39 → 57.63</text>
+<text x="938" y="208" fill="#54e3cf" font-size="17" font-weight="700" text-anchor="end">-7.62%</text>
+<text x="611" y="239" fill="#f5f7ff" font-size="17" font-weight="600" text-anchor="start">Low · 6</text>
+<text x="844" y="239" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="end">5.78 → 4.71</text>
+<text x="938" y="239" fill="#54e3cf" font-size="17" font-weight="700" text-anchor="end">-18.39%</text>
+<text x="611" y="270" fill="#f5f7ff" font-size="17" font-weight="600" text-anchor="start">High · 6</text>
+<text x="844" y="270" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="end">5.84 → 4.73</text>
+<text x="938" y="270" fill="#54e3cf" font-size="17" font-weight="700" text-anchor="end">-19.00%</text>
+<text x="611" y="304" fill="#bac8e3" font-size="17" font-weight="500" text-anchor="start">Faster responses</text>
+<text x="938" y="304" fill="#f5f7ff" font-size="18" font-weight="600" text-anchor="end">46/52</text>
+<rect x="62" y="331" width="876" height="1" rx="1" fill="#303d57"/>
+<text x="62" y="363" fill="#c1b2ff" font-size="19" font-weight="600" text-anchor="start">Engine · tok/s</text>
+<text x="938" y="363" fill="#f5f7ff" font-size="21" font-weight="700" text-anchor="end">243.77 → 275.11</text>
+<text x="36" y="419" fill="#bac8e3" font-size="18" font-weight="500" text-anchor="start">A · Baseline     B · Sampling patch</text>
+<text x="36" y="448" fill="#bac8e3" font-size="18" font-weight="500" text-anchor="start">44 requests in three modes + 8 controls</text>
+<text x="964" y="448" fill="#bac8e3" font-size="18" font-weight="500" text-anchor="end">Includes failed answers. Loading excluded.</text>
+</svg>

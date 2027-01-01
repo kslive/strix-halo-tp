@@ -23,8 +23,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-v15ab0f6f8d3d.svg">
-    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-vf48274dc2f81.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-v3970fb288ef4.svg">
+    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-v420e80b1b348.svg">
   </picture>
 </a>
 
@@ -76,8 +76,8 @@ Each pair starts from the same random state and produces the same output. Elapse
 
 <a href="experiments/sampled-rows/">
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/sampling-time-small-vd244ae27eef2.svg">
-  <img alt="Qwen on two GPUs. Time and decode speed across sampling modes." src="assets/sampling-time-v04052aefd7f2.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="assets/sampling-time-small-vd5577e3e8ce7.svg">
+  <img alt="Qwen on two GPUs. Time and decode speed across sampling modes." src="assets/sampling-time-v29698650d579.svg" width="100%">
 </picture>
 </a>
 
@@ -292,8 +292,8 @@ The rates and gains come from the same API calls as the [model table](#models). 
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-v2d9fd5293835.svg">
-    <img alt="API speed, gain over one host and response times on two hosts for all nine models." src="assets/api-latency-ve399fe063e50.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-v6fab06783fdf.svg">
+    <img alt="API speed, gain over one host and response times on two hosts for all nine models." src="assets/api-latency-v2f5151346372.svg">
   </picture>
 </a>
 

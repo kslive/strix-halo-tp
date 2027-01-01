@@ -134,6 +134,8 @@
 <text x="876" y="1028" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Before  54.55</text>
 <rect x="40" y="1037" width="1200" height="2" rx="0" fill="#26324C"/>
 <text x="40" y="1082" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">GLM-5.4</text>
+<rect x="190" y="1058" width="111" height="32" rx="8" fill="#303750"/>
+<text x="200" y="1082" text-anchor="start" font-size="21" font-weight="500" fill="#c7cfe3">Archived</text>
 <text x="40" y="1115" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">32K context</text>
 <text x="453" y="1077" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">10.31</text>
 <text x="817" y="1074" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">—</text>

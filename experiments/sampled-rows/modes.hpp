@@ -7,7 +7,7 @@ struct Result {
     Text id,model;
     Json fixed_rng;
     std::map<Text,compare::Paired> cuts,independent;
-    size_t greedy_count{},greedy_passed{};
+    size_t greedy_count{},greedy_passed{},open_caps{},measured_passes{};
 };
 using Results=std::vector<Result>;
 
@@ -72,6 +72,17 @@ inline Result verify(const Json& paired,const Json& live,const Json& greedy,cons
             paired_settings::check_response(a,b,alias,prompt,ceiling,task,prefix=="R");
             for(const auto& key:{Text("all"),prefix})
                 m.independent[key].push(compare::archived_record(a,prompt),compare::archived_record(b,prompt));
+            if(one_of(task,{"D_en_sky","D_ts_queue"})){
+                require(source.at("group")=="free","wrong open response category");
+                const auto& text=source.at("base");
+                if(text.at("finish")=="length"){
+                    require(count(text.at("tokens"))==ceiling,"unexpected output cap");
+                    ++m.open_caps;
+                }
+            }else{
+                require(source.at("group")!="free","unclassified open request");
+                m.measured_passes+=source.at("base").at("ok").get<bool>();
+            }
             if(prefix=="D"){
                 const auto x=compare::archived_record(source.at("base"),prompt);
                 const auto y=compare::archived_record(source.at("patch"),prompt);
@@ -132,6 +143,22 @@ inline Text table(const Results& list,bool ru){
             else if(label=="successful")label=tr("passed only","верные");
             add("D · "+label,m.cuts.at(key).report());
         }
+    }
+    s+="\n"+tr("### Timing uncertainty and output limits","### Разброс времени и предел длины")+"\n\n";
+    s+=tr("The 95% intervals cover changes in elapsed time and engine speed across the 52 matched pairs. We resample task groups on this machine pair. For the four open responses, the test only checks for nonempty text without a tool call. It does not evaluate the prose or execute TypeScript. Reaching the output cap can leave an incomplete answer. The other 48 checks are reported separately.",
+          "Интервалы 95% относятся к изменению общего времени и скорости движка на 52 парах. Выборки повторно составлены по группам заданий на этих двух станциях. На четырёх свободных ответах проверяем только наличие текста без вызова инструмента. Смысл текста не оцениваем, TypeScript не запускаем. При достижении лимита ответ может оборваться. Остальные 48 проверок показаны отдельно.");
+    s+="\n\n"+tr("| Model | Elapsed time, 95% | Decode speed, 95% | Other checks passed | Open responses at limit |",
+                    "| Модель | Время, 95% | Скорость генерации, 95% | Пройдено других проверок | Свободных ответов на лимите |");
+    s+="\n| :-- | --: | --: | --: | --: |\n";
+    for(const auto& m:list){
+        auto band=[&](View name){
+            const auto& bounds=m.fixed_rng.at("bootstrap_95").at(Text(name));
+            const double lo=real(bounds.at(0)),hi=real(bounds.at(1));
+            require(lo<=hi,"inverted timing interval");
+            return unit(lo,ru)+" … "+unit(hi,ru);
+        };
+        s+="| "+m.model+" | "+band("wall_change_pct")+" | "+band("decode_change_pct")+" | "+
+            std::to_string(m.measured_passes)+"/48 | "+std::to_string(m.open_caps)+"/4 |\n";
     }
     s+="\n"+tr("### Stock random initialization","### Обычная инициализация генератора")+"\n\n";
     s+=tr("| Model | Mode | Requests | Identical | Passed A → B | Lost | Gained | Output tokens A → B | Greedy, identical | Greedy, passed |",

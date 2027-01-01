@@ -23,8 +23,8 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v8eec53f6d758.svg">
-    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-va0a295651d0a.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v80f761cd79dd.svg">
+    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v139cf5bf3eb3.svg">
   </picture>
 </a>
 
@@ -76,8 +76,8 @@
 
 <a href="experiments/sampled-rows/README.ru.md">
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/sampling-time-small-ru-vb08aa64125b8.svg">
-  <img alt="Qwen на двух GPU. Время и скорость генерации в разных режимах семплирования." src="assets/sampling-time-ru-v44d3335ddd61.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="assets/sampling-time-small-ru-v389e56f68c4c.svg">
+  <img alt="Qwen на двух GPU. Время и скорость генерации в разных режимах семплирования." src="assets/sampling-time-ru-v3e21b223c8bf.svg" width="100%">
 </picture>
 </a>
 
@@ -292,8 +292,8 @@ Flash Q4 загрузилась быстрее в 3 из 4 пар. Замедл�
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-vbc15acf9ab98.svg">
-    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех девяти моделей." src="assets/api-latency-ru-vba55b86985e0.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-v842ba8d28b7f.svg">
+    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех девяти моделей." src="assets/api-latency-ru-vcc465f9e7506.svg">
   </picture>
 </a>
 

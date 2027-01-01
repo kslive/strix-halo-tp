@@ -5,7 +5,7 @@ namespace st::sampled_rows {
 inline Text chart(const Results& list,bool ru,bool narrow){
     require(!list.empty()&&list.size()<=4,"invalid chart series");
     const int width=narrow?480:1000,edge=narrow?20:36;
-    const int top=narrow?113:106,block=narrow?348:252;
+    const int top=narrow?113:106,block=narrow?414:296;
     const int height=top+block*int(list.size())+(narrow?110:74);
     auto tr=[ru](View en,View local){return Text(ru?local:en);};
     auto number=[&](double value){return num(value,ru,2);};
@@ -54,12 +54,19 @@ inline Text chart(const Results& list,bool ru,bool narrow){
             text(narrow?end:left+span+64,yy+1,19,700,i?mint:sky,number(time),"end");
         }
         const int side=narrow?start:start+549;
-        text(side,y+(narrow?168:65),16,600,lilac,
+        text(side,y+(narrow?234:70),16,600,lilac,
              tr("Reasoning · pairs","Рассуждения · пар"));
-        int line=y+(narrow?195:92);
-        const auto score=all.at("a").at("passed").dump()+"/52";
-        auto label=tr("Passed ","Верно ")+score+tr("    ·    Faster ","    ·    Быстрее ")+all.at("faster").dump()+"/52";
-        text(start,y+137,18,500,sky,label);
+        int line=y+(narrow?261:102);
+        const auto& limits=m.fixed_rng.at("bootstrap_95").at("wall_change_pct");
+        const auto lo=real(limits.at(0)),hi=real(limits.at(1));
+        require(lo<=hi && m.open_caps<=4 && m.measured_passes<=48,"invalid chart counts");
+        text(start,y+138,17,600,lilac,tr("Time · 95% CI","Время · 95% ДИ"));
+        const int right=narrow?end:start+512;
+        text(right,y+138,18,600,sky,unit(lo,ru)+" … "+unit(hi,ru),"end");
+        text(start,y+168,18,500,sky,tr("Checks passed","Пройдено проверок"));
+        text(right,y+168,18,600,white,std::to_string(m.measured_passes)+"/48","end");
+        text(start,y+198,18,500,sky,tr("Open responses at the limit","Текст и код на лимите"));
+        text(right,y+198,18,600,m.open_caps?orange:sky,std::to_string(m.open_caps)+"/4","end");
         for(Text key:{"D","L","H"}){
             const auto& row=m.fixed_rng.at("modes").at(key);
             const auto a=real(row.at("a").at("wall_s")),b=real(row.at("b").at("wall_s"));
@@ -69,6 +76,10 @@ inline Text chart(const Results& list,bool ru,bool narrow){
             auto delta=real(row.at("wall_change_pct"));
             text(end,line,narrow?18:17,700,delta<=0?mint:orange,unit(delta,ru),"end");
             line+=31;
+        }
+        if(!narrow){
+            text(side,y+198,17,500,sky,tr("Faster responses","Ускорилось ответов"));
+            text(end,y+198,18,600,white,all.at("faster").dump()+"/52","end");
         }
         const int yy=y+block-(narrow?69:71);
         rect(start,yy,end-start,1,1,"#303d57");

@@ -5,8 +5,8 @@
 When the model edits a record, much of the next record can already be present in the prompt. A draft can suggest several tokens of that structure at once. The target model verifies each one. An incorrect suggestion ends the accepted prefix.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/sampling-time-small-vd244ae27eef2.svg">
-  <img alt="Qwen on two GPUs. Time and decode speed across sampling modes." src="../../assets/sampling-time-v04052aefd7f2.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="../../assets/sampling-time-small-vd5577e3e8ce7.svg">
+  <img alt="Qwen on two GPUs. Time and decode speed across sampling modes." src="../../assets/sampling-time-v29698650d579.svg" width="100%">
 </picture>
 
 - **Qwen4 35B A3B** · [C++](qwen.patch) · [Fixed starts](sampling/a3b.json) · [Live sampler](live/a3b.json) · [T=0](results/a3b.json) · [JSON edits 1](edits/a3b-0.json) · [JSON edits 2](edits/a3b-1.json) · [Paired edits](paired/a3b.json)
@@ -21,7 +21,7 @@ The same sampling law can lead to different text when random draws differ. These
 
 ## Timing at matched random starts
 
-A is the previous engine and B adds the patch. We run A then B on one set and B then A on the next. Each pair gets the same initial random state in separate test builds. Both orders enable diagnostic counters. Loading and the first warm-up are excluded. The chart and first table include failures. Decode divides total output tokens by total generation time. Elapsed time includes prompt processing. The last three D rows are subsets.
+A is the previous engine and B adds the patch. We run A then B on one set and B then A on the next. Each pair gets the same initial random state in separate test builds. Both orders enable diagnostic counters. Loading and the first warm-up are excluded. The chart and first table include failures. Decode divides total output tokens by total generation time. Elapsed time includes prompt processing. The final five D rows cover overlapping subsets.
 
 D uses the client settings with thinking off. L and H ask for low and high reasoning. These modes keep the client template flags and use a 2,048-token limit. T keeps the original task template. R also sets a request seed. None sets a temperature. The two open D tasks generate prose and TypeScript. The other fourteen involve constrained edits, structured records and tool calls.
 
@@ -43,6 +43,14 @@ Qwen4 uses an 8 GiB prompt cache. The reader checks the actual hit count for eac
 | Qwen4 35B A3B | D · structured | 28/28 | 25 | 26.54 → 21.84 | -17.71% | 327.18 → 422.44 |
 | Qwen4 35B A3B | D · open | 4/4 | 4 | 35.85 → 35.79 | -0.15% | 174.55 → 174.75 |
 | Qwen4 35B A3B | D · passed only | 29/29 | 29 | 58.42 → 54.36 | -6.94% | 225.48 → 244.07 |
+
+### Timing uncertainty and output limits
+
+The 95% intervals cover changes in elapsed time and engine speed across the 52 matched pairs. We resample task groups on this machine pair. For the four open responses, the test only checks for nonempty text without a tool call. It does not evaluate the prose or execute TypeScript. Reaching the output cap can leave an incomplete answer. The other 48 checks are reported separately.
+
+| Model | Elapsed time, 95% | Decode speed, 95% | Other checks passed | Open responses at limit |
+| :-- | --: | --: | --: | --: |
+| Qwen4 35B A3B | -20.28% … -3.47% | +3.94% … +34.50% | 45/48 | 2/4 |
 
 ### Stock random initialization
 

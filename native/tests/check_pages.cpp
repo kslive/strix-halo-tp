@@ -306,8 +306,17 @@ int main(){return command([]{
         return a.pair.central()>b.pair.central();
     }),"rank GLM-5.4 by measured speed");
     for(bool ru:{false,true})for(bool small:{false,true}){
-        require(overview(full,ru,small).find(">GLM-5.4</text>")!=Text::npos &&
-                response_chart(full,ru,small).find(">GLM-5.4</text>")!=Text::npos,"missing GLM-5.4 row");
+        const auto badge=ru?">Архив</text>":">Archived</text>";
+        for(auto render:{overview,response_chart}){
+            const auto body=render(full,ru,small);
+            constexpr View name=">GLM-5.4</text>";
+            const auto row=body.find(name);
+            const auto marker=body.find(badge);
+            require(row!=Text::npos && marker!=Text::npos && marker>row && body.rfind(badge)==marker &&
+                    body.find("</text>",row+name.size())==body.find("</text>",marker),
+                    "archive the GLM-5.4 row exactly once");
+            require(render(list,ru,small).find(badge)==Text::npos,"unexpected archive label");
+        }
     }
     rejects([&]{add_glm54(full);});
     for(int fault=0;fault<14;++fault){

@@ -17,6 +17,11 @@ struct Svg{
         s<<"<text x=\""<<x<<"\" y=\""<<y<<"\" text-anchor=\""<<(end?"end":"start")<<"\" font-size=\""<<size
          <<"\" font-weight=\""<<(size>=23?700:500)<<"\" fill=\""<<color<<"\">"<<escape_xml(label)<<"</text>\n";
     }
+    void archived(int x,int y,bool ru,int size){
+        const int width=ru?86:111;
+        rect(x,y-size-3,width,size+11,8,"#303750");
+        text(x+10,y,size,"#c7cfe3",false,ru?"Архив":"Archived");
+    }
     Text finish(){return s.str()+"</g>\n</svg>\n";}
 };
 
@@ -278,6 +283,7 @@ Text response_chart(const List& list,bool ru,bool narrow){
         if(narrow){
             if(m.id==deep)svg.rect(13,y,534,110,9,"#27213f");
             svg.text(24,y+29,24,m.id==deep?color:paper,false,m.name);
+            if(m.id==glm54)svg.archived(171,y+29,ru,19);
             svg.text(534,y+29,25,color,true,pair);
             svg.text(24,y+55,19,grey,false,Text(tr(ru,"Single  ","Одна станция  "))+single);
             svg.text(534,y+55,20,ink,true,gain(m,ru));
@@ -288,6 +294,7 @@ Text response_chart(const List& list,bool ru,bool narrow){
         }else{
             if(m.id==deep)svg.rect(17,y+2,1086,51,9,"#27213f");
             svg.text(32,y+35,23,m.id==deep?color:paper,false,m.name);
+            if(m.id==glm54)svg.archived(172,y+35,ru,19);
             svg.text(391,y+35,22,grey,true,single);
             svg.text(500,y+35,24,color,true,pair);
             svg.text(632,y+35,22,ink,true,gain(m,ru));
@@ -345,6 +352,7 @@ Text overview(const List& list,bool ru,bool narrow){
         auto it=mixed.find(m.name);
         s.rect(left,y,w-2*left,2,0,palette);
         s.text(left,y+(narrow?39:45),narrow?26:27,paper,false,m.name);
+        if(m.id==glm54)s.archived(left+150,y+(narrow?39:45),ru,21);
         if(!narrow)s.text(left,y+78,20,grey,false,Text(m.window())+label(" context"," контекст"));
         const int base=y+(narrow?82:40);
         auto series=[&](int x,double value,double prior,double ceiling,View color,View fill,View old,View delta){
