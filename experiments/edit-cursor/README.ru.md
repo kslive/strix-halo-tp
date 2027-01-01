@@ -597,6 +597,7 @@ BIN=native/build
 | Модель | Ответы | Медиана, ток/с | Первый токен, мс | Всего, с | Быстрый тест | Задачи | Ранее |
 |:--|--:|--:|--:|--:|--:|--:|:--|
 | [DeepSeek V4.1 Flash](../verified-drafts/api/deepseek-v41-flash.json) | 20 | 43,120 → 42,681 | 248,428 → 250,305 | 143,260 → 144,157 | 3/4 | 39/48 | [JSON](previous/deepseek-v41-flash.json) |
+| [Qwen3.8 27B](../verified-drafts/api/qwen38-27b.json) | 20 | 33,978 → 33,856 | 322,050 → 322,156 | 187,331 → 187,712 | 3/4 | 35/48 | [JSON](previous/qwen38-27b.json) |
 | [Muse Glimmer 1.5 30B](../verified-drafts/api/muse-glimmer-15-30b.json) | 10 | 43,963 → 43,811 | 394,071 → 396,489 | 76,315 → 76,366 | 3/4 | 35/48 | [JSON](previous/muse-glimmer-15-30b.json) |
 | [GLM-5.3 Flash](../verified-drafts/api/glm53-flash.json) | 20 | 35,511 → 35,643 | 635,767 → 646,842 | 192,457 → 192,886 | 2/4 | 32/48 | [JSON](previous/glm53-flash.json) |
 | [Qwen4 35B A3B](../verified-drafts/api/qwen4-35b-a3b.json) | 20 | 124,252 → 123,835 | 67,258 → 67,259 | 49,688 → 50,145 | 3/4 | 27/48 | [JSON](previous/qwen4-35b-a3b.json) |

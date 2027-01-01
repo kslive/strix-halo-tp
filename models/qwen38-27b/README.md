@@ -13,14 +13,14 @@ In the build guide, set `profile=qwen-27b-pair` on both hosts. To verify the pat
 <!-- profile -->
 ## Current two-GPU API
 
-**33.97 tok/s median** · 35.26 pooled · 320 ms to first token · 256K context
+**33.86 tok/s median** · 35.20 pooled · 322 ms to first token · 256K context
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/api-qwen38-27b-small-v7ef959bb1939.svg">
-  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-qwen38-27b-v657d7ce34959.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/api-qwen38-27b-small-v0de82751b170.svg">
+  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-qwen38-27b-vd017d611ea93.svg">
 </picture>
 
-The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 20 requests, median decode went from **32.91** to **33.97 tok/s**. The current API generated tokens faster on 20 of 20 requests. Adding up the time from each request to its last token gives 193.52 s for the earlier run and 187.33 s for the current run.
+The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 20 requests, median decode went from **32.91** to **33.86 tok/s**. The current API generated tokens faster on 20 of 20 requests. Adding up the time from each request to its last token gives 193.52 s for the earlier run and 187.71 s for the current run.
 
 The current profile passed 11/24 graded tasks with reasoning off and 24/24 with reasoning on. To estimate the tuning effect, use the matched engine tests below. They check the output of each response.
 

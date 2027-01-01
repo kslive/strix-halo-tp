@@ -23,8 +23,8 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v1c01a4d967ac.svg">
-    <img alt="Скорость в ток/с. Медиана API для восьми активных профилей и одного архивного результата. Для активных профилей приведена скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-va378cb1ab4cc.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-ve57993568636.svg">
+    <img alt="Скорость в ток/с. Медиана API для восьми активных профилей и одного архивного результата. Для активных профилей приведена скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v6bd7a1ba77f5.svg">
   </picture>
 </a>
 
@@ -60,7 +60,7 @@
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **43,81** | +39,83% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 87,78 → **88,58** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42,68** | — | [DSpark](experiments/deepseek-overlap/) | 60,90 → **61,13** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,64** | +75,26% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 46,70 → **47,45** |
-| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,97** | +29,95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 57,29 → **56,86** |
+| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,86** | +29,52% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 57,29 → **56,86** |
 | [GLM-5.4](models/glm54-pair/) · 32K | — | **10,31** | — | [llama.cpp](engines/llama-glm/engine.patch) | — |
 <!-- /models -->
 
@@ -324,8 +324,8 @@ Flash Q4 загрузилась быстрее в 3 из 4 пар. Замедл�
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-v8f779fc93c24.svg">
-    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для восьми активных профилей и одного архивного результата." src="assets/api-latency-ru-vc38e500747df.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-vc0e65de4bfc9.svg">
+    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для восьми активных профилей и одного архивного результата." src="assets/api-latency-ru-v7701bd89308f.svg">
   </picture>
 </a>
 

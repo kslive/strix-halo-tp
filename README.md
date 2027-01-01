@@ -23,8 +23,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-v9b06bad4d481.svg">
-    <img alt="Decode speed in tok/s. API medians for eight active profiles and one archived result. Engine rates cover 56 requests per active profile before and after the patch." src="assets/throughput-v184e22c8ab30.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-vda4c79a40ac9.svg">
+    <img alt="Decode speed in tok/s. API medians for eight active profiles and one archived result. Engine rates cover 56 requests per active profile before and after the patch." src="assets/throughput-v5c7318ded2f0.svg">
   </picture>
 </a>
 
@@ -60,7 +60,7 @@ For [GLM‑5.3](experiments/field-transfer/results/glm.json), the earlier 56-tas
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31.33 | **43.81** | +39.83% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 87.78 → **88.58** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42.68** | — | [DSpark](experiments/deepseek-overlap/) | 60.90 → **61.13** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20.34 | **35.64** | +75.26% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 46.70 → **47.45** |
-| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.97** | +29.95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 57.29 → **56.86** |
+| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.86** | +29.52% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 57.29 → **56.86** |
 | [GLM-5.4](models/glm54-pair/) · 32K | — | **10.31** | — | [llama.cpp](engines/llama-glm/engine.patch) | — |
 <!-- /models -->
 
@@ -324,8 +324,8 @@ The rates and gains come from the same API calls as the [model table](#models). 
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-v5dbeb3a48f78.svg">
-    <img alt="API speed, gain over one host and response times on two hosts for eight active profiles and one archived result." src="assets/api-latency-v6c27ecb3b0e6.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-vfc3a4063216a.svg">
+    <img alt="API speed, gain over one host and response times on two hosts for eight active profiles and one archived result." src="assets/api-latency-vc543470e02c9.svg">
   </picture>
 </a>
 

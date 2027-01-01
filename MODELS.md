@@ -18,7 +18,7 @@ The API column shows the serving median. The last column compares two profiles o
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | **43.81** | [`stride-draft`](models/muse-glimmer-15-30b/#matched-engine-tests) | [`stride-draft` · +1.15%](models/muse-glimmer-15-30b/#matched-engine-tests) |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | **42.68** | [DSpark](models/deepseek-v41-flash/#run-it) | [Repeated edits](experiments/repeated-edits/README.md) |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | **35.64** | [`read8`](models/glm53-flash/#matched-engine-tests) | [`read8` · +0.88%](models/glm53-flash/#matched-engine-tests) |
-| [Qwen3.8 27B](models/qwen38-27b/) · 256K | **33.97** | [`both-full`](models/qwen38-27b/#matched-engine-tests) | [`both-full` · +1.53%](models/qwen38-27b/#matched-engine-tests) |
+| [Qwen3.8 27B](models/qwen38-27b/) · 256K | **33.86** | [`both-full`](models/qwen38-27b/#matched-engine-tests) | [`both-full` · +1.53%](models/qwen38-27b/#matched-engine-tests) |
 | [GLM-5.4](models/glm54-pair/) · 32K | **10.31** | [Settings](models/glm54-pair/) | [API capture](models/glm54-pair/measurements.json) |
 <!-- /model-index -->
 
