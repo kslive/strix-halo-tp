@@ -10,6 +10,8 @@ In the build guide, set `profile=glimmer-pair` on both hosts. To verify the patc
 [Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/muse.json)
 <!-- /accelerated-source -->
 
+[Prefix reuse test](../../experiments/dialogue/) · 2 GiB of RAM cache per process in the comparison. See the first visible text, total time and correction checks.
+
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/muse/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
 <!-- profile -->

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="660" height="2268" viewBox="0 0 660 2268" font-family="Inter,Arial,sans-serif"><title>Time to first text</title><desc>Median visible latency on direct follow-ups and on branches, with the live session alone and with extra RAM snapshots.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1A2041"/><stop offset="1" stop-color="#091926"/></linearGradient><linearGradient id="run"><stop stop-color="#319FD0"/><stop offset="1" stop-color="#5DF4D8"/></linearGradient><linearGradient id="base"><stop stop-color="#C2624A"/><stop offset="1" stop-color="#FFAB73"/></linearGradient></defs><rect x="0" y="0" width="660" height="2268" rx="28" fill="url(#bg)"/>
+<text x="30" y="50" font-size="22" fill="#B5ACFF" font-weight="700" text-anchor="start">STRIX HALO   /   TP2   /   T=0</text>
+<text x="30" y="110" font-size="42" fill="#F6FAFF" font-weight="700" text-anchor="start">Time to first text</text>
+<text x="30" y="159" font-size="23" fill="#B9C9E1" font-weight="500" text-anchor="start">Medians in seconds. One scale per column.</text>
+<rect x="30" y="201" width="17" height="17" rx="5" fill="#FFAB73"/>
+<text x="60" y="218" font-size="23" fill="#F6FAFF" font-weight="600" text-anchor="start">Live only</text>
+<rect x="317" y="201" width="17" height="17" rx="5" fill="#5DF4D8"/>
+<text x="347" y="218" font-size="23" fill="#F6FAFF" font-weight="600" text-anchor="start">Live + snapshots</text>
+<rect x="30" y="262" width="600" height="2" rx="0" fill="#334366"/>
+<text x="30" y="308" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Muse Glimmer 1.5 30B</text>
+<text x="630" y="308" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="end">2 GiB</text>
+<text x="30" y="353" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Direct reply · 9</text>
+<text x="30" y="406" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">0.213 s</text>
+<rect x="30" y="418" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="418" width="176.157" height="13" rx="6" fill="url(#base)"/>
+<text x="30" y="475" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0.220 s</text>
+<rect x="30" y="487" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="487" width="181.982" height="13" rx="6" fill="url(#run)"/>
+<text x="350" y="353" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Branch change · 5</text>
+<text x="350" y="406" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">3.183 s</text>
+<rect x="350" y="418" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="418" width="101.929" height="13" rx="6" fill="url(#base)"/>
+<text x="350" y="475" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0.229 s</text>
+<rect x="350" y="487" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="487" width="7.3214" height="13" rx="6" fill="url(#run)"/>
+<rect x="30" y="534" width="600" height="2" rx="0" fill="#334366"/>
+<text x="30" y="580" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Qwen3.8 27B</text>
+<text x="630" y="580" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="end">2 GiB</text>
+<text x="30" y="625" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Direct reply · 9</text>
+<text x="30" y="678" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">0.318 s</text>
+<rect x="30" y="690" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="690" width="262.948" height="13" rx="6" fill="url(#base)"/>
+<text x="30" y="747" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0.338 s</text>
+<rect x="30" y="759" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="759" width="280" height="13" rx="6" fill="url(#run)"/>
+<text x="350" y="625" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Branch change · 5</text>
+<text x="350" y="678" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">8.744 s</text>
+<rect x="350" y="690" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="690" width="280" height="13" rx="6" fill="url(#base)"/>
+<text x="350" y="747" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">8.475 s</text>
+<rect x="350" y="759" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="759" width="271.392" height="13" rx="6" fill="url(#run)"/>
+<rect x="30" y="806" width="600" height="2" rx="0" fill="#334366"/>
+<text x="30" y="852" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Qwen3.8 Flash Next Q2</text>
+<text x="630" y="852" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="end">2 GiB</text>
+<text x="30" y="897" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Direct reply · 9</text>
+<text x="30" y="950" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">0.144 s</text>
+<rect x="30" y="962" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="962" width="119.152" height="13" rx="6" fill="url(#base)"/>
+<text x="30" y="1019" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0.163 s</text>
+<rect x="30" y="1031" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="1031" width="134.539" height="13" rx="6" fill="url(#run)"/>
+<text x="350" y="897" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Branch change · 5</text>
+<text x="350" y="950" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">4.284 s</text>
+<rect x="350" y="962" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="962" width="137.167" height="13" rx="6" fill="url(#base)"/>
+<text x="350" y="1019" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0.197 s</text>
+<rect x="350" y="1031" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="1031" width="6.3093" height="13" rx="6" fill="url(#run)"/>
+<rect x="30" y="1078" width="600" height="2" rx="0" fill="#334366"/>
+<text x="30" y="1124" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Qwen3.8 Flash Next Q4</text>
+<text x="630" y="1124" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="end">2 GiB</text>
+<text x="30" y="1169" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Direct reply · 9</text>
+<text x="30" y="1222" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">0.159 s</text>
+<rect x="30" y="1234" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="1234" width="131.194" height="13" rx="6" fill="url(#base)"/>
+<text x="30" y="1291" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0.176 s</text>
+<rect x="30" y="1303" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="1303" width="145.8" height="13" rx="6" fill="url(#run)"/>
+<text x="350" y="1169" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Branch change · 5</text>
+<text x="350" y="1222" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">4.336 s</text>
+<rect x="350" y="1234" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="1234" width="138.849" height="13" rx="6" fill="url(#base)"/>
+<text x="350" y="1291" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0.209 s</text>
+<rect x="350" y="1303" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="1303" width="6.69745" height="13" rx="6" fill="url(#run)"/>
+<rect x="30" y="1350" width="600" height="2" rx="0" fill="#334366"/>
+<text x="30" y="1396" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Qwen4 35B A3B</text>
+<text x="630" y="1396" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="end">8 GiB</text>
+<text x="30" y="1441" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Direct reply · 9</text>
+<text x="30" y="1494" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">0.094 s</text>
+<rect x="30" y="1506" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="1506" width="77.9279" height="13" rx="6" fill="url(#base)"/>
+<text x="30" y="1563" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0.108 s</text>
+<rect x="30" y="1575" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="1575" width="89.3407" height="13" rx="6" fill="url(#run)"/>
+<text x="350" y="1441" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Branch change · 5</text>
+<text x="350" y="1494" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">2.770 s</text>
+<rect x="350" y="1506" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="1506" width="88.6969" height="13" rx="6" fill="url(#base)"/>
+<text x="350" y="1563" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0.123 s</text>
+<rect x="350" y="1575" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="1575" width="3.92746" height="13" rx="6" fill="url(#run)"/>
+<rect x="30" y="1622" width="600" height="2" rx="0" fill="#334366"/>
+<text x="30" y="1668" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">Qwen4 35B Uncensored</text>
+<text x="630" y="1668" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="end">8 GiB</text>
+<text x="30" y="1713" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Direct reply · 9</text>
+<text x="30" y="1766" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">0.094 s</text>
+<rect x="30" y="1778" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="1778" width="77.674" height="13" rx="6" fill="url(#base)"/>
+<text x="30" y="1835" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0.109 s</text>
+<rect x="30" y="1847" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="1847" width="89.7907" height="13" rx="6" fill="url(#run)"/>
+<text x="350" y="1713" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Branch change · 5</text>
+<text x="350" y="1766" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">2.761 s</text>
+<rect x="350" y="1778" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="1778" width="88.4273" height="13" rx="6" fill="url(#base)"/>
+<text x="350" y="1835" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0.122 s</text>
+<rect x="350" y="1847" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="1847" width="3.92219" height="13" rx="6" fill="url(#run)"/>
+<rect x="30" y="1894" width="600" height="2" rx="0" fill="#334366"/>
+<text x="30" y="1940" font-size="29" fill="#F6FAFF" font-weight="700" text-anchor="start">DeepSeek V4.1 Flash</text>
+<text x="630" y="1940" font-size="24" fill="#B9C9E1" font-weight="500" text-anchor="end">2 GiB</text>
+<text x="30" y="1985" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Direct reply · 9</text>
+<text x="30" y="2038" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">0.162 s</text>
+<rect x="30" y="2050" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="2050" width="134.465" height="13" rx="6" fill="url(#base)"/>
+<text x="30" y="2107" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0.164 s</text>
+<rect x="30" y="2119" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="30" y="2119" width="135.487" height="13" rx="6" fill="url(#run)"/>
+<text x="350" y="1985" font-size="23" fill="#B5ACFF" font-weight="600" text-anchor="start">Branch change · 5</text>
+<text x="350" y="2038" font-size="31" fill="#FFAB73" font-weight="700" text-anchor="start">2.403 s</text>
+<rect x="350" y="2050" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="2050" width="76.9444" height="13" rx="6" fill="url(#base)"/>
+<text x="350" y="2107" font-size="31" fill="#5DF4D8" font-weight="700" text-anchor="start">0.165 s</text>
+<rect x="350" y="2119" width="280" height="13" rx="6" fill="#2A3B54"/>
+<rect x="350" y="2119" width="5.28364" height="13" rx="6" fill="url(#run)"/>
+<rect x="30" y="2166" width="600" height="2" rx="0" fill="#334366"/>
+<text x="30" y="2207" font-size="23" fill="#B9C9E1" font-weight="500" text-anchor="start">Same conversations in both runs.</text>
+<text x="30" y="2244" font-size="23" fill="#B9C9E1" font-weight="500" text-anchor="start">Excludes loading and warm-up.</text>
+</svg>

@@ -10,6 +10,8 @@ In the build guide, set `profile=deepseek41-q2-pair` on both hosts. To verify th
 [Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/deepseek.json)
 <!-- /accelerated-source -->
 
+[Prefix reuse test](../../experiments/dialogue/) · 2 GiB of RAM cache per process in the comparison. See the first visible text, total time and correction checks.
+
 **[Earlier repeated-edit experiment](../../experiments/repeated-edits/)** · [Source](../../experiments/repeated-edits/rewrite.hpp) · [Engine patch](../../experiments/repeated-edits/deepseek.patch) · [56 paired requests](../../experiments/repeated-edits/results/deepseek.json) · [Previous schedule](../../experiments/block-schedule/) · [Earlier sampling run](../../experiments/block-schedule/sampling/deepseek.json)
 
 [Results](../../README.md) · [Weights](weights.json) · [Settings](preset.json) · [C++ loader](../../experiments/deepseek-load/) · [Current API measurements](../../experiments/verified-drafts/api/deepseek-v41-flash.json) · [Prior 1M run](deployed.json) · [Original 131K run](speed.json) · [Quality checks](checks.json)

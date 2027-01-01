@@ -334,8 +334,8 @@ Flash Q4 loaded faster in 3 of 4 pairs. The chart includes the slower run.
 The server can continue the current conversation from live memory. RAM snapshots also let it return to an earlier branch. In the Qwen4 test this cut the median wait on a branch change from about 2.8 seconds to 0.12 seconds, at a cost of 14–15 ms on a direct reply. The main chart measures generation speed separately.
 
 <picture>
-    <source media="(max-width: 600px)" srcset="assets/dialogue-time-small-vabc70b7d34b3.svg">
-    <img alt="Median wait for text across 9 direct replies and 5 changes of branch, with and without extra snapshots." src="assets/dialogue-time-va6d3459926d7.svg">
+    <source media="(max-width: 600px)" srcset="assets/dialogue-time-small-vc1d431e4edd5.svg">
+    <img alt="Median wait for text across 9 direct replies and 5 changes of branch, with and without extra snapshots." src="assets/dialogue-time-v0d82d3bfe7fa.svg">
 </picture>
 
 [All turns, corrections, memory and reproduction](experiments/dialogue/)
