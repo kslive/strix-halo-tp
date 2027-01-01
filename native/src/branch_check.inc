@@ -1,0 +1,261 @@
+// SPDX-License-Identifier: MIT
+// Validate the independent switching experiment. Admission uses this set
+// and its own fixed thresholds, separate from the 14-turn screening test.
+namespace st::dialogue {
+namespace {
+// Check the ordinary API replay independently of the 72 history lookups.
+// Comparing response digests catches changes even when both pass a rubric.
+struct General {
+    drafts::Pair all, speed, fresh, repeat;
+    double rate[2]{};
+};
+General check_general(const Json& trial, const Text& alias, const Text& family){
+    require(trial.size()==3,"invalid API block");
+    for(auto mode:{"off","ram"})check_memory(trial.at(mode),true);
+    const auto& samples=trial.at("samples");
+    const auto jobs=Suite{}.plan(alias,family,"api",0);
+    const size_t count_speed=family=="muse"?10:20;
+    require(samples.is_array() && jobs.size()==count_speed+53 &&
+            jobs.front().at("task")=="warm" && jobs.size()==samples.size()+1,
+            "incomplete ordinary API replay");
+    General out;
+    std::vector<double> rates[2];
+    std::set<Text> inputs;
+    for(size_t i=0;i<samples.size();++i){
+        const auto& entry=samples.at(i);
+        const auto& job=jobs.at(i+1);
+        const auto& body=job.at("body");
+        const auto task=str(job.at("task"));
+        const auto limit=count(body.at("max_tokens"));
+        const auto prompt=count(entry.at("prompt"));
+        require(prompt && limit && entry.size()==5 && entry.at("task")==task &&
+                body.at("temperature")==0 && sha256(body.dump())==str(entry.at("request")),
+                "ordinary API input changed");
+        auto read=[&](View key,unsigned side){
+            auto v=entry.at(Text(key));
+            const auto first=real(v.at("first")), last=real(v.at("last"));
+            const auto n=count(v.at("tokens")), hit=count(v.at("cached"));
+            require(v.size()==15 && first>0 && last>=first && real(v.at("seconds"))>=last &&
+                    count(v.at("chars"))<=(u64{1}<<30) && hit<=prompt &&
+                    count(v.at("processed"))==prompt-hit &&
+                    (count(v.at("reason_chars"))==0)==(v.at("reason")==sha256("")),
+                    "invalid API accounting");
+            if(i<count_speed){
+                require(limit==320 && n==320 && last>first,"short timing sample");
+                rates[side].push_back(319.0/(last-first));
+            }
+            v.erase("chars");
+            v.erase("last");
+            v.erase("processed");
+            v.at("cached")=0; // Hits are allowed to differ across cache policies.
+            return v;
+        };
+        const auto a=read("off",0), b=read("ram",1);
+        require(entry.at("off").at("chars")==entry.at("ram").at("chars"),
+                "API output length changed");
+        drafts::verify_pair(a,b,limit,task);
+        out.all.append(a,b);
+        if(i<count_speed){
+            out.speed.append(a,b);
+            const bool first=inputs.insert(str(entry.at("request"))).second;
+            (first?out.fresh:out.repeat).append(a,b);
+        }
+    }
+    for(unsigned side:{0U,1U}){
+        auto& v=rates[side];
+        std::sort(v.begin(),v.end());
+        out.rate[side]=(v.at(count_speed/2-1)+v.at(count_speed/2))/2;
+    }
+    require(out.fresh.n==10 && out.repeat.n==count_speed-10,"ordinary API mix changed");
+    require(out.all.patch.seconds<=1.03*out.all.base.seconds &&
+            out.rate[1]>=0.98*out.rate[0] &&
+            out.speed.patch.median_first()<=out.speed.base.median_first()+0.015,
+            "ordinary API regression");
+    return out;
+}
+
+struct SwitchRun {
+    General ordinary;
+    drafts::Pair all,ab,ba,initial,direct,back;
+    size_t saved=0;
+};
+double quantile90(const drafts::Timing& time) {
+    auto values=time.first;
+    require(!values.empty(),"empty timing group");
+    std::sort(values.begin(),values.end());
+    return values.at((9*values.size()+9)/10-1);
+}
+SwitchRun read_switch(const Json& data,const Study& screen){
+    const auto alias=str(data.at("alias")),family=str(data.at("family"));
+    const auto it=std::find_if(std::begin(profiles),std::end(profiles),[&](const Profile& p){
+        return p.alias==alias && p.id==screen.id && p.model==screen.model && p.family==family;
+    });
+    require(it!=std::end(profiles) && data.size()==6 && data.at("model")==screen.model &&
+            count(data.at("allocated_gib"))==1 && !screen.existing && screen.gib==2,
+            "different switching profile");
+    require(screen.all.ok>=18 && screen.initial.ok==6 && screen.all.saved()>=20 &&
+            screen.direct.patch.median_first()<=1.05*screen.direct.base.median_first() &&
+            3*screen.branch.patch.median_first()<=screen.branch.base.median_first(),"screen not met");
+    const auto& runs=data.at("runs");
+    require(runs.is_array() && runs.size()==2,"missing order");
+    SwitchRun result;
+    std::set<Text> inputs;
+    Suite suite;
+    for(size_t i=0;i<2;++i){
+        const auto& trial=runs.at(i);
+        const auto& samples=trial.at("samples");
+        const auto seed=i?2551U:8161U;
+        require(trial.size()==5 && trial.at("order")==Text(i?"BA":"AB") && count(trial.at("seed"))==seed &&
+                samples.is_array() && samples.size()==36,"switching schedule changed");
+        for(auto mode:{"off","ram"})check_memory(trial.at(mode),true);
+        std::istringstream file(read_file(location()/(i?"second.txt":"first.txt")));
+        Text name;
+        require((file>>name) && name=="warm","missing first warm-up");
+        Json previous=Json::array();
+        std::map<char,unsigned> next;
+        for(const auto& item:samples){
+            require((file>>name) && name==str(item.at("task")) && item.size()==6,"turn missing or reordered");
+            const auto def=build_history(name,seed);
+            require(def.depth==next[def.project]++,"history gap");
+            const auto fixture=fixed_task(suite,alias,family,name,seed);
+            const auto& body=fixture.spec.at("body");
+            const auto& history=body.at("messages");
+            const auto hash=sha256(body.dump());
+            require(item.at("request")==hash && inputs.insert(hash).second &&
+                    body.at("temperature")==0 && body.at("max_tokens")==35 && history.size()==2*def.depth+1,
+                    "changed build request");
+            const auto n=count(item.at("prompt"));
+            require(n>0,"empty request");
+            const auto a=response(item.at("off"),n),b=response(item.at("ram"),n);
+            drafts::verify_pair(a,b,35,name);
+            require((count(a.at("reason_chars"))==0)==(a.at("reason")==sha256("")),"reasoning differs");
+            const Text expected=def.id(def.index(def.depth));
+            require(matches_reference(a,expected)==a.at("ok"),"build grade mismatch");
+            if(def.depth==0 || def.project=='x')require(a.at("ok")==true,"new or corrected value missed");
+            result.all.append(a,b);
+            (i==0?result.ab:result.ba).append(a,b);
+            const bool linear=!previous.empty() && history.size()==previous.size()+2 &&
+                              std::equal(previous.begin(),previous.end(),history.begin());
+            const bool start=history.size()==1;
+            const Text group=start?"new":linear?"direct":"return";
+            require(item.at("group")==group,"incorrect turn category");
+            (start?result.initial:linear?result.direct:result.back).append(a,b);
+            if(!start && !linear)result.saved+=count(item.at("ram").at("cached"))>0;
+            previous=history;
+        }
+        require(!(file>>name),"unmeasured build requests");
+    }
+    const auto& d=result.direct;
+    require(inputs.size()==72 && result.all.ok>=66 && result.initial.n==8 &&
+            result.back.n==27 && result.saved>=24 && d.n==37 &&
+            result.ab.saved()>20 && result.ba.saved()>20 &&
+            3*result.back.patch.median_first()<=result.back.base.median_first() &&
+            d.patch.median_first()<=1.05*d.base.median_first() &&
+            quantile90(d.patch)<=1.15*quantile90(d.base) &&
+            d.patch.seconds<=1.05*d.base.seconds &&
+            result.initial.patch.median_first()<=1.08*result.initial.base.median_first(),
+            "switching performance gate not met");
+    result.ordinary=check_general(data.at("ordinary"),alias,family);
+    return result;
+}
+}
+void verify_switch(const Json& data,const Study& screen){(void)read_switch(data,screen);}
+Text switches(const List& list,bool ru){
+    std::ostringstream s,api;
+    s<<(ru?"| Модель | Верно | Прямые, мс | Возврат, мс | Попадания | Всего, с | Экономия |"
+          :"| Model | Correct | Direct, ms | Return, ms | Hits on return | Total, s | Saved |")
+     <<"\n| :-- | --: | --: | --: | --: | --: | --: |";
+    api<<(ru?"| Модель | Совпало | Генерация, ток/с | Новые, мс | Повторы, мс | Всего, с |"
+            :"| Model | Matched | Generation, tok/s | New, ms | Repeat, ms | Total, s |")
+       <<"\n| :-- | --: | --: | --: | --: | --: |";
+    unsigned rows=0;
+    for(const auto& screen:list){
+        const auto path=location()/"switches"/(screen.id+".json");
+        if(!fs::exists(path))continue;
+        const auto trial=read_switch(json(path),screen);
+        const auto& ordinary=trial.ordinary;
+        s<<"\n| ["<<screen.model<<"](switches/"<<screen.id<<".json) | "<<trial.all.ok<<"/72 | ";
+        for(auto* p:{&trial.direct,&trial.back}){
+            s<<num(p->base.median_first()*1000,ru,1)<<" → "<<num(p->patch.median_first()*1000,ru,1)<<" | ";
+        }
+        s<<trial.saved<<"/27 | "<<num(trial.all.base.seconds,ru)<<" → "<<num(trial.all.patch.seconds,ru)
+         <<" | **"<<num(trial.all.saved(),ru,1)<<"%** |";
+        api<<"\n| "<<screen.model<<" | "<<ordinary.all.n<<"/"<<ordinary.all.n<<" | "
+           <<num(ordinary.rate[0],ru)<<" → "<<num(ordinary.rate[1],ru)<<" | "
+           <<num(1000*ordinary.fresh.base.median_first(),ru,1)<<" → "
+           <<num(1000*ordinary.fresh.patch.median_first(),ru,1)<<" | ";
+        if(ordinary.repeat.n)api<<num(1000*ordinary.repeat.base.median_first(),ru,1)<<" → "
+                                 <<num(1000*ordinary.repeat.patch.median_first(),ru,1);
+        else api<<"—";
+        api<<" | "<<num(ordinary.all.base.seconds,ru)<<" → "<<num(ordinary.all.patch.seconds,ru)<<" |";
+        ++rows;
+    }
+    require(rows>0,"no independent history measurements");
+    return s.str()+(ru?"\n\n**Обычные запросы API в отдельной серии**\n\n"
+                     :"\n\n**Separate ordinary API replay**\n\n")+api.str();
+}
+Text branch_chart(const List& list,bool ru,bool phone){
+    using namespace result_canvas;
+    auto word=[=](View en,View local){return Text(ru?local:en);};
+    const int w=phone?660:1280, margin=phone?32:48, row=phone?478:267;
+    const int top=phone?211:195;
+    std::vector<std::pair<Text,SwitchRun>> trials;
+    for(const auto& item:list){
+        const auto f=location()/"switches"/(item.id+".json");
+        if(fs::exists(f))trials.emplace_back(item.model,read_switch(json(f),item));
+    }
+    require(!trials.empty(),"missing branch report");
+    const int bottom=top+int(trials.size())*row;
+    const auto title=word("Resume a branch","Возврат к ветке");
+    Canvas c(w,bottom+(phone?105:78),phone,title,
+        word("First text on 27 returns and 37 direct turns. Elapsed time for all 72 requests.",
+             "Первый текст при 27 возвратах и 37 прямых продолжениях. Полное время 72 запросов."));
+    c.text(margin,phone?64:77,phone?42:54,title,ink,"start",750);
+    c.text(margin,phone?119:123,phone?25:28,
+        word("Two GPUs · Median to first text","Два GPU · Медиана до первого текста"),dim);
+    auto label=[&](int x,View text,View color){
+        c.box(x,phone?159:155,36,12,color,6);
+        c.text(x+49,phone?174:170,phone?24:25,text,dim);
+    };
+    label(margin,word("Live only","Текущая ветка"),"url(#warm)");
+    label(phone?338:415,word("+ 1 GiB per GPU","+ 1 ГиБ на GPU"),"url(#cool)");
+    int y=top;
+    for(const auto& [model,trial]:trials){
+        c.box(margin-10,y,w-2*margin+20,row-20,"#1d2138",18);
+        c.text(margin+13,y+47,phone?29:32,model,ink,"start",700);
+        c.text(w-margin-12,y+47,phone?28:32,"−"+num(trial.all.saved(),ru,1)+"%",cyan,"end",750,true);
+        const int col=(w-2*margin-28)/3;
+        const double max_ms=std::max({trial.direct.base.median_first(),trial.direct.patch.median_first(),
+                                      trial.back.base.median_first(),trial.back.patch.median_first()})*1000;
+        auto pair=[&](int i,View caption,double a,double b,double high){
+            const int x=margin+14+(phone?0:i*col),v=y+(phone?99+125*i:101);
+            const int size=phone?w-2*margin-28:col-32;
+            c.text(x,v,phone?25:23,caption,dim);
+            auto display=[&](double value,int step,View gradient,View color){
+                const int t=v+(phone?27+35*step:39+49*step);
+                const int span=size-(phone?148:122);
+                const int len=std::lround(span*value/high);
+                c.box(x,t-9,span,14,"#323a54",6);
+                c.box(x,t-9,len,14,gradient,6);
+                c.text(x+size,t+7,phone?26:24,num(value,ru,i==2?2:0),color,"end",660,true);
+            };
+            display(a,0,"url(#warm)",ember);
+            display(b,1,"url(#cool)",cyan);
+        };
+        pair(0,word("27 returns, ms","27 возвратов, мс"),
+             1000*trial.back.base.median_first(),1000*trial.back.patch.median_first(),max_ms);
+        pair(1,word("37 direct turns, ms","37 продолжений, мс"),
+             1000*trial.direct.base.median_first(),1000*trial.direct.patch.median_first(),max_ms);
+        pair(2,word("72 requests, seconds","Все 72 запроса, с"),
+             trial.all.base.seconds,trial.all.patch.seconds,trial.all.base.seconds);
+        y+=row;
+    }
+    const auto footer=word("Includes eight new requests.","Включены восемь новых запросов.");
+    const auto detail=word("Model load and warm-up excluded.","Загрузка и прогрев исключены.");
+    if(phone){
+        c.text(margin,bottom+30,24,footer,dim);
+        c.text(margin,bottom+68,24,detail,dim);
+    }else c.text(margin,bottom+32,24,footer+" "+detail,dim);
+    return c.finish();
+}
+} // namespace st::dialogue

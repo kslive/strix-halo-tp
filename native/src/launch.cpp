@@ -34,7 +34,7 @@ Launch::Launch(Words words,bool pair_format):
     args(std::move(words),{"--root","--build","--rocm","--rail","--nic","--local","--peer","--sockets",
         "--glm54-set","--glm54-mode","--glm54-draft","--glm54-context","--glm54-ubatch","--glm54-cache","--glm54-kv","--glm54-wire","--glm54-exchange","--glm54-tiles","--glm54-routes","--glm54-edit","--glm54-upload",
         "--minimax-draft","--minimax-dspark-width","--minimax-graphs","--experimental-glm-q6","--experimental-glm-prefix",
-        "--experimental-prefetch","--experimental-q8-rows","--experimental-cover","--experimental-width","--experimental-graphs","--read-ahead",
+        "--experimental-prefetch","--experimental-q8-rows","--experimental-cover","--experimental-width","--experimental-graphs","--read-ahead","--branch-cache",
         "--q397-dense","--q397-draft","--q397-router","--q397-scope","--policy","--read-slice","--context","--ds-width","--ds-dense","--ds-experts","--ds-ahead","--ds-overlap","--ds-split","--ds-draw","--ds-batch","--ds-mass","--ds-books","--ds-vocab","--ds-mid","--ds-split-ahead","--ds-join"},
          {"--no-draft","--ds-profile","--run"}),pair(pair_format){
     require(args.positional.size()==2,"expected model and role");
@@ -87,6 +87,17 @@ Launch::Launch(Words words,bool pair_format):
 }
 void Launch::overrides(){
     auto set=[&](View key,const Text& v){argv.at(value_index(argv,key))=v;};
+    if(args.has("--branch-cache")){
+        require((model==deep) && one_of(role,{"rank0","rank1"}),
+                "use --branch-cache only on a tested two-rank profile");
+        const auto choice=args.need("--branch-cache");
+        require(one_of(choice,{"off","1"}),"choose off or 1 GiB per rank");
+        require(argv.at(value_index(argv,"--sessions"))=="1" &&
+                argv.at(value_index(argv,"--cache-ram-bytes"))=="off" &&
+                std::none_of(argv.begin(),argv.end(),[](View key){return key.starts_with("--cache-disk");}),
+                "expected the single-session RAM-only baseline");
+        set("--cache-ram-bytes",choice=="1"?"1073741824":"off");
+    }
     if(model==deep){
         const auto mode=args.get("--read-slice","1");
         require(one_of(mode,{"0","1"}),"unsupported DeepSeek read mode");

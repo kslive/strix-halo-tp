@@ -36,6 +36,8 @@ Both timestamps start at the request. The last token ends the timer. The client 
   <img src="assets/api-latency-vaa19f479351d.svg" alt="Time to first token and total time for 320 tokens, by model." width="100%">
 </picture>
 
+For long chats, see [branch returns and direct continuations](experiments/dialogue/README.md#return-to-a-branch-with-1-gib). That trial allows repeated prompts to reuse snapshots. The table here retains the original cache setting for comparable measurements.
+
 ## Same pair, different builds
 
 The [matched engine comparison](experiments/engine-pairs/README.md) keeps the weights and launch settings fixed. Each profile runs 28 tasks twice per build, reversing the build order on the second pass. The last column below divides all output tokens by total decode time reported by the engine. It covers code, tools and prose, including failed checks. See [the C++ patch guide](PATCHES.md) for the individual changes.

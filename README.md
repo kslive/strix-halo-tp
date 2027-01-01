@@ -48,7 +48,7 @@ Total time by task · Tool calls **-47.34%**, data and edits **-17.53%**, free-f
 
 The workloads and timers differ between charts. Compare percentages within each chart.
 
-[Per-model gains and uncertainty](experiments/engine-pairs/README.md) · [Time by task](PATCHES.md#time-by-task) · [Source and patch order](PATCHES.md) · [Conversation latency](experiments/dialogue/README.md)
+[Per-model gains and uncertainty](experiments/engine-pairs/README.md) · [Time by task](PATCHES.md#time-by-task) · [Source and patch order](PATCHES.md) · [Branch cache and latency](experiments/dialogue/README.md#return-to-a-branch-with-1-gib)
 
 ## Run it
 

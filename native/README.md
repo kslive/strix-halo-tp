@@ -45,6 +45,8 @@ BIN=$PWD/native/build
 
 The historical implementations in the [language experiment](../experiments/stream-languages/) measure a separate operation. Timing a local utility cannot establish model throughput.
 
+For **DeepSeek V4.1 Flash**, add `--branch-cache 1` on both ranks to keep up to 1 GiB of extra conversation state per process in RAM. The option is off by default. See [measurements, memory checks and replay commands](../experiments/dialogue/README.md#return-to-a-branch-with-1-gib)
+
 ## Recheck the experiments
 
 These commands work offline with the files in the repository. The prefix check also needs a C++20 compiler on the path. Set `CXX` to a single compiler executable if needed.

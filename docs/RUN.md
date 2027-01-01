@@ -92,6 +92,8 @@ native/build/launch "$MODEL" rank1 --root "$ROOT" --rail "$RAIL" --run
 
 The bootstrap setting in the preset is TCP. Check the runtime logs for the negotiated tensor data path. Extra SSH forwarding overhead can change throughput. The same procedure covers Gufo’s integrated Muse extension and both Qwen4 variants.
 
+For **DeepSeek V4.1 Flash**, add `--branch-cache 1` on both ranks to keep up to 1 GiB of extra conversation state per process in RAM. The option is off by default. See [measurements, memory checks and replay commands](../experiments/dialogue/README.md#return-to-a-branch-with-1-gib)
+
 ## 2b. GLM-5.3 Flash
 
 Laguna uses two inherited Unix sockets for control and RDMA initialization. Have a private, short path for the sockets on each node. A creates its listeners when the launcher starts. On B, use the **absolute path on A** for the forward destinations. OpenSSH must permit Unix socket forwarding. Do not copy sockets from the other station.

@@ -38,6 +38,8 @@ In the build guide, set `profile=deepseek41-q2-pair` on both hosts. To verify th
 [Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/deepseek.json)
 <!-- /accelerated-source -->
 
+**Returning to a previous conversation?** Add `--branch-cache 1` on both ranks for a 1 GiB RAM limit per process. [See the matched replay](../../experiments/dialogue/README.md#return-to-a-branch-with-1-gib). This optional setting is separate from the API timing above.
+
 [C++ loader](../../experiments/deepseek-load/) · [Current API measurements](../../experiments/verified-drafts/api/deepseek-v41-flash.json) · [Prior 1M run](deployed.json) · [Original 131K run](speed.json) · [Quality checks](checks.json)
 
 <details>

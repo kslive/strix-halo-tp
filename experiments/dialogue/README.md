@@ -2,9 +2,57 @@
 
 **[Русский](README.ru.md) · [Home](../../README.md) · [Experiments](../../LAB.md) · [Results](../../RESULTS.md) · [C++ & HIP](../../PATCHES.md)**
 
-[Generation](../verified-drafts/)
+[Generation](../verified-drafts/) · [Run the test](#run-the-branch-test) · [Seven profiles](#initial-comparison-across-seven-profiles)
 
 **One request at a time, temperature 0.** We measure the first visible text at the loopback client. Reasoning-only chunks do not end the timer. Both runs use the same binary, weights, quantization and context capacity.
+
+## Return to a branch with 1 GiB
+
+**DeepSeek V4.1 Flash.** If you switch tasks and return to long conversations, add `--branch-cache 1` to the launch command on **both** machines. The [C++ launcher](../../native/src/launch.cpp) sets the existing `--cache-ram-bytes 1073741824` limit. Each server can retain additional snapshots in RAM. The disk cache stays off. Omitting the flag or specifying `--branch-cache off` keeps the original settings on these profiles.
+
+<picture>
+    <source media="(max-width: 600px)" srcset="../../assets/branch-time-small-v965139e9e9ff.svg">
+    <img alt="Time to first text on branch returns and direct continuations, plus elapsed time for 72 requests with and without snapshots." src="../../assets/branch-time-v4027a39b46fe.svg" width="100%">
+</picture>
+
+<!-- switch-table -->
+| Model | Correct | Direct, ms | Return, ms | Hits on return | Total, s | Saved |
+| :-- | --: | --: | --: | --: | --: | --: |
+| [DeepSeek V4.1 Flash](switches/deepseek.json) | 72/72 | 167.6 → 169.1 | 1854.3 → 179.3 | 27/27 | 80.12 → 34.53 | **56.9%** |
+
+**Separate ordinary API replay**
+
+| Model | Matched | Generation, tok/s | New, ms | Repeat, ms | Total, s |
+| :-- | --: | --: | --: | --: | --: |
+| DeepSeek V4.1 Flash | 72/72 | 42.50 → 43.11 | 262.5 → 250.5 | 246.7 → 3.7 | 191.65 → 188.51 |
+<!-- /switch-table -->
+
+Each pair runs from the live session alone to the same session with additional snapshots. The first table shows median time to **first visible text**. Hits count only the 27 branch returns. Totals include 37 direct continuations and eight new requests, including lookups in an edited file. All 72 output pairs matched. The correct column counts answers that passed a lookup against the file.
+
+In the second table, speed and time to **first API event** use 320-token responses. DeepSeek receives ten new prompts followed by the same ten in reverse order. Elapsed time also includes four short checks and 48 quality tasks. Matching outputs include identical mistakes. Repeated inputs could hit the cache, so this replay is separate from the [main comparison](../../RESULTS.md).
+
+### Run the branch test
+
+1. Choose a profile from the [screening table](#reproduce-the-comparison). Follow its build instructions. Keep the same weights and engine options. Run `--branch-cache off` on both ranks, then `--branch-cache 1`. Restart both processes between runs. Snapshots can persist across requests in a server process. Use them only where this is acceptable.
+2. Set `PORT`, `MODEL` and `FAMILY` for the running profile. From the repository root, run the first schedule in each mode. For the second schedule reverse the mode order and use `ORDER=second SET=2551`. Exclude the first output row as warm-up.
+3. For the API checks start a clean pair in each mode. Set `OUT` to a new file in each run and use the second command.
+
+~~~bash
+ORDER=first SET=8161
+native/build/draft-probe "$PORT" "$MODEL" "$FAMILY" "$SET" $(cat "experiments/dialogue/$ORDER.txt")
+~~~
+
+~~~bash
+native/build/bench --port "$PORT" --model "$MODEL" --family "$FAMILY" --suite api --budget 0 --digests --out "$OUT"
+~~~
+
+**Decision rule.** From the initial screen we selected profiles with at least 20% lower total time and a threefold reduction in median branch latency. The new [generator](build_cases.hpp) creates three files and an edited copy with a one-line change. [first.txt](first.txt) and [second.txt](second.txt) fix the order. The client sends a canonical history each time, so one mistake cannot change the next request.
+
+The [C++ check](../../native/src/branch_check.inc) requires matched outputs, at least 66 correct lookups, correct new and edited values and hits on at least 24 of 27 returns. Each run order has to save more than 20% overall. Median return latency must fall by a factor of three or more. Direct continuations may cost up to 5% more in median and total time, with a 15% limit on their 90th percentile. The limit on median new-request latency is 8%. The ordinary API replay requires matching outputs, at most 3% more time, at most 2% lower median stream rate and at most 15 ms extra to the median first event. The memory checks match the screening study. All timings exclude loading and warm-up.
+
+## Initial comparison across seven profiles
+
+The 2 and 8 GiB limits in these tables belong to this screening run. Each “measurement only” label applies to the size in its row.
 
 <picture>
     <source media="(max-width: 600px)" srcset="../../assets/dialogue-time-small-vc1d431e4edd5.svg">

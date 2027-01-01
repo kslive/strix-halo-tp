@@ -48,7 +48,7 @@
 
 На графиках разные задания и способы замера. Сравнивайте проценты в пределах одного графика.
 
-[Прирост по моделям и интервалы](experiments/engine-pairs/README.ru.md) · [Время по задачам](PATCHES.ru.md#время-по-задачам) · [Исходники и порядок патчей](PATCHES.ru.md) · [Задержка в диалогах](experiments/dialogue/README.ru.md)
+[Прирост по моделям и интервалы](experiments/engine-pairs/README.ru.md) · [Время по задачам](PATCHES.ru.md#время-по-задачам) · [Исходники и порядок патчей](PATCHES.ru.md) · [Кэш и возврат к ветке](experiments/dialogue/README.ru.md#возврат-к-ветке-с-1-гиб)
 
 ## Запуск
 

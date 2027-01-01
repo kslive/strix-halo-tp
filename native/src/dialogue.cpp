@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "dialogue.hpp"
+#include "result_canvas.hpp"
 #include "../../experiments/verified-drafts/requests.hpp"
 #include <sstream>
 
@@ -219,3 +220,5 @@ Text table(const List& list,bool ru){
     return s.str();
 }
 } // namespace st::dialogue
+
+#include "branch_check.inc"

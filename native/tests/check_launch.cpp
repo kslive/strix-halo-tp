@@ -10,6 +10,24 @@ Text arg(const Launch& p,View key){
     auto i=std::find(p.argv.begin(),p.argv.end(),key);
     require(i!=p.argv.end()&&++i!=p.argv.end(),"missing argument");return *i;
 }
+void branch_cache(){
+    for(auto model:{deep}){
+        for(auto role:{"rank0","rank1"}){
+            auto original=plan(model,role);
+            const auto off=plan(model,role,{"--branch-cache","off"});
+            const auto on=plan(model,role,{"--branch-cache","1"});
+            require(original.preview()==off.preview() &&
+                    arg(original,"--cache-ram-bytes")=="off","cache default changed");
+            auto it=std::find(original.argv.begin(),original.argv.end(),"--cache-ram-bytes");
+            *++it="1073741824";
+            require(original.preview()==on.preview(),"changed more than a cache bound");
+            for(auto bad:{"-1","0","2","1.0","1GiB","1073741824"})
+                rejects([&]{plan(model,role,{"--branch-cache",bad});});
+            rejects([&]{plan(model,role,{"--branch-cache","off","--branch-cache","1"});});
+        }
+    }
+    for(auto model:{q4,muse})rejects([&]{plan(model,"rank0",{"--branch-cache","1"});});
+}
 void defaults(){
     size_t n=0;
     for(auto& d:fs::directory_iterator(root()/"models")){
@@ -103,4 +121,4 @@ void archived(){
         rejects([&]{plan(mini,"http",opt);});
 }
 }
-int main(){return command([]{defaults();paired();archived();});}
+int main(){return command([]{defaults();branch_cache();paired();archived();});}

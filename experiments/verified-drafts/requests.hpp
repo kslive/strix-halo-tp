@@ -194,6 +194,8 @@ Test external_case(View model, View family, Text task,unsigned seed) {
     return {{{"task",task},{"body",body}},kind,validator};
 }
 
+#include "../dialogue/build_cases.hpp"
+
 // Same start, distinct questions. No server state or previous response
 // needs to be copied between A and B. The canonical dialogue is replayed.
 Test chat_case(View model, View family, Text task, unsigned seed) {
@@ -237,6 +239,7 @@ Test chat_case(View model, View family, Text task, unsigned seed) {
 }
 
 [[maybe_unused]] Test fixed_task(const Suite& suite, View model,View family,Text task,unsigned seed){
+    if(task.starts_with("build_"))return build_case(model,family,task,seed);
     if(task.starts_with("chat_"))return chat_case(model,family,task,seed);
     if(one_of(task,{"deliver","exclude","bundle","edit_py","migration","ledger","flagged","locate","archive","warehouse"}))
         return external_case(model,family,task,seed);

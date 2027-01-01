@@ -765,9 +765,12 @@ void publish(bool edit){
             Text location=ru?"experiments/dialogue/README.ru.md":"experiments/dialogue/README.md";
             auto& timing=files.page(location);
             timing=region(timing,"dialog-table",dialogue::table(dialogs,ru));
+            timing=region(timing,"switch-table",dialogue::switches(dialogs,ru));
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"dialogue-time-small":"dialogue-time")+suffix;
                 files.image(files.page(location),stem,dialogue::chart(dialogs,ru,phone));
+                const auto branch=Text(phone?"branch-time-small":"branch-time")+suffix;
+                files.image(files.page(location),branch,dialogue::branch_chart(dialogs,ru,phone));
             }
         }
         if(!ru) {
