@@ -111,7 +111,7 @@ native/build/draft-probe "$PORT" "$MODEL" qwen "$SEED" $(cat "$tasks")
 
 | Модель | Медиана, ток/с | Первый токен, мс | Всего, с | Быстрый тест | Задачи | Ранее |
 | :-- | --: | --: | --: | --: | --: | :-- |
-| [Qwen4 35B Uncensored](../verified-drafts/api/qwen4-35b-a3b-uncensored.json) | 129,02 → 128,72 | 67,78 → 67,84 | 50,26 → 50,11 | 3/4 | 30/48 | [JSON](previous/qwen4-35b-a3b-uncensored.json) |
+| [Qwen4 35B Uncensored](../paired-rows/previous/qwen4-35b-a3b-uncensored.json) | 129,02 → 128,72 | 67,78 → 67,84 | 50,26 → 50,11 | 3/4 | 30/48 | [JSON](previous/qwen4-35b-a3b-uncensored.json) |
 | [Qwen4 35B A3B](../paired-rows/previous/qwen4-35b-a3b.json) | 122,11 → 122,14 | 68,56 → 68,21 | 50,35 → 50,08 | 3/4 | 27/48 | [JSON](previous/qwen4-35b-a3b.json) |
 | [Qwen3.8 Flash Next Q4](../paired-rows/previous/qwen38-flash-next-q4.json) | 70,98 → 76,08 | 178,67 → 176,15 | 86,34 → 82,84 | 3/4 | 38/48 | [JSON](previous/qwen38-flash-next-q4.json) |
 

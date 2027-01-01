@@ -12,12 +12,12 @@
 <text x="1085" y="99" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">До 320-го токена</text>
 <text x="32" y="148" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>
 <text x="391" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">104,66</text>
-<text x="500" y="148" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">128,72</text>
-<text x="632" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+22,99%</text>
+<text x="500" y="148" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">128,16</text>
+<text x="632" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+22,46%</text>
 <text x="782" y="148" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">68 мс</text>
 <rect x="805" y="134" width="183" height="12" rx="5" fill="#29334d"/>
 <rect x="805" y="134" width="14" height="12" rx="5" fill="#53e3d3"/>
-<text x="1085" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">2,55 с</text>
+<text x="1085" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">2,56 с</text>
 <rect x="31" y="167" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="203" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B A3B</text>
 <text x="391" y="203" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">101,32</text>

@@ -4,14 +4,14 @@
 
 ## One stream on two machines
 
-[![API medians and mixed-task throughput by model](assets/throughput-v0c9ceb59a049.svg)](README.md#models)
+[![API medians and mixed-task throughput by model](assets/throughput-vce902f3afc73.svg)](README.md#models)
 
 The table uses the API medians in the left column of the chart. The right column compares two builds on [56 requests](experiments/verified-drafts/) with both hosts active. For DeepSeek the [two runs](experiments/repeated-edits/results/deepseek.json) isolate [repeated edits](experiments/repeated-edits/). A dash means no comparable single-host result. The **Gain** column uses the full precision of both medians before rounding. See the [matched engine tests](experiments/read-ahead/) for comparisons with both hosts active on each side.
 
 <!-- results -->
 | Model | Quant | Window | One | Two | Gain | Pair TTFT |
 | :-- | :-- | --: | --: | --: | --: | --: |
-| [Qwen4-35B-A3B Uncensored](models/qwen4-35b-a3b-uncensored/) | UD-Q4_K_XL | 1M | 104.66 | **128.72** | +22.99% | 68 ms |
+| [Qwen4-35B-A3B Uncensored](models/qwen4-35b-a3b-uncensored/) | UD-Q4_K_XL | 1M | 104.66 | **128.16** | +22.46% | 68 ms |
 | [Qwen4-35B-A3B](models/qwen4-35b-a3b/) | UD-Q4_K_XL | 1M | 101.32 | **121.73** | +20.14% | 69 ms |
 | [Qwen3.8 Flash Next](models/qwen38-flash-next-q2/) | GSQ-RCO Q2_0 | 256K | 65.87 | **93.08** | +41.30% | 181 ms |
 | [Qwen3.8 Flash Next](models/qwen38-flash-next-q4/) | UD-Q4_K_XL | 256K | 56.83 | **77.03** | +35.53% | 177 ms |
