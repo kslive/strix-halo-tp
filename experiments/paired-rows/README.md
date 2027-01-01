@@ -59,7 +59,7 @@ The calculation uses 100 × (1 − sum B / sum A). Each resample keeps four AB a
 
 ### API retest
 
-After switching to [shared reads](rows.patch), we repeated [72 requests](../verified-drafts/api/qwen38-flash-next-q2.json) on the prior and the installed build. Every response matched. Speed uses 20 streams of 320 tokens. A ran first, then B. Startup is excluded. [Prior API data](previous/qwen38-flash-next-q2.json).
+After switching to [shared reads](rows.patch), we repeated [72 requests](../edit-cursor/previous/qwen38-flash-next-q2.json) on the prior and the installed build. Every response matched. Speed uses 20 streams of 320 tokens. A ran first, then B. Startup is excluded. [Prior API data](previous/qwen38-flash-next-q2.json).
 
 | Build | Median tok/s | First token, ms | Sum to token 320, s | Smoke | Graded |
 |:--|--:|--:|--:|--:|--:|

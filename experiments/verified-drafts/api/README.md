@@ -21,7 +21,7 @@ Each speed request uses temperature zero, reasoning off and a 320-token output. 
 
 ### Qwen3.8 Flash Next Q2
 
-The [current 72 pairs](qwen38-flash-next-q2.json) compare [local and shared reads](../../paired-rows/#api-retest) with the same verified draft code. The loader comparison ran the control first. The [earlier measurements](../../paired-rows/previous/qwen38-flash-next-q2.json) are preserved.
+The [72 loader pairs](../../edit-cursor/previous/qwen38-flash-next-q2.json) compare [local and shared reads](../../paired-rows/#api-retest) with the same verified draft code. The loader comparison ran the control first. The [earlier measurements](../../paired-rows/previous/qwen38-flash-next-q2.json) are preserved.
 
 ### Muse
 

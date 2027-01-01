@@ -237,4 +237,5 @@ We ran the prior build first, then the deployed build. All outputs matched, incl
 | Model | Streams | Median tok/s | First token, ms | Total, s | Smoke | Graded | Prior file |
 |:--|--:|--:|--:|--:|--:|--:|:--|
 | [Qwen4 35B A3B](../verified-drafts/api/qwen4-35b-a3b.json) | 20 | 124.252 → 123.835 | 67.258 → 67.259 | 49.688 → 50.145 | 3/4 | 27/48 | [JSON](previous/qwen4-35b-a3b.json) |
+| [Qwen3.8 Flash Next Q2](../verified-drafts/api/qwen38-flash-next-q2.json) | 20 | 92.782 → 93.044 | 181.090 → 181.403 | 71.974 → 71.257 | 3/4 | 35/48 | [JSON](previous/qwen38-flash-next-q2.json) |
 <!-- /cursor-api -->

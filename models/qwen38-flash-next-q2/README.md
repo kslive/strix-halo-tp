@@ -9,14 +9,14 @@
 <!-- profile -->
 ## Current two-GPU API
 
-**93.08 tok/s median** · 94.49 pooled · 181 ms to first token · 256K context
+**93.04 tok/s median** · 94.40 pooled · 181 ms to first token · 256K context
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/api-qwen38-flash-next-q2-small-v49b389e305b2.svg">
-  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-qwen38-flash-next-q2-v91baaa9a7ca6.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/api-qwen38-flash-next-q2-small-v12a9fec579a3.svg">
+  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-qwen38-flash-next-q2-v388f145783ff.svg">
 </picture>
 
-The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 20 requests, median decode went from **90.06** to **93.08 tok/s**. The current API generated tokens faster on 16 of 20 requests. Adding up the time from each request to its last token gives 72.78 s for the earlier run and 71.19 s for the current run.
+The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 20 requests, median decode went from **90.06** to **93.04 tok/s**. The current API generated tokens faster on 16 of 20 requests. Adding up the time from each request to its last token gives 72.78 s for the earlier run and 71.26 s for the current run.
 
 The current profile passed 11/24 graded tasks with reasoning off and 24/24 with reasoning on. To estimate the tuning effect, use the matched engine tests below. They check the output of each response.
 

@@ -30,8 +30,8 @@
 <rect x="31" y="222" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="258" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q2</text>
 <text x="391" y="258" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">65.87</text>
-<text x="500" y="258" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">93.08</text>
-<text x="632" y="258" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+41.30%</text>
+<text x="500" y="258" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">93.04</text>
+<text x="632" y="258" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+41.26%</text>
 <text x="782" y="258" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">181 ms</text>
 <rect x="805" y="244" width="183" height="12" rx="5" fill="#29334d"/>
 <rect x="805" y="244" width="19" height="12" rx="5" fill="#53e3d3"/>
