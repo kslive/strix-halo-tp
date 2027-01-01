@@ -56,6 +56,14 @@ Qwen4 uses an 8 GiB prompt cache. The reader checks the actual hit count for eac
 | Qwen4 35B A3B | R | 4 | 4 | 4 → 4 | 0 | 0 | 424 → 424 | — | — |
 <!-- /sampling-modes -->
 
+### API retest
+
+After deployment we repeated the [API test](../verified-drafts/api/) at temperature zero for the main chart. This mode bypasses the new sampling path. We ran the prior build first, then the installed build. All 72 outputs per model matched, including failures. Speed and time cover 20 streams of 320 tokens after warm-up. These timing differences cannot measure a sampling effect.
+
+| Model | Median tok/s | First token, ms | Total, s | Smoke | Graded | Prior file |
+|:--|--:|--:|--:|--:|--:|:--|
+| [Qwen4 35B A3B](../verified-drafts/api/qwen4-35b-a3b.json) | 124.993 → 122.083 | 68.486 → 68.943 | 51.873 → 50.784 | 3/4 | 27/48 | [JSON](previous/qwen4-35b-a3b.json) |
+
 In the second comparison we remove the diagnostic random-state changes and logging. Paired inputs can produce different lengths. We compare grades and output counts separately. Lost means A passed and B failed, gained means the reverse. The greedy checks at temperature zero are a separate set of requests.
 
 ## JSON key edits

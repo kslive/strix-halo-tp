@@ -23,8 +23,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-vca72ba401de4.svg">
-    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-vcfbb3aeea3ad.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-v15ab0f6f8d3d.svg">
+    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-vf48274dc2f81.svg">
   </picture>
 </a>
 
@@ -54,7 +54,7 @@ For [GLM‑5.3](experiments/field-transfer/results/glm.json), the 56-task test c
 | Model · context | Single | Pair | Gain | Source | 56 tasks · before → after |
 | :-- | --: | --: | --: | :-- | --: |
 | [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104.66 | **128.57** | +22.85% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | 208.20 → **228.76** |
-| [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101.32 | **123.52** | +21.91% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 204.45 → **227.11** |
+| [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101.32 | **122.08** | +20.49% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 204.45 → **227.11** |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65.87 | **93.08** | +41.30% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139.58 → **154.79** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56.83 | **76.08** | +33.86% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118.61 → **131.68** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42.80** | — | [DSpark](experiments/deepseek-overlap/) | 60.39 → **61.39** |
@@ -292,8 +292,8 @@ The rates and gains come from the same API calls as the [model table](#models). 
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-v7651fceca29b.svg">
-    <img alt="API speed, gain over one host and response times on two hosts for all nine models." src="assets/api-latency-v607b654d11ba.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-v2d9fd5293835.svg">
+    <img alt="API speed, gain over one host and response times on two hosts for all nine models." src="assets/api-latency-ve399fe063e50.svg">
   </picture>
 </a>
 
