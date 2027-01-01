@@ -23,8 +23,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-vfd9563cff3b6.svg">
-    <img alt="Decode speed in tok/s. API medians for eight active profiles and one archived result. Engine rates cover 56 requests per active profile before and after the patch." src="assets/throughput-v2c03533c3c78.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-vfb688784cc62.svg">
+    <img alt="Decode speed in tok/s. API medians for eight active profiles and one archived result. Engine rates cover 56 requests per active profile before and after the patch." src="assets/throughput-vc70dcaeed57c.svg">
   </picture>
 </a>
 
@@ -56,7 +56,7 @@ For [GLM‑5.3](experiments/field-transfer/results/glm.json), the 56-task test c
 | [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104.66 | **128.16** | +22.46% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | 208.20 → **228.76** |
 | [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101.32 | **123.84** | +22.22% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 225.98 → **229.28** |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65.87 | **93.04** | +41.26% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 153.06 → **152.69** |
-| [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56.83 | **77.03** | +35.53% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 123.96 → **131.73** |
+| [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56.83 | **76.98** | +35.45% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 123.96 → **131.73** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42.80** | — | [DSpark](experiments/deepseek-overlap/) | 60.39 → **61.39** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31.33 | **40.93** | +30.63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43.09 → **89.24** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20.34 | **35.64** | +75.28% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 46.58 → **46.50** |
@@ -324,8 +324,8 @@ The rates and gains come from the same API calls as the [model table](#models). 
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-v39c7e0fd01fe.svg">
-    <img alt="API speed, gain over one host and response times on two hosts for eight active profiles and one archived result." src="assets/api-latency-v70a8bb00434c.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-v20ef4a82653c.svg">
+    <img alt="API speed, gain over one host and response times on two hosts for eight active profiles and one archived result." src="assets/api-latency-v1481c49afda8.svg">
   </picture>
 </a>
 

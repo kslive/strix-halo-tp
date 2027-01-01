@@ -260,7 +260,7 @@ native/build/mixed-row-trace qwen4-uncensored-pair audit audit-rank0.log audit-r
 
 | Модель | Медиана, ток/с | Первый токен, мс | Всего, с | Быстрый тест | Задачи | Ранее |
 |:--|--:|--:|--:|--:|--:|
-| [Qwen3.8 Flash Next Q4](../verified-drafts/api/qwen38-flash-next-q4.json) | 76,281 → 77,028 | 177,457 → 176,916 | 84,091 → 82,818 | 3/4 | 38/48 | [JSON](previous/qwen38-flash-next-q4.json) |
+| [Qwen3.8 Flash Next Q4](../edit-cursor/previous/qwen38-flash-next-q4.json) | 76,281 → 77,028 | 177,457 → 176,916 | 84,091 → 82,818 | 3/4 | 38/48 | [JSON](previous/qwen38-flash-next-q4.json) |
 | [Qwen4 35B A3B](../edit-cursor/previous/qwen4-35b-a3b.json) | 123,340 → 121,733 | 67,160 → 68,801 | 49,966 → 49,586 | 3/4 | 27/48 | [JSON](previous/qwen4-35b-a3b.json) |
 | [Qwen4 35B Uncensored](../verified-drafts/api/qwen4-35b-a3b-uncensored.json) | 126,074 → 128,159 | 67,904 → 67,504 | 49,912 → 49,339 | 3/4 | 30/48 | [JSON](previous/qwen4-35b-a3b-uncensored.json) |
 

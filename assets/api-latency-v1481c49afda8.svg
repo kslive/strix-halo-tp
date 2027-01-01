@@ -39,9 +39,9 @@
 <rect x="31" y="277" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="313" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q4</text>
 <text x="391" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">56.83</text>
-<text x="500" y="313" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">77.03</text>
-<text x="632" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+35.53%</text>
-<text x="782" y="313" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">177 ms</text>
+<text x="500" y="313" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">76.98</text>
+<text x="632" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+35.45%</text>
+<text x="782" y="313" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">176 ms</text>
 <rect x="805" y="299" width="183" height="12" rx="5" fill="#29334d"/>
 <rect x="805" y="299" width="23" height="12" rx="5" fill="#53e3d3"/>
 <text x="1085" y="313" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">4.34 s</text>
