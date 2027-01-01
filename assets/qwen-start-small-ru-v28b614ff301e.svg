@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" width="660" height="1148" viewBox="0 0 660 1148" font-family="Inter,Arial,sans-serif"><title>Qwen · время до готовности API</title><desc>Среднее время запуска на двух станциях</desc>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="660" height="1430" viewBox="0 0 660 1430" font-family="Inter,Arial,sans-serif"><title>Qwen · время до готовности API</title><desc>Среднее время запуска на двух станциях</desc>
 <defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1A2544"/><stop offset="1" stop-color="#0A1528"/></linearGradient><linearGradient id="accent"><stop stop-color="#47BBDC"/><stop offset="1" stop-color="#62E6CD"/></linearGradient></defs>
-<rect x="0" y="0" width="660" height="1148" rx="26" fill="url(#sky)"/>
+<rect x="0" y="0" width="660" height="1430" rx="26" fill="url(#sky)"/>
 <text x="28" y="55" font-size="34" fill="#F1F6FF" font-weight="740" text-anchor="start">Qwen · время до готовности API</text>
 <text x="28" y="99" font-size="24" fill="#B9C9E6" font-weight="520" text-anchor="start">Среднее время запуска на двух станциях</text>
 <rect x="28" y="137" width="19" height="19" rx="5" fill="#90A4C8"/>
@@ -44,6 +44,18 @@
 <text x="28" y="1017" font-size="22" fill="#B9C9E6" font-weight="540" text-anchor="start">Запусков с выигрышем</text>
 <text x="632" y="1017" font-size="23" fill="#62E6CD" font-weight="660" text-anchor="end">5/6</text>
 <rect x="28" y="1039" width="604" height="1" rx="0" fill="#354763"/>
-<text x="28" y="1080" font-size="22" fill="#B9C9E6" font-weight="500" text-anchor="start">Каждый запуск в новых процессах.</text>
-<text x="28" y="1117" font-size="22" fill="#B9C9E6" font-weight="500" text-anchor="start">У всех полос одна шкала.</text>
+<text x="28" y="1084" font-size="28" fill="#F1F6FF" font-weight="720" text-anchor="start">Qwen4 35B Uncensored</text>
+<text x="632" y="1084" font-size="29" fill="#62E6CD" font-weight="740" text-anchor="end">−34,1%</text>
+<rect x="28" y="1164" width="604" height="19" rx="9" fill="#2A3A55"/>
+<rect x="28" y="1164" width="217.728" height="19" rx="9" fill="#90A4C8"/>
+<rect x="28" y="1196" width="604" height="19" rx="9" fill="#2A3A55"/>
+<rect x="28" y="1196" width="143.522" height="19" rx="9" fill="url(#accent)"/>
+<text x="28" y="1135" font-size="34" fill="#F1F6FF" font-weight="710" text-anchor="start">12,62 → 8,32 с</text>
+<text x="28" y="1259" font-size="23" fill="#B9C9E6" font-weight="540" text-anchor="start">Чтение с дисков</text>
+<text x="632" y="1259" font-size="24" fill="#F1F6FF" font-weight="650" text-anchor="end">34,5 → 27,3 ГБ</text>
+<text x="28" y="1299" font-size="22" fill="#B9C9E6" font-weight="540" text-anchor="start">Запусков с выигрышем</text>
+<text x="632" y="1299" font-size="23" fill="#62E6CD" font-weight="660" text-anchor="end">6/6</text>
+<rect x="28" y="1321" width="604" height="1" rx="0" fill="#354763"/>
+<text x="28" y="1362" font-size="22" fill="#B9C9E6" font-weight="500" text-anchor="start">Каждый запуск в новых процессах.</text>
+<text x="28" y="1399" font-size="22" fill="#B9C9E6" font-weight="500" text-anchor="start">У всех полос одна шкала.</text>
 </svg>

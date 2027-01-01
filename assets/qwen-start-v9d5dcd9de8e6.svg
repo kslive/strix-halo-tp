@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1280" height="827" viewBox="0 0 1280 827" font-family="Inter,Arial,sans-serif"><title>Qwen · time to a ready API</title><desc>Mean seconds per start on two stations</desc>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1280" height="1022" viewBox="0 0 1280 1022" font-family="Inter,Arial,sans-serif"><title>Qwen · time to a ready API</title><desc>Mean seconds per start on two stations</desc>
 <defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1A2544"/><stop offset="1" stop-color="#0A1528"/></linearGradient><linearGradient id="accent"><stop stop-color="#47BBDC"/><stop offset="1" stop-color="#62E6CD"/></linearGradient></defs>
-<rect x="0" y="0" width="1280" height="827" rx="26" fill="url(#sky)"/>
+<rect x="0" y="0" width="1280" height="1022" rx="26" fill="url(#sky)"/>
 <text x="44" y="59" font-size="41" fill="#F1F6FF" font-weight="740" text-anchor="start">Qwen · time to a ready API</text>
 <text x="44" y="102" font-size="25" fill="#B9C9E6" font-weight="520" text-anchor="start">Mean seconds per start on two stations</text>
 <rect x="664" y="86" width="19" height="19" rx="5" fill="#90A4C8"/>
@@ -38,5 +38,15 @@
 <text x="44" y="714" font-size="23" fill="#B9C9E6" font-weight="560" text-anchor="start">Disk reads   34.5 → 27.3 GB</text>
 <text x="1236" y="714" font-size="23" fill="#B9C9E6" font-weight="560" text-anchor="end">Faster starts   5/6</text>
 <rect x="44" y="742" width="1192" height="1" rx="0" fill="#354763"/>
-<text x="44" y="791" font-size="22" fill="#B9C9E6" font-weight="500" text-anchor="start">Each start uses new processes.   All bars use the same scale.</text>
+<text x="44" y="787" font-size="30" fill="#F1F6FF" font-weight="720" text-anchor="start">Qwen4 35B Uncensored</text>
+<text x="1236" y="787" font-size="32" fill="#62E6CD" font-weight="740" text-anchor="end">−34.1%</text>
+<rect x="44" y="814" width="878" height="19" rx="9" fill="#2A3A55"/>
+<rect x="44" y="814" width="316.498" height="19" rx="9" fill="#90A4C8"/>
+<rect x="44" y="844" width="878" height="19" rx="9" fill="#2A3A55"/>
+<rect x="44" y="844" width="208.63" height="19" rx="9" fill="url(#accent)"/>
+<text x="1236" y="855" font-size="29" fill="#F1F6FF" font-weight="700" text-anchor="end">12.62 → 8.32 s</text>
+<text x="44" y="909" font-size="23" fill="#B9C9E6" font-weight="560" text-anchor="start">Disk reads   34.5 → 27.3 GB</text>
+<text x="1236" y="909" font-size="23" fill="#B9C9E6" font-weight="560" text-anchor="end">Faster starts   6/6</text>
+<rect x="44" y="937" width="1192" height="1" rx="0" fill="#354763"/>
+<text x="44" y="986" font-size="22" fill="#B9C9E6" font-weight="500" text-anchor="start">Each start uses new processes.   All bars use the same scale.</text>
 </svg>
