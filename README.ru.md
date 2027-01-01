@@ -233,8 +233,8 @@
 ## Qwen · совместная загрузка с двух SSD
 
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/qwen-start-small-ru-v842e95094525.svg">
-  <img alt="Среднее время до готовности API и объём чтения с дисков на двух станциях." src="assets/qwen-start-ru-vb1c71178d2bf.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="assets/qwen-start-small-ru-v5f270bfe838f.svg">
+  <img alt="Среднее время до готовности API и объём чтения с дисков на двух станциях." src="assets/qwen-start-ru-v6dfc33c9f6bf.svg" width="100%">
 </picture>
 
 [Патчи C++, парные замеры и команды](experiments/paired-rows/mixed.ru.md)

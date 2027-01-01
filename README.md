@@ -233,8 +233,8 @@ Each column represents one exercise. Several signals can occur together. The lin
 ## Qwen · sharing SSD reads at startup
 
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/qwen-start-small-v8394bd62a4b9.svg">
-  <img alt="Mean time to a ready API and total disk reads across two stations." src="assets/qwen-start-v964e11948223.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="assets/qwen-start-small-v18c47fce96c7.svg">
+  <img alt="Mean time to a ready API and total disk reads across two stations." src="assets/qwen-start-v137cf5e152bb.svg" width="100%">
 </picture>
 
 [C++ patches, launch pairs and instructions](experiments/paired-rows/mixed.md)

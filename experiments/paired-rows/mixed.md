@@ -5,8 +5,8 @@
 Each host keeps a complete GGUF on disk. A reads locally. In B, the stations send selected columns to the other GPU over their existing USB4 connection. This reduces redundant reads where a single disk sector contains data for both GPUs. We keep the original precision, model split and verification path.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/qwen-start-small-v8394bd62a4b9.svg">
-  <img alt="Mean time to a ready API and total disk reads across two stations." src="../../assets/qwen-start-v964e11948223.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="../../assets/qwen-start-small-v18c47fce96c7.svg">
+  <img alt="Mean time to a ready API and total disk reads across two stations." src="../../assets/qwen-start-v137cf5e152bb.svg" width="100%">
 </picture>
 
 Times run from a new process start to API readiness. Shorter bars mean a shorter wait. Every row uses its own paired baseline. The [previous Flash Q2 series](README.md) contributes eight pairs. Each additional row uses six pairs. The OS page cache stays enabled. The SSDs differ in read speed.
@@ -14,6 +14,10 @@ Times run from a new process start to API readiness. Shorter bars mean a shorter
 ## Profiles and files
 
 **Qwen3.8 Flash Next Q4** · `qwen-quality-pair` · [C++](flash-q4.patch) · [paired_reads.hpp](paired_reads.hpp) · [sizes](flash-q4-sizes.json) · [measurements](flash-q4.json)
+
+A uses local reads with wide rows read in slices. B shares 7/8 of rank 1’s assigned rows for down projections only.
+
+**Qwen4 35B A3B** · `qwen4-gufo-pair` · [C++](a3b.patch) · [paired_reads.hpp](paired_reads.hpp) · [sizes](a3b-sizes.json) · [measurements](a3b.json)
 
 A uses local reads with wide rows read in slices. B shares 7/8 of rank 1’s assigned rows for down projections only.
 
@@ -34,7 +38,47 @@ Each start transferred 13785497600 bytes in 447 messages. Both ranks checked the
 | BA | 2479 | 30.00 → 17.90 | 27.49 → 15.36 | 118.43 → 90.85 | 5 | 4 |
 | AB | 3593 | 30.10 → 18.10 | 27.70 → 15.47 | 118.43 → 90.85 | 5 | 4 |
 | BA | 6714 | 29.20 → 17.90 | 27.49 → 15.78 | 118.43 → 90.85 | 5 | 4 |
+
+## Qwen4 35B A3B
+
+**API ready** in 11.78 → 10.25 s on average. Mean time to load weights 9.75 → 7.94 s. Data read by both processes 34.50 → 27.30 GB.
+
+B was ready first in 5 of 6 pairs. Time saved 13.01%. The middle 95% of paired resamples by launch order span -4.67% … 27.22%. Omitting one pair at a time gives 9.52% … 22.41%.
+
+Each start transferred 3603955712 bytes in 120 messages. Both ranks checked the payload against their own files in a separate run. Identical answers 76/76. Passed 56/76. The 56 shared requests after warmup took 87.62 → 87.71 s. Decode rate 228.47 → 227.28 tok/s.
+
+| Order | Set | API ready, s | Load, s | Read, GB | Matched | Passed |
+|:--|--:|--:|--:|--:|--:|--:|
+| AB | 5138 | 11.90 → 8.30 | 9.78 → 6.15 | 34.50 → 27.30 | 28 | 22 |
+| BA | 7743 | 11.80 → 9.10 | 9.81 → 6.27 | 34.50 → 27.30 | 28 | 22 |
+| AB | 1235 | 11.80 → 10.80 | 9.98 → 8.62 | 34.50 → 27.30 | 5 | 3 |
+| BA | 2479 | 11.70 → 8.70 | 9.55 → 6.28 | 34.50 → 27.30 | 5 | 3 |
+| AB | 3593 | 11.80 → 15.80 | 9.78 → 14.00 | 34.50 → 27.30 | 5 | 3 |
+| BA | 6714 | 11.70 → 8.80 | 9.61 → 6.30 | 34.50 → 27.30 | 5 | 3 |
 <!-- /mixed-data -->
+
+<!-- extra-starts -->
+
+## Six additional pairs of starts
+
+The first interval for startup savings included zero. We kept every timing in the chart and repeated the test with twelve new launches per profile, starting with B. Each pair uses five requests from the same short suite. Two inputs vary with the set number and three stay fixed. These 30 comparisons check reproducibility across restarts. They contain 15 distinct inputs per profile.
+
+We report the repeat separately. The same builds, hardware, process counters and resampling method apply. To repeat it, select the paired-load/rjoin suite and use each set number below. A is always on the left.
+
+### Qwen4 35B A3B · repeat
+
+Mean time to readiness 11.92 → 9.68 s. Median 11.85 → 8.75 s. B won 5/6 pairs. Mean savings 18.74%. The central 95% of resampled savings span 3.74% … 27.29%. All 30 outputs matched, with 18/30 correct on each build.
+
+| Order | Set | API ready, s | Load, ms | Read, GB | Correct |
+|:--|--:|--:|--:|--:|--:|
+| BA | 8491 | 11.9 → 8.3 | 9777 → 6173 | 34.504 → 27.295 | 3/5 |
+| AB | 3148 | 12.0 → 9.4 | 9902 → 6394 | 34.504 → 27.295 | 3/5 |
+| BA | 6095 | 11.8 → 8.4 | 9671 → 6210 | 34.504 → 27.295 | 3/5 |
+| AB | 1598 | 11.8 → 9.1 | 9804 → 6288 | 34.504 → 27.295 | 3/5 |
+| BA | 7165 | 11.8 → 7.9 | 9792 → 6184 | 34.504 → 27.295 | 3/5 |
+| AB | 4329 | 12.2 → 15.0 | 9891 → 12410 | 34.504 → 27.295 | 3/5 |
+
+<!-- /extra-starts -->
 
 ## What the comparison covers
 
@@ -94,6 +138,52 @@ native/build/draft-probe "$PORT" "$MODEL" qwen "$SET" $(cat "experiments/$SUITE.
 native/build/mixed-row-trace qwen-quality-pair local A-rank0.log A-rank1.log
 native/build/mixed-row-trace qwen-quality-pair shared B-rank0.log B-rank1.log
 native/build/mixed-row-trace qwen-quality-pair audit audit-rank0.log audit-rank1.log
+~~~
+
+### Qwen4 35B A3B
+
+~~~bash
+set -eu
+BIN="$PWD/native/build"
+D="$PWD/experiments/paired-rows"
+PROFILE=qwen4-gufo-pair
+ID=qwen4-35b-a3b
+for v in A B; do
+    export SRC_DIR="$PWD/work/shared-$ID-$v"
+    export BUILD_DIR="$PWD/build/shared-$ID-$v"
+    "$BIN/prepare" --profile "$PROFILE" --out "$SRC_DIR"
+    if [ "$v" = A ]; then
+        git -C "$SRC_DIR/gufo-rx4" apply --reverse --check "$D/a3b.patch"
+        git -C "$SRC_DIR/gufo-rx4" apply --reverse "$D/a3b.patch"
+    fi
+    bash tools/build.sh gufo-rx4
+done
+~~~
+
+~~~bash
+v=A
+native/build/launch qwen4-35b-a3b "$ROLE" --root "$ROOT" --rail "$RAIL" \
+  --build "$PWD/build/shared-qwen4-35b-a3b-$v" --read-ahead line8 --run
+~~~
+
+~~~bash
+set -eu
+PORT=8080
+MODEL=qwen4-35b-a3b
+SET=5138
+case "$SET" in
+    5138) SUITE=verified-drafts/study ;;
+    7743) SUITE=verified-drafts/mirror ;;
+    6853|2719|9747|1235|2479|3593|6714|8491|3148|6095|1598|7165|4329) SUITE=paired-load/rjoin ;;
+    *) exit 2 ;;
+esac
+native/build/draft-probe "$PORT" "$MODEL" qwen "$SET" $(cat "experiments/$SUITE.txt")
+~~~
+
+~~~bash
+native/build/mixed-row-trace qwen4-gufo-pair local A-rank0.log A-rank1.log
+native/build/mixed-row-trace qwen4-gufo-pair shared B-rank0.log B-rank1.log
+native/build/mixed-row-trace qwen4-gufo-pair audit audit-rank0.log audit-rank1.log
 ~~~
 
 <!-- mixed-api -->
