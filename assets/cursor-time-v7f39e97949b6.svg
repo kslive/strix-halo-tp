@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="935" viewBox="0 0 1160 935" role="img" font-family="Arial, sans-serif">
+<title>Time on 12 edits</title>
+<defs><linearGradient id="shade" x2="0.7" y2="1"><stop stop-color="#101C30"/><stop offset="1" stop-color="#17172A"/></linearGradient><linearGradient id="speed"><stop stop-color="#2CB4D1"/><stop offset="1" stop-color="#63E8CF"/></linearGradient></defs>
+<rect x="0" y="0" width="1160" height="935" rx="28" fill="url(#shade)"/>
+<text x="48" y="52" font-size="24" font-weight="690" fill="#63E8CF" text-anchor="start">Repeated edits</text>
+<text x="1112" y="52" font-size="24" font-weight="580" fill="#B5C8E7" text-anchor="end">2 × Strix Halo</text>
+<text x="48" y="108" font-size="45" font-weight="740" fill="#F7FAFF" text-anchor="start">Time on 12 edits</text>
+<rect x="48" y="133" width="17" height="17" rx="5" fill="#8FA7CD"/>
+<text x="73" y="149" font-size="23" font-weight="550" fill="#B5C8E7" text-anchor="start">Before</text>
+<rect x="250" y="133" width="17" height="17" rx="5" fill="#63E8CF"/>
+<text x="275" y="149" font-size="23" font-weight="550" fill="#B5C8E7" text-anchor="start">Edit prediction</text>
+<text x="1112" y="149" font-size="23" font-weight="550" fill="#B5C8E7" text-anchor="end">Seconds · lower is better</text>
+<text x="48" y="201" font-size="28" font-weight="640" fill="#F7FAFF" text-anchor="start">Qwen4 35B A3B</text>
+<text x="1112" y="201" font-size="29" font-weight="710" fill="#63E8CF" text-anchor="end">−21.86%</text>
+<text x="937" y="201" font-size="26" font-weight="580" fill="#B5C8E7" text-anchor="end">32.75 → 25.59 s</text>
+<rect x="48" y="217" width="240.326" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="48" y="230" width="187.788" height="11" rx="6" fill="url(#speed)"/>
+<text x="48" y="270" font-size="22" font-weight="540" fill="#B5C8E7" text-anchor="start">63 mixed prompts  −0.72%</text>
+<text x="1112" y="270" font-size="22" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 72/85</text>
+<text x="48" y="313" font-size="28" font-weight="640" fill="#F7FAFF" text-anchor="start">DeepSeek V4.1 Flash</text>
+<text x="1112" y="313" font-size="29" font-weight="710" fill="#63E8CF" text-anchor="end">−8.52%</text>
+<text x="937" y="313" font-size="26" font-weight="580" fill="#B5C8E7" text-anchor="end">83.99 → 76.83 s</text>
+<rect x="48" y="329" width="616.399" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="48" y="342" width="563.881" height="11" rx="6" fill="url(#speed)"/>
+<text x="48" y="382" font-size="22" font-weight="540" fill="#B5C8E7" text-anchor="start">63 mixed prompts  −0.87%</text>
+<text x="1112" y="382" font-size="22" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 69/85</text>
+<text x="48" y="425" font-size="28" font-weight="640" fill="#F7FAFF" text-anchor="start">Qwen3.8 Flash Next Q2</text>
+<text x="1112" y="425" font-size="29" font-weight="710" fill="#63E8CF" text-anchor="end">−19.52%</text>
+<text x="937" y="425" font-size="26" font-weight="580" fill="#B5C8E7" text-anchor="end">53.06 → 42.70 s</text>
+<rect x="48" y="441" width="389.391" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="48" y="454" width="313.384" height="11" rx="6" fill="url(#speed)"/>
+<text x="48" y="494" font-size="22" font-weight="540" fill="#FFB084" text-anchor="start">63 mixed prompts  +0.10%</text>
+<text x="1112" y="494" font-size="22" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 65/85</text>
+<text x="48" y="537" font-size="28" font-weight="640" fill="#F7FAFF" text-anchor="start">GLM-5.3 Flash</text>
+<text x="1112" y="537" font-size="29" font-weight="710" fill="#63E8CF" text-anchor="end">−23.04%</text>
+<text x="937" y="537" font-size="26" font-weight="580" fill="#B5C8E7" text-anchor="end">144.98 → 111.58 s</text>
+<rect x="48" y="553" width="1064" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="48" y="566" width="818.856" height="11" rx="6" fill="url(#speed)"/>
+<text x="48" y="606" font-size="22" font-weight="540" fill="#B5C8E7" text-anchor="start">63 mixed prompts  −0.55%</text>
+<text x="1112" y="606" font-size="22" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 73/85</text>
+<text x="48" y="649" font-size="28" font-weight="640" fill="#F7FAFF" text-anchor="start">Muse Glimmer 1.5 30B</text>
+<text x="1112" y="649" font-size="29" font-weight="710" fill="#63E8CF" text-anchor="end">−8.21%</text>
+<text x="937" y="649" font-size="26" font-weight="580" fill="#B5C8E7" text-anchor="end">42.26 → 38.79 s</text>
+<rect x="48" y="665" width="310.123" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="48" y="678" width="284.647" height="11" rx="6" fill="url(#speed)"/>
+<text x="48" y="718" font-size="22" font-weight="540" fill="#FFB084" text-anchor="start">63 mixed prompts  +0.12%</text>
+<text x="1112" y="718" font-size="22" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 75/85</text>
+<text x="48" y="761" font-size="28" font-weight="640" fill="#F7FAFF" text-anchor="start">Qwen3.8 Flash Next Q4</text>
+<text x="1112" y="761" font-size="29" font-weight="710" fill="#63E8CF" text-anchor="end">−31.14%</text>
+<text x="937" y="761" font-size="26" font-weight="580" fill="#B5C8E7" text-anchor="end">60.91 → 41.94 s</text>
+<rect x="48" y="777" width="447.005" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="48" y="790" width="307.821" height="11" rx="6" fill="url(#speed)"/>
+<text x="48" y="830" font-size="22" font-weight="540" fill="#B5C8E7" text-anchor="start">63 mixed prompts  −2.88%</text>
+<text x="1112" y="830" font-size="22" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 72/85</text>
+<rect x="48" y="849" width="1064" height="1" rx="0" fill="#394762"/>
+<text x="48" y="898" font-size="23" font-weight="640" fill="#63E8CF" text-anchor="start">Identical outputs on all 85 pairs</text>
+<text x="1112" y="898" font-size="23" font-weight="540" fill="#B5C8E7" text-anchor="end">Times include incorrect answers</text>
+</svg>

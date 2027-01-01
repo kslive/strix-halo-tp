@@ -106,13 +106,13 @@
 <rect x="51" y="928" width="1178" height="1" rx="0" fill="#27314A"/>
 <text x="51" y="975" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">GLM-5.3 Flash</text>
 <text x="51" y="1004" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Requests · 47</text>
-<text x="1229" y="988" font-size="28" fill="#FF9667" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">+0.0%</text>
+<text x="1229" y="988" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-0.9%</text>
 <rect x="388" y="953" width="559" height="18" rx="5" fill="#202B41"/>
-<rect x="388" y="953" width="538.681" height="18" rx="5" fill="url(#original)"/>
-<text x="1078" y="971" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6.57 s</text>
+<rect x="388" y="953" width="535.702" height="18" rx="5" fill="url(#original)"/>
+<text x="1078" y="971" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6.53 s</text>
 <rect x="388" y="984" width="559" height="18" rx="5" fill="#202B41"/>
-<rect x="388" y="984" width="538.85" height="18" rx="5" fill="url(#fast)"/>
-<text x="1078" y="1002" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6.57 s</text>
+<rect x="388" y="984" width="531.001" height="18" rx="5" fill="url(#fast)"/>
+<text x="1078" y="1002" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6.47 s</text>
 <rect x="51" y="1027" width="1178" height="1" rx="0" fill="#27314A"/>
 <text x="51" y="1074" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">DeepSeek V4.1 Flash</text>
 <text x="51" y="1103" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Requests · 44</text>

@@ -111,12 +111,12 @@
 <rect x="453" y="881" width="101" height="9" rx="4" fill="url(#api)"/>
 <rect x="453" y="895" width="58" height="4" rx="2" fill="#8698BB"/>
 <text x="453" y="924" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Одна  20,34</text>
-<text x="876" y="869" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">46,50</text>
-<text x="1240" y="866" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">-0,17%</text>
+<text x="876" y="869" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">47,45</text>
+<text x="1240" y="866" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+1,61%</text>
 <rect x="876" y="881" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="876" y="881" width="74" height="9" rx="4" fill="url(#mix)"/>
+<rect x="876" y="881" width="75" height="9" rx="4" fill="url(#mix)"/>
 <rect x="876" y="895" width="74" height="4" rx="2" fill="#8698BB"/>
-<text x="876" y="924" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">До патча  46,58</text>
+<text x="876" y="924" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">До патча  46,70</text>
 <rect x="40" y="933" width="1200" height="2" rx="0" fill="#26324C"/>
 <text x="40" y="978" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">Qwen3.8 27B</text>
 <text x="40" y="1011" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">256K контекст</text>

@@ -1,0 +1,61 @@
+diff --git a/src/models/glm53_flash/engine.cpp b/src/models/glm53_flash/engine.cpp
+--- a/src/models/glm53_flash/engine.cpp
++++ b/src/models/glm53_flash/engine.cpp
+@@ -1,3 +1,36 @@
++#include "cursor.hpp"
++#include "paired.hpp"
++namespace strix_rewrite::joined {
++// Recover a proposal when the current suffix includes a rewritten token.
++// Start at several earlier points, each with a shorter observed answer.
++// Require a replay through the verified anchor. Keep only a whole block.
++// Every returned token still goes through ordinary target verification.
++inline candidate overlap(span ids, token anchor, size boundary, size width) noexcept {
++    if (ids.size() > 1048576 || boundary > ids.size() || anchor < 0 ||
++        width < 6 || width > max_block/2 || ids.size()-boundary < 31) return {};
++    candidate choice;
++    unsigned votes = 0;
++    for (size back : {8U, 12U, 16U, 24U, 32U}) {
++        if (ids.size()-boundary < 23 + back) break;
++        const auto cut = ids.size()-back;
++        const auto old = linked(ids.first(cut), ids[cut], boundary, back+width);
++        if (old.n != back+width || old.ids[back-1] != anchor) continue;
++        if (!std::equal(old.ids.begin(), old.ids.begin()+back-1, ids.begin()+cut+1)) continue;
++        const auto next = old.ids.begin()+back;
++        if (votes && !std::equal(next, next+width, choice.ids.begin())) return {};
++        if (!votes) {
++            std::copy_n(next, width, choice.ids.begin());
++            choice.n = width;
++            // A replacement in the replayed portion counts as an edit
++            // resumed at the start of this block.
++            choice.first = old.first > back ? old.first-back : 0;
++            choice.changes = old.changes;
++        }
++        ++votes;
++    }
++    return votes >= 2 ? choice : candidate{};
++}
++} // namespace strix_rewrite::joined
+ #include "mapped_draft.hpp"
+ #include "field_tokens.hpp"
+ #include "sequence_draft.hpp"
+@@ -680,6 +713,20 @@
+           if(seq.empty() && draft.empty()) {
+             seq=strix_weave::forecast(*model_,recent,anchor,boundary,limit);
+           }
++          // Register replacements as ordinary history proposals. Verification
++          // can reject any suffix and roll the attention cache back as usual.
++          // A reasoning limit can force a token at any row. Preserve normal
++          // per-row verification and defer to the sampler in that case.
++          if (seq.empty() && ms_plain && !sampler.ForcedToken()) {
++            const auto fix = strix_rewrite::joined::overlap(recent,anchor,boundary,limit);
++            const auto end = fix.ids.begin()+fix.n;
++            if (fix.n && fix.n>=draft.size() &&
++                std::all_of(fix.ids.begin(),end,[&](std::int32_t id){
++                  return id>=0 && static_cast<std::uint32_t>(id)<model_->VocabSize() && !is_stop(id);
++                })) {
++              seq.assign(fix.ids.begin(),end);
++            }
++          }
+         }
+       }
+       if (!seq.empty() && seq.size()>=draft.size()) {

@@ -5,8 +5,8 @@
 We compare two builds of each model on identical inputs. When the same substitution recurs in a response, the engine proposes future occurrences. The main model verifies each token. The chart shows total response time, including prompt processing and incorrect answers. We measure open generation separately.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-v787ef0ddbac1.svg">
-  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="../../assets/cursor-time-v248037c00cb5.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-vf4d01830892b.svg">
+  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="../../assets/cursor-time-v7f39e97949b6.svg" width="100%">
 </picture>
 
 <!-- cursor-table -->
@@ -15,6 +15,7 @@ We compare two builds of each model on identical inputs. When the same substitut
 | Qwen4 35B A3B | 32.75 → 25.59 | −21.86% | −1.68% | −0.72% | −4.28% | 72/85 |
 | DeepSeek V4.1 Flash | 83.99 → 76.83 | −8.52% | +0.43% | −0.87% | −2.27% | 69/85 |
 | Qwen3.8 Flash Next Q2 | 53.06 → 42.70 | −19.52% | +0.55% | +0.10% | −3.43% | 65/85 |
+| GLM-5.3 Flash | 144.98 → 111.58 | −23.04% | +0.14% | −0.55% | −4.98% | 73/85 |
 | Muse Glimmer 1.5 30B | 42.26 → 38.79 | −8.21% | −0.11% | +0.12% | −0.79% | 75/85 |
 | Qwen3.8 Flash Next Q4 | 60.91 → 41.94 | −31.14% | −0.36% | −2.88% | −7.92% | 72/85 |
 
@@ -27,6 +28,7 @@ Each edit type has two inputs. We count wins on total time for each type and win
 | Qwen4 35B A3B | 6/6 | 6/6 | −24.80% … −19.24% | 435.4 → 434.8 |
 | DeepSeek V4.1 Flash | 5/6 | 4/6 | −9.81% … −7.11% | 696.9 → 683.9 |
 | Qwen3.8 Flash Next Q2 | 6/6 | 6/6 | −22.10% … −17.62% | 667.8 → 669.4 |
+| GLM-5.3 Flash | 6/6 | 6/6 | −24.07% … −20.79% | 1588.3 → 1593.7 |
 | Muse Glimmer 1.5 30B | 6/6 | 6/6 | −8.59% … −7.77% | 1169.6 → 1177.8 |
 | Qwen3.8 Flash Next Q4 | 6/6 | 6/6 | −34.91% … −29.11% | 690.7 → 690.6 |
 <!-- /cursor-table -->
@@ -44,6 +46,8 @@ The [linked edit predictor](paired.hpp) also handles two changes separated by va
 For insertions after a variable-length field, a stable boundary to the right can supply the missing context. This requires at least three examples with the same earlier edit, two stable adjacent tokens on the right, and no competing relation or contradictory copy in the observed context.
 
 **Muse** can lose its place when a block ends inside a changed phrase. The [C++ runner](muse.patch) reconstructs the continuation from 8, 12, 16, 24 and 32 tokens back. Each reconstruction must match every token already emitted since that position, including the current anchor. At least two forecasts must supply the same complete next block. Any disagreement among complete replays cancels the forecast. This allows up to 15 draft tokens per GPU verification on one unconstrained greedy request.
+
+**GLM 5.3 Flash** also uses five overlapping forecasts. The [C++ patch](glm.patch) needs two matching continuations and an exact replay of each intervening token. Only the normal greedy path without penalties, forced tokens or a grammar may use them. A reasoning limit stays in force. Its sampler still checks each proposed token and can override the proposal at any step.
 
 **Qwen3.8 Flash Next Q2** adds one more check. On a 42-line file an earlier version dropped one line. That version matched 108 of 109 responses and lost one correct result. We rejected it. Before proposing the next block, the replacement now hides the last 63 committed tokens, predicts them from the earlier context and checks every token. A mismatch leaves the existing decoder in charge. The CPU check reads only this request and runs no extra model pass. The GPU still verifies every new proposal. Matching the test set cannot guarantee equality for all inputs.
 
@@ -138,6 +142,35 @@ Median time per edit 6.58 → 6.24 s. The median paired time change was −8.23%
 Median time per edit 4.27 → 3.27 s. The median paired time change was −18.73%. Removing one edit type at a time gives total time changes from −22.10% to −17.62%. This range describes sensitivity to task selection.
 <!-- /cursor-data-flash-q2 -->
 
+## GLM-5.3 Flash
+
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-glm-small-va5495ebe136b.svg">
+  <img alt="GLM-5.3 Flash · time for six types of edits with two prompts per row." src="../../assets/cursor-glm-vef7b5246e4ac.svg" width="100%">
+</picture>
+
+[C++](glm.patch) · [85 requests](glm.json) · [56 engine measurements](results/glm.json)
+
+<!-- cursor-data-glm -->
+| Group | Passed | Total seconds A → B | Change | AB | BA | Passing only | B faster |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Edits | 11/12 | 144.981 → 111.578 | −23.04% | −23.03% | −23.05% | −23.40% | 12/12 |
+| Controls | 8/10 | 66.077 → 66.168 | +0.14% | +0.16% | +0.12% | +0.17% | 3/10 |
+| Mixed prompts | 54/63 | 515.545 → 512.696 | −0.55% | −0.37% | −0.93% | −0.60% | 27/63 |
+| All | 73/85 | 726.604 → 690.442 | −4.98% | −3.97% | −6.66% | −5.01% | 42/85 |
+
+| Edit | Passed | Total seconds A → B | Change |
+|---|---:|---:|---:|
+| Swift · cases | 2/2 | 24.717 → 19.607 | −20.67% |
+| Python · calls | 2/2 | 23.927 → 15.695 | −34.40% |
+| TS · routes | 2/2 | 17.964 → 15.136 | −15.74% |
+| SQL · table names | 2/2 | 28.786 → 22.318 | −22.47% |
+| Russian labels | 2/2 | 25.042 → 19.987 | −20.18% |
+| Kotlin · metrics | 1/2 | 24.546 → 18.834 | −23.27% |
+
+Median time per edit 12.34 → 9.77 s. The median paired time change was −20.83%. Removing one edit type at a time gives total time changes from −24.07% to −20.79%. This range describes sensitivity to task selection.
+<!-- /cursor-data-glm -->
+
 ## Muse Glimmer 1.5 30B
 
 <picture>
@@ -211,6 +244,8 @@ For Qwen3.8 Flash Next Q2, both sets were already known before the last change. 
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | Retest | 12/12 | 9/12 | 67.16 → 58.40 | -13.04% | -14.86% | -11.22% |
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | Retest 2 | 12/12 | 10/12 | 66.34 → 57.94 | -12.66% | -14.04% | -11.28% |
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | New | 12/12 | 9/12 | 67.55 → 57.80 | -14.44% | -15.91% | -12.91% |
+| [GLM-5.3 Flash](independent/glm.json) | Retest | 12/12 | 12/12 | 170.33 → 140.71 | -17.39% | -17.05% | -17.73% |
+| [GLM-5.3 Flash](independent/glm.json) | New | 12/12 | 12/12 | 169.73 → 136.77 | -19.42% | -20.41% | -18.42% |
 | [Muse Glimmer 1.5 30B](independent/muse.json) | Retest | 12/12 | 11/12 | 49.31 → 47.71 | -3.26% | -2.61% | -3.91% |
 | [Muse Glimmer 1.5 30B](independent/muse.json) | New | 12/12 | 10/12 | 49.56 → 47.17 | -4.82% | -5.51% | -4.11% |
 | [Qwen3.8 Flash Next Q4](independent/flash-q4.json) | Retest | 12/12 | 9/12 | 76.28 → 57.27 | -24.92% | -25.57% | -24.27% |
@@ -238,6 +273,12 @@ For Qwen3.8 Flash Next Q2, both sets were already known before the last change. 
 | Qwen3.8 Flash Next Q2 | C++ up to a comment | 6/6 | 26.35 → 22.30 | -15.34% | -13.87% |
 | Qwen3.8 Flash Next Q2 | Quoted export | 4/6 | 28.78 → 21.84 | -24.11% | -22.74% |
 | Qwen3.8 Flash Next Q2 | nginx paths | 6/6 | 32.06 → 26.06 | -18.70% | -18.89% |
+| GLM-5.3 Flash | C# | 4/4 | 58.30 → 49.95 | -14.31% | -17.95% |
+| GLM-5.3 Flash | Rust | 4/4 | 56.21 → 44.15 | -21.45% | -23.59% |
+| GLM-5.3 Flash | Unit labels | 4/4 | 78.24 → 77.41 | -1.07% | -1.16% |
+| GLM-5.3 Flash | C++ up to a comment | 4/4 | 45.17 → 34.73 | -23.10% | -23.18% |
+| GLM-5.3 Flash | Quoted export | 4/4 | 39.19 → 31.95 | -18.47% | -21.07% |
+| GLM-5.3 Flash | nginx paths | 4/4 | 62.94 → 39.28 | -37.60% | -35.97% |
 | Muse Glimmer 1.5 30B | C# | 4/4 | 17.02 → 17.12 | +0.62% | -3.06% |
 | Muse Glimmer 1.5 30B | Rust | 4/4 | 17.73 → 16.58 | -6.49% | -6.98% |
 | Muse Glimmer 1.5 30B | Unit labels | 1/4 | 22.37 → 22.00 | -1.69% | -3.36% |
@@ -370,6 +411,39 @@ BIN=native/build
 "$BIN/edit-probe" "$PORT" "$model" "$family" 7883 warm ts_queue en_sky exclude tools flagged sync_events sync_labels sync_query sync_routes sync_python sync_swift
 "$BIN/draft-probe" "$PORT" "$model" "$family" 3943 $(cat experiments/block-schedule/broad.txt)
 "$BIN/draft-probe" "$PORT" "$model" "$family" 8669 $(cat experiments/verified-drafts/mirror.txt)
+~~~
+
+</details>
+
+<details>
+<summary>Reproduce the two builds · GLM-5.3 Flash</summary>
+
+~~~bash
+set -eu
+profile=glm-pair
+for v in A B; do
+    export SRC_DIR="$PWD/work/$profile-cursor-$v"
+    export BUILD_DIR="$PWD/build/$profile-cursor-$v"
+    if [ "$v" = A ]; then
+        native/build/prepare --profile "$profile" --before edit-cursor --out "$SRC_DIR"
+    else
+        native/build/prepare --profile "$profile" --through edit-cursor --out "$SRC_DIR"
+    fi
+    bash tools/build.sh gufo
+    bash tools/build.sh laguna
+done
+~~~
+
+[Launch instructions](../../models/glm53-flash/). Use the same weights and options on both hosts. Point both ranks at the matching build directory. The server name below matches the public launch preset. The recorded model name was `glm-pair`. The request digest changes if the name differs.
+
+~~~bash
+model=glm53-flash
+family=glm
+BIN=native/build
+"$BIN/edit-probe" "$PORT" "$model" "$family" 3481 warm sync_swift sync_python sync_routes sync_query sync_labels sync_events flagged tools exclude en_sky ts_queue
+"$BIN/edit-probe" "$PORT" "$model" "$family" 7883 warm ts_queue en_sky exclude tools flagged sync_events sync_labels sync_query sync_routes sync_python sync_swift
+"$BIN/draft-probe" "$PORT" "$model" "$family" 3767 $(cat experiments/block-schedule/broad.txt)
+"$BIN/draft-probe" "$PORT" "$model" "$family" 5947 $(cat experiments/verified-drafts/mirror.txt)
 ~~~
 
 </details>
