@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="632" viewBox="0 0 620 632" role="img" font-family="Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="791" viewBox="0 0 620 791" role="img" font-family="Arial, sans-serif">
 <title>Time on 12 edits</title>
 <defs><linearGradient id="shade" x2="0.7" y2="1"><stop stop-color="#101C30"/><stop offset="1" stop-color="#17172A"/></linearGradient><linearGradient id="speed"><stop stop-color="#2CB4D1"/><stop offset="1" stop-color="#63E8CF"/></linearGradient></defs>
-<rect x="0" y="0" width="620" height="632" rx="28" fill="url(#shade)"/>
+<rect x="0" y="0" width="620" height="791" rx="28" fill="url(#shade)"/>
 <text x="29" y="45" font-size="22" font-weight="690" fill="#63E8CF" text-anchor="start">Repeated edits</text>
 <text x="591" y="45" font-size="21" font-weight="580" fill="#B5C8E7" text-anchor="end">2 × Strix Halo</text>
 <text x="29" y="99" font-size="39" font-weight="740" fill="#F7FAFF" text-anchor="start">Time on 12 edits</text>
@@ -23,7 +23,14 @@
 <rect x="29" y="452" width="132.978" height="11" rx="6" fill="url(#speed)"/>
 <text x="29" y="496" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">63 mixed prompts  −0.72%</text>
 <text x="591" y="496" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 72/85</text>
-<rect x="29" y="523" width="562" height="1" rx="0" fill="#394762"/>
-<text x="29" y="561" font-size="21" font-weight="640" fill="#63E8CF" text-anchor="start">Identical outputs on all 85 pairs</text>
-<text x="29" y="600" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">Times include incorrect answers</text>
+<text x="29" y="547" font-size="25" font-weight="640" fill="#F7FAFF" text-anchor="start">Qwen3.8 Flash Next Q2</text>
+<text x="591" y="547" font-size="26" font-weight="710" fill="#63E8CF" text-anchor="end">−19.52%</text>
+<text x="29" y="582" font-size="23" font-weight="580" fill="#B5C8E7" text-anchor="start">53.06 → 42.70 s</text>
+<rect x="29" y="598" width="275.74" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="29" y="611" width="221.917" height="11" rx="6" fill="url(#speed)"/>
+<text x="29" y="655" font-size="21" font-weight="540" fill="#FFB084" text-anchor="start">63 mixed prompts  +0.10%</text>
+<text x="591" y="655" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 65/85</text>
+<rect x="29" y="682" width="562" height="1" rx="0" fill="#394762"/>
+<text x="29" y="720" font-size="21" font-weight="640" fill="#63E8CF" text-anchor="start">Identical outputs on all 85 pairs</text>
+<text x="29" y="759" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">Times include incorrect answers</text>
 </svg>

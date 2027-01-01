@@ -1,5 +1,23 @@
 // SPDX-License-Identifier: MIT
 #include "../../experiments/edit-cursor/paired.hpp"
+namespace strix_rewrite::joined {
+// Before widening a speculative edit, predict the preceding block using
+// only its first token and the history strictly before it. Every other
+// token in that block must match the already committed answer. No extra
+// model pass, cache write, sampler transition or cross-request state.
+inline candidate confirmed(span ids, token anchor, size boundary, size allowance) noexcept {
+    if (boundary > ids.size() || ids.size() - boundary < max_block) return {};
+    const auto now = linked(ids, anchor, boundary, allowance);
+    if (!now.n) return {};
+    const auto cut = ids.size() - max_block;
+    const auto prior = linked(ids.first(cut), ids[cut], boundary, max_block - 1);
+    if (prior.n != max_block - 1) return {};
+    if (!std::equal(prior.ids.begin(), prior.ids.begin() + prior.n,
+                    ids.begin() + cut + 1)) return {};
+    return now;
+}
+} // namespace strix_rewrite::joined
+
 #include <iostream>
 #include <random>
 #include <stdexcept>
@@ -31,7 +49,7 @@ size slow(const row& all,token next,size boundary){
 void check_joined(){
     using namespace strix_rewrite;
     std::mt19937 rng(7919);
-    size recovered=0,avoided=0,examined=0;
+    size recovered=0,avoided=0,examined=0,passed=0,skipped=0;
     for(unsigned seed=0;seed<128;++seed){
         row before,after;
         std::vector<size> anchors;
@@ -61,6 +79,20 @@ void check_joined(){
             const auto raw=predict(part,anchor,boundary,63);
             check(alt.n==63&&alt.first<alt.n&&alt.changes>=2);
             check(std::equal(alt.ids.begin(),alt.ids.begin()+alt.n,after.begin()+i+1));
+            const auto older = part.first(part.size()-max_block);
+            const auto prev = joined::linked(older,after[i-max_block],boundary,max_block-1);
+            const auto actual = joined::confirmed(part,anchor,boundary,63);
+            const bool exact = prev.n==max_block-1 &&
+                std::equal(prev.ids.begin(),prev.ids.begin()+prev.n,after.begin()+i-max_block+1);
+            check(actual.n==(exact?alt.n:0));
+            if(exact){
+                check(actual.ids==alt.ids && actual.first==alt.first && actual.changes==alt.changes);
+                ++passed;
+            }else ++skipped;
+            // A mismatch in an already emitted token must veto the longer draft.
+            auto changed = row(part.begin(),part.end());
+            changed[changed.size()-max_block+3]=999999;
+            check(!joined::confirmed(changed,anchor,boundary,63).n);
             recovered+=raw.n>0&&!std::equal(raw.ids.begin(),raw.ids.begin()+raw.n,after.begin()+i+1);
             avoided+=alt.ids[0]==90;
             for(size limit:{0,5,6,14,32,63,64,65}){
@@ -83,7 +115,8 @@ void check_joined(){
     for(int k=0;k<15;++k)crowded.insert(crowded.end(),{11,12,13,14,15,16});
     crowded.insert(crowded.end(),{2023,11,12,13});
     check(!joined::linked(crowded,14,boundary,63).n);
-    check(recovered>3000&&avoided>900);
+    check(recovered>3000&&avoided>900&&passed>0);
+    std::cout<<passed<<" eligible and "<<skipped<<" withheld after replay\n";
     std::cout<<examined<<" linked width cases, "<<recovered<<" recovered blocks and "
              <<avoided<<" unchanged lead tokens\n";
 }
@@ -162,6 +195,10 @@ int main(){
         for(auto n:{size(0),size(5),size(6),size(15),size(32),size(64),size(65)}){
             auto a=predict(ids,anchor,boundary,n);
             const auto plus=joined::linked(ids,anchor,boundary,n);
+            const auto verified=joined::confirmed(ids,anchor,boundary,n);
+            check(!joined::confirmed(ids,anchor,ids.size()+1,n).n);
+            check(!verified.n||(verified.ids==plus.ids && verified.n==plus.n &&
+                  verified.first==plus.first && verified.changes==plus.changes));
             check(plus.n==0||(n<=max_block&&plus.n<=n&&plus.n>=6&&plus.changes&&plus.first<plus.n));
             check(!joined::linked(ids,-1,boundary,n).n&&!joined::linked(ids,anchor,ids.size()+1,n).n);
             auto b=propose(ids,anchor,boundary,p,n);

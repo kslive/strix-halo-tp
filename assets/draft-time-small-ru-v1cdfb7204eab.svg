@@ -37,14 +37,14 @@
 <rect x="33" y="615" width="444.478" height="18" rx="5" fill="url(#fast)"/>
 <text x="632" y="633" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6,57 с</text>
 <rect x="33" y="666" width="614" height="1" rx="0" fill="#27314A"/>
-<text x="33" y="702" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 Flash Q2 · 43</text>
-<text x="647" y="702" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-6,0%</text>
+<text x="33" y="702" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 Flash Q2 · 42</text>
+<text x="647" y="702" font-size="29" fill="#FF9667" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">+0,3%</text>
 <rect x="33" y="723" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="723" width="185.617" height="18" rx="5" fill="url(#original)"/>
-<text x="632" y="741" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2,74 с</text>
+<rect x="33" y="723" width="175.93" height="18" rx="5" fill="url(#original)"/>
+<text x="632" y="741" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2,60 с</text>
 <rect x="33" y="759" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="759" width="174.494" height="18" rx="5" fill="url(#fast)"/>
-<text x="632" y="777" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2,58 с</text>
+<rect x="33" y="759" width="176.461" height="18" rx="5" fill="url(#fast)"/>
+<text x="632" y="777" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2,61 с</text>
 <rect x="33" y="810" width="614" height="1" rx="0" fill="#27314A"/>
 <text x="33" y="846" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 Flash Q4 · 47</text>
 <text x="647" y="846" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-7,3%</text>

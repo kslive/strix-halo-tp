@@ -14,6 +14,7 @@
     "experiments/deepseek-pair/width.patch": "229024b14de4f0843616b20529d8160a01ea284ba5ca637b89bf882fb70eb534",
     "experiments/edit-cursor/a3b.patch": "319d602f48c370d90b37e528f4f012026e9e3a0134480740a99bc7be0259bd73",
     "experiments/edit-cursor/cursor.hpp": "df8cc0ab73c9b06c80b7085922094e8b2578945de340bf755772a3b4698e52a7",
+    "experiments/edit-cursor/flash-q2.patch": "20dbf87cbeb6903f4b8b0a81fbef881a216390ac3f6ead7ab622a082733d5ba6",
     "experiments/edit-cursor/paired.hpp": "74db8b054077f4d6825377e233ce43933aa5b2553c9f86a76de3d8f3e5056191",
     "experiments/fast-start/expert-rows.patch": "a98d2940f360a7481bcba32a8c64927e7bd7679c5669e2c40b307e01ff1a0590",
     "experiments/field-transfer/deepseek.patch": "13ec287b14ac405e5e4f7c3391761418f9af4f920bb69bba2aedfdf6350c3b2f",
@@ -433,7 +434,7 @@
         "outputs": {}
       }
     },
-    "qwen-qrows": {
+    "qwen-qrows-cursor-f": {
       "gufo-rx4": {
         "steps": [
           {
@@ -459,10 +460,25 @@
           {
             "file": "experiments/paired-rows/paired_reads.hpp",
             "copy": "src/families/qwen/qwen4exp_engine/paired_reads.hpp"
+          },
+          {
+            "file": "experiments/edit-cursor/flash-q2.patch"
+          },
+          {
+            "file": "experiments/edit-cursor/cursor.hpp",
+            "copy": "src/families/qwen/qwen4exp_engine/cursor.hpp"
+          },
+          {
+            "file": "experiments/repeated-edits/rewrite.hpp",
+            "copy": "src/families/qwen/qwen4exp_engine/rewrite.hpp"
+          },
+          {
+            "file": "experiments/edit-cursor/paired.hpp",
+            "copy": "src/families/qwen/qwen4exp_engine/paired.hpp"
           }
         ],
         "outputs": {
-          "src/families/qwen/qwen4exp_engine/engine.cpp": "450588e50b706361d6ab0c6979dea5ae7aeff3994567c1d4041ed69423dd95d2",
+          "src/families/qwen/qwen4exp_engine/engine.cpp": "0f7a6e0ae632870398baf90a330f9cffd7f5914e3827e0414434645ec1ee2748",
           "src/families/qwen/qwen4exp_engine/field_draft.hpp": "76d0879d54ff4defde230898a82f71dfb2043d4fdcb5709214bfd18bec90a1b4",
           "src/families/qwen/qwen4exp_engine/mapped_draft.hpp": "8e0b6b564506e1c6e4f43a163609a24e7b0b238869d01277bc98406128d248e2",
           "src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp": "5bdf68f58c45af5d580441de06e6e8c4fcdb21782db996f48834e84d561167dd",
@@ -471,7 +487,10 @@
           "src/runtime/distributed/strix_payload.hpp": "1c44c1f10e376d1751f70d33ab69845ca6c2556c313d0b5ad8cf4b5c95a74199",
           "src/runtime/distributed/tp_exchange_kernels.hip.cpp": "9af16781dc0febe65252c31118236d8d2292363571d1976f554291d291c7d5d9",
           "src/families/qwen/qwen4exp_engine/rocm/device_model.cpp": "4cfda8e3d23a138e7e767bc6bdb9f13e09264112c7903b4c88121d83b1893e8b",
-          "src/families/qwen/qwen4exp_engine/paired_reads.hpp": "cc3f9fda89f700dc86d1b1d49a5fef5a7e1f231b3962edbbad9dcf4e8d7a7dcb"
+          "src/families/qwen/qwen4exp_engine/paired_reads.hpp": "cc3f9fda89f700dc86d1b1d49a5fef5a7e1f231b3962edbbad9dcf4e8d7a7dcb",
+          "src/families/qwen/qwen4exp_engine/cursor.hpp": "df8cc0ab73c9b06c80b7085922094e8b2578945de340bf755772a3b4698e52a7",
+          "src/families/qwen/qwen4exp_engine/paired.hpp": "74db8b054077f4d6825377e233ce43933aa5b2553c9f86a76de3d8f3e5056191",
+          "src/families/qwen/qwen4exp_engine/rewrite.hpp": "555154b60027e358758375172c278dfdbd7982c03a23b50915af9643b431ce2f"
         }
       },
       "muse": {
@@ -539,7 +558,7 @@
     "qwen4-gufo-pair": "qwen-load-sample-mix-a-cursor-a",
     "deepseek41-q2-pair": "deepseek",
     "qwen-27b-pair": "dense",
-    "qwen-fast-pair": "qwen-qrows",
+    "qwen-fast-pair": "qwen-qrows-cursor-f",
     "qwen-quality-pair": "flash-q4",
     "glm-pair": "glm",
     "glimmer-pair": "muse",

@@ -68,8 +68,9 @@ int main(){return command([]{
     for(const auto& p:edit_cursor::series){
         const auto data=json(edit_cursor::directory()/"independent"/edit_cursor::name(p));
         const auto held=edit_cursor::independent(p,data);
-        require(held.samples.size()==24,"missing additional edits");
-        for(size_t j=0;j<4;++j){
+        const size_t rounds=(Text(p.alias)=="qwen-fast-pair")?6:4;
+        require(held.samples.size()==6*rounds,"missing additional edits");
+        for(size_t j=0;j<rounds;++j){
             auto bad=data;
             auto& batch=bad.at("pairs").at(j);
             const auto saved=batch;

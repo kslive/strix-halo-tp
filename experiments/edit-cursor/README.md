@@ -5,8 +5,8 @@
 We compare two builds of each model on identical inputs. When the same substitution recurs in a response, the engine proposes future occurrences. The main model verifies each token. The chart shows total response time, including prompt processing and incorrect answers. We measure open generation separately.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-vefe9e1f26678.svg">
-  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="../../assets/cursor-time-v398ce7f41a75.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-v039d4abf2911.svg">
+  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="../../assets/cursor-time-v0d24b472c8b2.svg" width="100%">
 </picture>
 
 <!-- cursor-table -->
@@ -14,6 +14,7 @@ We compare two builds of each model on identical inputs. When the same substitut
 |:--|--:|--:|--:|--:|--:|--:|
 | DeepSeek V4.1 Flash | 108.14 → 84.61 | −21.76% | +0.04% | −1.48% | −6.27% | 69/85 |
 | Qwen4 35B A3B | 32.75 → 25.59 | −21.86% | −1.68% | −0.72% | −4.28% | 72/85 |
+| Qwen3.8 Flash Next Q2 | 53.06 → 42.70 | −19.52% | +0.55% | +0.10% | −3.43% | 65/85 |
 
 ### How much does one type of edit matter?
 
@@ -23,6 +24,7 @@ Each edit type has two inputs. We count wins on total time for each type and win
 |:--|--:|--:|--:|--:|
 | DeepSeek V4.1 Flash | 6/6 | 4/6 | −24.55% … −17.41% | 737.7 → 714.4 |
 | Qwen4 35B A3B | 6/6 | 6/6 | −24.80% … −19.24% | 435.4 → 434.8 |
+| Qwen3.8 Flash Next Q2 | 6/6 | 6/6 | −22.10% … −17.62% | 667.8 → 669.4 |
 <!-- /cursor-table -->
 
 The first table reports changes in total time. A minus sign means less time. Per model we compare 12 edits, 10 controls and 63 mixed requests in both launch orders. A matched response can still be incorrect. “Passed” counts successful checks on the full set.
@@ -36,6 +38,8 @@ Both methods use the [same substitution rules](../repeated-edits/rewrite.hpp). A
 The [linked edit predictor](paired.hpp) also handles two changes separated by variable text. It aligns up to 512 recent tokens against the input. If a replacement would also affect unchanged phrases, it looks for an earlier edit that preceded this one at least twice and distinguished the copies. It rejects competing explanations and stops before an unfamiliar variant of a recurring edit. The algorithm uses token IDs from this request alone.
 
 For insertions after a variable-length field, a stable boundary to the right can supply the missing context. This requires at least three examples with the same earlier edit, two stable adjacent tokens on the right, and no competing relation or contradictory copy in the observed context.
+
+**Qwen3.8 Flash Next Q2** adds one more check. On a 42-line file an earlier version dropped one line. That version matched 108 of 109 responses and lost one correct result. We rejected it. Before proposing the next block, the replacement now hides the last 63 committed tokens, predicts them from the earlier context and checks every token. A mismatch leaves the existing decoder in charge. The CPU check reads only this request and runs no extra model pass. The GPU still verifies every new proposal. Matching the test set cannot guarantee equality for all inputs.
 
 On Qwen4 and Flash Next the new proposal is eligible only at temperature zero, without a tool or grammar, a reasoning budget or a log probability request. A repetition penalty can change the winning token. The existing GPU verifier applies the request’s penalties to each successive row using the tentative prefix. At the first disagreement the rest of the proposal is discarded. Other sampling modes keep their previous path.
 
@@ -70,16 +74,50 @@ DeepSeek serves as a reference using the [previously published pairs](../repeate
 Median time per edit 2.61 → 1.96 s. The median paired time change was −25.65%. Removing one edit type at a time gives total time changes from −24.80% to −19.24%. This range describes sensitivity to task selection.
 <!-- /cursor-data-a3b -->
 
+## Qwen3.8 Flash Next Q2
+
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-flash-q2-small-va2f0db415457.svg">
+  <img alt="Qwen3.8 Flash Next Q2 · time for six types of edits with two prompts per row." src="../../assets/cursor-flash-q2-vae30241284ed.svg" width="100%">
+</picture>
+
+[C++](flash-q2.patch) · [85 requests](flash-q2.json) · [56 engine measurements](results/flash-q2.json)
+
+<!-- cursor-data-flash-q2 -->
+| Group | Passed | Total seconds A → B | Change | AB | BA | Passing only | B faster |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Edits | 12/12 | 53.059 → 42.702 | −19.52% | −22.57% | −16.32% | −19.52% | 12/12 |
+| Controls | 4/10 | 22.855 → 22.980 | +0.55% | +0.85% | +0.25% | +0.63% | 4/10 |
+| Mixed prompts | 49/63 | 215.777 → 215.999 | +0.10% | 0.00% | +0.35% | +0.12% | 27/63 |
+| All | 65/85 | 291.690 → 281.681 | −3.43% | −3.17% | −3.92% | −3.83% | 43/85 |
+
+| Edit | Passed | Total seconds A → B | Change |
+|---|---:|---:|---:|
+| Swift · cases | 2/2 | 6.592 → 6.503 | −1.35% |
+| Python · calls | 2/2 | 8.849 → 6.281 | −29.02% |
+| TS · routes | 2/2 | 7.592 → 6.265 | −17.48% |
+| SQL · table names | 2/2 | 11.351 → 9.146 | −19.42% |
+| Russian labels | 2/2 | 10.242 → 7.988 | −22.02% |
+| Kotlin · metrics | 2/2 | 8.432 → 6.520 | −22.68% |
+
+Median time per edit 4.27 → 3.27 s. The median paired time change was −18.73%. Removing one edit type at a time gives total time changes from −22.10% to −17.62%. This range describes sensitivity to task selection.
+<!-- /cursor-data-flash-q2 -->
+
 ## Six additional editing tasks
 
 Each input file contains 42 records. The first 12 pairs helped identify a slowdown on paths during development. We measured those inputs again on the final candidate. The next 12 use new values and the same six transformations. The tables include mistakes. These requests are separate from the 85 above.
+
+For Qwen3.8 Flash Next Q2, both sets were already known before the last change. The second includes the missing-line case. Only the third set uses inputs selected after that build. The last column compares the newest 12 pairs for each model.
 
 | Model | Inputs | Exact | Correct | A → B, s | Time change | A first | B first |
 |:--|:--|--:|--:|--:|--:|--:|--:|
 | [Qwen4 35B A3B](independent/a3b.json) | Retest | 12/12 | 11/12 | 42.36 → 33.32 | -21.33% | -22.86% | -19.83% |
 | [Qwen4 35B A3B](independent/a3b.json) | New | 12/12 | 11/12 | 43.58 → 33.60 | -22.90% | -23.40% | -22.42% |
+| [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | Retest | 12/12 | 9/12 | 67.16 → 58.40 | -13.04% | -14.86% | -11.22% |
+| [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | Retest 2 | 12/12 | 10/12 | 66.34 → 57.94 | -12.66% | -14.04% | -11.28% |
+| [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | New | 12/12 | 9/12 | 67.55 → 57.80 | -14.44% | -15.91% | -12.91% |
 
-### Four pairs per edit type
+### Results by edit type
 
 | Model | Task | Correct | A → B, s | Time change | New inputs only |
 |:--|:--|--:|--:|--:|--:|
@@ -89,14 +127,22 @@ Each input file contains 42 records. The first 12 pairs helped identify a slowdo
 | Qwen4 35B A3B | C++ up to a comment | 4/4 | 11.23 → 8.66 | -22.89% | -24.78% |
 | Qwen4 35B A3B | Quoted export | 4/4 | 12.67 → 8.61 | -32.07% | -32.85% |
 | Qwen4 35B A3B | nginx paths | 4/4 | 13.84 → 10.31 | -25.50% | -27.07% |
+| Qwen3.8 Flash Next Q2 | C# | 6/6 | 34.20 → 27.26 | -20.29% | -25.90% |
+| Qwen3.8 Flash Next Q2 | Rust | 6/6 | 36.53 → 33.89 | -7.22% | -10.44% |
+| Qwen3.8 Flash Next Q2 | Unit labels | 0/6 | 43.15 → 42.79 | -0.83% | -0.53% |
+| Qwen3.8 Flash Next Q2 | C++ up to a comment | 6/6 | 26.35 → 22.30 | -15.34% | -13.87% |
+| Qwen3.8 Flash Next Q2 | Quoted export | 4/6 | 28.78 → 21.84 | -24.11% | -22.74% |
+| Qwen3.8 Flash Next Q2 | nginx paths | 6/6 | 32.06 → 26.06 | -18.70% | -18.89% |
 
-Use the [generator](additional.hpp) with the model, family and port in the instructions below. Start fresh processes for each line. Run the first and third commands on A then B. Run the second and fourth on B then A.
+Use the [generator](additional.hpp) with the model, family and port in the instructions below. Start fresh processes for each line. Run the first and third commands on A then B. Run the second and fourth on B then A. Use the last two commands only for the third set. Run the fifth on A then B and the sixth on B then A.
 
 ~~~bash
 native/build/edit-probe "$PORT" "$model" "$family" 43613 warm held_routing held_rust held_units held_scope held_export held_mounts
 native/build/edit-probe "$PORT" "$model" "$family" 70381 warm held_mounts held_export held_scope held_units held_rust held_routing
 native/build/edit-probe "$PORT" "$model" "$family" 91349 warm held_routing held_rust held_units held_scope held_export held_mounts
 native/build/edit-probe "$PORT" "$model" "$family" 85943 warm held_mounts held_export held_scope held_units held_rust held_routing
+native/build/edit-probe "$PORT" "$model" "$family" 26749 warm held_routing held_rust held_units held_scope held_export held_mounts
+native/build/edit-probe "$PORT" "$model" "$family" 57419 warm held_mounts held_export held_scope held_units held_rust held_routing
 ~~~
 
 ## Reproduce the comparison
@@ -145,6 +191,40 @@ BIN=native/build
 "$BIN/edit-probe" "$PORT" "$model" "$family" 7883 warm ts_queue en_sky exclude tools flagged sync_events sync_labels sync_query sync_routes sync_python sync_swift
 "$BIN/draft-probe" "$PORT" "$model" "$family" 4681 $(cat experiments/block-schedule/broad.txt)
 "$BIN/draft-probe" "$PORT" "$model" "$family" 7679 $(cat experiments/verified-drafts/mirror.txt)
+~~~
+
+</details>
+
+<details>
+<summary>Reproduce the two builds · Qwen3.8 Flash Next Q2</summary>
+
+~~~bash
+set -eu
+D="$PWD/experiments/edit-cursor"
+profile=qwen-fast-pair
+for v in A B; do
+    export SRC_DIR="$PWD/work/$profile-cursor-$v"
+    export BUILD_DIR="$PWD/build/$profile-cursor-$v"
+    native/build/prepare --profile "$profile" --out "$SRC_DIR"
+    g="$SRC_DIR/gufo-rx4"
+    if [ "$v" = A ]; then
+        git -C "$g" apply --reverse --check "$D/flash-q2.patch"
+        git -C "$g" apply --reverse "$D/flash-q2.patch"
+    fi
+    bash tools/build.sh gufo-rx4
+done
+~~~
+
+[Launch instructions](../../models/qwen38-flash-next-q2/). Use the same weights and options on both hosts. Point both ranks at the matching build directory. The server name below matches the public launch preset. The recorded model name was `qwen-fast-pair`. The request digest changes if the name differs.
+
+~~~bash
+model=qwen38-flash-next-q2
+family=qwen
+BIN=native/build
+"$BIN/edit-probe" "$PORT" "$model" "$family" 3481 warm sync_swift sync_python sync_routes sync_query sync_labels sync_events flagged tools exclude en_sky ts_queue
+"$BIN/edit-probe" "$PORT" "$model" "$family" 7883 warm ts_queue en_sky exclude tools flagged sync_events sync_labels sync_query sync_routes sync_python sync_swift
+"$BIN/draft-probe" "$PORT" "$model" "$family" 3943 $(cat experiments/block-schedule/broad.txt)
+"$BIN/draft-probe" "$PORT" "$model" "$family" 8669 $(cat experiments/verified-drafts/mirror.txt)
 ~~~
 
 </details>

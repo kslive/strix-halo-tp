@@ -13,11 +13,12 @@ inline field_transfer::Set independent(const StudyProfile& profile,const Json& d
     require(data.is_object()&&data.size()==3&&count(data.at("version"))==1&&
             data.at("alias")==Text(profile.alias),"unknown independent comparison");
     Set result{Text(profile.alias),Text(profile.title),{}};
-    constexpr std::array<u64,4> seeds{43613,70381,91349,85943};
+    constexpr std::array<u64,6> seeds{43613,70381,91349,85943,26749,57419};
+    const size_t rounds = (Text(profile.alias)=="qwen-fast-pair") ? 6 : 4;
     const auto& pairs=data.at("pairs");
-    require(pairs.is_array()&&pairs.size()==seeds.size(),"missing independent launch");
+    require(pairs.is_array()&&pairs.size()==rounds,"missing independent launch");
     std::set<Text> seen;
-    for(size_t i=0;i<seeds.size();++i){
+    for(size_t i=0;i<rounds;++i){
         const auto& pair=pairs.at(i);
         const auto& rows=pair.at("samples");
         const auto names=independent_names(i%2);
@@ -39,7 +40,7 @@ inline field_transfer::Set independent(const StudyProfile& profile,const Json& d
             require(a.tokens<=2048&&(!a.ok||(a.finish=="stop"&&!a.tools)),"invalid independent response");
         }
     }
-    require(result.samples.size()==24,"missing responses");
+    require(result.samples.size()==6*rounds,"missing responses");
     return result;
 }
 } // namespace st::edit_cursor
