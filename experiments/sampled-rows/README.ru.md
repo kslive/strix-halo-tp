@@ -145,14 +145,12 @@ native/build/check_sample_cache
 native/build/pages --check
 ~~~
 
-Для нового замера подготовьте два каталога. В A отмените только данный патч. Веса, черновик, лимиты, оборудование и остальные изменения должны совпадать.
+Для нового замера подготовьте два каталога. Добавьте в B только этот патч. Веса, черновик, лимиты, оборудование и остальные изменения должны совпадать.
 
 ~~~bash
 profile=qwen4-gufo-pair
-for side in A B; do
-    native/build/prepare --profile "$profile" --out "work/$side"
-done
-git -C work/A/gufo-rx4 apply --reverse "$PWD/experiments/sampled-rows/qwen.patch"
+native/build/prepare --profile "$profile" --before sampled-rows --out work/A
+native/build/prepare --profile "$profile" --through sampled-rows --out work/B
 for side in A B; do
     SRC_DIR="$PWD/work/$side" BUILD_DIR="$PWD/build/$side" bash tools/build.sh gufo-rx4
 done

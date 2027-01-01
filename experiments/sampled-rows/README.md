@@ -145,14 +145,12 @@ native/build/check_sample_cache
 native/build/pages --check
 ~~~
 
-For a new measurement, prepare the two directories separately. Remove only this patch from A. Keep the weights, draft, limits, hardware and all other changes identical.
+For a new measurement, prepare the two directories separately. Add only this patch to B. Keep the weights, draft, limits, hardware and all other changes identical.
 
 ~~~bash
 profile=qwen4-gufo-pair
-for side in A B; do
-    native/build/prepare --profile "$profile" --out "work/$side"
-done
-git -C work/A/gufo-rx4 apply --reverse "$PWD/experiments/sampled-rows/qwen.patch"
+native/build/prepare --profile "$profile" --before sampled-rows --out work/A
+native/build/prepare --profile "$profile" --through sampled-rows --out work/B
 for side in A B; do
     SRC_DIR="$PWD/work/$side" BUILD_DIR="$PWD/build/$side" bash tools/build.sh gufo-rx4
 done

@@ -75,20 +75,18 @@ A separate audit build reads both ways, compares every selected byte with `memcm
 
 ## Reproduce from the repository root
 
-Choose a measured Qwen profile from the table. [Profile preparation](../verified-drafts/#prepare-the-accelerated-engines) includes the row reader on these profiles. Build B directly. For A, reverse just this patch in a separate source directory. Use fresh directories on both hosts. To disable the new reads at runtime set `STRIX_READ_SLICE=0` for the engine. For the independent audit add `-DSTRIX_AUDIT_SLICES=1` when compiling `weight_upload.cpp` in a third build based on B. `STRIX_SLICED` reports the number of ranges, source bytes, aligned request bytes and fallbacks. `STRIX_AUDITED` counts the checked bytes.
+Choose a measured Qwen profile from the table. [Profile preparation](../verified-drafts/#prepare-the-accelerated-engines) includes the row reader on these profiles. A uses the earlier reader. B adds only this patch. Use fresh directories on both hosts. To disable the new reads at runtime set `STRIX_READ_SLICE=0` for the engine. For the independent audit add `-DSTRIX_AUDIT_SLICES=1` when compiling `weight_upload.cpp` in a third build based on B. `STRIX_SLICED` reports the number of ranges, source bytes, aligned request bytes and fallbacks. `STRIX_AUDITED` counts the checked bytes.
 
 ~~~bash
 set -eu
 bash experiments/deepseek-load/check.sh --sanitizers
 profile=qwen-quality-pair
-p="$PWD/experiments/fast-start/expert-rows.patch"
 for v in A B; do
   export SRC_DIR="$PWD/work/rows-$profile-$v"
   export BUILD_DIR="$PWD/build/rows-$profile-$v"
-  native/build/prepare --profile "$profile" --out "$SRC_DIR"
-  g="$SRC_DIR/gufo-rx4"
-  git -C "$g" apply --reverse --check "$p"
-  if [ "$v" = A ]; then git -C "$g" apply --reverse "$p"; fi
+  stage=--before
+  if [ "$v" = B ]; then stage=--through; fi
+  native/build/prepare --profile "$profile" "$stage" fast-start --out "$SRC_DIR"
   bash tools/build.sh gufo-rx4
 done
 ~~~

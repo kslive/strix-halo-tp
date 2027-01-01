@@ -1,6 +1,6 @@
 // Check the source pin and every overlay before fetching. Never reuse an output tree.
 #include "weights.hpp"
-#include "verified_profile.hpp"
+#include "before.hpp"
 #include <sys/wait.h>
 using namespace st;
 namespace {
@@ -87,6 +87,13 @@ void profile(const Json& db,const Args& args){
     require(args.positional.empty(),"choose one profile or supply engine names");
     auto index=json(root()/"experiments/verified-drafts/profiles.json");
     auto recipe=verified_profile::parse(index,id,root());
+    std::optional<verified_profile::Boundary> cut;
+    const auto through=args.has("--through");
+    require(!through || !args.has("--before"),"choose one experiment boundary");
+    const auto flag=through?"--through":"--before";
+    const auto direction=through?"through ":"before ";
+    if(args.has(flag))
+        cut=verified_profile::boundary(recipe,root(),args.need(flag),through);
     size_t steps=0,files=0;
     for(auto& tree:recipe){
         layers(db,tree.engine);
@@ -94,6 +101,7 @@ void profile(const Json& db,const Args& args){
         files+=tree.outputs.size();
     }
     if(args.has("--check")){
+        if(cut)std::cout<<direction<<args.need(flag)<<" in "<<cut->engine<<"\n";
         std::cout<<id<<"  "<<steps<<" inputs verified, "<<files<<" expected outputs\n";
         return;
     }
@@ -104,17 +112,24 @@ void profile(const Json& db,const Args& args){
     for(auto& tree:recipe){
         prepare(db,tree.engine,tmp.path,args.get("--mirror"),false);
         auto dir=tmp.path/tree.engine;
-        verified_profile::apply(tree,dir,[&](const Words& op){git(dir,op);});
+        auto run=[&](const Words& op){git(dir,op);};
+        if(cut && tree.engine==cut->engine && cut->index<tree.steps.size())
+            verified_profile::prepare_before(tree,dir,cut->index,run);
+        else
+            verified_profile::apply(tree,dir,run);
     }
     move_new(tmp.path,dest);tmp.path.clear();
-    std::cout<<id<<"  "<<files<<" verified outputs\n";
+    std::cout<<id<<"  "<<files<<" verified outputs";
+    if(cut)std::cout<<", verified state "<<direction<<args.need(flag);
+    std::cout<<"\n";
 }
 }
 int main(int argc,char** argv){return command([&]{
-    Args a({argv+1,argv+argc},{"--out","--mirror","--profile"},{"--help","--check"});
-    if(a.has("--help")){std::cout<<"prepare [--out DIR] [--mirror DIR] [--check] ENGINE ...\nprepare --profile ID [--mirror DIR] (--out NEW_DIR | --check)\n";return;}
+    Args a({argv+1,argv+argc},{"--out","--mirror","--profile","--before","--through"},{"--help","--check"});
+    if(a.has("--help")){std::cout<<"prepare [--out DIR] [--mirror DIR] [--check] ENGINE ...\nprepare --profile ID [--before EXPERIMENT | --through EXPERIMENT] [--mirror DIR] (--out NEW_DIR | --check)\n";return;}
     auto db=json(root()/"engines/lock.json");
     if(a.has("--profile")){profile(db,a);return;}
+    require(!a.has("--before") && !a.has("--through"),"experiment selection requires --profile");
     if(a.has("--check")&&a.positional.empty())a.positional=keys(db);
     require(!a.positional.empty(),"supply engine names");
     auto out=a.has("--out")?absolute_path(a.need("--out")):root()/"work";

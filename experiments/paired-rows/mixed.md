@@ -126,11 +126,9 @@ ID=qwen38-flash-next-q4
 for v in A B; do
     export SRC_DIR="$PWD/work/shared-$ID-$v"
     export BUILD_DIR="$PWD/build/shared-$ID-$v"
-    "$BIN/prepare" --profile "$PROFILE" --out "$SRC_DIR"
-    if [ "$v" = A ]; then
-        git -C "$SRC_DIR/gufo-rx4" apply --reverse --check "$D/flash-q4.patch"
-        git -C "$SRC_DIR/gufo-rx4" apply --reverse "$D/flash-q4.patch"
-    fi
+    stage=--before
+    if [ "$v" = B ]; then stage=--through; fi
+    "$BIN/prepare" --profile "$PROFILE" "$stage" paired-rows --out "$SRC_DIR"
     bash tools/build.sh gufo-rx4
 done
 ~~~
@@ -172,11 +170,9 @@ ID=qwen4-35b-a3b
 for v in A B; do
     export SRC_DIR="$PWD/work/shared-$ID-$v"
     export BUILD_DIR="$PWD/build/shared-$ID-$v"
-    "$BIN/prepare" --profile "$PROFILE" --out "$SRC_DIR"
-    if [ "$v" = A ]; then
-        git -C "$SRC_DIR/gufo-rx4" apply --reverse --check "$D/a3b.patch"
-        git -C "$SRC_DIR/gufo-rx4" apply --reverse "$D/a3b.patch"
-    fi
+    stage=--before
+    if [ "$v" = B ]; then stage=--through; fi
+    "$BIN/prepare" --profile "$PROFILE" "$stage" paired-rows --out "$SRC_DIR"
     bash tools/build.sh gufo-rx4
 done
 ~~~
@@ -218,11 +214,9 @@ ID=qwen4-35b-a3b-uncensored
 for v in A B; do
     export SRC_DIR="$PWD/work/shared-$ID-$v"
     export BUILD_DIR="$PWD/build/shared-$ID-$v"
-    "$BIN/prepare" --profile "$PROFILE" --out "$SRC_DIR"
-    if [ "$v" = A ]; then
-        git -C "$SRC_DIR/gufo-rx4" apply --reverse --check "$D/uncensored.patch"
-        git -C "$SRC_DIR/gufo-rx4" apply --reverse "$D/uncensored.patch"
-    fi
+    stage=--before
+    if [ "$v" = B ]; then stage=--through; fi
+    "$BIN/prepare" --profile "$PROFILE" "$stage" paired-rows --out "$SRC_DIR"
     bash tools/build.sh gufo-rx4
 done
 ~~~

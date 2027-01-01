@@ -78,7 +78,7 @@
 
 ## Как повторить сравнение
 
-На обеих станциях с Linux выполните [сборку](../../docs/BUILD.md) и [настройку запуска](../../docs/RUN.md). Выберите новые каталоги. В [профиле Q2](../verified-drafts/profiles.json) патч проверки черновика применяется перед новым загрузчиком. Для контрольной сборки откатываем только патч чтения.
+На обеих станциях с Linux выполните [сборку](../../docs/BUILD.md) и [настройку запуска](../../docs/RUN.md). Выберите новые каталоги. В [профиле Q2](../verified-drafts/profiles.json) патч проверки черновика применяется перед новым загрузчиком. В A используется локальное чтение. В B добавляется только совместное чтение.
 
 ~~~bash
 set -eu
@@ -90,12 +90,9 @@ done
 for v in A B; do
     export SRC_DIR="$PWD/work/paired-rows-$v"
     export BUILD_DIR="$PWD/build/paired-rows-$v"
-    "$BIN/prepare" --profile qwen-fast-pair --out "$SRC_DIR"
-    g="$SRC_DIR/gufo-rx4"
-    if [ "$v" = A ]; then
-        git -C "$g" apply --reverse --check "$D/rows.patch"
-        git -C "$g" apply --reverse "$D/rows.patch"
-    fi
+    stage=--before
+    if [ "$v" = B ]; then stage=--through; fi
+    "$BIN/prepare" --profile qwen-fast-pair "$stage" paired-rows --out "$SRC_DIR"
     bash tools/build.sh gufo-rx4
 done
 ~~~

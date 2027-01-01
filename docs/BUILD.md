@@ -36,6 +36,22 @@ Run preparation once per tree. A nonempty destination stops the checkout. Use `-
 **[Prepare the accelerated engines](../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** with `native/build/prepare --profile ID --out NEW_DIR`. This includes the dependencies and final C++ patch for the measured two-host profile. Use the commands below for the base engines.
 <!-- /verified-preparation -->
 
+## Compare two versions of an engine
+
+Use the same profile on both hosts. Choose two new directories. A keeps the prerequisites that were in use before the first experiment. B includes all accepted changes for the profile.
+
+~~~bash
+set -eu
+profile=deepseek41-q2-pair
+prepare=native/build/prepare
+"$prepare" --profile "$profile" --before verified-drafts --out "work/$profile-A"
+"$prepare" --profile "$profile" --out "work/$profile-B"
+~~~
+
+To isolate one change, pass the experiment directory name. For example, use `--before edit-cursor` for A and `--through edit-cursor` for B with DeepSeek. Both use the same earlier patches. B adds the selected patch and its headers. Both exclude later changes. Omit both flags to prepare the current version.
+
+The name must match exactly one patch in the profile. The tool verifies the full set of output files in a temporary directory, undoes later steps and checks the affected files against their state at the selected point. Replace `--out DIR` with `--check` for an offline check of the selection and input files. Use separate `SRC_DIR` and `BUILD_DIR` values for each build.
+
 ## Two Gufo transports
 
 The standard build uses three receive windows. The [RX4 overlay](../engines/gufo/rx4.patch) makes the next receive eligible one step earlier. It changes the wire version. Keep the two binaries together in separate build directories and always use the same one on both ranks. A mixed pair will fail the handshake. `native/build/launch` selects the binary from each preset.

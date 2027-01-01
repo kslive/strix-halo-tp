@@ -78,7 +78,7 @@ We [repeated seven requests](depth-ba.json) with the same inputs and seed, start
 
 ## Reproduce the comparison
 
-Follow [BUILD](../../docs/BUILD.md) and [RUN](../../docs/RUN.md) on both Linux hosts. Use fresh directories. The [Q2 profile](../verified-drafts/profiles.json) applies the verified draft code before this loader. Undoing just the reader patch creates the control.
+Follow [BUILD](../../docs/BUILD.md) and [RUN](../../docs/RUN.md) on both Linux hosts. Use fresh directories. The [Q2 profile](../verified-drafts/profiles.json) applies the verified draft code before this loader. A reads locally. B adds only the shared reader.
 
 ~~~bash
 set -eu
@@ -90,12 +90,9 @@ done
 for v in A B; do
     export SRC_DIR="$PWD/work/paired-rows-$v"
     export BUILD_DIR="$PWD/build/paired-rows-$v"
-    "$BIN/prepare" --profile qwen-fast-pair --out "$SRC_DIR"
-    g="$SRC_DIR/gufo-rx4"
-    if [ "$v" = A ]; then
-        git -C "$g" apply --reverse --check "$D/rows.patch"
-        git -C "$g" apply --reverse "$D/rows.patch"
-    fi
+    stage=--before
+    if [ "$v" = B ]; then stage=--through; fi
+    "$BIN/prepare" --profile qwen-fast-pair "$stage" paired-rows --out "$SRC_DIR"
     bash tools/build.sh gufo-rx4
 done
 ~~~

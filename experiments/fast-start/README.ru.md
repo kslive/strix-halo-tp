@@ -75,20 +75,18 @@ A читает весь блок, B читает только часть для 
 
 ## Повторение из корня репозитория
 
-Выберите профиль Qwen из таблицы. В [подготовку исходников](../verified-drafts/README.ru.md#подготовка-ускоренных-движков) для этих профилей уже включено раздельное чтение. Версию B можно собрать сразу. Для A отмените только этот патч в отдельной копии. Используйте новые каталоги на обоих узлах. Для отключения раздельного чтения при запуске задайте `STRIX_READ_SLICE=0` в окружении движка. Для независимой сверки соберите третий вариант на основе B с `-DSTRIX_AUDIT_SLICES=1` при компиляции `weight_upload.cpp`. В `STRIX_SLICED` выводятся число диапазонов, объём данных, объём выровненных запросов и число переходов на обычное чтение. В `STRIX_AUDITED` выводится объём проверенных данных.
+Выберите профиль Qwen из таблицы. В [подготовку исходников](../verified-drafts/README.ru.md#подготовка-ускоренных-движков) для этих профилей уже включено раздельное чтение. В A используется прежний способ чтения. В B добавляется только этот патч. Используйте новые каталоги на обоих узлах. Для отключения раздельного чтения при запуске задайте `STRIX_READ_SLICE=0` в окружении движка. Для независимой сверки соберите третий вариант на основе B с `-DSTRIX_AUDIT_SLICES=1` при компиляции `weight_upload.cpp`. В `STRIX_SLICED` выводятся число диапазонов, объём данных, объём выровненных запросов и число переходов на обычное чтение. В `STRIX_AUDITED` выводится объём проверенных данных.
 
 ~~~bash
 set -eu
 bash experiments/deepseek-load/check.sh --sanitizers
 profile=qwen-quality-pair
-p="$PWD/experiments/fast-start/expert-rows.patch"
 for v in A B; do
   export SRC_DIR="$PWD/work/rows-$profile-$v"
   export BUILD_DIR="$PWD/build/rows-$profile-$v"
-  native/build/prepare --profile "$profile" --out "$SRC_DIR"
-  g="$SRC_DIR/gufo-rx4"
-  git -C "$g" apply --reverse --check "$p"
-  if [ "$v" = A ]; then git -C "$g" apply --reverse "$p"; fi
+  stage=--before
+  if [ "$v" = B ]; then stage=--through; fi
+  native/build/prepare --profile "$profile" "$stage" fast-start --out "$SRC_DIR"
   bash tools/build.sh gufo-rx4
 done
 ~~~

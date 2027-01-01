@@ -588,6 +588,22 @@ The [C++ command](../../native/cli/prepare.cpp) fetches pinned source revisions,
 For an offline check of the local patches, run `native/build/prepare --profile glm-pair --check`. The output hashes are checked during preparation. Download weights and launch the selected model separately using its model page and the new build directory. Use the manual instructions below to build a control.
 <!-- /verified-preparation -->
 
+### Build a control
+
+Use the same profile on both hosts. Choose two new directories. A keeps the prerequisites that were in use before the first experiment. B includes all accepted changes for the profile.
+
+~~~bash
+set -eu
+profile=deepseek41-q2-pair
+prepare=native/build/prepare
+"$prepare" --profile "$profile" --before verified-drafts --out "work/$profile-A"
+"$prepare" --profile "$profile" --out "work/$profile-B"
+~~~
+
+To isolate one change, pass the experiment directory name. For example, use `--before edit-cursor` for A and `--through edit-cursor` for B with DeepSeek. Both use the same earlier patches. B adds the selected patch and its headers. Both exclude later changes. Omit both flags to prepare the current version.
+
+The name must match exactly one patch in the profile. The tool verifies the full set of output files in a temporary directory, undoes later steps and checks the affected files against their state at the selected point. Replace `--out DIR` with `--check` for an offline check of the selection and input files. Use separate `SRC_DIR` and `BUILD_DIR` values for each build.
+
 <!-- qwen-build -->
 ### Qwen
 
