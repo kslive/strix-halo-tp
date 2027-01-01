@@ -1,3 +1,4 @@
+#include "../../experiments/paired-rows/mix_report.hpp"
 #include "../../experiments/repeated-edits/results.hpp"
 #include "../../experiments/repeated-edits/overview.hpp"
 #include "../../experiments/field-transfer/figures.hpp"
@@ -611,6 +612,16 @@ void publish(bool edit){
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"field-time-small":"field-time")+suffix;
                 files.image(doc,stem,field_transfer::chart(trials,ru,phone),Words{report});
+            }
+        }
+        {
+            const Text path=ru?"experiments/paired-rows/mixed.ru.md":"experiments/paired-rows/mixed.md";
+            auto& report=files.page(path);
+            const auto stats=mixed::studies();
+            report=region(report,"mixed-data",mixed::tables(stats,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"qwen-start-small":"qwen-start")+suffix;
+                files.image(doc,stem,mixed::graph(stats,ru,phone),Words{path});
             }
         }
         {

@@ -21,6 +21,7 @@
     "experiments/glm-q6/rows.patch": "b29167759d87c272949f984340c1058a8e00f8fbf88957f6aef7c7b4daefac8b",
     "experiments/paired-load/relay.patch": "cb70495b9a918f1a768471b013d6252761214a081315cc62ab23aefb4b1b586a",
     "experiments/paired-load/shared_rows.hpp": "76ea3a7811abc11ccbd7f6552f86d4693d6aaec988f4b17fdabe44fc0267bcc8",
+    "experiments/paired-rows/flash-q4.patch": "54a8fb13f2b2c04912fc90aa0349aa1a7f92999ecdc82c9ff06a8441fed4400d",
     "experiments/paired-rows/paired_reads.hpp": "cc3f9fda89f700dc86d1b1d49a5fef5a7e1f231b3962edbbad9dcf4e8d7a7dcb",
     "experiments/paired-rows/rows.patch": "33e9ab08e141c1c21babef7a2a469471e542ca59c790778b306478f6c179dbda",
     "experiments/prompt-partition/interval.patch": "ecc4df7f932267f8a78ab7c9ba55d69eedd3103d39b14b8b8436fe780fc83e8a",
@@ -88,10 +89,17 @@
           {
             "file": "experiments/deepseek-load/strix_rows.hpp",
             "copy": "src/runtime/hip/strix_rows.hpp"
+          },
+          {
+            "file": "experiments/paired-rows/flash-q4.patch"
+          },
+          {
+            "file": "experiments/paired-rows/paired_reads.hpp",
+            "copy": "src/families/qwen/qwen4exp_engine/paired_reads.hpp"
           }
         ],
         "outputs": {
-          "src/families/qwen/qwen4exp_engine/engine.cpp": "829b970e94713ea3d77f854f0b5f60eaa96d9b1897ae36211a67d901f7dc9804",
+          "src/families/qwen/qwen4exp_engine/engine.cpp": "d3e4025297f505a6df8a22952285b3a235fa5fbe459bde5a87325ee984cc113a",
           "src/families/qwen/qwen4exp_engine/field_draft.hpp": "76d0879d54ff4defde230898a82f71dfb2043d4fdcb5709214bfd18bec90a1b4",
           "src/families/qwen/qwen4exp_engine/mapped_draft.hpp": "09bd3618dad0b436bc828b0b6b1c726078d8b17eaa614cb82e7450d8685b8f87",
           "src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp": "5bdf68f58c45af5d580441de06e6e8c4fcdb21782db996f48834e84d561167dd",
@@ -102,7 +110,9 @@
           "src/runtime/distributed/strix_payload.hpp": "1c44c1f10e376d1751f70d33ab69845ca6c2556c313d0b5ad8cf4b5c95a74199",
           "src/runtime/distributed/tp_exchange_kernels.hip.cpp": "9af16781dc0febe65252c31118236d8d2292363571d1976f554291d291c7d5d9",
           "src/runtime/hip/weight_upload.cpp": "f240594a21b53a1e61df838b778f0f3c6527316527a6ed9b441663d957c623c7",
-          "src/runtime/hip/strix_rows.hpp": "1ca379e4756423df062fd624b5532494313c490d90463e77a3689d758c2e8c77"
+          "src/runtime/hip/strix_rows.hpp": "1ca379e4756423df062fd624b5532494313c490d90463e77a3689d758c2e8c77",
+          "src/families/qwen/qwen4exp_engine/rocm/device_model.cpp": "2bf4f3d32375d81333149139e354831b44d8b884224509bc9c25d3d5150563e1",
+          "src/families/qwen/qwen4exp_engine/paired_reads.hpp": "cc3f9fda89f700dc86d1b1d49a5fef5a7e1f231b3962edbbad9dcf4e8d7a7dcb"
         }
       },
       "muse": {

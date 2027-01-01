@@ -230,7 +230,17 @@
 
 [**Задачи, результаты и запуск на C++**](experiments/decoding-loops/README.ru.md)
 
-## Qwen3.8 Flash Q2 · совместная загрузка строк экспертов
+## Qwen · совместная загрузка с двух SSD
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/qwen-start-small-ru-v842e95094525.svg">
+  <img alt="Среднее время до готовности API и объём чтения с дисков на двух станциях." src="assets/qwen-start-ru-vb1c71178d2bf.svg" width="100%">
+</picture>
+
+[Патчи C++, парные замеры и команды](experiments/paired-rows/mixed.ru.md)
+
+<details>
+<summary>Flash Q2 · восемь пар запусков</summary>
 
 <!-- qrows-ready -->
 До готовности API в среднем **24,99 → 12,10 с** (−51,6%) за 8 пар запусков. Суммарное чтение с дисков **76,07 → 46,34 ГБ**. Все 93 ответа совпали. Проверки прошли 69. После загрузки 56 основных запросов заняли **129,28 → 128,92 с**. Скорость генерации **154,34 → 154,62 ток/с**.
@@ -242,6 +252,8 @@
 </picture>
 
 [Все запуски, три доли и проверка на длинном вводе](experiments/paired-rows/README.ru.md) · [C++](experiments/paired-rows/rows.patch)
+
+</details>
 
 ## GLM-5.3 Flash · одно чтение больших тензоров
 

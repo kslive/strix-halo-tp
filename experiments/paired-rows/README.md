@@ -1,6 +1,6 @@
 # Qwen3.8 Flash Next Q2 · reading expert rows together
 
-[Русский](README.ru.md) · [Overview](../../README.md) · [Model](../../models/qwen38-flash-next-q2/)
+[Русский](README.ru.md) · [Overview](../../README.md) · [Model](../../models/qwen38-flash-next-q2/) · [C++ patches, launch pairs and instructions](mixed.md)
 
 **24.99 → 12.10 s** to a ready API, faster in **8/8** launch pairs. All 93 responses matched, including 24 that failed their checks. These are fresh process starts on two machines with different SSD speeds. We did not flush the operating system cache.
 

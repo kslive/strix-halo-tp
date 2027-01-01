@@ -1,0 +1,235 @@
+diff --git a/src/families/qwen/qwen4exp_engine/engine.cpp b/src/families/qwen/qwen4exp_engine/engine.cpp
+--- a/src/families/qwen/qwen4exp_engine/engine.cpp
++++ b/src/families/qwen/qwen4exp_engine/engine.cpp
+@@ -1,3 +1,6 @@
++#include "paired_reads.hpp"
++#include "src/formats/gguf/cpp/gguf_identity.hpp"
++#include <sys/stat.h>
+ #include "mapped_draft.hpp"
+ #include "field_draft.hpp"
+ #include "sequence_draft.hpp"
+@@ -255,9 +258,68 @@
+     if (!partition)
+       return nullptr;
+   }
++  // Pairing is deliberately confined to large GGUF expert tensors.
++  // Match every descriptor used by the loader with the open reader whose
++  // full-content key we exchange. The draft stays on the regular path.
++  auto* peer=options.tp_communicator.get();
++  std::unique_ptr<core::GgufReader> reader;
++  std::unique_ptr<strix_qrows::Binding> handoff;
++  std::string source_key;
++  const auto release_error=[&](const char* why) {
++    if(peer)peer->Abort(why);
++    AssignError(error_msg,why);
++  };
++  const auto transferable = [&] {
++    if (m->weights_->layers.size()!=48) return false;
++    for (const auto& layer : m->weights_->layers) {
++      const auto& d=layer.ffn_down_exps;
++      if (d.empty() || d.rows!=2560 || d.experts<=1 || d.experts%8 ||
++          d.RowBytes()==0 || d.RowBytes()%2 || d.RowBytes()>4096 ||
++          d.cols!=c.expert_ff) return false;
++      for (const auto* t : {&layer.ffn_up_exps, &layer.ffn_gate_exps}) {
++        if (t->empty() || t->rows!=d.cols || t->cols!=d.rows ||
++            t->experts!=d.experts || !t->RowBytes() ||
++            t->rows>2*strix_qrows::kSlotBytes/t->RowBytes())return false;
++      }
++    }
++    return true;
++  };
++  if(peer && !custom_weights && c.expert_ff && c.hidden_size==2560 &&
++     c.num_layers==48 && c.vocab_size==248320 && partition && transferable() &&
++     !std::getenv("GUFO_MS_TP_ROWS") && !std::getenv("GUFO_MS_TP_SLOTS")) {
++    try {
++      reader=core::GgufReader::OpenFile(model_path,error_msg);
++      if(!reader)throw std::runtime_error("cannot verify shared GGUF");
++      auto a=reader->GetMappedRegions();
++      auto b=m->source_->Regions(false);
++      if(a.empty()||a.size()!=b.size())throw std::runtime_error("different shard count");
++      for(std::size_t i=0;i<a.size();++i) {
++        struct stat x{},y{};
++        if(a[i].size!=b[i].size || ::fstat(a[i].file_descriptor,&x) ||
++           ::fstat(b[i].file_descriptor,&y) || !S_ISREG(x.st_mode) ||
++           x.st_dev!=y.st_dev || x.st_ino!=y.st_ino || x.st_size<0 ||
++           std::uint64_t(x.st_size)!=a[i].size)
++          throw std::runtime_error("different shared GGUF");
++      }
++      source_key=core::GgufIdentityHex(*reader);
++      handoff=std::make_unique<strix_qrows::Binding>(peer,source_key);
++    } catch (const std::exception& e) {
++      release_error(e.what());return nullptr;
++    }
++  }
+   m->device_ = rocm::DeviceModel::Upload(*m->weights_, m->mtp_weights_.get(),
+                                          *m->source_, error_msg,
+                                          partition ? &*partition : nullptr);
++  if (handoff) {
++    try {
++      if(!m->device_ || core::GgufIdentityHex(*reader)!=source_key)
++        throw std::runtime_error("shared GGUF upload failed or source changed");
++      handoff.reset();
++      reader.reset();
++    } catch(const std::exception& e) {
++      release_error(e.what());return nullptr;
++    }
++  }
+   if (!m->device_) {
+     return nullptr;
+   }
+diff --git a/src/families/qwen/qwen4exp_engine/rocm/device_model.cpp b/src/families/qwen/qwen4exp_engine/rocm/device_model.cpp
+--- a/src/families/qwen/qwen4exp_engine/rocm/device_model.cpp
++++ b/src/families/qwen/qwen4exp_engine/rocm/device_model.cpp
+@@ -1,3 +1,7 @@
++#include "../paired_reads.hpp"
++#include <gufo/ext/experimental/tp_communicator.hpp>
++#include <stdexcept>
++#include <cstdio>
+ #include "src/families/qwen/qwen4exp_engine/rocm/device_model.hpp"
+ 
+ #include <hip/hip_runtime.h>
+@@ -26,6 +30,83 @@
+ #include "src/families/qwen/qwen4exp_engine/rocm/kernels.hpp"
+ #include "src/families/qwen/qwen4exp_engine/weight_source.hpp"
+ #include "src/families/qwen/qwen4exp_mmq/qwen4exp_mmq.h"
++
++namespace strix_qrows {
++// Forward only GGUF expert bytes. The partner, stream ordering and timeout
++// come from the already established TP communicator. No request path uses it.
++struct Relay {
++  strix_qrows::Peer* peer;
++  const unsigned rank;
++  strix_qrows::Header header{};
++  bool opened = false, complete = false;
++  hipStream_t stream = nullptr;
++  char* send = nullptr;
++  char* reference = nullptr;
++  std::vector<char> left, right;
++  strix_qrows::Pipeline<gufo::hip::WeightUpload, Relay> pipe;
++
++  Relay(strix_qrows::Peer* p, const std::string& id) : peer(p), rank(p->rank()) {
++    if (rank > 1 || p->world_size() != 2 ||
++        !header.fill(id,strix_qrows::kEighths,strix_qrows::kCheck)) {
++      p->Abort("load plan invalid");
++      throw std::runtime_error("invalid expert relay identity");
++    }
++  }
++  ~Relay() {
++    if (!complete) peer->Abort("incomplete Qwen weight transfer");
++    if (stream) (void)hipStreamDestroy(stream);
++    if (send) (void)hipFree(send);
++    if (reference) (void)hipFree(reference);
++  }
++  bool agree(const void* data, size_t n, std::string* err) {
++    std::array<unsigned char, sizeof(header)> got{};
++    if (n > got.size() ||
++        !peer->TransferBulk(data,n,false,got.data(),n,false,stream,err))
++      return false;
++    if (std::memcmp(data,got.data(),n)) {
++      if(err)*err = "model identity, layout or load plan differs between ranks";
++      return false;
++    }
++    return true;
++  }
++  bool start(std::string* err) {
++    if (opened) return true;
++    opened = true;
++    using namespace strix_qrows;
++    if (hipStreamCreateWithFlags(&stream,hipStreamNonBlocking) != hipSuccess ||
++        (!rank && hipMalloc(reinterpret_cast<void**>(&send),kReserve) != hipSuccess) ||
++        (kCheck && hipMalloc(reinterpret_cast<void**>(&reference),kReserve) != hipSuccess)) {
++      if(err)*err = "cannot allocate relay stream or staging";
++      return false;
++    }
++    return agree(&header,sizeof(header),err);
++  }
++  bool transfer(char* gpu, size_t n, std::string* err) {
++    return peer->TransferBulk(rank ? nullptr : gpu,rank ? 0 : n,true,
++                              rank ? gpu : nullptr,rank ? n : 0,true,
++                              stream,err);
++  }
++  bool compare(const char* x, const char* y, size_t n, std::string* err) {
++    left.resize(n);
++    right.resize(n);
++    if (hipMemcpy(left.data(),x,n,hipMemcpyDeviceToHost) != hipSuccess ||
++        hipMemcpy(right.data(),y,n,hipMemcpyDeviceToHost) != hipSuccess ||
++        std::memcmp(left.data(),right.data(),n)) {
++      if(err)*err = "expert row readback differs from local upload";
++      return false;
++    }
++    return true;
++  }
++};
++thread_local std::unique_ptr<Relay> relay;
++Binding::Binding(Peer* pair,const std::string& id) : active(pair!=nullptr) {
++  if (!active || relay)throw std::logic_error("invalid paired load scope");
++  relay=std::make_unique<Relay>(pair,id);
++}
++Binding::~Binding() {
++  if (active)relay.reset();
++}
++}  // namespace strix_qrows
+ 
+ namespace gufo::models::qwen4exp::rocm {
+ 
+@@ -1100,8 +1181,11 @@
+     if (ptr == nullptr) {
+       return {};
+     }
+-    if (!stager.CopyColumns(shard_base + t.shard, t.file_offset, rows,
+-                            t.RowBytes(), ranges, ptr, error)) {
++    const bool paired=strix_qrows::relay && !shard_base && t.experts>1 &&
++                      ranges.size()==1 && 2*row_bytes==t.RowBytes();
++    const bool copied=paired ? Forward(t,ranges[0],rows,t.RowBytes(),ptr)
++        : stager.CopyColumns(shard_base+t.shard,t.file_offset,rows,t.RowBytes(),ranges,ptr,error);
++    if (!copied) {
+       Fail("upload failed for " + std::string(t.name));
+       return {};
+     }
+@@ -1118,6 +1202,16 @@
+   }
+ 
+   /// A routed gate or up projection: this rank's rows of every expert.
++  bool Forward(const TensorRef& t,const hip::WeightUpload::ColumnRange& range,
++               std::size_t rows,std::size_t stride,void* dst) {
++    auto& link=*strix_qrows::relay;
++    if (shard_base || t.shard>=shards.size() || !link.start(error))return false;
++    return link.pipe.pack(stager,link,
++      {t.shard,t.file_offset,rows,stride,range.bytes},range.src_offset,shards[t.shard].size,
++      static_cast<char*>(dst),error);
++  }
++
++  // Keep contiguous half-experts local and relay the narrow projections.
+   DeviceTensor ExpertRows(const TensorRef& t) {
+     if (!ok || !SplitReadable(t)) {
+       return {};
+@@ -1902,6 +1996,14 @@
+   Uploaded uploaded = up.Model(w, mtp, shard_count, m->trunk_heads_);
+   // The source hears of the walk's end only once its queued region reads
+   // have landed, so it may free what they read into.
++  // Complete all receives before conversion, and retain every send buffer
++  // until the upload workers stop, including the error path.
++  auto* link=strix_qrows::relay.get();
++  if (link && up.ok) {
++    up.ok=link->opened && link->pipe.tensors==std::uint64_t(w.config.num_layers) &&
++          link->pipe.finish(*stager,*link,error_msg);
++    if (!up.ok)link->peer->Abort("incomplete shared Qwen weights");
++  }
+   bool finished = false;
+   if (up.ok)
+     finished = stager->Finish(error_msg);
+@@ -1911,6 +2013,14 @@
+     source->UploadDone(false);
+   if (!up.ok || !finished) {
+     return nullptr;
++  }
++  if (link) {
++    link->complete=true;
++    const auto& p=link->pipe;
++    using U=unsigned long long;
++    std::fprintf(stderr,"STRIX_QROWS %u %u %d %llu %llu %llu %llu\n",
++       link->rank,strix_qrows::kEighths,int(strix_qrows::kCheck),
++       U(p.tensors),U(p.messages),U(p.forwarded),U(p.total));
+   }
+   assert(up.requested == measured);
+   m->token_embd_ = uploaded.token_embd;

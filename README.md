@@ -230,7 +230,17 @@ Each column represents one exercise. Several signals can occur together. The lin
 
 [**Exercises, results and C++ commands**](experiments/decoding-loops/)
 
-## Qwen3.8 Flash Q2 · shared loading of expert rows
+## Qwen · sharing SSD reads at startup
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/qwen-start-small-v8394bd62a4b9.svg">
+  <img alt="Mean time to a ready API and total disk reads across two stations." src="assets/qwen-start-v964e11948223.svg" width="100%">
+</picture>
+
+[C++ patches, launch pairs and instructions](experiments/paired-rows/mixed.md)
+
+<details>
+<summary>Flash Q2 · eight launch pairs</summary>
 
 <!-- qrows-ready -->
 Mean time until the API was ready **24.99 → 12.10 s** (down 51.6%) across 8 launch pairs. Combined process reads **76.07 → 46.34 GB**. All 93 responses matched, with 69 passing checks. After startup, the 56 main requests took **129.28 → 128.92 s**. Decode rate **154.34 → 154.62 tok/s**.
@@ -242,6 +252,8 @@ Mean time until the API was ready **24.99 → 12.10 s** (down 51.6%) across 8 la
 </picture>
 
 [All starts, three fractions and the long-input check](experiments/paired-rows/README.md) · [C++](experiments/paired-rows/rows.patch)
+
+</details>
 
 ## GLM-5.3 Flash · reading large tensors once
 
