@@ -95,3 +95,21 @@ native/build/mixed-row-trace qwen-quality-pair local A-rank0.log A-rank1.log
 native/build/mixed-row-trace qwen-quality-pair shared B-rank0.log B-rank1.log
 native/build/mixed-row-trace qwen-quality-pair audit audit-rank0.log audit-rank1.log
 ~~~
+
+<!-- mixed-api -->
+### API retest
+
+We ran the prior loader first, then the deployed build. All 72 outputs per model matched, including failures. Timings cover 20 streams of 320 tokens after warm-up. The loader acts at startup. A single fixed-order pass cannot establish a lasting change in generation speed.
+
+| Model | Median tok/s | First token, ms | Total, s | Smoke | Graded | Prior file |
+|:--|--:|--:|--:|--:|--:|
+| [Qwen3.8 Flash Next Q4](../verified-drafts/api/qwen38-flash-next-q4.json) | 76.281 → 77.028 | 177.457 → 176.916 | 84.091 → 82.818 | 3/4 | 38/48 | [JSON](previous/qwen38-flash-next-q4.json) |
+
+**How much the prompts matter**
+
+The ten prompts run once in each direction on both builds. A win means the new build streamed the same answer faster. The percentages compare medians of 319 divided by the time from the first to the last token. The last column drops one prompt and its repeat at a time, then gives the smallest and largest change across the ten sets of 18 answers. This range describes sensitivity to prompt selection.
+
+| Model | Wins | All 20 | First 10 | Reverse 10 | Drop one pair |
+|:--|--:|--:|--:|--:|--:|
+| Qwen3.8 Flash Next Q4 | 17/20 | +0.98% | +1.90% | +0.10% | +0.12% … +1.87% |
+<!-- /mixed-api -->
