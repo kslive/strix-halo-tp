@@ -1,0 +1,127 @@
+diff --git a/runner.cpp b/runner.cpp
+--- a/runner.cpp
++++ b/runner.cpp
+@@ -1,3 +1,36 @@
++#include "cursor.hpp"
++#include "paired.hpp"
++namespace strix_rewrite::joined {
++// Recover a proposal when the current suffix includes a rewritten token.
++// Start at several earlier points, each with a shorter observed answer.
++// Require a replay through the verified anchor. Keep only a whole block.
++// Every returned token still goes through ordinary target verification.
++inline candidate overlap(span ids, token anchor, size boundary, size width) noexcept {
++    if (ids.size() > 1048576 || boundary > ids.size() || anchor < 0 ||
++        width < 6 || width > max_block/2 || ids.size()-boundary < 31) return {};
++    candidate choice;
++    unsigned votes = 0;
++    for (size back : {8U, 12U, 16U, 24U, 32U}) {
++        if (ids.size()-boundary < 23 + back) break;
++        const auto cut = ids.size()-back;
++        const auto old = linked(ids.first(cut), ids[cut], boundary, back+width);
++        if (old.n != back+width || old.ids[back-1] != anchor) continue;
++        if (!std::equal(old.ids.begin(), old.ids.begin()+back-1, ids.begin()+cut+1)) continue;
++        const auto next = old.ids.begin()+back;
++        if (votes && !std::equal(next, next+width, choice.ids.begin())) return {};
++        if (!votes) {
++            std::copy_n(next, width, choice.ids.begin());
++            choice.n = width;
++            // A replacement in the replayed portion counts as an edit
++            // resumed at the start of this block.
++            choice.first = old.first > back ? old.first-back : 0;
++            choice.changes = old.changes;
++        }
++        ++votes;
++    }
++    return votes >= 2 ? choice : candidate{};
++}
++} // namespace strix_rewrite::joined
+ #include "mirrored.hpp"
+ #include "runner.hpp"
+ 
+@@ -113,6 +146,7 @@
+   ThoughtBudget budget;
+   DraftBackoff backoff;
+   std::vector<std::int32_t> history;
++  std::size_t edit_first{0},edit_end{0};
+   speculative::PromptLookup<std::int32_t> lookup;
+ 
+ private:
+@@ -383,6 +417,7 @@
+                        : OutputStream();
+     s.budget = {};
+     s.backoff = {};
++    s.edit_first=s.edit_end=0;
+     s.lookup.BeginRequest();
+   }
+ 
+@@ -412,6 +447,7 @@
+     auto& s = Get(state);
+     if (s.session().position != position)
+       throw std::logic_error("muse_glimmer: restored position differs");
++    s.edit_first=s.edit_end=0;
+     if (s.history.size() != position) {
+       s.history.clear();
+       s.lookup.Clear();
+@@ -483,6 +519,8 @@
+     }
+     const auto added = prompt.subspan(offset, rows);
+     s.history.insert(s.history.end(), added.begin(), added.end());
++    if (s.edit_end!=offset) s.edit_first=offset;
++    s.edit_end=s.history.size();
+     for (std::size_t i = 0; i < s.image_rows.size(); ++i) {
+       if (s.reply->images[i].end() <= offset + rows)
+         s.image_rows[i].reset();
+@@ -759,6 +797,7 @@
+       std::size_t drafted{0};
+       std::size_t lookup_start{0};
+       std::size_t lookup_count{0};
++      std::size_t edit_count{0};
+     };
+     std::vector<ext::TextDecodeStep> steps(decodes.size());
+     std::vector<Lane> lanes;
+@@ -808,6 +847,32 @@
+                        lane.state->reply->prompt_tokens.begin() +
+                            static_cast<std::ptrdiff_t>(session.position));
+         lookup.Clear();
++      }
++      // Use only the contiguous part of this turn's prefill and generated
++      // history visible to both ranks. A restored prefix is never indexed.
++      if (engine_->Pair() && lanes.size()==1 && !sampled &&
++          lane.sampler.config().can_use_unmodified_argmax() &&
++          !lane.sampler.config().logprobs && !lane.sampler.HasConstraint() &&
++          !lane.sampler.config().reasoning_budget &&
++          !lane.sampler.SaveDrawState().pending && !lane.sampler.ForcedToken() &&
++          lane.state->edit_first < lane.state->edit_end &&
++          lane.state->edit_end <= history.size() && history.size()==session.position) {
++        const auto begin=lane.state->edit_first;
++        const auto ids=std::span<const std::int32_t>(history).subspan(begin);
++        const auto room=std::min<std::size_t>({Engine::kMaxDrafts,lane.decode->max_tokens-1,
++            engine_->options().max_context-session.position-1,budget_rows});
++        const auto fix=strix_rewrite::joined::overlap(ids,lane.tokens.front(),lane.state->edit_end-begin,room);
++        const auto end=fix.ids.begin()+fix.n;
++        if (fix.n && std::all_of(fix.ids.begin(),end,[&](std::int32_t id){
++              const auto t=static_cast<TokenId>(id);
++              return id>=0 && static_cast<std::size_t>(id)<VocabularySize() &&
++                     t!=start_ && t!=message_ && t!=eom_ && !IsStop(t);
++            })) {
++          lane.edit_count=fix.n;
++          lane.tokens.insert(lane.tokens.end(),fix.ids.begin(),end);
++          budget_rows-=fix.n;
++          continue;
++        }
+       }
+       if (!engine_->Pair() && lookup.Step(history.size()) &&
+           history.size() == session.position) {
+@@ -905,6 +970,12 @@
+       }
+       row += lane.tokens.size();
+       const std::size_t kept = lane.step->selections.size();
++      if (lane.edit_count) {
++        lane.step->draft_rounds=1;
++        lane.step->draft_tokens=lane.edit_count;
++        lane.step->draft_accepted_tokens=kept-1;
++        continue;
++      }
+       if (lane.lookup_count > 0) {
+         lane.state->lookup.Observe(lane.lookup_start, lane.lookup_count,
+                                    kept - 1);

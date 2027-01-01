@@ -34,9 +34,9 @@
 <rect x="320" y="56" width="18" height="18" rx="4" fill="#66F3D0"/>
 </g>
 <text x="51" y="104" font-size="39" fill="#F6F7FF" font-weight="700" text-anchor="start">Muse Glimmer 1.5 30B · инструменты</text>
-<text x="51" y="200" font-size="94" fill="#54E8D0" font-weight="800" text-anchor="start">5,01×</text>
+<text x="51" y="200" font-size="94" fill="#54E8D0" font-weight="800" text-anchor="start">1,00×</text>
 <text x="397" y="157" font-size="23" fill="#B6C1D9" font-weight="600" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">ОБЩЕЕ ВРЕМЯ</text>
-<text x="397" y="199" font-size="34" fill="#F6F7FF" font-weight="700" text-anchor="start">137,12 с → 27,38 с</text>
+<text x="397" y="199" font-size="34" fill="#F6F7FF" font-weight="700" text-anchor="start">27,77 с → 27,65 с</text>
 <text x="51" y="250" font-size="24" fill="#B6C1D9" font-weight="500" text-anchor="start">Успешные запросы с вызовами · 10/12</text>
 <rect x="51" y="273" width="1178" height="1" rx="0" fill="#394460"/>
 <text x="51" y="314" font-size="24" fill="#F6F7FF" font-weight="700" text-anchor="start">Среднее время успешного запроса</text>
@@ -46,13 +46,13 @@
 <text x="1049" y="314" font-size="22" fill="#B6C1D9" font-weight="600" text-anchor="start">С патчем</text>
 <text x="51" y="381" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Muse Glimmer 1.5</text>
 <text x="51" y="410" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Запросы · 48</text>
-<text x="1229" y="394" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-36,0%</text>
+<text x="1229" y="394" font-size="28" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-0,5%</text>
 <rect x="388" y="359" width="559" height="18" rx="5" fill="#202B41"/>
-<rect x="388" y="359" width="520.299" height="18" rx="5" fill="url(#original)"/>
-<text x="1078" y="377" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6,34 с</text>
+<rect x="388" y="359" width="335.297" height="18" rx="5" fill="url(#original)"/>
+<text x="1078" y="377" font-size="23" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4,09 с</text>
 <rect x="388" y="390" width="559" height="18" rx="5" fill="#202B41"/>
-<rect x="388" y="390" width="333.038" height="18" rx="5" fill="url(#fast)"/>
-<text x="1078" y="408" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4,06 с</text>
+<rect x="388" y="390" width="333.485" height="18" rx="5" fill="url(#fast)"/>
+<text x="1078" y="408" font-size="23" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4,07 с</text>
 <rect x="51" y="433" width="1178" height="1" rx="0" fill="#27314A"/>
 <text x="51" y="480" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 27B</text>
 <text x="51" y="509" font-size="19" fill="#B6C1D9" font-weight="500" text-anchor="start">Запросы · 42</text>

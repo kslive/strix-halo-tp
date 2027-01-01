@@ -5,8 +5,8 @@
 Для каждой модели сравниваем две сборки на одних и тех же входных данных. Когда в ответе повторяется одна замена, движок предлагает её следующие вхождения. Основная модель проверяет каждый предложенный токен. На графике указано суммарное время ответа, включая чтение входа и ошибки. Скорость свободной генерации измеряется отдельно.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-ru-v57aa2c55076d.svg">
-  <img alt="Время на 12 повторяющихся правок до и после изменения движка. Приведены результаты на 63 обычных запросах." src="../../assets/cursor-time-ru-v67d6673b76b3.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-ru-v118be2a4f49f.svg">
+  <img alt="Время на 12 повторяющихся правок до и после изменения движка. Приведены результаты на 63 обычных запросах." src="../../assets/cursor-time-ru-vf02a58793cf6.svg" width="100%">
 </picture>
 
 <!-- cursor-table -->
@@ -15,6 +15,7 @@
 | Qwen4 35B A3B | 32,75 → 25,59 | −21,86% | −1,68% | −0,72% | −4,28% | 72/85 |
 | DeepSeek V4.1 Flash | 83,99 → 76,83 | −8,52% | +0,43% | −0,87% | −2,27% | 69/85 |
 | Qwen3.8 Flash Next Q2 | 53,06 → 42,70 | −19,52% | +0,55% | +0,10% | −3,43% | 65/85 |
+| Muse Glimmer 1.5 30B | 42,26 → 38,79 | −8,21% | −0,11% | +0,12% | −0,79% | 75/85 |
 | Qwen3.8 Flash Next Q4 | 60,91 → 41,94 | −31,14% | −0,36% | −2,88% | −7,92% | 72/85 |
 
 ### Насколько результат зависит от одного типа правок
@@ -26,6 +27,7 @@
 | Qwen4 35B A3B | 6/6 | 6/6 | −24,80% … −19,24% | 435,4 → 434,8 |
 | DeepSeek V4.1 Flash | 5/6 | 4/6 | −9,81% … −7,11% | 696,9 → 683,9 |
 | Qwen3.8 Flash Next Q2 | 6/6 | 6/6 | −22,10% … −17,62% | 667,8 → 669,4 |
+| Muse Glimmer 1.5 30B | 6/6 | 6/6 | −8,59% … −7,77% | 1169,6 → 1177,8 |
 | Qwen3.8 Flash Next Q4 | 6/6 | 6/6 | −34,91% … −29,11% | 690,7 → 690,6 |
 <!-- /cursor-table -->
 
@@ -40,6 +42,8 @@
 Если одна замена зависит от другой, [алгоритм](paired.hpp) сопоставляет до 512 последних токенов ответа с исходным текстом. Когда правило затрагивает и фразы, которые нужно сохранить, движок ищет связанную с ним более раннюю правку. Связь должна повториться минимум дважды и объяснить, почему одинаковые фразы иногда остаются без изменений. Если объяснений несколько, алгоритм отказывается от такой связи. Перед незнакомым вариантом повторяющейся правки он сокращает черновик. Для этого нужны только токены текущего запроса.
 
 После поля переменной длины место вставки иногда удаётся определить по токенам справа. Для этого нужны минимум три примера с одной и той же предшествующей правкой и два постоянных соседних токена справа. При противоречии или двух возможных связях движок пропускает такую вставку.
+
+**Muse** иногда теряет позицию, если блок завершился внутри изменённой фразы. [Код на C++](muse.patch) восстанавливает продолжение с пяти позиций на 8, 12, 16, 24 и 32 токена назад. Каждый прогноз должен точно воспроизвести уже выданный отрезок до текущего токена включительно. Для передачи на GPU нужны как минимум два одинаковых полных прогноза следующего блока. Если хотя бы два полных прогноза расходятся, движок отказывается от подстановки. GPU проверяет до 15 токенов за проход при одном запросе с жадным декодированием без ограничений.
 
 **Qwen3.8 Flash Next Q2** проходит дополнительную проверку. На файле из 42 строк предыдущая версия пропустила одну запись. У неё совпало 108 из 109 ответов, а правильных стало на один меньше. Эту сборку отклонили. Теперь перед длинным прогнозом движок скрывает последние 63 подтверждённых токена, восстанавливает их по более раннему контексту и сверяет по одному. При несовпадении продолжает штатный декодер. Проверка на CPU использует только текущий запрос и обходится без дополнительного запуска модели. Каждый новый блок по-прежнему проверяет GPU. Совпадение на тестах не гарантирует совпадения на любых данных.
 
@@ -134,6 +138,35 @@
 Медианное время правки 4,27 → 3,27 с. Медиана изменений времени по парам −18,73%. Если по очереди убрать из расчёта каждый вид правок, суммарное время меняется от −22,10% до −17,62%. Так можно оценить влияние состава выборки.
 <!-- /cursor-data-flash-q2 -->
 
+## Muse Glimmer 1.5 30B
+
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-muse-small-ru-v77335e485370.svg">
+  <img alt="Muse Glimmer 1.5 30B · время на шесть видов правок, по два задания на строку." src="../../assets/cursor-muse-ru-vf2c97a3092a4.svg" width="100%">
+</picture>
+
+[C++](muse.patch) · [85 ответов](muse.json) · [56 замеров движка](results/muse.json)
+
+<!-- cursor-data-muse -->
+| Серия | Прошли | Сумма секунд A → B | Изменение | AB | BA | На верных | B быстрее |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Правки | 12/12 | 42,257 → 38,786 | −8,21% | −8,47% | −7,96% | −8,21% | 12/12 |
+| Контроль | 8/10 | 43,761 → 43,713 | −0,11% | +0,05% | −0,27% | −0,06% | 6/10 |
+| Смешанные | 55/63 | 311,444 → 311,826 | +0,12% | +0,58% | −0,79% | +0,13% | 39/63 |
+| Всего | 75/85 | 397,463 → 394,326 | −0,79% | −0,23% | −1,74% | −0,82% | 57/85 |
+
+| Правка | Прошли | Сумма секунд A → B | Изменение |
+|---|---:|---:|---:|
+| Swift · варианты | 2/2 | 8,013 → 7,203 | −10,12% |
+| Python · вызовы | 2/2 | 6,524 → 5,958 | −8,69% |
+| TS · маршруты | 2/2 | 5,943 → 5,472 | −7,92% |
+| SQL · имена таблиц | 2/2 | 8,678 → 7,991 | −7,91% |
+| Русские ресурсы | 2/2 | 6,564 → 6,031 | −8,12% |
+| Kotlin · метрики | 2/2 | 6,535 → 6,132 | −6,17% |
+
+Медианное время правки 3,28 → 3,05 с. Медиана изменений времени по парам −8,23%. Если по очереди убрать из расчёта каждый вид правок, суммарное время меняется от −8,59% до −7,77%. Так можно оценить влияние состава выборки.
+<!-- /cursor-data-muse -->
+
 ## Qwen3.8 Flash Next Q4
 
 <picture>
@@ -178,6 +211,8 @@
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | Повтор | 12/12 | 9/12 | 67,16 → 58,40 | -13,04% | -14,86% | -11,22% |
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | Повтор 2 | 12/12 | 10/12 | 66,34 → 57,94 | -12,66% | -14,04% | -11,28% |
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | Новые | 12/12 | 9/12 | 67,55 → 57,80 | -14,44% | -15,91% | -12,91% |
+| [Muse Glimmer 1.5 30B](independent/muse.json) | Повтор | 12/12 | 11/12 | 49,31 → 47,71 | -3,26% | -2,61% | -3,91% |
+| [Muse Glimmer 1.5 30B](independent/muse.json) | Новые | 12/12 | 10/12 | 49,56 → 47,17 | -4,82% | -5,51% | -4,11% |
 | [Qwen3.8 Flash Next Q4](independent/flash-q4.json) | Повтор | 12/12 | 9/12 | 76,28 → 57,27 | -24,92% | -25,57% | -24,27% |
 | [Qwen3.8 Flash Next Q4](independent/flash-q4.json) | Новые | 12/12 | 10/12 | 74,92 → 57,52 | -23,23% | -24,93% | -21,53% |
 
@@ -203,6 +238,12 @@
 | Qwen3.8 Flash Next Q2 | C++ до комментария | 6/6 | 26,35 → 22,30 | -15,34% | -13,87% |
 | Qwen3.8 Flash Next Q2 | Поле в кавычках | 4/6 | 28,78 → 21,84 | -24,11% | -22,74% |
 | Qwen3.8 Flash Next Q2 | Пути nginx | 6/6 | 32,06 → 26,06 | -18,70% | -18,89% |
+| Muse Glimmer 1.5 30B | C# | 4/4 | 17,02 → 17,12 | +0,62% | -3,06% |
+| Muse Glimmer 1.5 30B | Rust | 4/4 | 17,73 → 16,58 | -6,49% | -6,98% |
+| Muse Glimmer 1.5 30B | Единицы измерения | 1/4 | 22,37 → 22,00 | -1,69% | -3,36% |
+| Muse Glimmer 1.5 30B | C++ до комментария | 4/4 | 14,08 → 13,51 | -4,09% | -3,45% |
+| Muse Glimmer 1.5 30B | Поле в кавычках | 4/4 | 12,96 → 11,73 | -9,51% | -9,95% |
+| Muse Glimmer 1.5 30B | Пути nginx | 4/4 | 14,71 → 13,95 | -5,17% | -3,25% |
 | Qwen3.8 Flash Next Q4 | C# | 4/4 | 25,89 → 17,93 | -30,73% | -26,18% |
 | Qwen3.8 Flash Next Q4 | Rust | 4/4 | 27,58 → 18,37 | -33,40% | -32,87% |
 | Qwen3.8 Flash Next Q4 | Единицы измерения | 0/4 | 32,75 → 31,66 | -3,31% | -3,66% |
@@ -223,7 +264,7 @@ native/build/edit-probe "$PORT" "$model" "$family" 57419 warm held_mounts held_e
 
 ## Как повторить сравнение
 
-Соберите [утилиты](../../docs/BUILD.md) и выполните локальные проверки из корня репозитория. Для каждой сборки выберите новые каталоги исходников и двоичных файлов. Выполните сборку на каждой Linux-станции. B использует подготовленный профиль. В A отменяется только последний патч поиска позиции, а прежние изменения сохраняются.
+Соберите [утилиты](../../docs/BUILD.md) и выполните локальные проверки из корня репозитория. Для каждой сборки выберите новые каталоги исходников и двоичных файлов. Выполните сборку на каждой Linux-станции. Выберите один и тот же профиль на обеих станциях. A включает изменения до патча edit-cursor, B включает и сам патч. Обе команды исключают более поздние изменения.
 
 ~~~bash
 cmake --build native/build --target prepare launch draft-probe edit-probe check_edit_cursor check_cursor_examples check_observations pages
@@ -242,16 +283,14 @@ native/build/pages --check
 
 ~~~bash
 set -eu
-D="$PWD/experiments/edit-cursor"
 profile=qwen4-gufo-pair
 for v in A B; do
     export SRC_DIR="$PWD/work/$profile-cursor-$v"
     export BUILD_DIR="$PWD/build/$profile-cursor-$v"
-    native/build/prepare --profile "$profile" --out "$SRC_DIR"
-    g="$SRC_DIR/gufo-rx4"
     if [ "$v" = A ]; then
-        git -C "$g" apply --reverse --check "$D/a3b.patch"
-        git -C "$g" apply --reverse "$D/a3b.patch"
+        native/build/prepare --profile "$profile" --before edit-cursor --out "$SRC_DIR"
+    else
+        native/build/prepare --profile "$profile" --through edit-cursor --out "$SRC_DIR"
     fi
     bash tools/build.sh gufo-rx4
 done
@@ -276,16 +315,14 @@ BIN=native/build
 
 ~~~bash
 set -eu
-D="$PWD/experiments/edit-cursor"
 profile=deepseek41-q2-pair
 for v in A B; do
     export SRC_DIR="$PWD/work/$profile-cursor-$v"
     export BUILD_DIR="$PWD/build/$profile-cursor-$v"
-    native/build/prepare --profile "$profile" --out "$SRC_DIR"
-    g="$SRC_DIR/gufo-rx4"
     if [ "$v" = A ]; then
-        git -C "$g" apply --reverse --check "$D/deepseek.patch"
-        git -C "$g" apply --reverse "$D/deepseek.patch"
+        native/build/prepare --profile "$profile" --before edit-cursor --out "$SRC_DIR"
+    else
+        native/build/prepare --profile "$profile" --through edit-cursor --out "$SRC_DIR"
     fi
     bash tools/build.sh gufo-rx4
 done
@@ -310,16 +347,14 @@ BIN=native/build
 
 ~~~bash
 set -eu
-D="$PWD/experiments/edit-cursor"
 profile=qwen-fast-pair
 for v in A B; do
     export SRC_DIR="$PWD/work/$profile-cursor-$v"
     export BUILD_DIR="$PWD/build/$profile-cursor-$v"
-    native/build/prepare --profile "$profile" --out "$SRC_DIR"
-    g="$SRC_DIR/gufo-rx4"
     if [ "$v" = A ]; then
-        git -C "$g" apply --reverse --check "$D/flash-q2.patch"
-        git -C "$g" apply --reverse "$D/flash-q2.patch"
+        native/build/prepare --profile "$profile" --before edit-cursor --out "$SRC_DIR"
+    else
+        native/build/prepare --profile "$profile" --through edit-cursor --out "$SRC_DIR"
     fi
     bash tools/build.sh gufo-rx4
 done
@@ -340,20 +375,50 @@ BIN=native/build
 </details>
 
 <details>
+<summary>Как собрать две версии · Muse Glimmer 1.5 30B</summary>
+
+~~~bash
+set -eu
+profile=glimmer-pair
+for v in A B; do
+    export SRC_DIR="$PWD/work/$profile-cursor-$v"
+    export BUILD_DIR="$PWD/build/$profile-cursor-$v"
+    if [ "$v" = A ]; then
+        native/build/prepare --profile "$profile" --before edit-cursor --out "$SRC_DIR"
+    else
+        native/build/prepare --profile "$profile" --through edit-cursor --out "$SRC_DIR"
+    fi
+    bash tools/build.sh gufo-rx4
+done
+~~~
+
+[Инструкция по запуску](../../models/muse-glimmer-15-30b/). Выберите одни и те же веса и параметры на обеих станциях. На обеих укажите каталог соответствующей сборки. В примере имя модели взято из публичных настроек запуска. В замерах использовалось имя `glimmer-pair`. При смене имени меняется хеш запроса.
+
+~~~bash
+model=muse-glimmer-15-30b
+family=muse
+BIN=native/build
+"$BIN/edit-probe" "$PORT" "$model" "$family" 3481 warm sync_swift sync_python sync_routes sync_query sync_labels sync_events flagged tools exclude en_sky ts_queue
+"$BIN/edit-probe" "$PORT" "$model" "$family" 7883 warm ts_queue en_sky exclude tools flagged sync_events sync_labels sync_query sync_routes sync_python sync_swift
+"$BIN/draft-probe" "$PORT" "$model" "$family" 4679 $(cat experiments/block-schedule/broad.txt)
+"$BIN/draft-probe" "$PORT" "$model" "$family" 7297 $(cat experiments/verified-drafts/mirror.txt)
+~~~
+
+</details>
+
+<details>
 <summary>Как собрать две версии · Qwen3.8 Flash Next Q4</summary>
 
 ~~~bash
 set -eu
-D="$PWD/experiments/edit-cursor"
 profile=qwen-quality-pair
 for v in A B; do
     export SRC_DIR="$PWD/work/$profile-cursor-$v"
     export BUILD_DIR="$PWD/build/$profile-cursor-$v"
-    native/build/prepare --profile "$profile" --out "$SRC_DIR"
-    g="$SRC_DIR/gufo-rx4"
     if [ "$v" = A ]; then
-        git -C "$g" apply --reverse --check "$D/flash-q4.patch"
-        git -C "$g" apply --reverse "$D/flash-q4.patch"
+        native/build/prepare --profile "$profile" --before edit-cursor --out "$SRC_DIR"
+    else
+        native/build/prepare --profile "$profile" --through edit-cursor --out "$SRC_DIR"
     fi
     bash tools/build.sh gufo-rx4
 done

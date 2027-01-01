@@ -4,7 +4,7 @@
 
 ## One stream on two machines
 
-[![API medians and mixed-task throughput by model](assets/throughput-vb0a4370a999c.svg)](README.md#models)
+[![API medians and mixed-task throughput by model](assets/throughput-vb9e6149f7f59.svg)](README.md#models)
 
 The table uses the API medians in the left column of the chart. The right column compares two builds on [56 requests](experiments/verified-drafts/) with both hosts active. For DeepSeek the [two runs](experiments/repeated-edits/results/deepseek.json) isolate [repeated edits](experiments/repeated-edits/). A dash means no comparable single-host result. The **Gain** column uses the full precision of both medians before rounding. See the [matched engine tests](experiments/read-ahead/) for comparisons with both hosts active on each side.
 

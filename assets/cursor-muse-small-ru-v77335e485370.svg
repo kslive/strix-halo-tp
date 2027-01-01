@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="1047" viewBox="0 0 620 1047" role="img" font-family="Arial, sans-serif">
+<title>Muse Glimmer 1.5 30B · Повторяющиеся правки</title>
+<defs><linearGradient id="shade" x2="0.7" y2="1"><stop stop-color="#101A2D"/><stop offset="1" stop-color="#14162B"/></linearGradient><linearGradient id="speed"><stop stop-color="#29ADC2"/><stop offset="1" stop-color="#64ECD2"/></linearGradient></defs>
+<rect x="0" y="0" width="620" height="1047" rx="28" fill="url(#shade)"/>
+<text x="30" y="43" font-size="23" font-weight="690" fill="#64ECD2" text-anchor="start">Muse Glimmer 1.5 30B</text>
+<text x="590" y="43" font-size="22" font-weight="580" fill="#BACAE4" text-anchor="end">2 × Strix Halo</text>
+<text x="30" y="90" font-size="31" font-weight="740" fill="#F7FAFF" text-anchor="start">Повторяющиеся правки</text>
+<text x="590" y="90" font-size="33" font-weight="750" fill="#64ECD2" text-anchor="end">−8,21%</text>
+<text x="30" y="137" font-size="23" font-weight="640" fill="#F7FAFF" text-anchor="start">12 правок   ·   42,26 → 38,79 с</text>
+<rect x="30" y="172" width="17" height="17" rx="5" fill="#91A4CB"/>
+<text x="55" y="187" font-size="22" font-weight="550" fill="#BACAE4" text-anchor="start">Исходная</text>
+<rect x="263" y="172" width="17" height="17" rx="5" fill="#64ECD2"/>
+<text x="288" y="187" font-size="22" font-weight="550" fill="#BACAE4" text-anchor="start">Прогноз правок</text>
+<rect x="30" y="213" width="560" height="1" rx="0" fill="#394762"/>
+<text x="30" y="249" font-size="26" font-weight="610" fill="#F7FAFF" text-anchor="start">Swift · варианты</text>
+<text x="30" y="286" font-size="24" font-weight="560" fill="#BACAE4" text-anchor="start">8,01 → 7,20</text>
+<text x="590" y="249" font-size="27" font-weight="720" fill="#64ECD2" text-anchor="end">−10,12%</text>
+<rect x="30" y="301" width="517.11" height="7" rx="4" fill="#91A4CB"/>
+<rect x="30" y="314" width="464.8" height="11" rx="6" fill="url(#speed)"/>
+<text x="30" y="368" font-size="26" font-weight="610" fill="#F7FAFF" text-anchor="start">Python · вызовы</text>
+<text x="30" y="405" font-size="24" font-weight="560" fill="#BACAE4" text-anchor="start">6,52 → 5,96</text>
+<text x="590" y="368" font-size="27" font-weight="720" fill="#64ECD2" text-anchor="end">−8,69%</text>
+<rect x="30" y="420" width="421.035" height="7" rx="4" fill="#91A4CB"/>
+<rect x="30" y="433" width="384.464" height="11" rx="6" fill="url(#speed)"/>
+<text x="30" y="487" font-size="26" font-weight="610" fill="#F7FAFF" text-anchor="start">TS · маршруты</text>
+<text x="30" y="524" font-size="24" font-weight="560" fill="#BACAE4" text-anchor="start">5,94 → 5,47</text>
+<text x="590" y="487" font-size="27" font-weight="720" fill="#64ECD2" text-anchor="end">−7,92%</text>
+<rect x="30" y="539" width="383.489" height="7" rx="4" fill="#91A4CB"/>
+<rect x="30" y="552" width="353.106" height="11" rx="6" fill="url(#speed)"/>
+<text x="30" y="606" font-size="26" font-weight="610" fill="#F7FAFF" text-anchor="start">SQL · имена таблиц</text>
+<text x="30" y="643" font-size="24" font-weight="560" fill="#BACAE4" text-anchor="start">8,68 → 7,99</text>
+<text x="590" y="606" font-size="27" font-weight="720" fill="#64ECD2" text-anchor="end">−7,91%</text>
+<rect x="30" y="658" width="560" height="7" rx="4" fill="#91A4CB"/>
+<rect x="30" y="671" width="515.686" height="11" rx="6" fill="url(#speed)"/>
+<text x="30" y="725" font-size="26" font-weight="610" fill="#F7FAFF" text-anchor="start">Русские ресурсы</text>
+<text x="30" y="762" font-size="24" font-weight="560" fill="#BACAE4" text-anchor="start">6,56 → 6,03</text>
+<text x="590" y="725" font-size="27" font-weight="720" fill="#64ECD2" text-anchor="end">−8,12%</text>
+<rect x="30" y="777" width="423.619" height="7" rx="4" fill="#91A4CB"/>
+<rect x="30" y="790" width="389.208" height="11" rx="6" fill="url(#speed)"/>
+<text x="30" y="844" font-size="26" font-weight="610" fill="#F7FAFF" text-anchor="start">Kotlin · метрики</text>
+<text x="30" y="881" font-size="24" font-weight="560" fill="#BACAE4" text-anchor="start">6,54 → 6,13</text>
+<text x="590" y="844" font-size="27" font-weight="720" fill="#64ECD2" text-anchor="end">−6,17%</text>
+<rect x="30" y="896" width="421.754" height="7" rx="4" fill="#91A4CB"/>
+<rect x="30" y="909" width="395.724" height="11" rx="6" fill="url(#speed)"/>
+<rect x="30" y="939" width="560" height="1" rx="0" fill="#394762"/>
+<text x="30" y="976" font-size="21" font-weight="550" fill="#BACAE4" text-anchor="start">Секунды на два запроса в строке</text>
+<text x="30" y="1016" font-size="21" font-weight="640" fill="#64ECD2" text-anchor="start">Совпали все 85 ответов</text>
+</svg>

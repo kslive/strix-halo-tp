@@ -23,8 +23,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-v8298919aefcc.svg">
-    <img alt="Decode speed in tok/s. API medians for eight active profiles and one archived result. Engine rates cover 56 requests per active profile before and after the patch." src="assets/throughput-vb0a4370a999c.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-vdf0b2ed3373a.svg">
+    <img alt="Decode speed in tok/s. API medians for eight active profiles and one archived result. Engine rates cover 56 requests per active profile before and after the patch." src="assets/throughput-vb9e6149f7f59.svg">
   </picture>
 </a>
 
@@ -58,7 +58,7 @@ For [GLM‑5.3](experiments/field-transfer/results/glm.json), the 56-task test c
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65.87 | **93.04** | +41.26% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 153.06 → **152.69** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56.83 | **76.98** | +35.45% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 123.96 → **131.73** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42.68** | — | [DSpark](experiments/deepseek-overlap/) | 60.90 → **61.13** |
-| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31.33 | **40.93** | +30.63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43.09 → **89.24** |
+| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31.33 | **40.93** | +30.63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 87.78 → **88.58** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20.34 | **35.64** | +75.28% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 46.58 → **46.50** |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.97** | +29.95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54.55 → **57.47** |
 | [GLM-5.4](models/glm54-pair/) · 32K | — | **10.31** | — | [llama.cpp](engines/llama-glm/engine.patch) | — |
@@ -66,7 +66,7 @@ For [GLM‑5.3](experiments/field-transfer/results/glm.json), the 56-task test c
 
 <!-- cursor-runs -->
 The 56-task column compares each listed model with and without [edit prediction from recent tokens](experiments/edit-cursor/README.md). The separate 12-edit test measures response time.
-[Qwen4 35B A3B](experiments/edit-cursor/results/a3b.json) · [Qwen3.8 Flash Next Q2](experiments/edit-cursor/results/flash-q2.json) · [Qwen3.8 Flash Next Q4](experiments/edit-cursor/results/flash-q4.json) · [DeepSeek V4.1 Flash](experiments/edit-cursor/results/deepseek.json)
+[Qwen4 35B A3B](experiments/edit-cursor/results/a3b.json) · [Qwen3.8 Flash Next Q2](experiments/edit-cursor/results/flash-q2.json) · [Qwen3.8 Flash Next Q4](experiments/edit-cursor/results/flash-q4.json) · [DeepSeek V4.1 Flash](experiments/edit-cursor/results/deepseek.json) · [Muse Glimmer 1.5 30B](experiments/edit-cursor/results/muse.json)
 <!-- /cursor-runs -->
 
 [Repeat the chart test in C++](experiments/verified-drafts/api/#repeat-the-chart-test) · `native/build/bench --model glm-pair --family glm --port 8080 --suite api --out glm-api.jsonl`
@@ -93,8 +93,8 @@ Each pair starts from the same random state and produces the same output. Elapse
 We compare two builds of each model on identical inputs. When the same substitution recurs in a response, the engine proposes future occurrences. The main model verifies each token. The chart shows total response time, including prompt processing and incorrect answers. We measure open generation separately.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/cursor-time-small-v4435e8821755.svg">
-  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="assets/cursor-time-v968bb5f25f51.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="assets/cursor-time-small-v787ef0ddbac1.svg">
+  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="assets/cursor-time-v248037c00cb5.svg" width="100%">
 </picture>
 
 [Model comparisons, measurements and C++ source](experiments/edit-cursor/README.md)
@@ -132,11 +132,11 @@ We compare two builds of each model on identical inputs. When the same substitut
 <!-- draft-summary -->
 **Temperature 0** · One active request. Timings exclude loading and warm-up. These gains depend on decoding settings and the kind of request.
 
-**Muse Glimmer** completed 10 successful tool requests in **27.38 s** instead of 137.12 s (5.01×). Over the entire suite, the time for 56 responses fell by **42.7%**. Every output matched the original, including 8 failed checks.
+**Muse Glimmer** completed 10 successful tool requests in **27.65 s** instead of 27.77 s (1.00×). Over the entire suite, the time for 56 responses fell by **0.5%**. Every output matched the original, including 8 failed checks.
 
 | Model | Passed | Total seconds on passing requests | Time saved | Decode tok/s |
 | :-- | --: | --: | --: | --: |
-| Muse Glimmer 1.5 30B | 48/56 | 304.46 → 194.88 | **36.0%** | 47.7 → 85.8 |
+| Muse Glimmer 1.5 30B | 48/56 | 196.20 → 195.14 | **0.5%** | 84.3 → 85.1 |
 | Qwen3.8 27B | 42/56 | 286.22 → 275.96 | **3.6%** | 50.3 → 53.0 |
 | Qwen3.8 Flash Next Q2 | 42/56 | 109.23 → 109.56 | **-0.3%** | 143.6 → 143.2 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 142.55 → 135.87 | **4.7%** | 123.7 → 131.7 |
@@ -152,8 +152,8 @@ Both builds produced identical responses in **448/448** comparisons, including f
 
 <a href="experiments/verified-drafts/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/draft-time-small-ve7ba2de176b2.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-v44925d0760ba.svg">
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-vcf3927a2130d.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-v1b7a8a106826.svg">
   </picture>
 </a>
 

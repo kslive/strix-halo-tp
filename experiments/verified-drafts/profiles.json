@@ -18,6 +18,7 @@
     "experiments/edit-cursor/deepseek/cursor.hpp": "5f56a471dad12f5092daed8a55e4334ccbc6913a3311a721b852513a9c42f452",
     "experiments/edit-cursor/flash-q2.patch": "20dbf87cbeb6903f4b8b0a81fbef881a216390ac3f6ead7ab622a082733d5ba6",
     "experiments/edit-cursor/flash-q4.patch": "e15db4bc3cf7f0d2566ecc76b2053408a7d6f2504a7036a622138745fe798fdd",
+    "experiments/edit-cursor/muse.patch": "d8cbeb81aa2cccd90213117ebf72187a85940f1b02d1bd08f6bd100e7ba16357",
     "experiments/edit-cursor/paired.hpp": "74db8b054077f4d6825377e233ce43933aa5b2553c9f86a76de3d8f3e5056191",
     "experiments/fast-start/expert-rows.patch": "a98d2940f360a7481bcba32a8c64927e7bd7679c5669e2c40b307e01ff1a0590",
     "experiments/field-transfer/deepseek.patch": "13ec287b14ac405e5e4f7c3391761418f9af4f920bb69bba2aedfdf6350c3b2f",
@@ -196,11 +197,29 @@
         "steps": [
           {
             "file": "experiments/verified-drafts/muse.patch"
+          },
+          {
+            "file": "experiments/edit-cursor/muse.patch"
+          },
+          {
+            "file": "experiments/edit-cursor/cursor.hpp",
+            "copy": "cursor.hpp"
+          },
+          {
+            "file": "experiments/repeated-edits/rewrite.hpp",
+            "copy": "rewrite.hpp"
+          },
+          {
+            "file": "experiments/edit-cursor/paired.hpp",
+            "copy": "paired.hpp"
           }
         ],
         "outputs": {
           "mirrored.hpp": "d30f37500a5d3d2db8260828dc7603c10817121569dc602c98775b7eba3206e6",
-          "runner.cpp": "713602c7734252cf726a7b9f9bee35e8d6aff706a4d9b365f4c3b4eabbf7da42"
+          "runner.cpp": "4a731b5f244b3fc1afeae677c6582cf59c02d4103432c3e4be04f6f145202a05",
+          "cursor.hpp": "df8cc0ab73c9b06c80b7085922094e8b2578945de340bf755772a3b4698e52a7",
+          "paired.hpp": "74db8b054077f4d6825377e233ce43933aa5b2553c9f86a76de3d8f3e5056191",
+          "rewrite.hpp": "555154b60027e358758375172c278dfdbd7982c03a23b50915af9643b431ce2f"
         }
       }
     },

@@ -1,6 +1,38 @@
 // SPDX-License-Identifier: MIT
 #include "../../experiments/edit-cursor/paired.hpp"
 namespace strix_rewrite::joined {
+// Recover a proposal when the current suffix includes a rewritten token.
+// Start at several earlier points, each with a shorter observed answer.
+// Require a replay through the verified anchor. Keep only a whole block.
+// Every returned token still goes through ordinary target verification.
+inline candidate overlap(span ids, token anchor, size boundary, size width) noexcept {
+    if (ids.size() > 1048576 || boundary > ids.size() || anchor < 0 ||
+        width < 6 || width > max_block/2 || ids.size()-boundary < 31) return {};
+    candidate choice;
+    unsigned votes = 0;
+    for (size back : {8U, 12U, 16U, 24U, 32U}) {
+        if (ids.size()-boundary < 23 + back) break;
+        const auto cut = ids.size()-back;
+        const auto old = linked(ids.first(cut), ids[cut], boundary, back+width);
+        if (old.n != back+width || old.ids[back-1] != anchor) continue;
+        if (!std::equal(old.ids.begin(), old.ids.begin()+back-1, ids.begin()+cut+1)) continue;
+        const auto next = old.ids.begin()+back;
+        if (votes && !std::equal(next, next+width, choice.ids.begin())) return {};
+        if (!votes) {
+            std::copy_n(next, width, choice.ids.begin());
+            choice.n = width;
+            // A replacement in the replayed portion counts as an edit
+            // resumed at the start of this block.
+            choice.first = old.first > back ? old.first-back : 0;
+            choice.changes = old.changes;
+        }
+        ++votes;
+    }
+    return votes >= 2 ? choice : candidate{};
+}
+} // namespace strix_rewrite::joined
+
+namespace strix_rewrite::joined {
 // Before widening a speculative edit, predict the preceding block using
 // only its first token and the history strictly before it. Every other
 // token in that block must match the already committed answer. No extra
@@ -49,6 +81,7 @@ size slow(const row& all,token next,size boundary){
 void check_joined(){
     using namespace strix_rewrite;
     std::mt19937 rng(7919);
+    size recovered_blocks=0, abstained=0;
     size recovered=0,avoided=0,examined=0,passed=0,skipped=0;
     for(unsigned seed=0;seed<128;++seed){
         row before,after;
@@ -93,6 +126,39 @@ void check_joined(){
             auto changed = row(part.begin(),part.end());
             changed[changed.size()-max_block+3]=999999;
             check(!joined::confirmed(changed,anchor,boundary,63).n);
+            // Predict independently from five earlier prefixes. Check the
+            // replayed prefix and remaining block as two separate spans.
+            for(size count:{6,15,31,32}){
+                const auto block = joined::overlap(part,anchor,boundary,count);
+                row expected;
+                size votes=0;
+                bool conflict=false;
+                for(size gap:{32,24,16,12,8}){
+                    const auto from=part.size()-gap;
+                    const auto prior=joined::linked(part.first(from),part[from],boundary,count+gap);
+                    if(prior.n!=count+gap ||
+                       !std::equal(prior.ids.begin(),prior.ids.begin()+gap,after.begin()+i-gap+1))
+                        continue;
+                    const row future(prior.ids.begin()+gap,prior.ids.begin()+prior.n);
+                    if(votes && expected!=future)conflict=true;
+                    expected=future;
+                    ++votes;
+                }
+                check(block.n==((votes>=2 && !conflict)?count:0));
+                if(block.n){
+                    ++recovered_blocks;
+                    check(block.first<block.n && block.changes);
+                    check(std::equal(expected.begin(),expected.end(),block.ids.begin()));
+                    check(std::equal(expected.begin(),expected.end(),after.begin()+i+1));
+                }else ++abstained;
+                check(!joined::overlap(part,999999,boundary,count).n);
+                // The changed token lies within every replayed prefix.
+                row noisy(part.begin(),part.end());
+                noisy[noisy.size()-4]=999999;
+                const auto mismatch=joined::overlap(noisy,anchor,boundary,count);
+                check(!mismatch.n);
+                ++abstained;
+            }
             recovered+=raw.n>0&&!std::equal(raw.ids.begin(),raw.ids.begin()+raw.n,after.begin()+i+1);
             avoided+=alt.ids[0]==90;
             for(size limit:{0,5,6,14,32,63,64,65}){
@@ -109,6 +175,8 @@ void check_joined(){
         duplicate.insert(duplicate.end(),after.begin(),after.begin()+i);
         check(!joined::linked(duplicate,after[i],2*boundary,63).n);
     }
+    check(recovered_blocks>0 && abstained>0);
+    std::cout << recovered_blocks << " agreed blocks and " << abstained << " withheld\n";
     row crowded;
     for(int k=0;k<60;++k)crowded.insert(crowded.end(),{2000+k,11,12,13,14,15,16});
     const auto boundary=crowded.size();
@@ -195,6 +263,11 @@ int main(){
         for(auto n:{size(0),size(5),size(6),size(15),size(32),size(64),size(65)}){
             auto a=predict(ids,anchor,boundary,n);
             const auto plus=joined::linked(ids,anchor,boundary,n);
+            const auto recovered=joined::overlap(ids,anchor,boundary,n);
+            check(!joined::overlap(ids,anchor,ids.size()+1,n).n);
+            check(!joined::overlap(ids,-1,boundary,n).n);
+            check(!recovered.n || (recovered.n==n && n>=6 && n<=max_block/2 &&
+                  recovered.changes && recovered.first<n));
             const auto verified=joined::confirmed(ids,anchor,boundary,n);
             check(!joined::confirmed(ids,anchor,ids.size()+1,n).n);
             check(!verified.n||(verified.ids==plus.ids && verified.n==plus.n &&

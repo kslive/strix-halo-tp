@@ -9,9 +9,9 @@
 <rect x="53" y="34" width="13" height="13" rx="3" fill="#54E8D0"/>
 <text x="81" y="48" font-size="22" fill="#B6C1D9" font-weight="600" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">VERIFIED DRAFTS  /  TP2  /  T=0</text>
 <text x="33" y="104" font-size="31" fill="#F6F7FF" font-weight="700" text-anchor="start">Muse Glimmer 1.5 30B · tool calls</text>
-<text x="33" y="195" font-size="85" fill="#54E8D0" font-weight="800" text-anchor="start">5.01×</text>
+<text x="33" y="195" font-size="85" fill="#54E8D0" font-weight="800" text-anchor="start">1.00×</text>
 <text x="331" y="151" font-size="21" fill="#B6C1D9" font-weight="600" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">TOTAL TIME</text>
-<text x="331" y="190" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">137.12 s → 27.38 s</text>
+<text x="331" y="190" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">27.77 s → 27.65 s</text>
 <text x="33" y="245" font-size="25" fill="#B6C1D9" font-weight="500" text-anchor="start">Successful tool requests · 10/12</text>
 <rect x="33" y="273" width="614" height="1" rx="0" fill="#394460"/>
 <text x="33" y="315" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Mean time per passing request</text>
@@ -20,13 +20,13 @@
 <rect x="321" y="339" width="22" height="12" rx="3" fill="#54E8D0"/>
 <text x="355" y="353" font-size="22" fill="#B6C1D9" font-weight="600" text-anchor="start">With patch</text>
 <text x="33" y="414" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Muse Glimmer 1.5 · 48</text>
-<text x="647" y="414" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-36.0%</text>
+<text x="647" y="414" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-0.5%</text>
 <rect x="33" y="435" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="435" width="429.084" height="18" rx="5" fill="url(#original)"/>
-<text x="632" y="453" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6.34 s</text>
+<rect x="33" y="435" width="276.515" height="18" rx="5" fill="url(#original)"/>
+<text x="632" y="453" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4.09 s</text>
 <rect x="33" y="471" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="471" width="274.652" height="18" rx="5" fill="url(#fast)"/>
-<text x="632" y="489" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4.06 s</text>
+<rect x="33" y="471" width="275.021" height="18" rx="5" fill="url(#fast)"/>
+<text x="632" y="489" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4.07 s</text>
 <rect x="33" y="522" width="614" height="1" rx="0" fill="#27314A"/>
 <text x="33" y="558" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 27B · 42</text>
 <text x="647" y="558" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-3.6%</text>

@@ -5,8 +5,8 @@
 We compare two builds of each model on identical inputs. When the same substitution recurs in a response, the engine proposes future occurrences. The main model verifies each token. The chart shows total response time, including prompt processing and incorrect answers. We measure open generation separately.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-v4435e8821755.svg">
-  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="../../assets/cursor-time-v968bb5f25f51.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-v787ef0ddbac1.svg">
+  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="../../assets/cursor-time-v248037c00cb5.svg" width="100%">
 </picture>
 
 <!-- cursor-table -->
@@ -15,6 +15,7 @@ We compare two builds of each model on identical inputs. When the same substitut
 | Qwen4 35B A3B | 32.75 → 25.59 | −21.86% | −1.68% | −0.72% | −4.28% | 72/85 |
 | DeepSeek V4.1 Flash | 83.99 → 76.83 | −8.52% | +0.43% | −0.87% | −2.27% | 69/85 |
 | Qwen3.8 Flash Next Q2 | 53.06 → 42.70 | −19.52% | +0.55% | +0.10% | −3.43% | 65/85 |
+| Muse Glimmer 1.5 30B | 42.26 → 38.79 | −8.21% | −0.11% | +0.12% | −0.79% | 75/85 |
 | Qwen3.8 Flash Next Q4 | 60.91 → 41.94 | −31.14% | −0.36% | −2.88% | −7.92% | 72/85 |
 
 ### How much does one type of edit matter?
@@ -26,6 +27,7 @@ Each edit type has two inputs. We count wins on total time for each type and win
 | Qwen4 35B A3B | 6/6 | 6/6 | −24.80% … −19.24% | 435.4 → 434.8 |
 | DeepSeek V4.1 Flash | 5/6 | 4/6 | −9.81% … −7.11% | 696.9 → 683.9 |
 | Qwen3.8 Flash Next Q2 | 6/6 | 6/6 | −22.10% … −17.62% | 667.8 → 669.4 |
+| Muse Glimmer 1.5 30B | 6/6 | 6/6 | −8.59% … −7.77% | 1169.6 → 1177.8 |
 | Qwen3.8 Flash Next Q4 | 6/6 | 6/6 | −34.91% … −29.11% | 690.7 → 690.6 |
 <!-- /cursor-table -->
 
@@ -40,6 +42,8 @@ Both methods use the [same substitution rules](../repeated-edits/rewrite.hpp). A
 The [linked edit predictor](paired.hpp) also handles two changes separated by variable text. It aligns up to 512 recent tokens against the input. If a replacement would also affect unchanged phrases, it looks for an earlier edit that preceded this one at least twice and distinguished the copies. It rejects competing explanations and stops before an unfamiliar variant of a recurring edit. The algorithm uses token IDs from this request alone.
 
 For insertions after a variable-length field, a stable boundary to the right can supply the missing context. This requires at least three examples with the same earlier edit, two stable adjacent tokens on the right, and no competing relation or contradictory copy in the observed context.
+
+**Muse** can lose its place when a block ends inside a changed phrase. The [C++ runner](muse.patch) reconstructs the continuation from 8, 12, 16, 24 and 32 tokens back. Each reconstruction must match every token already emitted since that position, including the current anchor. At least two forecasts must supply the same complete next block. Any disagreement among complete replays cancels the forecast. This allows up to 15 draft tokens per GPU verification on one unconstrained greedy request.
 
 **Qwen3.8 Flash Next Q2** adds one more check. On a 42-line file an earlier version dropped one line. That version matched 108 of 109 responses and lost one correct result. We rejected it. Before proposing the next block, the replacement now hides the last 63 committed tokens, predicts them from the earlier context and checks every token. A mismatch leaves the existing decoder in charge. The CPU check reads only this request and runs no extra model pass. The GPU still verifies every new proposal. Matching the test set cannot guarantee equality for all inputs.
 
@@ -134,6 +138,35 @@ Median time per edit 6.58 → 6.24 s. The median paired time change was −8.23%
 Median time per edit 4.27 → 3.27 s. The median paired time change was −18.73%. Removing one edit type at a time gives total time changes from −22.10% to −17.62%. This range describes sensitivity to task selection.
 <!-- /cursor-data-flash-q2 -->
 
+## Muse Glimmer 1.5 30B
+
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-muse-small-v864c0496150e.svg">
+  <img alt="Muse Glimmer 1.5 30B · time for six types of edits with two prompts per row." src="../../assets/cursor-muse-v0c000f75de1d.svg" width="100%">
+</picture>
+
+[C++](muse.patch) · [85 requests](muse.json) · [56 engine measurements](results/muse.json)
+
+<!-- cursor-data-muse -->
+| Group | Passed | Total seconds A → B | Change | AB | BA | Passing only | B faster |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Edits | 12/12 | 42.257 → 38.786 | −8.21% | −8.47% | −7.96% | −8.21% | 12/12 |
+| Controls | 8/10 | 43.761 → 43.713 | −0.11% | +0.05% | −0.27% | −0.06% | 6/10 |
+| Mixed prompts | 55/63 | 311.444 → 311.826 | +0.12% | +0.58% | −0.79% | +0.13% | 39/63 |
+| All | 75/85 | 397.463 → 394.326 | −0.79% | −0.23% | −1.74% | −0.82% | 57/85 |
+
+| Edit | Passed | Total seconds A → B | Change |
+|---|---:|---:|---:|
+| Swift · cases | 2/2 | 8.013 → 7.203 | −10.12% |
+| Python · calls | 2/2 | 6.524 → 5.958 | −8.69% |
+| TS · routes | 2/2 | 5.943 → 5.472 | −7.92% |
+| SQL · table names | 2/2 | 8.678 → 7.991 | −7.91% |
+| Russian labels | 2/2 | 6.564 → 6.031 | −8.12% |
+| Kotlin · metrics | 2/2 | 6.535 → 6.132 | −6.17% |
+
+Median time per edit 3.28 → 3.05 s. The median paired time change was −8.23%. Removing one edit type at a time gives total time changes from −8.59% to −7.77%. This range describes sensitivity to task selection.
+<!-- /cursor-data-muse -->
+
 ## Qwen3.8 Flash Next Q4
 
 <picture>
@@ -178,6 +211,8 @@ For Qwen3.8 Flash Next Q2, both sets were already known before the last change. 
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | Retest | 12/12 | 9/12 | 67.16 → 58.40 | -13.04% | -14.86% | -11.22% |
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | Retest 2 | 12/12 | 10/12 | 66.34 → 57.94 | -12.66% | -14.04% | -11.28% |
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | New | 12/12 | 9/12 | 67.55 → 57.80 | -14.44% | -15.91% | -12.91% |
+| [Muse Glimmer 1.5 30B](independent/muse.json) | Retest | 12/12 | 11/12 | 49.31 → 47.71 | -3.26% | -2.61% | -3.91% |
+| [Muse Glimmer 1.5 30B](independent/muse.json) | New | 12/12 | 10/12 | 49.56 → 47.17 | -4.82% | -5.51% | -4.11% |
 | [Qwen3.8 Flash Next Q4](independent/flash-q4.json) | Retest | 12/12 | 9/12 | 76.28 → 57.27 | -24.92% | -25.57% | -24.27% |
 | [Qwen3.8 Flash Next Q4](independent/flash-q4.json) | New | 12/12 | 10/12 | 74.92 → 57.52 | -23.23% | -24.93% | -21.53% |
 
@@ -203,6 +238,12 @@ For Qwen3.8 Flash Next Q2, both sets were already known before the last change. 
 | Qwen3.8 Flash Next Q2 | C++ up to a comment | 6/6 | 26.35 → 22.30 | -15.34% | -13.87% |
 | Qwen3.8 Flash Next Q2 | Quoted export | 4/6 | 28.78 → 21.84 | -24.11% | -22.74% |
 | Qwen3.8 Flash Next Q2 | nginx paths | 6/6 | 32.06 → 26.06 | -18.70% | -18.89% |
+| Muse Glimmer 1.5 30B | C# | 4/4 | 17.02 → 17.12 | +0.62% | -3.06% |
+| Muse Glimmer 1.5 30B | Rust | 4/4 | 17.73 → 16.58 | -6.49% | -6.98% |
+| Muse Glimmer 1.5 30B | Unit labels | 1/4 | 22.37 → 22.00 | -1.69% | -3.36% |
+| Muse Glimmer 1.5 30B | C++ up to a comment | 4/4 | 14.08 → 13.51 | -4.09% | -3.45% |
+| Muse Glimmer 1.5 30B | Quoted export | 4/4 | 12.96 → 11.73 | -9.51% | -9.95% |
+| Muse Glimmer 1.5 30B | nginx paths | 4/4 | 14.71 → 13.95 | -5.17% | -3.25% |
 | Qwen3.8 Flash Next Q4 | C# | 4/4 | 25.89 → 17.93 | -30.73% | -26.18% |
 | Qwen3.8 Flash Next Q4 | Rust | 4/4 | 27.58 → 18.37 | -33.40% | -32.87% |
 | Qwen3.8 Flash Next Q4 | Unit labels | 0/4 | 32.75 → 31.66 | -3.31% | -3.66% |
@@ -223,7 +264,7 @@ native/build/edit-probe "$PORT" "$model" "$family" 57419 warm held_mounts held_e
 
 ## Reproduce the comparison
 
-Build the [native tools](../../docs/BUILD.md) and run the offline checks from the repository root. Start in empty source and build directories. Run the build commands on each Linux host. B uses the prepared profile. A removes just the cursor patch, leaving the previous changes in place.
+Build the [native tools](../../docs/BUILD.md) and run the offline checks from the repository root. Start in empty source and build directories. Run the build commands on each Linux host. Choose the same profile on both hosts. A stops immediately before the edit-cursor patch and B includes it. Both commands exclude later changes.
 
 ~~~bash
 cmake --build native/build --target prepare launch draft-probe edit-probe check_edit_cursor check_cursor_examples check_observations pages
@@ -242,16 +283,14 @@ For each probe line, start a fresh copy on both hosts. Run A then B for the firs
 
 ~~~bash
 set -eu
-D="$PWD/experiments/edit-cursor"
 profile=qwen4-gufo-pair
 for v in A B; do
     export SRC_DIR="$PWD/work/$profile-cursor-$v"
     export BUILD_DIR="$PWD/build/$profile-cursor-$v"
-    native/build/prepare --profile "$profile" --out "$SRC_DIR"
-    g="$SRC_DIR/gufo-rx4"
     if [ "$v" = A ]; then
-        git -C "$g" apply --reverse --check "$D/a3b.patch"
-        git -C "$g" apply --reverse "$D/a3b.patch"
+        native/build/prepare --profile "$profile" --before edit-cursor --out "$SRC_DIR"
+    else
+        native/build/prepare --profile "$profile" --through edit-cursor --out "$SRC_DIR"
     fi
     bash tools/build.sh gufo-rx4
 done
@@ -276,16 +315,14 @@ BIN=native/build
 
 ~~~bash
 set -eu
-D="$PWD/experiments/edit-cursor"
 profile=deepseek41-q2-pair
 for v in A B; do
     export SRC_DIR="$PWD/work/$profile-cursor-$v"
     export BUILD_DIR="$PWD/build/$profile-cursor-$v"
-    native/build/prepare --profile "$profile" --out "$SRC_DIR"
-    g="$SRC_DIR/gufo-rx4"
     if [ "$v" = A ]; then
-        git -C "$g" apply --reverse --check "$D/deepseek.patch"
-        git -C "$g" apply --reverse "$D/deepseek.patch"
+        native/build/prepare --profile "$profile" --before edit-cursor --out "$SRC_DIR"
+    else
+        native/build/prepare --profile "$profile" --through edit-cursor --out "$SRC_DIR"
     fi
     bash tools/build.sh gufo-rx4
 done
@@ -310,16 +347,14 @@ BIN=native/build
 
 ~~~bash
 set -eu
-D="$PWD/experiments/edit-cursor"
 profile=qwen-fast-pair
 for v in A B; do
     export SRC_DIR="$PWD/work/$profile-cursor-$v"
     export BUILD_DIR="$PWD/build/$profile-cursor-$v"
-    native/build/prepare --profile "$profile" --out "$SRC_DIR"
-    g="$SRC_DIR/gufo-rx4"
     if [ "$v" = A ]; then
-        git -C "$g" apply --reverse --check "$D/flash-q2.patch"
-        git -C "$g" apply --reverse "$D/flash-q2.patch"
+        native/build/prepare --profile "$profile" --before edit-cursor --out "$SRC_DIR"
+    else
+        native/build/prepare --profile "$profile" --through edit-cursor --out "$SRC_DIR"
     fi
     bash tools/build.sh gufo-rx4
 done
@@ -340,20 +375,50 @@ BIN=native/build
 </details>
 
 <details>
+<summary>Reproduce the two builds · Muse Glimmer 1.5 30B</summary>
+
+~~~bash
+set -eu
+profile=glimmer-pair
+for v in A B; do
+    export SRC_DIR="$PWD/work/$profile-cursor-$v"
+    export BUILD_DIR="$PWD/build/$profile-cursor-$v"
+    if [ "$v" = A ]; then
+        native/build/prepare --profile "$profile" --before edit-cursor --out "$SRC_DIR"
+    else
+        native/build/prepare --profile "$profile" --through edit-cursor --out "$SRC_DIR"
+    fi
+    bash tools/build.sh gufo-rx4
+done
+~~~
+
+[Launch instructions](../../models/muse-glimmer-15-30b/). Use the same weights and options on both hosts. Point both ranks at the matching build directory. The server name below matches the public launch preset. The recorded model name was `glimmer-pair`. The request digest changes if the name differs.
+
+~~~bash
+model=muse-glimmer-15-30b
+family=muse
+BIN=native/build
+"$BIN/edit-probe" "$PORT" "$model" "$family" 3481 warm sync_swift sync_python sync_routes sync_query sync_labels sync_events flagged tools exclude en_sky ts_queue
+"$BIN/edit-probe" "$PORT" "$model" "$family" 7883 warm ts_queue en_sky exclude tools flagged sync_events sync_labels sync_query sync_routes sync_python sync_swift
+"$BIN/draft-probe" "$PORT" "$model" "$family" 4679 $(cat experiments/block-schedule/broad.txt)
+"$BIN/draft-probe" "$PORT" "$model" "$family" 7297 $(cat experiments/verified-drafts/mirror.txt)
+~~~
+
+</details>
+
+<details>
 <summary>Reproduce the two builds · Qwen3.8 Flash Next Q4</summary>
 
 ~~~bash
 set -eu
-D="$PWD/experiments/edit-cursor"
 profile=qwen-quality-pair
 for v in A B; do
     export SRC_DIR="$PWD/work/$profile-cursor-$v"
     export BUILD_DIR="$PWD/build/$profile-cursor-$v"
-    native/build/prepare --profile "$profile" --out "$SRC_DIR"
-    g="$SRC_DIR/gufo-rx4"
     if [ "$v" = A ]; then
-        git -C "$g" apply --reverse --check "$D/flash-q4.patch"
-        git -C "$g" apply --reverse "$D/flash-q4.patch"
+        native/build/prepare --profile "$profile" --before edit-cursor --out "$SRC_DIR"
+    else
+        native/build/prepare --profile "$profile" --through edit-cursor --out "$SRC_DIR"
     fi
     bash tools/build.sh gufo-rx4
 done
