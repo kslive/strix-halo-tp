@@ -446,6 +446,7 @@ We ran the prior build first, then the deployed build. All outputs matched, incl
 | Model | Streams | Median tok/s | First token, ms | Total, s | Smoke | Graded | Prior file |
 |:--|--:|--:|--:|--:|--:|--:|:--|
 | [DeepSeek V4.1 Flash](../verified-drafts/api/deepseek-v41-flash.json) | 20 | 43.120 → 42.681 | 248.428 → 250.305 | 143.260 → 144.157 | 3/4 | 39/48 | [JSON](previous/deepseek-v41-flash.json) |
+| [Muse Glimmer 1.5 30B](../verified-drafts/api/muse-glimmer-15-30b.json) | 10 | 43.963 → 43.811 | 394.071 → 396.489 | 76.315 → 76.366 | 3/4 | 35/48 | [JSON](previous/muse-glimmer-15-30b.json) |
 | [Qwen4 35B A3B](../verified-drafts/api/qwen4-35b-a3b.json) | 20 | 124.252 → 123.835 | 67.258 → 67.259 | 49.688 → 50.145 | 3/4 | 27/48 | [JSON](previous/qwen4-35b-a3b.json) |
 | [Qwen3.8 Flash Next Q4](../verified-drafts/api/qwen38-flash-next-q4.json) | 20 | 77.098 → 76.981 | 175.979 → 175.813 | 82.836 → 82.858 | 3/4 | 38/48 | [JSON](previous/qwen38-flash-next-q4.json) |
 | [Qwen3.8 Flash Next Q2](../verified-drafts/api/qwen38-flash-next-q2.json) | 20 | 92.782 → 93.044 | 181.090 → 181.403 | 71.974 → 71.257 | 3/4 | 35/48 | [JSON](previous/qwen38-flash-next-q2.json) |

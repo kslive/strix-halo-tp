@@ -25,7 +25,7 @@ The [72 loader pairs](../../edit-cursor/previous/qwen38-flash-next-q2.json) comp
 
 ### Muse
 
-The fresh 10-answer API median is **40.93 tok/s**. The earlier published value was 43.25 tok/s. All ten text hashes differ from that archive, so this is a change across runs, with no causal attribution. We reran the original binary on the current system with the same requests. It measured **41.14 tok/s**. All **62/62** response and reasoning hashes match between the two fresh builds. Both passed 3/4 smoke checks and 36/48 quality checks. There was no speed gain on this small text suite. The tool-call gain on the [mixed benchmark](../) is workload-specific.
+The [prior 10-answer API median](../../edit-cursor/previous/muse-glimmer-15-30b.json) was **40.93 tok/s**. The earlier published value was 43.25 tok/s. All ten text hashes differ from that archive, so this is a change across runs, with no causal attribution. We reran the original binary on the current system with the same requests. It measured **41.14 tok/s**. All **62/62** response and reasoning hashes match between the two fresh builds. Both passed 3/4 smoke checks and 36/48 quality checks. There was no speed gain on this small text suite. The tool-call gain on the [mixed benchmark](../) is workload-specific.
 
 For profiles listed in [the cursor retest](../../edit-cursor/#api-retest), the current control uses the immediately preceding build. The individual experiments below keep their own controls and timings.
 

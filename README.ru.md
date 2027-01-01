@@ -23,13 +23,13 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-ve3f91d5a0f72.svg">
-    <img alt="Скорость в ток/с. Медиана API для восьми активных профилей и одного архивного результата. Для активных профилей приведена скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v3a243861045e.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-vabf5b075b7c3.svg">
+    <img alt="Скорость в ток/с. Медиана API для восьми активных профилей и одного архивного результата. Для активных профилей приведена скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-vd7efb181c697.svg">
   </picture>
 </a>
 
 <!-- current-api -->
-**[Повторный тест API](experiments/verified-drafts/api/) на установленных сборках** — Qwen4 35B Uncensored, Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, DeepSeek V4.1 Flash, Muse Glimmer 1.5 30B, GLM-5.3 Flash, Qwen3.8 27B.
+**[Повторный тест API](experiments/verified-drafts/api/) на установленных сборках** — Qwen4 35B Uncensored, Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, Muse Glimmer 1.5 30B, DeepSeek V4.1 Flash, GLM-5.3 Flash, Qwen3.8 27B.
 <!-- /current-api -->
 
 <!-- sampling-summary -->
@@ -57,8 +57,8 @@
 | [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101,32 | **123,84** | +22,22% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 225,98 → **229,28** |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65,87 | **93,04** | +41,26% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 153,06 → **152,69** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56,83 | **76,98** | +35,45% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 123,96 → **131,73** |
+| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **43,81** | +39,83% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 87,78 → **88,58** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42,68** | — | [DSpark](experiments/deepseek-overlap/) | 60,90 → **61,13** |
-| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **40,93** | +30,63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 87,78 → **88,58** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,64** | +75,28% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 46,58 → **46,50** |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,97** | +29,95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54,55 → **57,47** |
 | [GLM-5.4](models/glm54-pair/) · 32K | — | **10,31** | — | [llama.cpp](engines/llama-glm/engine.patch) | — |
@@ -324,8 +324,8 @@ Flash Q4 загрузилась быстрее в 3 из 4 пар. Замедл�
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-vbe81bca7e289.svg">
-    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для восьми активных профилей и одного архивного результата." src="assets/api-latency-ru-v5cb8f4fa1917.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-vaa01cb941867.svg">
+    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для восьми активных профилей и одного архивного результата." src="assets/api-latency-ru-v80958e4df7ab.svg">
   </picture>
 </a>
 

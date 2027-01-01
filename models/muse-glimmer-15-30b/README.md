@@ -7,16 +7,16 @@
 <!-- profile -->
 ## Current two-GPU API
 
-**40.93 tok/s median** · 43.74 pooled · 347 ms to first token · 1M context
+**43.81 tok/s median** · 44.04 pooled · 396 ms to first token · 1M context
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/api-muse-glimmer-15-30b-small-v96b28e853757.svg">
-  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-muse-glimmer-15-30b-v5b44c69d6a08.svg">
+  <source media="(max-width: 600px)" srcset="../../assets/api-muse-glimmer-15-30b-small-v4cf2ca6490a5.svg">
+  <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-muse-glimmer-15-30b-v7c1cc1ffc223.svg">
 </picture>
 
-The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 10 requests, median decode went from **39.32** to **40.93 tok/s**. The current API generated tokens faster on 7 of 10 requests. Adding up the time from each request to its last token gives 79.82 s for the earlier run and 76.41 s for the current run.
+The same ten prompts were run at two different times. Each answer has 320 tokens. Across all 10 requests, median decode went from **39.32** to **43.81 tok/s**. The current API generated tokens faster on 6 of 10 requests. Adding up the time from each request to its last token gives 79.82 s for the earlier run and 76.37 s for the current run.
 
-The current profile passed 12/24 graded tasks with reasoning off and 24/24 with reasoning on. Muse generated different text in the two API runs. To estimate the tuning effect, use the matched engine tests below. They check the output of each response.
+The current profile passed 11/24 graded tasks with reasoning off and 24/24 with reasoning on. Muse generated different text in the two API runs. To estimate the tuning effect, use the matched engine tests below. They check the output of each response.
 
 [Current API measurements](../../experiments/verified-drafts/api/muse-glimmer-15-30b.json) · [Procedure and patch](../../experiments/verified-drafts/api/). The same model ran on the installed binaries through a loopback endpoint. The engine experiments below retain their original timings.
 
