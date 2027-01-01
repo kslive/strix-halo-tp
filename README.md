@@ -23,8 +23,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-v0384e3cfc060.svg">
-    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-v09e054b2feeb.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-v0a7159ceaa6a.svg">
+    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-v17a8a153f9d2.svg">
   </picture>
 </a>
 
@@ -51,7 +51,7 @@ For [GLM‑5.3](experiments/field-transfer/results/glm.json), the 56-task test c
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56.83 | **76.96** | +35.41% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118.61 → **131.68** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42.80** | — | [DSpark](experiments/deepseek-overlap/) | 60.39 → **61.39** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31.33 | **40.93** | +30.63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43.09 → **89.24** |
-| [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20.34 | **35.60** | +75.08% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 46.58 → **46.50** |
+| [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20.34 | **35.64** | +75.28% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 46.58 → **46.50** |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.97** | +29.95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54.55 → **57.47** |
 | [GLM-5.4](models/glm54-pair/) · 32K | — | **10.31** | — | [llama.cpp](engines/llama-glm/engine.patch) | — |
 <!-- /models -->
@@ -224,7 +224,7 @@ Mean time until the API was ready **67.46 → 47.05 s** (down 30.3%) across 8 la
 
 ## GLM-5.3 Flash · splitting the last prompt block
 
-Each GPU processes a different set of expert rows on partial blocks. Both builds use the same weights and draft verification. The [previous 56-task results](experiments/verified-drafts/results/glm.json) isolate draft verification. The main chart now shows the subsequent field predictor. The API column uses [72 fresh requests after the loader update](experiments/verified-drafts/api/glm53-flash.json). The [separate comparison](experiments/striped-load/previous/glm53-flash.json) isolates prompt partitioning.
+Each GPU processes a different set of expert rows on partial blocks. Both builds use the same weights and draft verification. The [previous 56-task results](experiments/verified-drafts/results/glm.json) isolate draft verification. The main chart now shows the subsequent field predictor. The API column uses [72 requests with verified field predictions](experiments/verified-drafts/api/glm53-flash.json). [Loader comparison](experiments/field-transfer/previous/glm53-flash.json). The [separate comparison](experiments/striped-load/previous/glm53-flash.json) isolates prompt partitioning.
 
 The short API test stayed flat at 35.65 → 35.63 tok/s. All 72 responses matched, including the failed checks. The time savings came from processing longer prompts.
 
@@ -258,8 +258,8 @@ The rates and gains come from the same API calls as the [model table](#models). 
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-v909272c61c67.svg">
-    <img alt="API speed, gain over one host and response times on two hosts for all nine models." src="assets/api-latency-ve39152f67565.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-v92dbcacd5c78.svg">
+    <img alt="API speed, gain over one host and response times on two hosts for all nine models." src="assets/api-latency-v0b8cb659e6b7.svg">
   </picture>
 </a>
 

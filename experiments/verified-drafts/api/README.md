@@ -23,11 +23,20 @@ Each speed request uses temperature zero, reasoning off and a 320-token output. 
 
 The fresh 10-answer API median is **40.93 tok/s**. The earlier published value was 43.25 tok/s. All ten text hashes differ from that archive, so this is a change across runs, with no causal attribution. We reran the original binary on the current system with the same requests. It measured **41.14 tok/s**. All **62/62** response and reasoning hashes match between the two fresh builds. Both passed 3/4 smoke checks and 36/48 quality checks. There was no speed gain on this small text suite. The tool-call gain on the [mixed benchmark](../) is workload-specific.
 
-The optional `control` object records all three series from the paired baseline. For DeepSeek the control uses [overlapping transfers](../../block-schedule/) and [shared reads](../../paired-load/). The [prior retest](../../field-transfer/previous/deepseek-v41-flash.json) isolates loading. Both sides now use [field prediction](../../field-transfer/) from the [previous 72 pairs](../../repeated-edits/previous/deepseek-v41-flash.json). The latest comparison adds [repeated edit prediction](../../repeated-edits/). For GLM-5.3 Flash the control includes [prompt partitioning](../../prompt-partition/) and reads all weights locally. Other controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
+The optional `control` object records all three series from the paired baseline. For DeepSeek the control uses [overlapping transfers](../../block-schedule/) and [shared reads](../../paired-load/). The [prior retest](../../field-transfer/previous/deepseek-v41-flash.json) isolates loading. Both sides now use [field prediction](../../field-transfer/) from the [previous 72 pairs](../../repeated-edits/previous/deepseek-v41-flash.json). The latest comparison adds [repeated edit prediction](../../repeated-edits/). For GLM-5.3 Flash the control includes [prompt partitioning](../../prompt-partition/) and [striped reads](../../striped-load/). Other controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
 
 ### GLM-5.3 Flash
 
-The chart uses the [latest 72 requests](glm53-flash.json) after enabling [striped reads](../../striped-load/). We ran the two builds in sequence, local reads first. The timer for each request starts after the model is ready. Both builds returned the same output, reasoning, finish status and grade on all 72 requests, including errors.
+The chart uses [72 requests](glm53-flash.json) after enabling [verified field predictions](../../field-transfer/). We ran the previous profile first and the new build second. Timing begins after startup. Both produced identical outputs, reasoning, tool calls, grades and finish status, including failures. The 20 speed prompts request 320 tokens each. The transformation study uses separate prompts.
+
+| Prediction | Median tok/s | First token, ms | Sum to token 320, s | Smoke | Graded |
+| :-- | --: | --: | --: | --: | --: |
+| Previous profile | 35.679 | 646.5 | 192.691 | 2/4 | 32/48 |
+| Field prediction | 35.645 | 640.7 | 193.169 | 2/4 | 32/48 |
+
+#### Earlier loader test
+
+We compared the two loaders on [72 requests](../../field-transfer/previous/glm53-flash.json) after enabling [striped reads](../../striped-load/). We ran the two builds in sequence, local reads first. The timer for each request starts after the model is ready. Both builds returned the same output, reasoning, finish status and grade on all 72 requests, including errors.
 
 | Read path | Median tok/s | First token, ms | Sum to token 320, s | Smoke | Graded |
 | :-- | --: | --: | --: | --: | --: |

@@ -23,8 +23,8 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v66d0f2b1f950.svg">
-    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v6f9d2c1c18a9.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v4a093b8743c8.svg">
+    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v2dfda44d7933.svg">
   </picture>
 </a>
 
@@ -51,7 +51,7 @@
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56,83 | **76,96** | +35,41% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118,61 → **131,68** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42,80** | — | [DSpark](experiments/deepseek-overlap/) | 60,39 → **61,39** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **40,93** | +30,63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43,09 → **89,24** |
-| [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,60** | +75,08% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 46,58 → **46,50** |
+| [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,64** | +75,28% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 46,58 → **46,50** |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,97** | +29,95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54,55 → **57,47** |
 | [GLM-5.4](models/glm54-pair/) · 32K | — | **10,31** | — | [llama.cpp](engines/llama-glm/engine.patch) | — |
 <!-- /models -->
@@ -224,7 +224,7 @@
 
 ## GLM-5.3 Flash · деление последнего блока запроса
 
-На последнем неполном блоке каждая GPU вычисляет свою часть строк. Веса и алгоритм проверки черновика сохранены. В [предыдущем сравнении на 56 задачах](experiments/verified-drafts/results/glm.json) измеряли эффект проверки черновиков. На главном графике теперь показано следующее изменение, прогноз полей. В столбце API показаны [72 новых запроса после обновления загрузчика](experiments/verified-drafts/api/glm53-flash.json). Влияние деления блока измерено [отдельно](experiments/striped-load/previous/glm53-flash.json).
+На последнем неполном блоке каждая GPU вычисляет свою часть строк. Веса и алгоритм проверки черновика сохранены. В [предыдущем сравнении на 56 задачах](experiments/verified-drafts/results/glm.json) измеряли эффект проверки черновиков. На главном графике теперь показано следующее изменение, прогноз полей. В столбце API показаны [72 запроса после включения прогноза полей](experiments/verified-drafts/api/glm53-flash.json). [Сравнение загрузчиков](experiments/field-transfer/previous/glm53-flash.json). Влияние деления блока измерено [отдельно](experiments/striped-load/previous/glm53-flash.json).
 
 На коротких запросах скорость API почти не изменилась, 35,65 → 35,63 ток/с. Все 72 ответа совпали, включая ошибки. Время удалось сэкономить при обработке длинного ввода.
 
@@ -258,8 +258,8 @@ Flash Q4 загрузилась быстрее в 3 из 4 пар. Замедл�
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-v3bfc44764082.svg">
-    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех девяти моделей." src="assets/api-latency-ru-vcdd85aaab277.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-v888e56320a97.svg">
+    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех девяти моделей." src="assets/api-latency-ru-v9264fd2866ce.svg">
   </picture>
 </a>
 

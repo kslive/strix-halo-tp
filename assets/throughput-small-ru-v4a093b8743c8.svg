@@ -97,10 +97,10 @@
 <text x="338" y="1145" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">До патча  43,09</text>
 <rect x="24" y="1164" width="592" height="2" rx="0" fill="#26324C"/>
 <text x="24" y="1203" text-anchor="start" font-size="26" font-weight="700" fill="#f4f7ff">GLM-5.3 Flash</text>
-<text x="24" y="1246" text-anchor="start" font-size="33" font-weight="700" fill="#53e3d3">35,60</text>
-<text x="300" y="1243" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+75,08%</text>
+<text x="24" y="1246" text-anchor="start" font-size="33" font-weight="700" fill="#53e3d3">35,64</text>
+<text x="300" y="1243" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+75,28%</text>
 <rect x="24" y="1258" width="276" height="9" rx="4" fill="#26324C"/>
-<rect x="24" y="1258" width="76" height="9" rx="4" fill="url(#api)"/>
+<rect x="24" y="1258" width="77" height="9" rx="4" fill="url(#api)"/>
 <rect x="24" y="1272" width="44" height="4" rx="2" fill="#8698BB"/>
 <text x="24" y="1306" text-anchor="start" font-size="21" font-weight="500" fill="#b4c1d9">Одна  20,34</text>
 <text x="338" y="1246" text-anchor="start" font-size="33" font-weight="700" fill="#bca7ff">46,50</text>
