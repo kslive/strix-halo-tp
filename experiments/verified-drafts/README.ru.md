@@ -581,7 +581,7 @@ fi
 | Qwen3.8 Flash Next Q2 | `qwen-fast-pair` | [qwen.patch](qwen.patch) → [rows.patch](../paired-rows/rows.patch) |
 | Qwen3.8 Flash Next Q4 | `qwen-quality-pair` | [flash-q4.patch](flash-q4.patch) → [expert-rows.patch](../fast-start/expert-rows.patch) |
 | Qwen4 35B A3B | `qwen4-gufo-pair` | [qwen.patch](qwen.patch) → [expert-rows.patch](../fast-start/expert-rows.patch) → [qwen.patch](../sampled-rows/qwen.patch) |
-| Qwen4 35B Uncensored | `qwen4-uncensored-pair` | [qwen.patch](qwen.patch) |
+| Qwen4 35B Uncensored | `qwen4-uncensored-pair` | [qwen.patch](qwen.patch) → [expert-rows.patch](../fast-start/expert-rows.patch) |
 
 Команда [на C++](../../native/cli/prepare.cpp) загружает зафиксированные ревизии исходников, применяет изменения по порядку и сверяет [хеши файлов](profiles.json). Указанный каталог появляется после всех проверок. Патчи из пошаговой инструкции ниже уже включены, повторно накладывать их не нужно.
 

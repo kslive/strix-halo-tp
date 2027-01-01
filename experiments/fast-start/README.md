@@ -3,8 +3,8 @@
 [Русский](README.ru.md) · [Home](../../README.md) · [Drafts](../verified-drafts/)
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/load-time-small-v115ffb18a0f8.svg">
-    <img alt="Mean time to load the model and bytes read by the two engine processes, before and after splitting reads." src="../../assets/load-time-vdc5ddd26c2e2.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/load-time-small-v8dffb6fc1c3f.svg">
+    <img alt="Mean time to load the model and bytes read by the two engine processes, before and after splitting reads." src="../../assets/load-time-v3b26a8dbc6d2.svg">
 </picture>
 
 This experiment measures the time to load a model after a process restart. The result applies to switches and cold starts. It gives no estimate of steady-state generation speed.
@@ -20,11 +20,16 @@ This experiment measures the time to load a model after a process restart. The r
 | Qwen4 35B A3B | BA | 4338 | 11.98 → 9.78 | 44.23 → 32.13 | 28/28 | 22/28 |
 | Qwen4 35B A3B | AB | 4379 | 12.55 → 9.69 | 44.23 → 32.13 | 2/2 | 2/2 |
 | Qwen4 35B A3B | BA | 5109 | 12.41 → 9.90 | 44.23 → 32.13 | 2/2 | 2/2 |
+| Qwen4 35B Uncensored | AB | 3699 | 12.09 → 9.68 | 44.23 → 32.13 | 28/28 | 22/28 |
+| Qwen4 35B Uncensored | BA | 4338 | 12.67 → 9.39 | 44.23 → 32.13 | 28/28 | 22/28 |
+| Qwen4 35B Uncensored | AB | 4379 | 12.32 → 9.97 | 44.23 → 32.13 | 2/2 | 2/2 |
+| Qwen4 35B Uncensored | BA | 5109 | 12.60 → 9.67 | 44.23 → 32.13 | 2/2 | 2/2 |
 
 Buffer comparison before GPU upload
 
 - **Qwen3.8 Flash Next Q4** · 98304 ranges, 45508198400 bytes, mean load time 44.12 → 35.55 s (19.4% saved). B was faster in 3/4 pairs.
 - **Qwen4 35B A3B** · 40960 ranges, 13153337344 bytes, mean load time 12.26 → 9.73 s (20.6% saved). B was faster in 4/4 pairs.
+- **Qwen4 35B Uncensored** · 40960 ranges, 13153337344 bytes, mean load time 12.42 → 9.68 s (22.1% saved). B was faster in 4/4 pairs.
 
 ### Time to a ready API
 
@@ -40,9 +45,15 @@ The chart measures weight loading on the slower host. [These timings](readiness.
 | Qwen4 35B A3B | BA | 4338 | 14.1 | 11.8 | -2.3 |
 | Qwen4 35B A3B | AB | 4379 | 14.8 | 11.8 | -3.0 |
 | Qwen4 35B A3B | BA | 5109 | 14.9 | 11.7 | -3.2 |
+| Qwen4 35B Uncensored | AB | 3699 | 14.2 | 11.7 | -2.5 |
+| Qwen4 35B Uncensored | BA | 4338 | 15.0 | 11.8 | -3.2 |
+| Qwen4 35B Uncensored | AB | 4379 | 13.8 | 13.2 | -0.6 |
+| Qwen4 35B Uncensored | BA | 5109 | 14.8 | 11.8 | -3.0 |
 <!-- /start-table -->
 
 **Qwen4 35B A3B** · [Two pairs of 28 requests](results/a3b.json) and [two more pairs of 2 requests](retests/a3b.json).
+
+**Qwen4 35B Uncensored** · [Two pairs of 28 requests](results/uncensored.json) and [two more pairs of 2 requests](retests/uncensored.json).
 
 ### Flash Q4 · repeated cold starts
 

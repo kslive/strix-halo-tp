@@ -581,7 +581,7 @@ Set `profile` to an ID from the table. The right column links to the C++ changes
 | Qwen3.8 Flash Next Q2 | `qwen-fast-pair` | [qwen.patch](qwen.patch) → [rows.patch](../paired-rows/rows.patch) |
 | Qwen3.8 Flash Next Q4 | `qwen-quality-pair` | [flash-q4.patch](flash-q4.patch) → [expert-rows.patch](../fast-start/expert-rows.patch) |
 | Qwen4 35B A3B | `qwen4-gufo-pair` | [qwen.patch](qwen.patch) → [expert-rows.patch](../fast-start/expert-rows.patch) → [qwen.patch](../sampled-rows/qwen.patch) |
-| Qwen4 35B Uncensored | `qwen4-uncensored-pair` | [qwen.patch](qwen.patch) |
+| Qwen4 35B Uncensored | `qwen4-uncensored-pair` | [qwen.patch](qwen.patch) → [expert-rows.patch](../fast-start/expert-rows.patch) |
 
 The [C++ command](../../native/cli/prepare.cpp) fetches pinned source revisions, applies dependencies in order and checks the [file hashes](profiles.json). It writes the requested directory only after every check passes. The steps in the manual recipes below are already included. Reapplying them would duplicate patches.
 

@@ -51,43 +51,6 @@
     "experiments/verified-drafts/qwen.patch": "c85ec4ff9c0eee7d14c031e8f88fd2fa21c8ec8bfacc32170eda83cab69ca710"
   },
   "profiles": {
-    "qwen": {
-      "gufo-rx4": {
-        "steps": [
-          {
-            "file": "experiments/read-ahead/gufo/hint.patch"
-          },
-          {
-            "file": "experiments/read-ahead/gufo/strix_hint.hpp",
-            "copy": "src/runtime/distributed/strix_hint.hpp"
-          },
-          {
-            "file": "experiments/read-ahead/payload/payload.patch"
-          },
-          {
-            "file": "experiments/read-ahead/payload/strix_payload.hpp",
-            "copy": "src/runtime/distributed/strix_payload.hpp"
-          },
-          {
-            "file": "experiments/verified-drafts/qwen.patch"
-          }
-        ],
-        "outputs": {
-          "src/families/qwen/qwen4exp_engine/engine.cpp": "b825d2463b0ab840356e43b861416c180da25316a38523a6be176ba11a4a2b6a",
-          "src/families/qwen/qwen4exp_engine/field_draft.hpp": "76d0879d54ff4defde230898a82f71dfb2043d4fdcb5709214bfd18bec90a1b4",
-          "src/families/qwen/qwen4exp_engine/mapped_draft.hpp": "8e0b6b564506e1c6e4f43a163609a24e7b0b238869d01277bc98406128d248e2",
-          "src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp": "5bdf68f58c45af5d580441de06e6e8c4fcdb21782db996f48834e84d561167dd",
-          "src/families/qwen/qwen4exp_engine/sequence_draft.hpp": "2b87facb6b975df2953982dd040d045d7959207fe67a95240436bfbb6d2c9567",
-          "src/runtime/distributed/strix_hint.hpp": "f3f2ab890ef7eb586768339780d6958e100479aea1c4fd106b8d00559fd48380",
-          "src/runtime/distributed/strix_payload.hpp": "1c44c1f10e376d1751f70d33ab69845ca6c2556c313d0b5ad8cf4b5c95a74199",
-          "src/runtime/distributed/tp_exchange_kernels.hip.cpp": "9af16781dc0febe65252c31118236d8d2292363571d1976f554291d291c7d5d9"
-        }
-      },
-      "muse": {
-        "steps": [],
-        "outputs": {}
-      }
-    },
     "flash-q4": {
       "gufo-rx4": {
         "steps": [
@@ -473,6 +436,52 @@
         "steps": [],
         "outputs": {}
       }
+    },
+    "qwen-load": {
+      "gufo-rx4": {
+        "steps": [
+          {
+            "file": "experiments/read-ahead/gufo/hint.patch"
+          },
+          {
+            "file": "experiments/read-ahead/gufo/strix_hint.hpp",
+            "copy": "src/runtime/distributed/strix_hint.hpp"
+          },
+          {
+            "file": "experiments/read-ahead/payload/payload.patch"
+          },
+          {
+            "file": "experiments/read-ahead/payload/strix_payload.hpp",
+            "copy": "src/runtime/distributed/strix_payload.hpp"
+          },
+          {
+            "file": "experiments/verified-drafts/qwen.patch"
+          },
+          {
+            "file": "experiments/fast-start/expert-rows.patch"
+          },
+          {
+            "file": "experiments/deepseek-load/strix_rows.hpp",
+            "copy": "src/runtime/hip/strix_rows.hpp"
+          }
+        ],
+        "outputs": {
+          "src/families/qwen/qwen4exp_engine/engine.cpp": "b825d2463b0ab840356e43b861416c180da25316a38523a6be176ba11a4a2b6a",
+          "src/families/qwen/qwen4exp_engine/field_draft.hpp": "76d0879d54ff4defde230898a82f71dfb2043d4fdcb5709214bfd18bec90a1b4",
+          "src/families/qwen/qwen4exp_engine/mapped_draft.hpp": "8e0b6b564506e1c6e4f43a163609a24e7b0b238869d01277bc98406128d248e2",
+          "src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp": "5bdf68f58c45af5d580441de06e6e8c4fcdb21782db996f48834e84d561167dd",
+          "src/families/qwen/qwen4exp_engine/sequence_draft.hpp": "2b87facb6b975df2953982dd040d045d7959207fe67a95240436bfbb6d2c9567",
+          "src/runtime/distributed/strix_hint.hpp": "f3f2ab890ef7eb586768339780d6958e100479aea1c4fd106b8d00559fd48380",
+          "src/runtime/distributed/strix_payload.hpp": "1c44c1f10e376d1751f70d33ab69845ca6c2556c313d0b5ad8cf4b5c95a74199",
+          "src/runtime/distributed/tp_exchange_kernels.hip.cpp": "9af16781dc0febe65252c31118236d8d2292363571d1976f554291d291c7d5d9",
+          "src/runtime/hip/weight_upload.cpp": "f240594a21b53a1e61df838b778f0f3c6527316527a6ed9b441663d957c623c7",
+          "src/runtime/hip/strix_rows.hpp": "1ca379e4756423df062fd624b5532494313c490d90463e77a3689d758c2e8c77"
+        }
+      },
+      "muse": {
+        "steps": [],
+        "outputs": {}
+      }
     }
   },
   "aliases": {
@@ -483,6 +492,6 @@
     "qwen-quality-pair": "flash-q4",
     "glm-pair": "glm",
     "glimmer-pair": "muse",
-    "qwen4-uncensored-pair": "qwen"
+    "qwen4-uncensored-pair": "qwen-load"
   }
 }
