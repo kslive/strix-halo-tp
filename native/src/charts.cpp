@@ -323,8 +323,8 @@ Text overview(const List& list,bool ru,bool narrow){
     const int top=narrow?198:205,step=narrow?161:104;
     const int h=top+step*static_cast<int>(list.size())+(narrow?119:96);
     Svg s(w,h,label("Decode speed","Скорость генерации"),
-        label("Single versus paired API medians on 320-token answers. Separately, pooled server rates before and after the patch on 56 mixed requests.",
-              "Медиана API на одной и двух станциях для ответов по 320 токенов. Отдельно показана скорость движка до и после патча на 56 разных запросах."));
+        label("Single versus paired API medians on 320-token answers. Separately, pooled server rates for two builds on 28 tasks run twice.",
+              "Медиана API на одной и двух станциях для ответов по 320 токенов. Отдельно показана скорость движка у двух сборок на 28 заданиях в двух проходах."));
     s.s<<"<defs><linearGradient id=\"api\"><stop stop-color=\"#268DA9\"/><stop offset=\"1\" stop-color=\"#59F4CF\"/></linearGradient>"
           "<linearGradient id=\"mix\"><stop stop-color=\"#7973E4\"/><stop offset=\"1\" stop-color=\"#C3ABFF\"/></linearGradient></defs>\n";
     s.text(left,narrow?50:64,narrow?36:48,paper,false,label("Decode speed","Скорость генерации"));
@@ -338,7 +338,7 @@ Text overview(const List& list,bool ru,bool narrow){
         s.text(x,narrow?169:187,narrow?21:22,grey,false,sub);
     };
     header(a,label("API median","Медиана API"),label("320 tokens per answer","По 320 токенов"),mint);
-    header(b,label("56 tasks","56 задач"),label("Pooled engine rate","Скорость движка"),lilac);
+    header(b,label("56 requests","56 запросов"),label("Pooled engine rate","Скорость движка"),lilac);
     if(!narrow)s.text(left,187,23,grey,false,label("Model","Модель"));
     double cap=0,mix_cap=0;
     for(const auto& m:list){
@@ -380,7 +380,7 @@ Text overview(const List& list,bool ru,bool narrow){
     }
     s.rect(left,y,w-2*left,2,0,palette);
     auto line1=label("API compares two hosts with one.","API сравнивает две станции с одной.");
-    auto line2=label("56 tasks compare two builds on the same pair.","56 задач сравнивают две сборки на паре.");
+    auto line2=label("28 tasks, two passes on the same GPU pair.","28 заданий дважды на той же паре GPU.");
     if(narrow){
         s.text(left,y+44,22,grey,false,line1);
         s.text(left,y+82,22,grey,false,line2);

@@ -6,6 +6,8 @@
 In the build guide, set `profile=qwen-fast-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile qwen-fast-pair --check` from the repository root.
 
 [Final C++ patch](../../experiments/edit-cursor/flash-q2.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/flash-q2.json) · [First draft patch](../../experiments/verified-drafts/qwen.patch)
+
+[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/flash-q2.json)
 <!-- /accelerated-source -->
 
 [Two-host loader tests](../../experiments/paired-rows/) · [Reader patch](../../experiments/paired-rows/rows.patch) · [Reproduce the loader comparison](../../experiments/paired-rows/#reproduce-the-comparison)

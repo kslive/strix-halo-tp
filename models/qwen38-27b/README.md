@@ -6,6 +6,8 @@
 In the build guide, set `profile=qwen-27b-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile qwen-27b-pair --check` from the repository root.
 
 [Final C++ patch](../../experiments/edit-cursor/dense.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/dense.json) · [First draft patch](../../experiments/verified-drafts/dense.patch)
+
+[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/dense.json)
 <!-- /accelerated-source -->
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)

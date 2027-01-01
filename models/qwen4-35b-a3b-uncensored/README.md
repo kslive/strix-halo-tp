@@ -6,6 +6,8 @@
 In the build guide, set `profile=qwen4-uncensored-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile qwen4-uncensored-pair --check` from the repository root.
 
 [Final C++ patch](../../experiments/paired-rows/uncensored.patch) · [Loading across two hosts](../../experiments/paired-rows/mixed.md) · [First draft patch](../../experiments/verified-drafts/qwen.patch)
+
+[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/uncensored.json)
 <!-- /accelerated-source -->
 
 [C++ expert row loader and timing data](../../experiments/fast-start/)

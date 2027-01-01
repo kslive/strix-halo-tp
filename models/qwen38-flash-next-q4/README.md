@@ -6,6 +6,8 @@
 In the build guide, set `profile=qwen-quality-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile qwen-quality-pair --check` from the repository root.
 
 [Final C++ patch](../../experiments/edit-cursor/flash-q4.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/flash-q4.json) · [First draft patch](../../experiments/verified-drafts/flash-q4.patch)
+
+[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/flash-q4.json)
 <!-- /accelerated-source -->
 
 [C++ expert row loader and timing data](../../experiments/fast-start/)

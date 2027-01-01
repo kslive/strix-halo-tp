@@ -23,8 +23,8 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-ve57993568636.svg">
-    <img alt="Скорость в ток/с. Медиана API для восьми активных профилей и одного архивного результата. Для активных профилей приведена скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v6bd7a1ba77f5.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-vd449e7ac477e.svg">
+    <img alt="Скорость в ток/с. Медиана API для восьми активных профилей и одного архивного результата. Для каждого активного профиля сравнили две сборки, каждая выполнила 28 заданий дважды." src="assets/throughput-ru-ve110b066cbfb.svg">
   </picture>
 </a>
 
@@ -42,32 +42,37 @@
 
 **Медиана API** сравнивает одну и две станции на одинаковых заданиях с ответами по 320 токенов. **Прирост** показывает разницу с одной станцией.
 
-**[56 задач](experiments/verified-drafts/README.ru.md)** сравнивают две сборки на тех же двух станциях. Число сгенерированных токенов делим на общее время генерации, включая неудачные ответы. У колонок свои шкалы. Прочерк означает, что парного замера нет.
-
-После смены загрузчика обновляем медиану API. В колонке «56 задач» сохраняем сравнение версий кода генерации. Время запуска и повторные замеры ответов приведены отдельно для [Flash Q2](experiments/paired-rows/README.ru.md) и [Flash Q4](experiments/fast-start/README.ru.md).
-
-У **DeepSeek** в [предыдущем сравнении на 56 задачах](experiments/repeated-edits/results/deepseek.json) к версии с [прогнозом полей](experiments/field-transfer/results/deepseek.json) добавили [прогноз правок](experiments/repeated-edits/README.ru.md). Сохранили предыдущие сравнения [черновиков](experiments/verified-drafts/results/deepseek.json) и [порядка обмена](experiments/block-schedule/results/deepseek.json). Для колонки API проведена [новая серия из 72 запросов](experiments/verified-drafts/api/deepseek-v41-flash.json) со [совместным чтением весов](experiments/paired-load/README.ru.md), [прогнозом полей](experiments/field-transfer/README.ru.md) и [прогнозом правок](experiments/repeated-edits/README.ru.md).
-
-У [GLM‑5.3](experiments/field-transfer/results/glm.json) в предыдущем тесте на 56 задачах сравниваются две сборки на тех же двух GPU. В новую добавили прогноз полей.
+**[56 запросов](experiments/engine-pairs/README.ru.md)** — 28 заданий в двух порядках, всего 42 разных входа. Сравнили сборку до проверки черновиков и установленную версию со всеми принятыми патчами этой серии. Обе работали на тех же двух GPU. Скорость равна числу сгенерированных токенов, делённому на суммарное время генерации. Включены ошибки. Шкалы у колонок разные. Прочерк означает, что парного замера нет.
 
 <!-- models -->
-| Модель · окно | Одна | Пара | Прирост | Код | 56 задач · до → после |
+| Модель · окно | Одна | Пара | Прирост | Код | 56 запросов · до → после |
 | :-- | --: | --: | --: | :-- | --: |
-| [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104,66 | **128,16** | +22,46% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | 208,20 → **228,76** |
-| [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101,32 | **123,84** | +22,22% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 225,98 → **229,28** |
-| [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65,87 | **93,04** | +41,26% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 153,06 → **152,69** |
-| [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56,83 | **76,98** | +35,45% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 123,96 → **131,73** |
-| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **43,81** | +39,83% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 87,78 → **88,58** |
-| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42,68** | — | [DSpark](experiments/deepseek-overlap/) | 60,90 → **61,13** |
-| [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,64** | +75,26% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 46,70 → **47,45** |
-| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,86** | +29,52% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 57,29 → **56,86** |
+| [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104,66 | **128,16** | +22,46% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | 208,83 → **225,11** |
+| [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101,32 | **123,84** | +22,22% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 201,77 → **225,40** |
+| [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65,87 | **93,04** | +41,26% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139,08 → **153,41** |
+| [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56,83 | **76,98** | +35,45% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118,19 → **132,55** |
+| [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **43,81** | +39,83% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 42,33 → **88,04** |
+| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42,68** | — | [DSpark](experiments/deepseek-overlap/) | 57,22 → **61,55** |
+| [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,64** | +75,26% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 44,68 → **47,25** |
+| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,86** | +29,52% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 53,31 → **56,78** |
 | [GLM-5.4](models/glm54-pair/) · 32K | — | **10,31** | — | [llama.cpp](engines/llama-glm/engine.patch) | — |
 <!-- /models -->
 
+<details>
+<summary>Замеры отдельных изменений движка и загрузки</summary>
+
+Время запуска и повторные замеры ответов приведены отдельно для [Flash Q2](experiments/paired-rows/README.ru.md) и [Flash Q4](experiments/fast-start/README.ru.md).
+
+У **DeepSeek** в [предыдущем сравнении на 56 задачах](experiments/repeated-edits/results/deepseek.json) к версии с [прогнозом полей](experiments/field-transfer/results/deepseek.json) добавили [прогноз правок](experiments/repeated-edits/README.ru.md). Сохранили предыдущие сравнения [черновиков](experiments/verified-drafts/results/deepseek.json) и [порядка обмена](experiments/block-schedule/results/deepseek.json). Для колонки API проведена [новая серия из 72 запросов](experiments/verified-drafts/api/deepseek-v41-flash.json) со [совместным чтением весов](experiments/paired-load/README.ru.md), [прогнозом полей](experiments/field-transfer/README.ru.md) и [прогнозом правок](experiments/repeated-edits/README.ru.md).
+
+В [отдельной серии для GLM‑5.3](experiments/field-transfer/results/glm.json) измерили эффект прогноза полей на той же паре GPU.
+
 <!-- cursor-runs -->
-Для этих моделей колонка «56 задач» сравнивает сборки до и после добавления [прогноза правок по последним токенам](experiments/edit-cursor/README.ru.md). Время на 12 правках измерено отдельно.
+Отдельное сравнение [прогноза правок по последним токенам](experiments/edit-cursor/README.ru.md) с предыдущей сборкой на 56 запросах. Время на 12 правках измерено отдельно.
 [Qwen4 35B A3B](experiments/edit-cursor/results/a3b.json) · [Qwen3.8 Flash Next Q2](experiments/edit-cursor/results/flash-q2.json) · [Qwen3.8 Flash Next Q4](experiments/edit-cursor/results/flash-q4.json) · [DeepSeek V4.1 Flash](experiments/edit-cursor/results/deepseek.json) · [Muse Glimmer 1.5 30B](experiments/edit-cursor/results/muse.json) · [GLM-5.3 Flash](experiments/edit-cursor/results/glm.json) · [Qwen3.8 27B](experiments/edit-cursor/results/dense.json)
 <!-- /cursor-runs -->
+
+</details>
 
 [Повторить замер для графика на C++](experiments/verified-drafts/api/#repeat-the-chart-test) · `native/build/bench --model glm-pair --family glm --port 8080 --suite api --out glm-api.jsonl`
 
@@ -129,31 +134,37 @@
 
 ## Проверка черновика на двух GPU
 
+<!-- engine-references -->
+**[Время ответа, порядок запусков и интервалы 95%](experiments/engine-pairs/README.ru.md)**
+
+[Qwen4 35B A3B](experiments/engine-pairs/results/a3b.json) · [Qwen4 35B Uncensored](experiments/engine-pairs/results/uncensored.json) · [Qwen3.8 Flash Next Q2](experiments/engine-pairs/results/flash-q2.json) · [Qwen3.8 Flash Next Q4](experiments/engine-pairs/results/flash-q4.json) · [DeepSeek V4.1 Flash](experiments/engine-pairs/results/deepseek.json) · [Muse Glimmer 1.5 30B](experiments/engine-pairs/results/muse.json) · [GLM-5.3 Flash](experiments/engine-pairs/results/glm.json) · [Qwen3.8 27B](experiments/engine-pairs/results/dense.json)
+<!-- /engine-references -->
+
 <!-- draft-summary -->
 **Температура 0** · По одному активному запросу. Загрузка и прогрев исключены. Ускорение зависит от режима генерации и типа задачи.
 
-**Muse Glimmer** выполнила 10 успешных запросов с инструментами за **27,65 с** вместо 27,77 с (1,00×). На всей серии из 56 запросов время сократилось на **0,5%**. Все ответы совпали с исходными, включая 8 ошибок.
+**Muse Glimmer** выполнила 10 успешных запросов с инструментами за **27,52 с** вместо 137,50 с (5,00×). На всей серии из 56 запросов время сократилось на **42,9%**. Все ответы совпали с исходными, включая 8 ошибок.
 
 | Модель | Пройдено | Время успешных запросов, с | Экономия | Генерация, т/с |
 | :-- | --: | --: | --: | --: |
-| Muse Glimmer 1.5 30B | 48/56 | 196,20 → 195,14 | **0,5%** | 84,3 → 85,1 |
-| Qwen3.8 27B | 42/56 | 270,27 → 272,32 | **-0,8%** | 52,6 → 52,3 |
-| Qwen3.8 Flash Next Q2 | 42/56 | 109,23 → 109,56 | **-0,3%** | 143,6 → 143,2 |
-| Qwen3.8 Flash Next Q4 | 47/56 | 142,55 → 135,87 | **4,7%** | 123,7 → 131,7 |
-| Qwen4 35B A3B | 45/56 | 80,35 → 79,81 | **0,7%** | 213,3 → 215,6 |
-| Qwen4 35B Uncensored | 44/56 | 82,31 → 77,20 | **6,2%** | 197,6 → 217,0 |
-| GLM-5.3 Flash | 47/56 | 306,94 → 304,25 | **0,9%** | 45,2 → 46,0 |
-| DeepSeek V4.1 Flash | 44/56 | 199,01 → 196,52 | **1,3%** | 60,6 → 60,9 |
+| Muse Glimmer 1.5 30B | 48/56 | 305,26 → 194,56 | **36,3%** | 46,7 → 84,5 |
+| Qwen3.8 27B | 42/56 | 288,54 → 275,79 | **4,4%** | 49,2 → 52,6 |
+| Qwen3.8 Flash Next Q2 | 42/56 | 116,79 → 109,51 | **6,2%** | 129,6 → 143,5 |
+| Qwen3.8 Flash Next Q4 | 47/56 | 146,84 → 135,43 | **7,8%** | 117,8 → 132,4 |
+| Qwen4 35B A3B | 45/56 | 86,89 → 80,35 | **7,5%** | 191,6 → 215,6 |
+| Qwen4 35B Uncensored | 44/56 | 82,86 → 78,73 | **5,0%** | 196,3 → 212,5 |
+| GLM-5.3 Flash | 47/56 | 319,46 → 306,20 | **4,2%** | 44,0 → 45,9 |
+| DeepSeek V4.1 Flash | 44/56 | 211,77 → 196,60 | **7,2%** | 56,9 → 61,3 |
 
 Обе сборки дали одинаковые ответы в **448/448** сравнениях, включая ошибки. Каждая модель сравнивается со своей исходной сборкой.
 <!-- /draft-summary -->
 
 [63 дополнительные проверки на длинных входах, рассуждении и семплировании](experiments/verified-drafts/README.ru.md#дополнительные-проверки-на-длинных-ответах-и-входах)
 
-<a href="experiments/verified-drafts/README.ru.md">
+<a href="experiments/engine-pairs/README.ru.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/draft-time-small-ru-vf55d1ca6c16f.svg">
-    <img alt="Время вызовов инструментов на Muse и средняя длительность успешного запроса каждой модели до и после патчей C++." src="assets/draft-time-ru-v86b6ac660712.svg">
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-ru-va628512424fc.svg">
+    <img alt="Время вызовов инструментов на Muse и средняя длительность успешного запроса каждой модели до и после патчей C++." src="assets/draft-time-ru-va516626d5507.svg">
   </picture>
 </a>
 
@@ -286,7 +297,7 @@
 
 ## GLM-5.3 Flash · деление последнего блока запроса
 
-На последнем неполном блоке каждая GPU вычисляет свою часть строк. Веса и алгоритм проверки черновика сохранены. В [предыдущем сравнении на 56 задачах](experiments/verified-drafts/results/glm.json) измеряли эффект проверки черновиков. На главном графике теперь показано следующее изменение, прогноз полей. В столбце API показаны [72 запроса после включения прогноза полей](experiments/verified-drafts/api/glm53-flash.json). [Сравнение загрузчиков](experiments/field-transfer/previous/glm53-flash.json). Влияние деления блока измерено [отдельно](experiments/striped-load/previous/glm53-flash.json).
+На последнем неполном блоке каждая GPU вычисляет свою часть строк. Веса и алгоритм проверки черновика сохранены. В [предыдущем сравнении на 56 задачах](experiments/verified-drafts/results/glm.json) измеряли эффект проверки черновиков. Главный график учитывает также последующие патчи. В столбце API показаны [72 запроса после включения прогноза полей](experiments/verified-drafts/api/glm53-flash.json). [Сравнение загрузчиков](experiments/field-transfer/previous/glm53-flash.json). Влияние деления блока измерено [отдельно](experiments/striped-load/previous/glm53-flash.json).
 
 На коротких запросах скорость API почти не изменилась, 35,65 → 35,63 ток/с. Все 72 ответа совпали, включая ошибки. Время удалось сэкономить при обработке длинного ввода.
 

@@ -1,3 +1,4 @@
+#include "../../experiments/engine-pairs/results.hpp"
 #include "../../experiments/edit-cursor/observations.hpp"
 #include "../../experiments/repeated-edits/overview.hpp"
 #include "pages.hpp"
@@ -130,7 +131,7 @@ Focus focus(const Entry& ds){
 const TaskRates& task_speeds(){
     static const auto rates=[]{
         TaskRates rows;
-        for(const auto& record:edit_cursor::latest(repeated_edits::latest(field_transfer::latest(schedule::current(drafts::published(), schedule::results()))))){
+        for(const auto& record:engine_pairs::direct(edit_cursor::latest(repeated_edits::latest(field_transfer::latest(schedule::current(drafts::published(), schedule::results())))))){
             const auto& v=record.at("all");
             require(v.n==56 && v.base.tokens==v.patch.tokens &&
                     std::count_if(labels.begin(),labels.end(),[&](const auto& m){
@@ -145,7 +146,7 @@ const TaskRates& task_speeds(){
 }
 Text table(const List& list,bool ru){
     std::ostringstream s;
-    s<<tr(ru,"| Model · context | Single | Pair | Gain | Source | 56 tasks · before → after |","| Модель · окно | Одна | Пара | Прирост | Код | 56 задач · до → после |")
+    s<<tr(ru,"| Model · context | Single | Pair | Gain | Source | 56 requests · before → after |","| Модель · окно | Одна | Пара | Прирост | Код | 56 запросов · до → после |")
      <<"\n| :-- | --: | --: | --: | :-- | --: |\n";
     for(auto& m:list) {
         s<<"| "<<label(m.name,m.id)<<" · "<<m.window()<<" | "<<(m.single?fmt(*m.single,ru):"—")

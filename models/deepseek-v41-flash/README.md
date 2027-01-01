@@ -6,6 +6,8 @@
 In the build guide, set `profile=deepseek41-q2-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile deepseek41-q2-pair --check` from the repository root.
 
 [Final C++ patch](../../experiments/edit-cursor/deepseek.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/deepseek.json) · [First draft patch](../../experiments/verified-drafts/deepseek.patch)
+
+[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/deepseek.json)
 <!-- /accelerated-source -->
 
 **[Earlier repeated-edit experiment](../../experiments/repeated-edits/)** · [Source](../../experiments/repeated-edits/rewrite.hpp) · [Engine patch](../../experiments/repeated-edits/deepseek.patch) · [56 paired requests](../../experiments/repeated-edits/results/deepseek.json) · [Previous schedule](../../experiments/block-schedule/) · [Earlier sampling run](../../experiments/block-schedule/sampling/deepseek.json)

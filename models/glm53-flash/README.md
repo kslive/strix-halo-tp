@@ -6,6 +6,8 @@
 In the build guide, set `profile=glm-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile glm-pair --check` from the repository root.
 
 [Final C++ patch](../../experiments/edit-cursor/glm.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/glm.json) · [First draft patch](../../experiments/verified-drafts/glm.patch)
+
+[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/glm.json)
 <!-- /accelerated-source -->
 
 [Partial prompt blocks on two GPUs](../../experiments/prompt-partition/)

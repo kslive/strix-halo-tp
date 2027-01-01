@@ -9,9 +9,9 @@
 <rect x="53" y="34" width="13" height="13" rx="3" fill="#54E8D0"/>
 <text x="81" y="48" font-size="22" fill="#B6C1D9" font-weight="600" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">ПРОВЕРКА ЧЕРНОВИКА  /  TP2  /  T=0</text>
 <text x="33" y="104" font-size="31" fill="#F6F7FF" font-weight="700" text-anchor="start">Muse Glimmer 1.5 30B · инструменты</text>
-<text x="33" y="195" font-size="85" fill="#54E8D0" font-weight="800" text-anchor="start">1,00×</text>
+<text x="33" y="195" font-size="85" fill="#54E8D0" font-weight="800" text-anchor="start">5,00×</text>
 <text x="331" y="151" font-size="21" fill="#B6C1D9" font-weight="600" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace">ОБЩЕЕ ВРЕМЯ</text>
-<text x="331" y="190" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">27,77 с → 27,65 с</text>
+<text x="331" y="190" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">137,50 с → 27,52 с</text>
 <text x="33" y="245" font-size="25" fill="#B6C1D9" font-weight="500" text-anchor="start">Успешные запросы с вызовами · 10/12</text>
 <rect x="33" y="273" width="614" height="1" rx="0" fill="#394460"/>
 <text x="33" y="315" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Среднее время успешного запроса</text>
@@ -20,75 +20,75 @@
 <rect x="321" y="339" width="22" height="12" rx="3" fill="#54E8D0"/>
 <text x="355" y="353" font-size="22" fill="#B6C1D9" font-weight="600" text-anchor="start">С патчем</text>
 <text x="33" y="414" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Muse Glimmer 1.5 · 48</text>
-<text x="647" y="414" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-0,5%</text>
+<text x="647" y="414" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-36,3%</text>
 <rect x="33" y="435" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="435" width="288.541" height="18" rx="5" fill="url(#original)"/>
-<text x="632" y="453" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4,09 с</text>
+<rect x="33" y="435" width="426.752" height="18" rx="5" fill="url(#original)"/>
+<text x="632" y="453" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6,36 с</text>
 <rect x="33" y="471" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="471" width="286.981" height="18" rx="5" fill="url(#fast)"/>
-<text x="632" y="489" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4,07 с</text>
+<rect x="33" y="471" width="271.988" height="18" rx="5" fill="url(#fast)"/>
+<text x="632" y="489" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4,05 с</text>
 <rect x="33" y="522" width="614" height="1" rx="0" fill="#27314A"/>
 <text x="33" y="558" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 27B · 42</text>
-<text x="647" y="558" font-size="29" fill="#FF9667" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">+0,8%</text>
+<text x="647" y="558" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-4,4%</text>
 <rect x="33" y="579" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="579" width="454.248" height="18" rx="5" fill="url(#original)"/>
-<text x="632" y="597" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6,44 с</text>
+<rect x="33" y="579" width="461" height="18" rx="5" fill="url(#original)"/>
+<text x="632" y="597" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6,87 с</text>
 <rect x="33" y="615" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="615" width="457.694" height="18" rx="5" fill="url(#fast)"/>
-<text x="632" y="633" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6,48 с</text>
+<rect x="33" y="615" width="440.634" height="18" rx="5" fill="url(#fast)"/>
+<text x="632" y="633" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6,57 с</text>
 <rect x="33" y="666" width="614" height="1" rx="0" fill="#27314A"/>
 <text x="33" y="702" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 Flash Q2 · 42</text>
-<text x="647" y="702" font-size="29" fill="#FF9667" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">+0,3%</text>
+<text x="647" y="702" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-6,2%</text>
 <rect x="33" y="723" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="723" width="183.582" height="18" rx="5" fill="url(#original)"/>
-<text x="632" y="741" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2,60 с</text>
+<rect x="33" y="723" width="186.593" height="18" rx="5" fill="url(#original)"/>
+<text x="632" y="741" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2,78 с</text>
 <rect x="33" y="759" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="759" width="184.135" height="18" rx="5" fill="url(#fast)"/>
+<rect x="33" y="759" width="174.971" height="18" rx="5" fill="url(#fast)"/>
 <text x="632" y="777" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2,61 с</text>
 <rect x="33" y="810" width="614" height="1" rx="0" fill="#27314A"/>
 <text x="33" y="846" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen3.8 Flash Q4 · 47</text>
-<text x="647" y="846" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-4,7%</text>
+<text x="647" y="846" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-7,8%</text>
 <rect x="33" y="867" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="867" width="214.101" height="18" rx="5" fill="url(#original)"/>
-<text x="632" y="885" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">3,03 с</text>
+<rect x="33" y="867" width="209.65" height="18" rx="5" fill="url(#original)"/>
+<text x="632" y="885" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">3,12 с</text>
 <rect x="33" y="903" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="903" width="204.069" height="18" rx="5" fill="url(#fast)"/>
-<text x="632" y="921" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2,89 с</text>
+<rect x="33" y="903" width="193.358" height="18" rx="5" fill="url(#fast)"/>
+<text x="632" y="921" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">2,88 с</text>
 <rect x="33" y="954" width="614" height="1" rx="0" fill="#27314A"/>
 <text x="33" y="990" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 35B A3B · 45</text>
-<text x="647" y="990" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-0,7%</text>
+<text x="647" y="990" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-7,5%</text>
 <rect x="33" y="1011" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="1011" width="126.049" height="18" rx="5" fill="url(#original)"/>
-<text x="632" y="1029" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,79 с</text>
+<rect x="33" y="1011" width="129.577" height="18" rx="5" fill="url(#original)"/>
+<text x="632" y="1029" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,93 с</text>
 <rect x="33" y="1047" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="1047" width="125.201" height="18" rx="5" fill="url(#fast)"/>
-<text x="632" y="1065" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,77 с</text>
+<rect x="33" y="1047" width="119.815" height="18" rx="5" fill="url(#fast)"/>
+<text x="632" y="1065" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,79 с</text>
 <rect x="33" y="1098" width="614" height="1" rx="0" fill="#27314A"/>
 <text x="33" y="1134" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">Qwen4 Uncensored · 44</text>
-<text x="647" y="1134" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-6,2%</text>
+<text x="647" y="1134" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-5,0%</text>
 <rect x="33" y="1155" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="1155" width="132.05" height="18" rx="5" fill="url(#original)"/>
-<text x="632" y="1173" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,87 с</text>
+<rect x="33" y="1155" width="126.373" height="18" rx="5" fill="url(#original)"/>
+<text x="632" y="1173" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,88 с</text>
 <rect x="33" y="1191" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="1191" width="123.86" height="18" rx="5" fill="url(#fast)"/>
-<text x="632" y="1209" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,75 с</text>
+<rect x="33" y="1191" width="120.077" height="18" rx="5" fill="url(#fast)"/>
+<text x="632" y="1209" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">1,79 с</text>
 <rect x="33" y="1242" width="614" height="1" rx="0" fill="#27314A"/>
 <text x="33" y="1278" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">GLM-5.3 Flash · 47</text>
-<text x="647" y="1278" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-0,9%</text>
+<text x="647" y="1278" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-4,2%</text>
 <rect x="33" y="1299" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="1299" width="461" height="18" rx="5" fill="url(#original)"/>
-<text x="632" y="1317" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6,53 с</text>
+<rect x="33" y="1299" width="456.107" height="18" rx="5" fill="url(#original)"/>
+<text x="632" y="1317" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6,80 с</text>
 <rect x="33" y="1335" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="1335" width="456.954" height="18" rx="5" fill="url(#fast)"/>
-<text x="632" y="1353" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6,47 с</text>
+<rect x="33" y="1335" width="437.176" height="18" rx="5" fill="url(#fast)"/>
+<text x="632" y="1353" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">6,51 с</text>
 <rect x="33" y="1386" width="614" height="1" rx="0" fill="#27314A"/>
 <text x="33" y="1422" font-size="29" fill="#F6F7FF" font-weight="700" text-anchor="start">DeepSeek V4.1 Flash · 44</text>
-<text x="647" y="1422" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-1,3%</text>
+<text x="647" y="1422" font-size="29" fill="#54E8D0" font-weight="700" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">-7,2%</text>
 <rect x="33" y="1443" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="1443" width="319.272" height="18" rx="5" fill="url(#original)"/>
-<text x="632" y="1461" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4,52 с</text>
+<rect x="33" y="1443" width="322.971" height="18" rx="5" fill="url(#original)"/>
+<text x="632" y="1461" font-size="26" fill="#F6F7FF" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4,81 с</text>
 <rect x="33" y="1479" width="461" height="18" rx="5" fill="#202B41"/>
-<rect x="33" y="1479" width="315.275" height="18" rx="5" fill="url(#fast)"/>
+<rect x="33" y="1479" width="299.839" height="18" rx="5" fill="url(#fast)"/>
 <text x="632" y="1497" font-size="26" fill="#54E8D0" font-weight="600" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace">4,47 с</text>
 <rect x="33" y="1534" width="614" height="1" rx="0" fill="#394460"/>
 <text x="33" y="1576" font-size="25" fill="#F6F7FF" font-weight="600" text-anchor="start">Совпадения · 448/448</text>

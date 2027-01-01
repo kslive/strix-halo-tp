@@ -6,6 +6,8 @@
 In the build guide, set `profile=glimmer-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile glimmer-pair --check` from the repository root.
 
 [Final C++ patch](../../experiments/edit-cursor/muse.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/muse.json) · [First draft patch](../../experiments/verified-drafts/muse.patch)
+
+[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/muse.json)
 <!-- /accelerated-source -->
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/muse/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)

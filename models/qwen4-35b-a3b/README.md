@@ -6,6 +6,8 @@
 In the build guide, set `profile=qwen4-gufo-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile qwen4-gufo-pair --check` from the repository root.
 
 [Final C++ patch](../../experiments/edit-cursor/a3b.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/a3b.json) · [First draft patch](../../experiments/verified-drafts/qwen.patch)
+
+[Original engine versus the full profile](../../experiments/engine-pairs/README.md) · [Paired timing data](../../experiments/engine-pairs/results/a3b.json)
 <!-- /accelerated-source -->
 
 [C++ expert row loader and timing data](../../experiments/fast-start/)
