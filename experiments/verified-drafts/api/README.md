@@ -23,11 +23,20 @@ Each speed request uses temperature zero, reasoning off and a 320-token output. 
 
 The fresh 10-answer API median is **40.93 tok/s**. The earlier published value was 43.25 tok/s. All ten text hashes differ from that archive, so this is a change across runs, with no causal attribution. We reran the original binary on the current system with the same requests. It measured **41.14 tok/s**. All **62/62** response and reasoning hashes match between the two fresh builds. Both passed 3/4 smoke checks and 36/48 quality checks. There was no speed gain on this small text suite. The tool-call gain on the [mixed benchmark](../) is workload-specific.
 
-The optional `control` object records all three series from the paired baseline. For DeepSeek the control uses [overlapping transfers](../../block-schedule/) and [shared reads](../../paired-load/). The [prior retest](../../field-transfer/previous/deepseek-v41-flash.json) isolates loading. Both sides now use [field prediction](../../field-transfer/) from the [previous 72 pairs](../../repeated-edits/previous/deepseek-v41-flash.json). The latest comparison adds [repeated edit prediction](../../repeated-edits/). For GLM-5.3 Flash it is the previous verified-draft build. Other controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
+The optional `control` object records all three series from the paired baseline. For DeepSeek the control uses [overlapping transfers](../../block-schedule/) and [shared reads](../../paired-load/). The [prior retest](../../field-transfer/previous/deepseek-v41-flash.json) isolates loading. Both sides now use [field prediction](../../field-transfer/) from the [previous 72 pairs](../../repeated-edits/previous/deepseek-v41-flash.json). The latest comparison adds [repeated edit prediction](../../repeated-edits/). For GLM-5.3 Flash the control includes [prompt partitioning](../../prompt-partition/) and reads all weights locally. Other controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
 
 ### GLM-5.3 Flash
 
-After deploying the new [prompt partition](../../prompt-partition/), we ran [72 requests](glm53-flash.json) on each build in sequence, starting with the previous build. This measures the API on short prompts. For long prompts, see the direct [prefill measurements](../../prompt-partition/results/glm.json). The [earlier measurements](../../prompt-partition/previous/glm53-flash.json) are preserved.
+The chart uses the [latest 72 requests](glm53-flash.json) after enabling [striped reads](../../striped-load/). We ran the two builds in sequence, local reads first. The timer for each request starts after the model is ready. Both builds returned the same output, reasoning, finish status and grade on all 72 requests, including errors.
+
+| Read path | Median tok/s | First token, ms | Sum to token 320, s | Smoke | Graded |
+| :-- | --: | --: | --: | --: | --: |
+| Local reads | 35.601 | 640.0 | 193.140 | 2/4 | 32/48 |
+| Striped reads | 35.604 | 652.3 | 193.347 | 2/4 | 32/48 |
+
+#### Earlier prompt partition test
+
+After deploying the new [prompt partition](../../prompt-partition/), we ran [72 requests](../../striped-load/previous/glm53-flash.json) on each build in sequence, starting with the previous build. This measures the API on short prompts. For long prompts, see the direct [prefill measurements](../../prompt-partition/results/glm.json). The [earlier measurements](../../prompt-partition/previous/glm53-flash.json) are preserved.
 
 | GLM-5.3 Flash | Median tok/s | First token, ms | Sum to token 320, s | Smoke | Graded |
 | :-- | --: | --: | --: | --: | --: |

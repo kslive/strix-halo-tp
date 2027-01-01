@@ -67,12 +67,12 @@
 <rect x="31" y="442" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="478" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">GLM-5.3 Flash</text>
 <text x="391" y="478" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">20,34</text>
-<text x="500" y="478" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">35,63</text>
-<text x="632" y="478" text-anchor="end" font-size="22" font-weight="500" fill="#ff9b67">+75,21%</text>
-<text x="782" y="478" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">631 мс</text>
+<text x="500" y="478" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">35,60</text>
+<text x="632" y="478" text-anchor="end" font-size="22" font-weight="500" fill="#ff9b67">+75,08%</text>
+<text x="782" y="478" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">652 мс</text>
 <rect x="805" y="464" width="183" height="12" rx="5" fill="#29334d"/>
 <rect x="805" y="464" width="52" height="12" rx="5" fill="#53e3d3"/>
-<text x="1085" y="478" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">9,62 с</text>
+<text x="1085" y="478" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">9,64 с</text>
 <rect x="31" y="497" width="1056" height="1" rx="0" fill="#28314c"/>
 <text x="32" y="533" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen3.8 27B</text>
 <text x="391" y="533" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">26,14</text>
