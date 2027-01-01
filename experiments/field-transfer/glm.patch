@@ -1,0 +1,19 @@
+diff --git a/src/models/glm53_flash/engine.cpp b/src/models/glm53_flash/engine.cpp
+--- a/src/models/glm53_flash/engine.cpp
++++ b/src/models/glm53_flash/engine.cpp
+@@ -1,4 +1,5 @@
+ #include "mapped_draft.hpp"
++#include "field_tokens.hpp"
+ #include "sequence_draft.hpp"
+ #include "src/models/qwen/hip/ms_gl_draft.hpp"
+ #include "src/models/glm53_flash/engine.hpp"
+@@ -676,6 +677,9 @@
+           auto boundary=static_cast<std::size_t>(found-recent.begin())+marker.size();
+           seq=strix_fields::mapped::predict(*model_,recent,anchor,boundary,limit);
+           if(seq.empty())seq=strix_fields::suggest(*model_,recent,anchor,boundary,limit);
++          if(seq.empty() && draft.empty()) {
++            seq=strix_weave::forecast(*model_,recent,anchor,boundary,limit);
++          }
+         }
+       }
+       if (!seq.empty() && seq.size()>=draft.size()) {

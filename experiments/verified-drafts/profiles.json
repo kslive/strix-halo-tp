@@ -15,6 +15,7 @@
     "experiments/fast-start/expert-rows.patch": "a98d2940f360a7481bcba32a8c64927e7bd7679c5669e2c40b307e01ff1a0590",
     "experiments/field-transfer/deepseek.patch": "13ec287b14ac405e5e4f7c3391761418f9af4f920bb69bba2aedfdf6350c3b2f",
     "experiments/field-transfer/field_tokens.hpp": "afc5a128735a478253687bb6659d9f1ef60153121ba99a1d06b04a3638e6e64d",
+    "experiments/field-transfer/glm.patch": "52549a10330af4ce152a8abc43cb90c43506c9689004cc752423e35e4293526a",
     "experiments/field-transfer/weave.hpp": "0a96e66f38e445c1feb99d6e7c4043fe2bd9d1708a54199b36c31aae433d89f4",
     "experiments/glm-q6/portable.patch": "4e1e9e0f81069610945deceea056a8bd860ffa16c3038a0396600d84b1705c02",
     "experiments/glm-q6/rows.patch": "b29167759d87c272949f984340c1058a8e00f8fbf88957f6aef7c7b4daefac8b",
@@ -240,12 +241,23 @@
           {
             "file": "experiments/striped-load/stripe.hpp",
             "copy": "src/models/glm53_flash/kernels/rocm/stripe.hpp"
+          },
+          {
+            "file": "experiments/field-transfer/glm.patch"
+          },
+          {
+            "file": "experiments/field-transfer/field_tokens.hpp",
+            "copy": "src/models/glm53_flash/field_tokens.hpp"
+          },
+          {
+            "file": "experiments/field-transfer/weave.hpp",
+            "copy": "src/models/glm53_flash/weave.hpp"
           }
         ],
         "outputs": {
           "CMakeLists.txt": "87fec9e61582dafcd94a56d99e1d4c7bb2ded79d8b10d29c582f31773bac724c",
           "src/models/deepseek_v4_flash/kernels/rocm/mmq/mmvq.hip.cpp": "874c490a1201201b8cf09cc043072697be851205bf73b48833c2704a024a24cf",
-          "src/models/glm53_flash/engine.cpp": "62352e63936223c73fad4ab38597eee5d066807e83fbc8dcf609573f5be8fde8",
+          "src/models/glm53_flash/engine.cpp": "e832fe2440ea215a6d767f98c61fe88007d31f717fe543246f2d0daf409f7cec",
           "src/models/glm53_flash/field_draft.hpp": "76d0879d54ff4defde230898a82f71dfb2043d4fdcb5709214bfd18bec90a1b4",
           "src/models/glm53_flash/kernels/rocm/executor.cpp": "740d25bc1d49621a2d4971027890e9ece79a3075b9abdd32e82672dd42a56532",
           "src/models/glm53_flash/kernels/rocm/kda.hip.cpp": "abca33c787562f31c94ebb677147cdd5968e5dc38bc9c386efcb059cc1c1bdec",
@@ -254,7 +266,9 @@
           "src/models/glm53_flash/mapped_draft.hpp": "8e0b6b564506e1c6e4f43a163609a24e7b0b238869d01277bc98406128d248e2",
           "src/models/glm53_flash/sequence_draft.hpp": "2b87facb6b975df2953982dd040d045d7959207fe67a95240436bfbb6d2c9567",
           "src/models/glm53_flash/kernels/rocm/row_interval.hpp": "9534e73605ae3c4ccbd388cfd8d09b48a3d29fed0805c4f543a9454ce0beea92",
-          "src/models/glm53_flash/kernels/rocm/stripe.hpp": "36b277434af86c7d36a6af73cf7c4bfc59998e20b12d98af5eeeb1ea13b9089f"
+          "src/models/glm53_flash/kernels/rocm/stripe.hpp": "36b277434af86c7d36a6af73cf7c4bfc59998e20b12d98af5eeeb1ea13b9089f",
+          "src/models/glm53_flash/field_tokens.hpp": "afc5a128735a478253687bb6659d9f1ef60153121ba99a1d06b04a3638e6e64d",
+          "src/models/glm53_flash/weave.hpp": "0a96e66f38e445c1feb99d6e7c4043fe2bd9d1708a54199b36c31aae433d89f4"
         }
       }
     },

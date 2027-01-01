@@ -79,6 +79,8 @@ for v in A B; do
     export BUILD_DIR="$PWD/build/prompt-$v"
     native/build/prepare --profile glm-pair --out "$SRC_DIR"
     g="$SRC_DIR/laguna"
+    git -C "$g" apply --reverse --check "$D/../field-transfer/glm.patch"
+    git -C "$g" apply --reverse "$D/../field-transfer/glm.patch"
     git -C "$g" apply --reverse --check "$D/../striped-load/stripes.patch"
     git -C "$g" apply --reverse "$D/../striped-load/stripes.patch"
     if [ "$v" = A ]; then

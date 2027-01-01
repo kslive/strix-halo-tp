@@ -73,7 +73,7 @@ GPU обмениваются кусками до 4 МиБ. Симметричн�
 
 ## Сборка и повторение
 
-На обеих станциях выполните инструкции [сборки](../../docs/BUILD.md) и [запуска](../../docs/RUN.md). Начните из корня репозитория. Для каждой сборки используйте чистый каталог и одинаковые файлы на обоих узлах. Для обычной работы достаточно B.
+На обеих станциях выполните инструкции [сборки](../../docs/BUILD.md) и [запуска](../../docs/RUN.md). Начните из корня репозитория. Для каждой сборки используйте чистый каталог и одинаковые файлы на обоих узлах. Для повторения этого опыта уберите последующие изменения из A и B. Для обычной работы используйте [текущий профиль](../verified-drafts/README.ru.md) без обратных патчей.
 
 ~~~bash
 set -eu
@@ -86,6 +86,8 @@ for v in A B; do
     export BUILD_DIR="$PWD/build/striped-$v"
     native/build/prepare --profile glm-pair --out "$SRC_DIR"
     g="$SRC_DIR/laguna"
+    git -C "$g" apply --reverse --check "$D/../field-transfer/glm.patch"
+    git -C "$g" apply --reverse "$D/../field-transfer/glm.patch"
     if [ "$v" = A ]; then
         git -C "$g" apply --reverse --check "$D/stripes.patch"
         git -C "$g" apply --reverse "$D/stripes.patch"

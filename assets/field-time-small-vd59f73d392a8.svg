@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="848" viewBox="0 0 620 848" role="img" font-family="Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="1464" viewBox="0 0 620 1464" role="img" font-family="Arial, sans-serif">
 <title>Verified field predictions</title>
 <defs><linearGradient id="shade" x2="0.8" y2="1"><stop stop-color="#0F172B"/><stop offset="1" stop-color="#181C34"/></linearGradient><linearGradient id="flow"><stop stop-color="#40B5C9"/><stop offset="1" stop-color="#63E8CF"/></linearGradient></defs>
-<rect x="0" y="0" width="620" height="848" rx="28" fill="url(#shade)"/>
+<rect x="0" y="0" width="620" height="1464" rx="28" fill="url(#shade)"/>
 <text x="30" y="49" font-size="32" font-weight="740" fill="#F2F6FC" text-anchor="start">Verified field predictions</text>
 <text x="30" y="91" font-size="23" font-weight="550" fill="#B3C5E0" text-anchor="start">Total response time, seconds</text>
 <rect x="30" y="117" width="17" height="17" rx="5" fill="#91A4CA"/>
@@ -31,6 +31,29 @@
 <text x="590" y="633" font-size="27" font-weight="720" fill="#5CE6CE" text-anchor="end">−1.41%</text>
 <rect x="30" y="692" width="560" height="8" rx="4" fill="#91A4CA"/>
 <rect x="30" y="706" width="552.086" height="12" rx="6" fill="url(#flow)"/>
-<text x="30" y="784" font-size="21" font-weight="550" fill="#B3C5E0" text-anchor="start">Each row has its own scale.</text>
-<text x="30" y="817" font-size="21" font-weight="540" fill="#B3C5E0" text-anchor="start">Lower is faster. Load time excluded.</text>
+<rect x="30" y="768" width="560" height="1" rx="0" fill="#425273"/>
+<text x="30" y="818" font-size="28" font-weight="740" fill="#F2F6FC" text-anchor="start">GLM-5.3 Flash</text>
+<text x="590" y="817" font-size="22" font-weight="640" fill="#5CE6CE" text-anchor="end">107/107 exact</text>
+<text x="30" y="864" font-size="25" font-weight="610" fill="#F2F6FC" text-anchor="start">Original formats  ·  12</text>
+<text x="30" y="904" font-size="25" font-weight="570" fill="#B3C5E0" text-anchor="start">210.09 → 194.27</text>
+<text x="590" y="865" font-size="27" font-weight="720" fill="#5CE6CE" text-anchor="end">−7.53%</text>
+<rect x="30" y="924" width="560" height="8" rx="4" fill="#91A4CA"/>
+<rect x="30" y="938" width="517.825" height="12" rx="6" fill="url(#flow)"/>
+<text x="30" y="992" font-size="25" font-weight="610" fill="#F2F6FC" text-anchor="start">New formats  ·  12</text>
+<text x="30" y="1032" font-size="25" font-weight="570" fill="#B3C5E0" text-anchor="start">115.92 → 104.20</text>
+<text x="590" y="993" font-size="27" font-weight="720" fill="#5CE6CE" text-anchor="end">−10.11%</text>
+<rect x="30" y="1052" width="560" height="8" rx="4" fill="#91A4CA"/>
+<rect x="30" y="1066" width="503.398" height="12" rx="6" fill="url(#flow)"/>
+<text x="30" y="1120" font-size="25" font-weight="610" fill="#F2F6FC" text-anchor="start">Other prompts  ·  20</text>
+<text x="30" y="1160" font-size="25" font-weight="570" fill="#B3C5E0" text-anchor="start">132.24 → 132.28</text>
+<text x="590" y="1121" font-size="27" font-weight="720" fill="#FFAD83" text-anchor="end">+0.03%</text>
+<rect x="30" y="1180" width="559.831" height="8" rx="4" fill="#91A4CA"/>
+<rect x="30" y="1194" width="560" height="12" rx="6" fill="#FFAD83"/>
+<text x="30" y="1248" font-size="25" font-weight="610" fill="#F2F6FC" text-anchor="start">Mixed workloads  ·  63</text>
+<text x="30" y="1288" font-size="25" font-weight="570" fill="#B3C5E0" text-anchor="start">517.29 → 517.18</text>
+<text x="590" y="1249" font-size="27" font-weight="720" fill="#5CE6CE" text-anchor="end">−0.02%</text>
+<rect x="30" y="1308" width="560" height="8" rx="4" fill="#91A4CA"/>
+<rect x="30" y="1322" width="559.883" height="12" rx="6" fill="url(#flow)"/>
+<text x="30" y="1400" font-size="21" font-weight="550" fill="#B3C5E0" text-anchor="start">Each row has its own scale.</text>
+<text x="30" y="1433" font-size="21" font-weight="540" fill="#B3C5E0" text-anchor="start">Lower is faster. Load time excluded.</text>
 </svg>

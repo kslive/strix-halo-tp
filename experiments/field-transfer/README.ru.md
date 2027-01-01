@@ -8,11 +8,13 @@
 
 <!-- fields-transfer -->
 **DeepSeek V4.1 Flash** · 12 преобразований в новых форматах заняли **69,31 → 60,54 с** (−12,66%). На 63 смешанных запросах время изменилось на −1,41%. Из 107 ответов совпали все, проверки прошли 85/107.
+
+**GLM-5.3 Flash** · 12 преобразований в новых форматах заняли **115,92 → 104,20 с** (−10,11%). На 63 смешанных запросах время изменилось на −0,02%. Из 107 ответов совпали все, проверки прошли 90/107.
 <!-- /fields-transfer -->
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/field-time-small-ru-ve9a5628229d0.svg">
-  <img alt="Время до конца ответа. Исходные и новые форматы, контрольные запросы и смешанная серия." src="../../assets/field-time-ru-v546fe61a8d13.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="../../assets/field-time-small-ru-vf26f08f4820b.svg">
+  <img alt="Время до конца ответа. Исходные и новые форматы, контрольные запросы и смешанная серия." src="../../assets/field-time-ru-v3593b6777d75.svg" width="100%">
 </picture>
 
 ## Что проверяли
@@ -67,6 +69,48 @@
 | Новые форматы | BA | 4573 | 5/6 | 34,65 → 30,81 | −11,08% |
 | Смешанная серия | AB | 2659 | 29/35 | 189,35 → 184,76 | −2,42% |
 | Смешанная серия | BA | 5827 | 22/28 | 105,65 → 106,07 | +0,40% |
+
+### GLM-5.3 Flash
+
+| Серия | Пройдено | Токены | Медиана выдачи, ток/с | Время, с | Изменение |
+|:--|--:|--:|--:|--:|--:|
+| Знакомые форматы | 11/12 | 12889 | 59,14 → 71,68 | 210,09 → 194,27 | −7,53% |
+| Новые форматы | 8/12 | 6054 | 55,83 → 63,89 | 115,92 → 104,20 | −10,11% |
+| Другие запросы | 17/20 | 5366 | 64,94 → 64,81 | 132,24 → 132,28 | +0,03% |
+| Смешанная серия | 54/63 | 13603 | 59,06 → 59,18 | 517,29 → 517,18 | −0,02% |
+
+Для проверки устойчивости убираем по одной задаче сразу в обоих запусках и пересчитываем изменение общего времени. Крайние значения показывают, как выбор задач влияет на результат. Столбцы с пройденными проверками исключают ошибки обеих версий.
+
+| Серия | B быстрее | Время на пройденных, с | Изменение на пройденных | Без одной задачи |
+|:--|--:|--:|--:|--:|
+| Знакомые форматы | 10/12 | 189,22 → 173,47 | −8,32% | −9,34% … −4,70% |
+| Новые форматы | 9/12 | 73,07 → 68,40 | −6,39% | −13,29% … −6,98% |
+| Другие запросы | 9/20 | 110,28 → 110,29 | +0,01% | −0,04% … +0,13% |
+| Смешанная серия | 31/63 | 492,89 → 492,76 | −0,03% | −0,11% … +0,08% |
+
+| Задача | Пройдено | Медиана выдачи, ток/с | Время, с | Изменение | A → B | B → A |
+|:--|--:|--:|--:|--:|--:|--:|
+| form_binding | 2/2 | 57,45 → 66,36 | 34,41 → 30,15 | −12,38% | −12,67% | −12,08% |
+| form_event | 2/2 | 55,95 → 65,88 | 28,90 → 24,94 | −13,71% | −11,18% | −16,04% |
+| form_ledger | 1/2 | 81,83 → 81,84 | 41,60 → 41,51 | −0,22% | −0,09% | −0,35% |
+| form_array | 2/2 | 84,46 → 84,31 | 33,54 → 33,53 | 0,00% | −0,07% | +0,06% |
+| form_table | 2/2 | 60,10 → 60,39 | 42,62 → 42,43 | −0,45% | −1,63% | +0,75% |
+| form_switch | 2/2 | 55,13 → 76,59 | 29,03 → 21,71 | −25,21% | −23,12% | −27,18% |
+| form_rust | 2/2 | 60,28 → 60,23 | 23,42 → 23,48 | +0,26% | +0,33% | +0,18% |
+| form_cmake | 0/2 | 53,45 → 69,71 | 21,41 → 16,93 | −20,96% | −22,63% | −19,35% |
+| form_ordered | 2/2 | 80,14 → 80,11 | 27,58 → 27,60 | +0,07% | +0,15% | 0,00% |
+| form_config | 0/2 | 46,89 → 54,32 | 21,43 → 18,88 | −11,93% | −13,41% | −10,58% |
+| form_selected | 2/2 | 57,44 → 57,48 | 6,09 → 6,09 | −0,12% | −0,24% | −0,03% |
+| form_schema | 2/2 | 46,52 → 70,35 | 15,97 → 11,23 | −29,69% | −32,99% | −26,21% |
+
+| Набор | Порядок | Зерно | Пройдено | Время, с | Изменение |
+|:--|:--:|--:|--:|--:|--:|
+| Знакомые форматы | AB | 7814 | 6/6 | 104,36 → 96,97 | −7,08% |
+| Знакомые форматы | BA | 2197 | 5/6 | 105,73 → 97,30 | −7,97% |
+| Новые форматы | AB | 8372 | 4/6 | 56,21 → 49,79 | −11,41% |
+| Новые форматы | BA | 4573 | 4/6 | 59,71 → 54,41 | −8,88% |
+| Смешанная серия | AB | 3767 | 30/35 | 350,66 → 350,84 | +0,05% |
+| Смешанная серия | BA | 5947 | 24/28 | 166,63 → 166,34 | −0,17% |
 <!-- /fields-comparison -->
 
 ## Как повторить сравнение
@@ -130,4 +174,45 @@ BIN=native/build
 "$BIN/field-probe" "$PORT" "$model" "$family" 4573 warm ts_queue en_sky exclude tools flagged form_schema form_selected form_config form_ordered form_cmake form_rust
 "$BIN/draft-probe" "$PORT" "$model" "$family" 2659 $(cat experiments/block-schedule/broad.txt)
 "$BIN/draft-probe" "$PORT" "$model" "$family" 5827 $(cat experiments/verified-drafts/mirror.txt)
+~~~
+
+### GLM-5.3 Flash
+
+[glm.patch](glm.patch) · [glm.json](glm.json) · [56 пар движка](results/glm.json) · Имя модели в записи `glm-pair`.
+
+~~~bash
+set -eu
+D="$PWD/experiments/field-transfer"
+for v in A B; do
+    export SRC_DIR="$PWD/work/glm-fields-$v"
+    export BUILD_DIR="$PWD/build/glm-fields-$v"
+    native/build/prepare --profile glm-pair --out "$SRC_DIR"
+    g="$SRC_DIR/laguna"
+    if [ "$v" = A ]; then
+        git -C "$g" apply --reverse --check "$D/glm.patch"
+        git -C "$g" apply --reverse "$D/glm.patch"
+    fi
+    bash tools/build.sh gufo
+    bash tools/build.sh laguna
+done
+~~~
+
+Сначала запускайте станцию с рангом 0. Переменная `v` выбирает сборку.
+
+~~~bash
+v=A
+native/build/launch glm53-flash "$ROLE" --root "$ROOT" --rail "$RAIL" \
+    --build "$PWD/build/glm-fields-$v" --read-ahead read8 --run
+~~~
+
+~~~bash
+model=glm-pair
+family=glm
+BIN=native/build
+"$BIN/record-probe" "$PORT" "$model" "$family" 7814 warm form_binding form_event form_ledger form_array form_table form_switch flagged tools exclude en_sky ts_queue
+"$BIN/record-probe" "$PORT" "$model" "$family" 2197 warm ts_queue en_sky exclude tools flagged form_switch form_table form_array form_ledger form_event form_binding
+"$BIN/field-probe" "$PORT" "$model" "$family" 8372 warm form_rust form_cmake form_ordered form_config form_selected form_schema flagged tools exclude en_sky ts_queue
+"$BIN/field-probe" "$PORT" "$model" "$family" 4573 warm ts_queue en_sky exclude tools flagged form_schema form_selected form_config form_ordered form_cmake form_rust
+"$BIN/draft-probe" "$PORT" "$model" "$family" 3767 $(cat experiments/block-schedule/broad.txt)
+"$BIN/draft-probe" "$PORT" "$model" "$family" 5947 $(cat experiments/verified-drafts/mirror.txt)
 ~~~

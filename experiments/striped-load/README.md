@@ -73,7 +73,7 @@ With audit enabled on **both** hosts we copied the 295 reconstructed tensors bac
 
 ## Build and repeat
 
-Use the [build](../../docs/BUILD.md) and [run](../../docs/RUN.md) instructions on both hosts. From the repository root, use a fresh directory per build and matching files on both ranks. For normal use, build B alone.
+Use the [build](../../docs/BUILD.md) and [run](../../docs/RUN.md) instructions on both hosts. From the repository root, use a fresh directory per build and matching files on both ranks. Both builds below remove later changes to isolate the feature measured here. For daily use, build the [current profile](../verified-drafts/) with all its patches.
 
 ~~~bash
 set -eu
@@ -86,6 +86,8 @@ for v in A B; do
     export BUILD_DIR="$PWD/build/striped-$v"
     native/build/prepare --profile glm-pair --out "$SRC_DIR"
     g="$SRC_DIR/laguna"
+    git -C "$g" apply --reverse --check "$D/../field-transfer/glm.patch"
+    git -C "$g" apply --reverse "$D/../field-transfer/glm.patch"
     if [ "$v" = A ]; then
         git -C "$g" apply --reverse --check "$D/stripes.patch"
         git -C "$g" apply --reverse "$D/stripes.patch"
