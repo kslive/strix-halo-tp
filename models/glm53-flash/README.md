@@ -130,6 +130,8 @@ The [stream-language comparison](../../experiments/stream-languages/) used four 
 
 ## Reproduce
 
+[Build the faster two-host loader](../../experiments/striped-load/#build-and-repeat) · [C++ patch](../../experiments/striped-load/stripes.patch)
+
 The commands below run the original preset. For the tuned variant, use the [profile and build instructions](#matched-engine-tests).
 
 | Input | Source revision | Files |

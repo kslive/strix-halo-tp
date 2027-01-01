@@ -597,6 +597,17 @@ void publish(bool edit){
                 files.image(doc,stem,field_transfer::chart(trials,ru,phone),Words{report});
             }
         }
+        {
+            const Text path=ru?"experiments/striped-load/README.ru.md":"experiments/striped-load/README.md";
+            auto& report=files.page(path);
+            const auto stats=relay::verify_stripes(json(root()/"experiments/striped-load/starts.json"));
+            report=region(report,"stripe-table",relay::table(stats,ru));
+            doc=region(doc,"stripe-ready",relay::intro(stats,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"glm-load-small":"glm-load")+suffix;
+                files.image(doc,stem,relay::chart(stats,ru,phone),Words{path});
+            }
+        }
         Text names;
         for(const auto& item:list)if(snapshots.contains(item.id)){
             if(!names.empty())names+=", ";

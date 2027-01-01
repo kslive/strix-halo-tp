@@ -15,7 +15,7 @@
 <details>
 <summary>Исходный код и патчи C++ для каждой модели</summary>
 
-**Патчи C++** · [Повторяющиеся правки](experiments/repeated-edits/README.ru.md) · [Прогноз полей](experiments/field-transfer/README.ru.md) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [Старт DeepSeek](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
+**Патчи C++** · [Повторяющиеся правки](experiments/repeated-edits/README.ru.md) · [Прогноз полей](experiments/field-transfer/README.ru.md) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [Старт DeepSeek](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [Старт GLM 5.3](experiments/striped-load/stripes.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
 
 </details>
 
@@ -204,6 +204,19 @@
 </a>
 
 [**Задачи, результаты и запуск на C++**](experiments/decoding-loops/README.ru.md)
+
+## GLM-5.3 Flash · одно чтение больших тензоров
+
+<!-- stripe-ready -->
+До готовности API в среднем **67,46 → 47,05 с** (−30,3%) за 8 пар запусков. Суммарное чтение с дисков **174,66 → 88,99 ГБ**. Все 93 ответа совпали. Проверки прошли 72. После загрузки 56 основных запросов заняли **330,39 → 332,46 с**. Скорость генерации **46,86 → 46,61 ток/с**.
+<!-- /stripe-ready -->
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/glm-load-small-ru-vad38a26eb8c1.svg">
+  <img alt="Время до готовности GLM-5.3 в секундах для каждой из восьми пар запусков. Чем короче полоса, тем быстрее запуск." src="assets/glm-load-ru-v48156103fec9.svg" width="100%">
+</picture>
+
+[Сборка обеих версий и проверка передачи](experiments/striped-load/README.ru.md) · [C++](experiments/striped-load/stripes.patch) · [JSON](experiments/striped-load/starts.json)
 
 ## GLM-5.3 Flash · деление последнего блока запроса
 

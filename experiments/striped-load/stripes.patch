@@ -1,0 +1,370 @@
+diff --git a/src/models/glm53_flash/kernels/rocm/executor.cpp b/src/models/glm53_flash/kernels/rocm/executor.cpp
+--- a/src/models/glm53_flash/kernels/rocm/executor.cpp
++++ b/src/models/glm53_flash/kernels/rocm/executor.cpp
+@@ -6,6 +6,10 @@
+ #include "ms_lag_link.hpp"
+ #include "strix_kda.hpp"
+ #include "row_interval.hpp"
++#include "stripe.hpp"
++#include "src/core/gguf_identity.hpp"
++#include <future>
++#include <type_traits>
+ #include "ms_upload17.hpp"
+ #include "ms_lag_slice.hpp"
+ #include <cerrno>
+@@ -294,13 +298,21 @@
+   const char* src = static_cast<const char*>(t.data);
+   int fd = -1;
+   std::uint64_t file_offset = 0;
++  std::size_t part=0,length=0;
+   for (const auto& region : reader_->GetMappedRegions()) {
+     const char* base = static_cast<const char*>(region.data);
+     if (src >= base && src < base + region.size) {
+       fd = region.file_descriptor;
++      length=region.size;
+       file_offset = static_cast<std::uint64_t>(src - base);
+       break;
+     }
++    ++part;
++  }
++  const bool share = ms_ && ms_->weights_stream && t.size_bytes>=strix_stripes::threshold;
++  if (share && fd<0) {
++    if(error)*error="shared weight requires a mapped file";
++    return false;
+   }
+   if (fd < 0) {
+     if (hipMemcpy(dst, src, t.size_bytes, hipMemcpyHostToDevice) !=
+@@ -317,6 +329,16 @@
+     if (error != nullptr)
+       *error = "pinned staging allocation failed";
+     return false;
++  }
++  if(share) {
++    try {
++      ms_->ShareWeights(fd,part,length,file_offset,t.size_bytes,
++                        static_cast<char*>(dst),static_cast<char*>(staging_));
++      return true;
++    } catch (const std::exception& e) {
++      if(error)*error=std::string("paired weight I/O: ")+e.what();
++      return false;
++    }
+   }
+   MsUpload17 reader(fd,t.size_bytes,std::getenv("GUFO_MS_GL_LOAD17"));
+   for (std::size_t done = 0; done < t.size_bytes;) {
+@@ -387,7 +409,17 @@
+       *error = "hipMalloc failed for " + name;
+     return false;
+   }
+-  if (!CopyToDevice(d.data, *t, error)) {
++  // Keep the staging area and long-lived buffers in their normal allocation
++  // order. A paired transfer needs additional temporary device memory.
++  const bool deferred=ms_ && ms_->reserving_weights &&
++                      t->size_bytes>=strix_stripes::threshold;
++  if (deferred && staging_==nullptr &&
++      hipHostMalloc(&staging_,kUploadChunk,hipHostMallocDefault)!=hipSuccess) {
++    if (error) *error="pinned staging allocation failed";
++    hipFree(d.data);
++    return false;
++  }
++  if (!deferred && !CopyToDevice(d.data, *t, error)) {
+     hipFree(d.data);
+     return false;
+   }
+@@ -399,10 +431,12 @@
+           static_cast<std::size_t>(d.rows) * (d.k / 32) * 34;
+       if (hipMalloc(&d.q8, bytes + kTailMargin) == hipSuccess) {
+         d.q8_owned = true;
+-        gufo::models::qwen38_flash_next::rocm::RequantToQ8_0(
+-            d.data, static_cast<std::uint32_t>(t->type), d.k, d.rows, d.q8,
+-            stream_);
+-        hipStreamSynchronize(stream_);
++        if (!deferred) {
++          gufo::models::qwen38_flash_next::rocm::RequantToQ8_0(
++              d.data, static_cast<std::uint32_t>(t->type), d.k, d.rows, d.q8,
++              stream_);
++          hipStreamSynchronize(stream_);
++        }
+       } else {
+         d.q8 = nullptr;
+       }
+@@ -427,7 +461,14 @@
+                 hipMemcpyHostToDevice);
+     }
+   }
+-  tensors_.emplace(name, d);
++  if (!tensors_.emplace(name,d).second) {
++    if (d.q8_owned && d.q8) hipFree(d.q8);
++    if (d.f16) hipFree(d.f16);
++    hipFree(d.data);
++    if (error) *error="duplicate tensor "+name;
++    return false;
++  }
++  if (deferred) ms_->pending_weights.push_back(name);
+   return true;
+ }
+ 
+@@ -516,6 +557,22 @@
+       ex->dflash_taps_.push_back(tap - 1);
+     }
+   }
++  if (std::getenv("GUFO_MS_GL_RANK") != nullptr) {
++    try {
++      if (ex->npu_ || ex->options_.layers!=0 || !ex->options_.head ||
++          ex->config_.vocab_size!=154880 || ex->layers_!=45 ||
++          ex->options_.logit_rows>8 || ex->options_.prefill_chunk>4096)
++        throw std::runtime_error("unsupported GLM weight layout");
++      const auto* load=std::getenv("GUFO_MS_GL_LOAD17");
++      if(!load || std::strcmp(load,"direct"))throw std::runtime_error("direct mode required");
++      ex->ms_=std::make_unique<MsPair>();
++      ex->ms_->source_key=core::GgufIdentityHex(*ex->reader_);
++      ex->ms_->reserving_weights=true;
++    } catch(const std::exception& e) {
++      if(error)*error=std::string("paired weight start: ")+e.what();
++      return nullptr;
++    }
++  }
+   if (!ex->Upload("token_embd.weight", error))
+     return nullptr;
+   ex->token_embd_dev_ = ex->tensors_.at("token_embd.weight");
+@@ -534,14 +591,46 @@
+       }
+     }
+   }
++  // Resolve only links metadata. AllocScratch does not read the weights.
++  // Leave the router and any consumers until after the transfer barrier.
++  if (!ex->Resolve(error) || !ex->AllocScratch(error)) return nullptr;
++  if (ex->ms_) {
++    try {
++      auto& peer=*ex->ms_;
++      peer.Open(ex->options_);
++      peer.StartWeights(*ex->reader_);
++      peer.reserving_weights=false;
++      for (const auto& name:peer.pending_weights) {
++        const auto* t=ex->reader_->FindTensor(name);
++        auto& d=ex->tensors_.at(name);
++        if (!t || !d.data || !d.experts || t->size_bytes<strix_stripes::threshold ||
++            t->size_bytes/d.experts!=d.slab_bytes || t->size_bytes%d.experts!=0 ||
++            TypeCode(t->type)!=d.type)
++          throw std::runtime_error("invalid deferred weight");
++        if (!ex->CopyToDevice(d.data,*t,error)) return nullptr;
++        if (d.q8_owned) {
++          gufo::models::qwen38_flash_next::rocm::RequantToQ8_0(
++              d.data,static_cast<std::uint32_t>(t->type),d.k,d.rows,d.q8,ex->stream_);
++          if (hipStreamSynchronize(ex->stream_)!=hipSuccess)
++            throw std::runtime_error("deferred requantization failed");
++        }
++      }
++      if (peer.traffic.tensors!=peer.pending_weights.size())
++        throw std::runtime_error("deferred weight count mismatch");
++      peer.pending_weights.clear();
++      peer.FinishWeights(*ex->reader_);
++    } catch (const std::exception& e) {
++      if(error)*error=std::string("paired weight transfer: ")+e.what();
++      return nullptr;
++    }
++  }
+   if(const auto* raw=std::getenv("GUFO_MS_GL_LOAD17")) {
+     const auto& c=MsUpload17::totals;
+     std::fprintf(stderr,"MS_GL_LOAD17 %s %llu %llu %llu %llu %llu\n",
+        raw,(unsigned long long)c.used,(unsigned long long)c.direct,
+        (unsigned long long)c.fallback,(unsigned long long)c.sampled,(unsigned long long)c.usec);
+   }
+-  if (!ex->Resolve(error) || !ex->AllocScratch(error) ||
+-      !ex->SetupRouter(error) || !ex->SetupNpu(error))
++  if (!ex->SetupRouter(error) || !ex->SetupNpu(error))
+     return nullptr;
+   if (std::getenv("GUFO_MS_GL_RANK") != nullptr) {
+     try {
+@@ -549,8 +638,10 @@
+           ex->config_.vocab_size!=154880 || ex->layers_!=45 ||
+           ex->options_.logit_rows>8 || ex->options_.prefill_chunk>4096)
+         throw std::runtime_error("unsupported GLM pair options");
+-      ex->ms_=std::make_unique<MsPair>();
+-      ex->ms_->Open(ex->options_);
++      if (!ex->ms_) {
++        ex->ms_=std::make_unique<MsPair>();
++        ex->ms_->Open(ex->options_);
++      }
+       ex->ms_->Fill22(*ex);
+       if (ex->ms_->rank==1) {
+         ex->ms_->Serve(*ex);
+diff --git a/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc b/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc
+--- a/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc
++++ b/src/models/glm53_flash/kernels/rocm/ms_lag_session.inc
+@@ -100,6 +100,159 @@
+       n-=std::size_t(size);
+     }
+   }
++  // This phase owns the transport until the weights are resident. No model
++  // command may use the communicator until the final digest check succeeds.
++  std::vector<std::string> pending_weights;
++  bool reserving_weights=false;
++  std::string source_key;
++  struct Traffic {
++    std::uint64_t tensors{}, groups{}, packets{}, extent{}, local{}, direct{}, wire{}, checked{};
++  } traffic;
++  char* send_weights=nullptr;
++  char* both_weights=nullptr;
++  hipStream_t weights_stream=nullptr;
++
++  template<class T> void SamePacket(const T& packet) {
++    static_assert(std::is_trivially_copyable_v<T>);
++    T other{};
++    Io(true,&packet,sizeof(packet));
++    Io(false,&other,sizeof(other));
++    Require(std::memcmp(&packet,&other,sizeof(packet))==0,"weight identities or ranges disagree");
++  }
++  void StartWeights(const core::GgufReader& reader) {
++    namespace s = strix_stripes;
++    s::Hello header;
++    Require(core::GgufIdentityHex(reader)==source_key,"weight identity changed before exchange");
++    Require(header.fill(source_key),"weight identity");
++    SamePacket(header);
++    Require(hipStreamCreateWithFlags(&weights_stream,hipStreamNonBlocking)==hipSuccess &&
++            hipMalloc(&send_weights,s::packet)==hipSuccess &&
++            hipMalloc(&both_weights,2*s::packet)==hipSuccess,"dedicated upload buffers");
++    Require(ordinal==0,"late weight sharing");
++    ++ordinal;
++    Require(ms_lag_begin(comm,ordinal),"start weight exchange");
++  }
++  void FreeWeights() {
++    if(weights_stream) {
++      (void)hipStreamSynchronize(weights_stream);
++      (void)hipStreamDestroy(weights_stream);
++      weights_stream=nullptr;
++    }
++    if(send_weights) { (void)hipFree(send_weights); send_weights=nullptr; }
++    if(both_weights) { (void)hipFree(both_weights); both_weights=nullptr; }
++  }
++  void FinishWeights(const core::GgufReader& reader) {
++    Require(traffic.tensors && traffic.extent && traffic.packets &&
++            traffic.local<=traffic.extent && traffic.direct<=traffic.local,
++            "no weights exchanged or invalid upload counters");
++    Require(ms_lag_end(comm,ordinal),"weight transfer status");
++    Require(!strix_stripes::audit || traffic.checked==traffic.extent,"weight audit incomplete");
++    Require(core::GgufIdentityHex(reader)==source_key,"weight identity changed");
++    using U=unsigned long long;
++    const auto& t=traffic;
++    SamePacket(std::array<std::uint64_t,7>{t.tensors,t.groups,t.packets,t.extent,t.wire,
++                t.checked,rank?t.extent-t.local:t.local});
++    std::fprintf(stderr,"MS_GL_STRIPES %d %llu %llu %llu %llu %llu %llu %llu %llu\n",
++       rank,U(t.tensors),U(t.groups),U(t.packets),U(t.extent),U(t.local),U(t.direct),U(t.wire),U(t.checked));
++    FreeWeights();
++  }
++  static bool ReadExact(int fd,std::uint64_t pos,char* ptr,std::size_t n) {
++    while(n) {
++      const auto got=::pread(fd,ptr,n,static_cast<off_t>(pos));
++      if(got<0 && errno==EINTR)continue;
++      if(got<=0)return false;
++      ptr+=got;
++      pos+=std::size_t(got);
++      n-=std::size_t(got);
++    }
++    return true;
++  }
++  struct ReadyBlock {
++    strix_stripes::Block block{};
++    const char* data{};
++    MsUpload17::Counters counters{};
++  };
++  static ReadyBlock GetBlock(int fd,std::uint64_t base,char* slot,
++                             strix_stripes::Block b,int rank) {
++    namespace s=strix_stripes;
++    const auto n=b.bytes[rank];
++    ReadyBlock ready{b,slot,{}};
++    if(!n)return ready;
++    const auto offset=base+b.offset(rank);
++    bool different=false;
++    const auto saved=MsUpload17::totals;
++    MsUpload17::totals={};
++    MsUpload17 io(fd,n,"direct");
++    const char* data=io.read(fd,offset,n,slot,s::capacity,&different);
++    ready.counters=MsUpload17::totals;
++    MsUpload17::totals=saved;
++    if(!data && !different && ReadExact(fd,offset,slot,n))data=slot;
++    ready.data=different?nullptr:data;
++    return ready;
++  }
++  void PlaceBlock(char* dst,const ReadyBlock& ready) {
++    namespace s=strix_stripes;
++    Require(ready.data!=nullptr,"paired file read");
++    const auto& c=ready.counters;
++    auto& t=MsUpload17::totals;
++    t.used+=c.used; t.direct+=c.direct; t.fallback+=c.fallback;
++    t.sampled+=c.sampled; t.usec+=c.usec;
++    const auto& b=ready.block;
++    const auto stream=weights_stream;
++    const bool ok=b.send<s::packet>([&](s::Block::Link part){
++      const auto mine=part.valid[rank];
++      if(mine && hipMemcpyAsync(send_weights,ready.data+part.index,mine,
++                              hipMemcpyHostToDevice,stream)!=hipSuccess)return false;
++      if(mine<part.width && hipMemsetAsync(send_weights+mine,0,part.width-mine,stream)!=hipSuccess)
++        return false;
++      if(!ms_lag_gather(comm,send_weights,both_weights,1,part.width/4,stream,false))return false;
++      for(int who:{0,1}) {
++        const auto n=part.valid[who];
++        if(n && hipMemcpyAsync(dst+b.offset(who)+part.index,both_weights+who*part.width,n,
++                                 hipMemcpyDeviceToDevice,stream)!=hipSuccess)return false;
++      }
++      ++traffic.packets;
++      traffic.wire+=part.width;
++      return true;
++    });
++    const auto status=hipStreamSynchronize(stream);
++    Require(ok && status==hipSuccess,"paired weight gather");
++    ++traffic.groups;
++    traffic.local+=b.bytes[rank];
++    traffic.direct+=c.direct;
++  }
++  void ShareWeights(int fd,std::size_t region,std::uint64_t length,
++                    std::uint64_t offset,std::size_t bytes,char* dst,char* cache) {
++    namespace s=strix_stripes;
++    static_assert(kUploadChunk>=2*s::capacity);
++    Require(ordinal==1 && fd>=0 && dst && cache && weights_stream &&
++            s::valid(rank,length,offset,bytes),"weight span");
++    SamePacket(std::array<std::uint64_t,5>{traffic.tensors,region,length,offset,bytes});
++    std::future<ReadyBlock> pending;
++    int slot=0;
++    const bool valid=s::blocks<s::packet,s::main_slots,s::peer_slots>(bytes,[&](s::Block b) {
++      auto prior=std::move(pending);
++      pending=std::async(std::launch::async,GetBlock,fd,offset,cache+slot*s::capacity,b,rank);
++      slot^=1;
++      if(prior.valid())PlaceBlock(dst,prior.get());
++      return true;
++    });
++    Require(valid && pending.valid(),"invalid upload grouping");
++    PlaceBlock(dst,pending.get());
++    if constexpr(s::audit) {
++      for(std::size_t i=0;i<bytes;) {
++        const auto n=std::min(bytes-i,s::capacity);
++        Require(ReadExact(fd,offset+i,cache,n) &&
++            hipMemcpy(cache+s::capacity,dst+i,n,hipMemcpyDeviceToHost)==hipSuccess &&
++            !std::memcmp(cache,cache+s::capacity,n),"weight mismatch against local GGUF");
++        (void)::posix_fadvise(fd,off_t(offset+i),off_t(n),POSIX_FADV_DONTNEED);
++        i+=n;
++        traffic.checked+=n;
++      }
++    }
++    traffic.extent+=bytes;
++    ++traffic.tensors;
++  }
+   void Open(const ExecutorOptions& opt) {
+     auto* r=std::getenv("GUFO_MS_GL_RANK");
+     Require(r&&std::strlen(r)==1&&(r[0]=='0'||r[0]=='1'),"bad pair index");
+@@ -123,7 +276,7 @@
+             "incompatible route21 options");
+     const Command hello{.op=kHello,.ordinal=std::uint32_t(rank),.position=opt.max_context,
+       .count=opt.prefill_chunk,.lines=opt.logit_rows,.record=std::uint32_t(mode),.check=std::uint32_t(verify)+std::uint32_t(draft)*2+std::uint32_t(options18)*4+std::uint32_t(options19)*32+std::uint32_t(opt20)*128+std::uint32_t(opt21)*2048+std::uint32_t(opt22)*8192+
+-      strix_interval::policy(ff15,v15)};
++      strix_interval::policy(ff15,v15)+0x20000000u};
+     Command peer{};
+     Io(true,&hello,sizeof(hello));Io(false,&peer,sizeof(peer));
+     Require(peer.ordinal==std::uint32_t(1-rank),"unexpected peer");
+@@ -135,6 +288,7 @@
+             hipMalloc(&ids,208*sizeof(int))==hipSuccess,"pair staging");
+   }
+   ~MsPair() {
++    FreeWeights();
+     if(stored22)(void)hipFree(stored22);
+     if(fc20)(void)hipFree(fc20);
+     if(comm)ms_lag_close(comm);

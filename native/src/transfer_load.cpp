@@ -4,7 +4,7 @@
 
 namespace st::relay {
 namespace {
-constexpr View alias="deepseek41-q2-pair";
+constexpr View deepseek="deepseek41-q2-pair";
 Words order(const fs::path& file,size_t expected){
     std::istringstream input(read_file(root()/"experiments"/file));
     Words names;
@@ -54,7 +54,11 @@ Text fmt(double d,bool ru,int precision=2){
 }
 Report verify(const Json& values,unsigned eighths){
     require(eighths>0 && eighths<8 && values.size()==6 && count(values.at("schema"))==1 &&
-            str(values.at("alias"))==alias && count(values.at("share"))==eighths,"unexpected relay profile");
+            str(values.at("alias"))==deepseek && count(values.at("share"))==eighths,"unexpected relay profile");
+    return verify_launches(values,eighths,false);
+}
+Report verify_launches(const Json& values,unsigned eighths,bool striped){
+    const View alias=striped?"glm-pair":deepseek;
     const auto& diagnostic=values.at("diagnostic");
     const auto& pairs=values.at("pairs");
     const auto& tests=values.at("requests");
@@ -62,12 +66,18 @@ Report verify(const Json& values,unsigned eighths){
             tests.is_array() && tests.size()==63+(pairs.size()-2)*5,"incomplete launch dataset");
 
     Report report;
+    report.striped=striped;
+    if(striped){
+        report.bytes=count(diagnostic.at("wire"));
+        report.messages=count(diagnostic.at("counts").at(2));
+    }else{
     report.share=eighths;
     report.bytes=11946147840ULL*eighths;
     report.messages=count(diagnostic.at("messages"));
     constexpr u64 batch=32u<<20;
     require(report.messages>=(report.bytes+batch-1)/batch && report.messages<=120+report.bytes/(batch*0.77),
             "invalid packet count");
+    }
     auto names=order("verified-drafts/study.txt",28);
     auto mirror=order("verified-drafts/mirror.txt",28);
     require(std::equal(names.rbegin(),names.rend(),mirror.begin()),"suite order changed");
@@ -90,7 +100,7 @@ Report verify(const Json& values,unsigned eighths){
         for(size_t j=0;j<tasks.size();++j){
             const auto& r=tests.at(cursor++);
             const auto& task=tasks[j];
-            auto test=fixed_task(suite,Text(alias),"deepseek",task,seed);
+            auto test=fixed_task(suite,Text(alias),striped?"glm":"deepseek",task,seed);
             const auto& body=test.spec.at("body");
             require(r.size()==6 && count(r.at("pair"))==i+1 && str(r.at("task"))==task &&
                     count(r.at("prompt"))>0 && str(r.at("request"))==sha256(body.dump()),
@@ -104,14 +114,19 @@ Report verify(const Json& values,unsigned eighths){
             report.all.append(left,right);
             if(i<2 && j<28)report.primary.append(left,right);
         }
-        auto before=start(p.at("base"),0,0,tasks.size(),correct);
-        auto after=start(p.at("trial"),report.bytes,report.messages,tasks.size(),correct);
+        auto before=striped?stripe_start(p.at("base"),false,tasks.size(),correct):
+                            start(p.at("base"),0,0,tasks.size(),correct);
+        auto after=striped?stripe_start(p.at("trial"),true,tasks.size(),correct):
+                           start(p.at("trial"),report.bytes,report.messages,tasks.size(),correct);
+        if(striped)require(p.at("base").at("steady")==p.at("trial").at("steady"),
+                           "different post-load traffic");
         report.pairs.push_back({str(p.at("order")),seed,before,after,tasks.size(),correct});
         accumulate(report.base,before,pairs.size());
         accumulate(report.trial,after,pairs.size());
         report.faster+=after.ready<before.ready;
     }
-    start(diagnostic,report.bytes,report.messages,short_set.size(),diagnostic_correct,true);
+    if(striped)stripe_start(diagnostic,true,short_set.size(),diagnostic_correct,true);
+    else start(diagnostic,report.bytes,report.messages,short_set.size(),diagnostic_correct,true);
     require(report.primary.n==56 && report.all.n==tests.size(),"wrong primary denominator");
     return report;
 }
@@ -162,6 +177,20 @@ Text intro(const Report& r,bool ru){
     auto exact=std::to_string(r.all.n);
     auto gain=fmt(100*(1-b.ready/a.ready),ru,1);
     auto gb=fmt(r.bytes/1e9,ru);
+    if(r.striped){
+        const auto disk=fmt(a.read(),ru)+" → "+fmt(b.read(),ru);
+        const auto warm=fmt(r.primary.base.seconds,ru)+" → "+fmt(r.primary.patch.seconds,ru);
+        const auto rate=fmt(r.primary.base.rate(),ru)+" → "+fmt(r.primary.patch.rate(),ru);
+        return ru?
+            "До готовности API в среднем **"+ready+" с** (−"+gain+"%) за "+n+
+            " пар запусков. Суммарное чтение с дисков **"+disk+" ГБ**. Все "+exact+
+            " ответа совпали. Проверки прошли "+std::to_string(r.all.ok)+
+            ". После загрузки 56 основных запросов заняли **"+warm+" с**. Скорость генерации **"+rate+" ток/с**."
+            :"Mean time until the API was ready **"+ready+" s** (down "+gain+"%) across "+n+
+            " launch pairs. Combined process reads **"+disk+" GB**. All "+exact+
+            " responses matched, with "+std::to_string(r.all.ok)+
+            " passing checks. After startup, the 56 main requests took **"+warm+" s**. Decode rate **"+rate+" tok/s**.";
+    }
     return ru?
         "Среднее время до готовности API **"+ready+" с** (сокращение на "+gain+"%). "
         "Станция с более быстрым SSD передаёт второй "+gb+" ГБ. "
@@ -176,7 +205,10 @@ Text table(const Report& r,bool ru){
     auto l=[=](View a,View b){return Text(ru?b:a);};
     auto pair=[&](double a,double b){return fmt(a,ru)+" → "+fmt(b,ru);};
     std::ostringstream s;
-    s<<l("| Order · seed | Ready, s | Slower load, s | SSD 0, GB | SSD 1, GB | Draft rank | Passed |",
+    if(r.striped)s<<l("| Order · seed | Ready, s | Load, s | SSD 0, GB | SSD 1, GB | Total, GB | Passed |",
+                        "| Порядок · seed | API, с | Загрузка, с | SSD 0, ГБ | SSD 1, ГБ | Всего, ГБ | Прошли |")
+                    <<"\n|:--|--:|--:|--:|--:|--:|--:|\n";
+    else s<<l("| Order · seed | Ready, s | Slower load, s | SSD 0, GB | SSD 1, GB | Draft rank | Passed |",
          "| Порядок · seed | API, с | Загрузка, с | SSD 0, ГБ | SSD 1, ГБ | Черновик на узле | Прошли |")
      <<"\n|:--|--:|--:|--:|--:|--:|--:|\n";
     auto times=[&](const Start& a,const Start& b){
@@ -186,10 +218,14 @@ Text table(const Report& r,bool ru){
     for(const auto& row:r.pairs){
         s<<"| "<<row.order<<" · "<<row.seed<<" | ";
         times(row.before,row.after);
-        s<<row.before.draft<<" → "<<row.after.draft<<" | "<<row.correct<<"/"<<row.requests<<" |\n";
+        if(r.striped)s<<pair(row.before.read(),row.after.read());
+        else s<<row.before.draft<<" → "<<row.after.draft;
+        s<<" | "<<row.correct<<"/"<<row.requests<<" |\n";
     }
     s<<"| **"<<l("Mean","Среднее")<<"** | ";times(r.base,r.trial);
-    s<<"— | — |\n\n"<<l("Total process reads, mean per start","Общее чтение процессами за запуск в среднем")
+    if(r.striped)s<<pair(r.base.read(),r.trial.read())<<" | ";
+    else s<<"— | ";
+    s<<"— |\n\n"<<l("Total process reads, mean per start","Общее чтение процессами за запуск в среднем")
      <<" **"<<pair(r.base.read(),r.trial.read())<<l(" GB"," ГБ")<<"**. "
      <<l("Engine decode on the first 28 tasks in both orders","Генерация в движке на 28 заданиях в обоих порядках")
      <<" **"<<pair(r.primary.base.rate(),r.primary.patch.rate())<<l(" tok/s"," ток/с")<<"**. "

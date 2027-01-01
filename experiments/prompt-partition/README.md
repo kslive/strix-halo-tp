@@ -69,7 +69,7 @@ The [52 comparisons](sampling/glm.json) use separate builds with matching random
 
 ## Reproduce
 
-Build the [native tools](../../docs/BUILD.md) and follow the [Laguna setup](../../docs/RUN.md). Run from the repository root on both hosts. Use fresh directories. For ordinary use build only B.
+Build the [native tools](../../docs/BUILD.md) and follow the [Laguna setup](../../docs/RUN.md). Run from the repository root on both hosts. Use fresh directories. Both builds below remove later changes to isolate prompt partitioning. For daily use, build the [current profile](../verified-drafts/) with all its patches.
 
 ~~~bash
 set -eu
@@ -79,6 +79,8 @@ for v in A B; do
     export BUILD_DIR="$PWD/build/prompt-$v"
     native/build/prepare --profile glm-pair --out "$SRC_DIR"
     g="$SRC_DIR/laguna"
+    git -C "$g" apply --reverse --check "$D/../striped-load/stripes.patch"
+    git -C "$g" apply --reverse "$D/../striped-load/stripes.patch"
     if [ "$v" = A ]; then
         git -C "$g" apply --reverse --check "$D/interval.patch"
         git -C "$g" apply --reverse "$D/interval.patch"

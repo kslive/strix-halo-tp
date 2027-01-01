@@ -16,6 +16,7 @@ struct Launch {
     size_t requests,correct;
 };
 struct Report {
+    bool striped=false;
     std::vector<Launch> pairs;
     drafts::Pair primary,all;
     u64 messages=0,bytes=0;
@@ -28,6 +29,9 @@ struct Spread {
 };
 Spread stability(const Report& result);
 Report verify(const Json& values, unsigned eighths);
+Report verify_stripes(const Json& values);
+Report verify_launches(const Json& values, unsigned eighths,bool striped);
+Start stripe_start(const Json&,bool split,size_t total,size_t correct,bool audit=false);
 Text table(const Report& result,bool ru);
 Text intro(const Report& result,bool ru);
 Text chart(const Report& result,bool ru,bool narrow);

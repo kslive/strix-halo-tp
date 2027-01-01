@@ -26,7 +26,8 @@ Text chart(const Report& r,bool ru,bool phone){
     const int w=phone?660:1280,margin=phone?28:46;
     const int y0=phone?309:251,row=phone?113:87;
     const int foot=y0+int(r.pairs.size())*row,h=foot+(phone?102:88);
-    auto heading=l("DeepSeek V4.1 Flash · time to ready","DeepSeek V4.1 Flash · время запуска");
+    auto heading=r.striped?l("GLM-5.3 Flash · time to ready","GLM-5.3 Flash · время запуска"):
+        l("DeepSeek V4.1 Flash · time to ready","DeepSeek V4.1 Flash · время запуска");
     auto desc=l("Seconds to a ready API for each launch pair. The two SSDs have different read speeds.",
                 "Время до готовности API в секундах. Станции различаются скоростью чтения с SSD.");
     Canvas c;
@@ -42,7 +43,7 @@ Text chart(const Report& r,bool ru,bool phone){
     const auto unit=l(" s"," с");
     c.label(margin,phone?92:101,phone?22:24,l("API ready · mean across launch pairs","Готовность API · среднее по парам"),soft);
     const double change=100*(r.trial.ready/r.base.ready-1);
-    c.label(margin,phone?156:173,phone?50:60,num(r.base.ready)+" → "+num(r.trial.ready)+unit,ink,750);
+    c.label(margin,phone?156:173,phone?(r.striped?46:50):60,num(r.base.ready,r.striped?2:1)+" → "+num(r.trial.ready,r.striped?2:1)+unit,ink,750);
     c.label(w-margin,phone?156:173,phone?45:62,Text(change<0?"−":"+")+num(std::abs(change))+"%",
             change<0?now:warn,760,"end");
     auto key=[&](int x,int y,View color,View note){
@@ -78,8 +79,8 @@ Text chart(const Report& r,bool ru,bool phone){
         }
     }
     auto count=std::to_string(r.faster)+"/"+std::to_string(r.pairs.size());
-    auto bytes=num(r.bytes/1e9,2)+l(" GB over the link"," ГБ по сети");
-    c.label(margin,foot+21,phone?23:24,bytes+"   ·   "+count+l(" faster starts"," запусков быстрее"),now,650);
+    auto bytes=r.striped?num(r.base.read(),1)+" → "+num(r.trial.read(),1)+l(" GB read"," ГБ чтения"):num(r.bytes/1e9,2)+l(" GB over the link"," ГБ по сети");
+    c.label(margin,foot+21,phone?(r.striped?21:23):24,bytes+"   ·   "+count+l(" faster starts"," запусков быстрее"),now,650);
     c.label(margin,foot+59,phone?21:22,l("New processes each time. Shorter is faster.","Новые процессы. Короче полоса — быстрее."),soft);
     c.s<<"</svg>\n";
     return c.s.str();

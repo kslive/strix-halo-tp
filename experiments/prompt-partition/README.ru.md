@@ -69,7 +69,7 @@
 
 ## Воспроизведение
 
-Соберите [утилиты](../../docs/BUILD.md) и выполните [настройку Laguna](../../docs/RUN.md). На каждой станции запустите команды из корня репозитория в новых каталогах. Для обычной работы достаточно B.
+Соберите [утилиты](../../docs/BUILD.md) и выполните [настройку Laguna](../../docs/RUN.md). На каждой станции запустите команды из корня репозитория в новых каталогах. Для повторения этого опыта уберите последующие изменения из A и B. Для обычной работы используйте [текущий профиль](../verified-drafts/README.ru.md) без обратных патчей.
 
 ~~~bash
 set -eu
@@ -79,6 +79,8 @@ for v in A B; do
     export BUILD_DIR="$PWD/build/prompt-$v"
     native/build/prepare --profile glm-pair --out "$SRC_DIR"
     g="$SRC_DIR/laguna"
+    git -C "$g" apply --reverse --check "$D/../striped-load/stripes.patch"
+    git -C "$g" apply --reverse "$D/../striped-load/stripes.patch"
     if [ "$v" = A ]; then
         git -C "$g" apply --reverse --check "$D/interval.patch"
         git -C "$g" apply --reverse "$D/interval.patch"

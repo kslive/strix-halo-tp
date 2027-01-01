@@ -37,6 +37,8 @@
     "experiments/read-ahead/sliced/strix_sliced.hpp": "6aa189023d9242014fbaca94472c45684139bb3e8e44803b5a033971513e7659",
     "experiments/repeated-edits/deepseek.patch": "5e66608683b522ead410dca3333a783c49deca35a20148926cd207f406edf9dc",
     "experiments/repeated-edits/rewrite.hpp": "555154b60027e358758375172c278dfdbd7982c03a23b50915af9643b431ce2f",
+    "experiments/striped-load/stripe.hpp": "36b277434af86c7d36a6af73cf7c4bfc59998e20b12d98af5eeeb1ea13b9089f",
+    "experiments/striped-load/stripes.patch": "e1a4dcdcbefda0a6f662838fcb298286ec14267dd58b72682c7faf7c3528a3eb",
     "experiments/verified-drafts/deepseek.patch": "d359396b5d8da0b7a098e07451ddeee149b6d5a1bb3073360ce15a5e4d2aa4eb",
     "experiments/verified-drafts/dense.patch": "37c688372e655e93f78094eb0402c01241298e614ce62f02b5d6ce7b0260697b",
     "experiments/verified-drafts/flash-q4.patch": "4eb442a44ffdc01a36f4bf121256a88bb63533a1d6f4f06938909e16d3267e5d",
@@ -231,6 +233,13 @@
           {
             "file": "experiments/prompt-partition/row_interval.hpp",
             "copy": "src/models/glm53_flash/kernels/rocm/row_interval.hpp"
+          },
+          {
+            "file": "experiments/striped-load/stripes.patch"
+          },
+          {
+            "file": "experiments/striped-load/stripe.hpp",
+            "copy": "src/models/glm53_flash/kernels/rocm/stripe.hpp"
           }
         ],
         "outputs": {
@@ -238,13 +247,14 @@
           "src/models/deepseek_v4_flash/kernels/rocm/mmq/mmvq.hip.cpp": "874c490a1201201b8cf09cc043072697be851205bf73b48833c2704a024a24cf",
           "src/models/glm53_flash/engine.cpp": "62352e63936223c73fad4ab38597eee5d066807e83fbc8dcf609573f5be8fde8",
           "src/models/glm53_flash/field_draft.hpp": "76d0879d54ff4defde230898a82f71dfb2043d4fdcb5709214bfd18bec90a1b4",
-          "src/models/glm53_flash/kernels/rocm/executor.cpp": "39903933800dc29394273915ef2f92820a2d73b4519045bc2236217980330065",
+          "src/models/glm53_flash/kernels/rocm/executor.cpp": "740d25bc1d49621a2d4971027890e9ece79a3075b9abdd32e82672dd42a56532",
           "src/models/glm53_flash/kernels/rocm/kda.hip.cpp": "abca33c787562f31c94ebb677147cdd5968e5dc38bc9c386efcb059cc1c1bdec",
-          "src/models/glm53_flash/kernels/rocm/ms_lag_session.inc": "b57838e8e2ce55608bde5760500158f4af629588b02bed154d6fceef35bbbed3",
+          "src/models/glm53_flash/kernels/rocm/ms_lag_session.inc": "3f0e0e8fb97522d77386c6fcfb3f5b6891c9d63f662bbebcffb838f82f6e040c",
           "src/models/glm53_flash/kernels/rocm/strix_kda.hpp": "338c3835c7eef72b7902e2ba73a74e127880acb0ba2c21def1899e9d83ded192",
           "src/models/glm53_flash/mapped_draft.hpp": "8e0b6b564506e1c6e4f43a163609a24e7b0b238869d01277bc98406128d248e2",
           "src/models/glm53_flash/sequence_draft.hpp": "2b87facb6b975df2953982dd040d045d7959207fe67a95240436bfbb6d2c9567",
-          "src/models/glm53_flash/kernels/rocm/row_interval.hpp": "9534e73605ae3c4ccbd388cfd8d09b48a3d29fed0805c4f543a9454ce0beea92"
+          "src/models/glm53_flash/kernels/rocm/row_interval.hpp": "9534e73605ae3c4ccbd388cfd8d09b48a3d29fed0805c4f543a9454ce0beea92",
+          "src/models/glm53_flash/kernels/rocm/stripe.hpp": "36b277434af86c7d36a6af73cf7c4bfc59998e20b12d98af5eeeb1ea13b9089f"
         }
       }
     },
