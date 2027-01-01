@@ -33,7 +33,7 @@ The optional `control` object records all three series from the paired baseline.
 
 ### GLM-5.3 Flash
 
-The chart uses [72 requests](glm53-flash.json) after enabling [verified field predictions](../../field-transfer/). We ran the previous profile first and the new build second. Timing begins after startup. Both produced identical outputs, reasoning, tool calls, grades and finish status, including failures. The 20 speed prompts request 320 tokens each. The transformation study uses separate prompts.
+We recorded [72 requests](../../edit-cursor/previous/glm53-flash.json) after enabling [verified field predictions](../../field-transfer/). We ran the previous profile first and the new build second. Timing begins after startup. Both produced identical outputs, reasoning, tool calls, grades and finish status, including failures. The 20 speed prompts request 320 tokens each. The transformation study uses separate prompts.
 
 | Prediction | Median tok/s | First token, ms | Sum to token 320, s | Smoke | Graded |
 | :-- | --: | --: | --: | --: | --: |
