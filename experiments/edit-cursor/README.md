@@ -148,3 +148,13 @@ BIN=native/build
 ~~~
 
 </details>
+
+<!-- cursor-api -->
+### API retest
+
+We ran the prior build first, then the deployed build. All outputs matched, including errors. Each timed request produced 320 tokens at temperature zero after warm-up. Total time covers the timed requests only. Four smoke tests and 48 graded tasks ran separately. Fixed order leaves room for timing drift.
+
+| Model | Streams | Median tok/s | First token, ms | Total, s | Smoke | Graded | Prior file |
+|:--|--:|--:|--:|--:|--:|--:|:--|
+| [Qwen4 35B A3B](../verified-drafts/api/qwen4-35b-a3b.json) | 20 | 124.252 → 123.835 | 67.258 → 67.259 | 49.688 → 50.145 | 3/4 | 27/48 | [JSON](previous/qwen4-35b-a3b.json) |
+<!-- /cursor-api -->
