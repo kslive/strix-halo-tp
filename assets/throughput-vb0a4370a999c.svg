@@ -76,10 +76,10 @@
 <rect x="40" y="621" width="1200" height="2" rx="0" fill="#26324C"/>
 <text x="40" y="666" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">DeepSeek V4.1 Flash</text>
 <text x="40" y="699" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">1M context</text>
-<text x="453" y="661" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">42.80</text>
+<text x="453" y="661" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">42.68</text>
 <text x="817" y="658" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">—</text>
 <rect x="453" y="673" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="453" y="673" width="122" height="9" rx="4" fill="url(#api)"/>
+<rect x="453" y="673" width="121" height="9" rx="4" fill="url(#api)"/>
 <text x="453" y="716" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Single  —</text>
 <text x="876" y="661" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">61.13</text>
 <text x="1240" y="658" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+0.39%</text>

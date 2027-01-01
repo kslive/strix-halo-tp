@@ -29,7 +29,7 @@ The fresh 10-answer API median is **40.93 tok/s**. The earlier published value w
 
 For profiles listed in [the cursor retest](../../edit-cursor/#api-retest), the current control uses the immediately preceding build. The individual experiments below keep their own controls and timings.
 
-The optional `control` object records all three series from the paired baseline. For DeepSeek the control uses [overlapping transfers](../../block-schedule/) and [shared reads](../../paired-load/). The [prior retest](../../field-transfer/previous/deepseek-v41-flash.json) isolates loading. Both sides now use [field prediction](../../field-transfer/) from the [previous 72 pairs](../../repeated-edits/previous/deepseek-v41-flash.json). The latest comparison adds [repeated edit prediction](../../repeated-edits/). For GLM-5.3 Flash the control includes [prompt partitioning](../../prompt-partition/) and [striped reads](../../striped-load/). For Qwen3.8 Flash Next Q2 the control loads expert rows locally. The [Qwen4 sampling retests](../../sampled-rows/#api-retest) use temperature zero, which bypasses sampled drafts. The [additional Qwen reader comparisons](../../paired-rows/mixed.md#api-retest) use the deployed generation code on both sides. For [Qwen loader retests](../../fast-start/#api-after-switching-the-loader) it is the full-block reader with the same draft settings. Remaining controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
+The optional `control` object records all three series from the paired baseline. For DeepSeek the control uses [overlapping transfers](../../block-schedule/) and [shared reads](../../paired-load/). The [prior retest](../../field-transfer/previous/deepseek-v41-flash.json) isolates loading. Both sides now use [field prediction](../../field-transfer/) from the [previous 72 pairs](../../repeated-edits/previous/deepseek-v41-flash.json). The preceding comparison adds [repeated edit prediction](../../repeated-edits/). For GLM-5.3 Flash the control includes [prompt partitioning](../../prompt-partition/) and [striped reads](../../striped-load/). For Qwen3.8 Flash Next Q2 the control loads expert rows locally. The [Qwen4 sampling retests](../../sampled-rows/#api-retest) use temperature zero, which bypasses sampled drafts. The [additional Qwen reader comparisons](../../paired-rows/mixed.md#api-retest) use the deployed generation code on both sides. For [Qwen loader retests](../../fast-start/#api-after-switching-the-loader) it is the full-block reader with the same draft settings. Remaining controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
 
 ### GLM-5.3 Flash
 
@@ -62,7 +62,7 @@ All 72 output digests match. The total is the sum of 20 independent request time
 
 ### DeepSeek V4.1 Flash
 
-The main chart now uses the [latest launch pair](deepseek-v41-flash.json) after enabling [repeated edit prediction](../../repeated-edits/). The control using [field prediction](../../field-transfer/) ran first. All 72 pairs matched, including failed checks. Startup is measured separately. The [previous A and B pair](../../paired-load/previous/deepseek-v41-flash.json) and both of its launch orders stay available.
+We measured the [two builds](../../edit-cursor/previous/deepseek-v41-flash.json) after enabling [repeated edit prediction](../../repeated-edits/). The control using [field prediction](../../field-transfer/) ran first. All 72 pairs matched, including failed checks. Startup is measured separately. The [previous A and B pair](../../paired-load/previous/deepseek-v41-flash.json) and both of its launch orders stay available.
 
 The [new transfer order](../../block-schedule/span.patch) was retested on the pair after deployment. A fresh copy of the previous C++ build ran first. The [first-round API pair](../../block-schedule/previous/deepseek-v41-flash.json) remains available separately.
 
@@ -77,7 +77,7 @@ An earlier run of the patched build stopped after 57 of the 72 requests. It over
 | A → B | 43.18 → 42.84 | -0.78% | 250.2 → 244.4 | 3/4 | 39/48 |
 | B → shared reads | 42.85 → 42.82 | -0.07% | 245.3 → 247.3 | 3/4 | 39/48 |
 | Shared reads → field prediction | 43.20 → 42.92 | -0.64% | 246.2 → 247.0 | 3/4 | 39/48 |
-| Field prediction → edits | 43.19 → 42.80 | -0.90% | 245.0 → 248.6 | 3/4 | 39/48 |
+| Field prediction → edits | 43.12 → 42.68 | -1.02% | 248.4 → 250.3 | 3/4 | 39/48 |
 <!-- /schedule-api -->
 
 ### Checking both launch orders

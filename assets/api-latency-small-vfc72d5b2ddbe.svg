@@ -39,13 +39,13 @@
 <text x="534" y="535" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 tokens  4.34 s</text>
 <rect x="13" y="551" width="534" height="110" rx="9" fill="#27213f"/>
 <text x="24" y="580" text-anchor="start" font-size="24" font-weight="700" fill="#bca7ff">DeepSeek V4.1 Flash</text>
-<text x="534" y="580" text-anchor="end" font-size="25" font-weight="700" fill="#bca7ff">42.80</text>
+<text x="534" y="580" text-anchor="end" font-size="25" font-weight="700" fill="#bca7ff">42.68</text>
 <text x="24" y="606" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Single  —</text>
 <text x="534" y="606" text-anchor="end" font-size="20" font-weight="500" fill="#b4c1d9">—</text>
 <rect x="25" y="616" width="510" height="8" rx="4" fill="#29334d"/>
 <rect x="25" y="616" width="116" height="8" rx="4" fill="#bca7ff"/>
-<text x="24" y="649" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">First token  249 ms</text>
-<text x="534" y="649" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 tokens  7.71 s</text>
+<text x="24" y="649" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">First token  250 ms</text>
+<text x="534" y="649" text-anchor="end" font-size="19" font-weight="500" fill="#f4f7ff">320 tokens  7.70 s</text>
 <text x="24" y="694" text-anchor="start" font-size="24" font-weight="700" fill="#f4f7ff">Muse Glimmer 1.5 30B</text>
 <text x="534" y="694" text-anchor="end" font-size="25" font-weight="700" fill="#53e3d3">40.93</text>
 <text x="24" y="720" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Single  31.33</text>

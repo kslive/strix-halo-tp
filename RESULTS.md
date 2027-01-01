@@ -4,7 +4,7 @@
 
 ## One stream on two machines
 
-[![API medians and mixed-task throughput by model](assets/throughput-v9e207360e017.svg)](README.md#models)
+[![API medians and mixed-task throughput by model](assets/throughput-vb0a4370a999c.svg)](README.md#models)
 
 The table uses the API medians in the left column of the chart. The right column compares two builds on [56 requests](experiments/verified-drafts/) with both hosts active. For DeepSeek the [two runs](experiments/repeated-edits/results/deepseek.json) isolate [repeated edits](experiments/repeated-edits/). A dash means no comparable single-host result. The **Gain** column uses the full precision of both medians before rounding. See the [matched engine tests](experiments/read-ahead/) for comparisons with both hosts active on each side.
 
@@ -15,7 +15,7 @@ The table uses the API medians in the left column of the chart. The right column
 | [Qwen4-35B-A3B](models/qwen4-35b-a3b/) | UD-Q4_K_XL | 1M | 101.32 | **123.84** | +22.22% | 67 ms |
 | [Qwen3.8 Flash Next](models/qwen38-flash-next-q2/) | GSQ-RCO Q2_0 | 256K | 65.87 | **93.04** | +41.26% | 181 ms |
 | [Qwen3.8 Flash Next](models/qwen38-flash-next-q4/) | UD-Q4_K_XL | 256K | 56.83 | **76.98** | +35.45% | 176 ms |
-| [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | UD-Q2_K_XL | 1M | — | **42.80** | — | 249 ms |
+| [DeepSeek V4.1 Flash 1214](models/deepseek-v41-flash/) | UD-Q2_K_XL | 1M | — | **42.68** | — | 250 ms |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) | INT4 | 1M | 31.33 | **40.93** | +30.63% | 347 ms |
 | [GLM-5.3 Flash](models/glm53-flash/) | AJ-IQ2_XXS | 1M | 20.34 | **35.64** | +75.28% | 641 ms |
 | [Qwen3.8-27B](models/qwen38-27b/) | UD-Q4_K_XL | 256K | 26.14 | **33.97** | +29.95% | 320 ms |
@@ -47,9 +47,9 @@ A separate run measures decode after a near-limit prompt. Standard and thinking 
 ## DeepSeek at two context sizes
 
 <!-- api-snapshot -->
-[Deployed API](experiments/verified-drafts/api/deepseek-v41-flash.json) · **42.80 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 249 ms.
+[Deployed API](experiments/verified-drafts/api/deepseek-v41-flash.json) · **42.68 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 250 ms.
 
-Pooled throughput reached **62.07** tok/s on code, **39.45** on prose and **46.19** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
+Pooled throughput reached **61.97** tok/s on code, **39.18** on prose and **45.94** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
 <!-- /api-snapshot -->
 
 ### Original engine at 131K and 1M

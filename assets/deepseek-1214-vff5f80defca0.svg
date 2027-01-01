@@ -6,21 +6,21 @@
 <text x="1084" y="48" text-anchor="end" font-size="20" font-weight="500" fill="#bca7ff">DSpark   /   UD-Q2_K_XL   /   1M</text>
 <rect x="34" y="72" width="1050" height="1" rx="0" fill="#343b52"/>
 <text x="34" y="118" text-anchor="start" font-size="24" font-weight="700" fill="#f4f7ff">Median of 20 answers</text>
-<text x="567" y="118" text-anchor="end" font-size="30" font-weight="700" fill="#bca7ff">42.80 tok/s</text>
+<text x="567" y="118" text-anchor="end" font-size="30" font-weight="700" fill="#bca7ff">42.68 tok/s</text>
 <text x="34" y="157" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Total tokens / total decode time</text>
 <text x="567" y="157" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">tok/s</text>
 <text x="35" y="203" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Code</text>
 <rect x="143" y="182" width="320" height="24" rx="7" fill="#232e48"/>
 <rect x="143" y="182" width="320" height="24" rx="7" fill="#53e3d3"/>
-<text x="567" y="206" text-anchor="end" font-size="29" font-weight="700" fill="#53e3d3">62.07</text>
+<text x="567" y="206" text-anchor="end" font-size="29" font-weight="700" fill="#53e3d3">61.97</text>
 <text x="35" y="257" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Prose</text>
 <rect x="143" y="236" width="320" height="24" rx="7" fill="#232e48"/>
-<rect x="143" y="236" width="203" height="24" rx="7" fill="#91acf8"/>
-<text x="567" y="260" text-anchor="end" font-size="29" font-weight="700" fill="#91acf8">39.45</text>
+<rect x="143" y="236" width="202" height="24" rx="7" fill="#91acf8"/>
+<text x="567" y="260" text-anchor="end" font-size="29" font-weight="700" fill="#91acf8">39.18</text>
 <text x="35" y="311" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">All 20</text>
 <rect x="143" y="290" width="320" height="24" rx="7" fill="#232e48"/>
-<rect x="143" y="290" width="238" height="24" rx="7" fill="#bca7ff"/>
-<text x="567" y="314" text-anchor="end" font-size="29" font-weight="700" fill="#bca7ff">46.19</text>
+<rect x="143" y="290" width="237" height="24" rx="7" fill="#bca7ff"/>
+<text x="567" y="314" text-anchor="end" font-size="29" font-weight="700" fill="#bca7ff">45.94</text>
 <path d="M401 170v162" stroke="#f4f7ff" stroke-width="2" stroke-dasharray="4 5"/>
 <text x="409" y="348" text-anchor="end" font-size="17" font-weight="500" fill="#b4c1d9">50</text>
 <text x="34" y="385" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">≥50 tok/s  8/8 code   ·   0/12 prose</text>

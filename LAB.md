@@ -17,7 +17,7 @@
 Earlier tests isolate [field prediction](experiments/field-transfer/), [shared weight reads](experiments/paired-load/) and [transfer scheduling](experiments/block-schedule/).
 
 <!-- current-api -->
-[Current API](models/deepseek-v41-flash/) · **42.80 tok/s** median over 20 answers. [GPU transfers](experiments/deepseek-overlap/) · [Sampling and first-token latency](experiments/deepseek-overlap/SAMPLING.md).
+[Current API](models/deepseek-v41-flash/) · **42.68 tok/s** median over 20 answers. [GPU transfers](experiments/deepseek-overlap/) · [Sampling and first-token latency](experiments/deepseek-overlap/SAMPLING.md).
 <!-- /current-api -->
 
 [Long answers and kernel tests](experiments/deepseek-projections/) · Changing draft width raised pooled throughput from **44.88 to 45.72 tok/s** on 24 pairs of 1,024-token answers. Every pair matched.

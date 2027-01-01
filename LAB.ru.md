@@ -17,7 +17,7 @@
 В прошлых сериях отдельно измерили [прогноз полей](experiments/field-transfer/README.ru.md), [совместное чтение весов](experiments/paired-load/README.ru.md) и [порядок обмена](experiments/block-schedule/README.ru.md).
 
 <!-- current-api -->
-[Текущий API](models/deepseek-v41-flash/) · **42,80 ток/с** по медиане 20 ответов. [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) · [Выборка и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md).
+[Текущий API](models/deepseek-v41-flash/) · **42,68 ток/с** по медиане 20 ответов. [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) · [Выборка и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md).
 <!-- /current-api -->
 
 [Длинные ответы и тесты ядер](experiments/deepseek-projections/README.ru.md) · На 24 парах по 1 024 токена выбор длины черновика дал **44,88 → 45,72 ток/с**. Все 24 пары ответов совпали.

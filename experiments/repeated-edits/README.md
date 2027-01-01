@@ -43,7 +43,7 @@ Matching covers the visible answer, reasoning digest, tool calls, length, stop c
 
 ## General API requests
 
-Repeating each of ten prompts twice showed no general speedup. The [paired API test](../verified-drafts/api/deepseek-v41-flash.json) ran A first, then B. Across 20 answers of 320 tokens, the median after the first token went from **43.19 to 42.80 tok/s**. B was faster on 6 of 20 answers. Total time to the last token was 142.50 and 143.09 s. All 72 outputs matched. Both builds passed 3/4 smoke checks and 39/48 graded exercises.
+Repeating each of ten prompts twice showed no general speedup. The [paired API test](../edit-cursor/previous/deepseek-v41-flash.json) ran A first, then B. Across 20 answers of 320 tokens, the median after the first token went from **43.19 to 42.80 tok/s**. B was faster on 6 of 20 answers. Total time to the last token was 142.50 and 143.09 s. All 72 outputs matched. Both builds passed 3/4 smoke checks and 39/48 graded exercises.
 
 ## How it works
 

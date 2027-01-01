@@ -114,7 +114,7 @@ The third row retests B against [B with shared SSD reads](../field-transfer/prev
 
 The fourth row compares the shared loader to the [same build with field predictions](../repeated-edits/previous/deepseek-v41-flash.json).
 
-The fifth row adds [repeated edit prediction](../verified-drafts/api/deepseek-v41-flash.json) to the field predictor.
+The fifth row adds [repeated edit prediction](../edit-cursor/previous/deepseek-v41-flash.json) to the field predictor.
 
 <!-- schedule-api -->
 | Build pair | API, tok/s | Change | First token, ms | Smoke | Checks |
@@ -123,7 +123,7 @@ The fifth row adds [repeated edit prediction](../verified-drafts/api/deepseek-v4
 | A → B | 43.18 → 42.84 | -0.78% | 250.2 → 244.4 | 3/4 | 39/48 |
 | B → shared reads | 42.85 → 42.82 | -0.07% | 245.3 → 247.3 | 3/4 | 39/48 |
 | Shared reads → field prediction | 43.20 → 42.92 | -0.64% | 246.2 → 247.0 | 3/4 | 39/48 |
-| Field prediction → edits | 43.19 → 42.80 | -0.90% | 245.0 → 248.6 | 3/4 | 39/48 |
+| Field prediction → edits | 43.12 → 42.68 | -1.02% | 248.4 → 250.3 | 3/4 | 39/48 |
 <!-- /schedule-api -->
 
 ### Checking both launch orders
