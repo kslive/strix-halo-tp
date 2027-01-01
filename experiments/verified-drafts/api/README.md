@@ -19,11 +19,15 @@ native/build/bench --model deepseek41-q2-pair --family deepseek --port 8080 --su
 
 Each speed request uses temperature zero, reasoning off and a 320-token output. The ten prompts also run in reverse order except on Muse, which uses only the reverse pass. Decode speed is 319 divided by the time between the first and last token events. The four smoke checks and 48 quality checks include failures. The acceptance check compares the output hash, length, finish reason, reasoning length and verdict to the previous [read-ahead snapshot](../../read-ahead/runs.json) or to a complete, paired control in the same environment. It does not imply correctness on untested prompts.
 
+### Qwen3.8 Flash Next Q2
+
+The [current 72 pairs](qwen38-flash-next-q2.json) compare [local and shared reads](../../paired-rows/#api-retest) with the same verified draft code. The loader comparison ran the control first. The [earlier measurements](../../paired-rows/previous/qwen38-flash-next-q2.json) are preserved.
+
 ### Muse
 
 The fresh 10-answer API median is **40.93 tok/s**. The earlier published value was 43.25 tok/s. All ten text hashes differ from that archive, so this is a change across runs, with no causal attribution. We reran the original binary on the current system with the same requests. It measured **41.14 tok/s**. All **62/62** response and reasoning hashes match between the two fresh builds. Both passed 3/4 smoke checks and 36/48 quality checks. There was no speed gain on this small text suite. The tool-call gain on the [mixed benchmark](../) is workload-specific.
 
-The optional `control` object records all three series from the paired baseline. For DeepSeek the control uses [overlapping transfers](../../block-schedule/) and [shared reads](../../paired-load/). The [prior retest](../../field-transfer/previous/deepseek-v41-flash.json) isolates loading. Both sides now use [field prediction](../../field-transfer/) from the [previous 72 pairs](../../repeated-edits/previous/deepseek-v41-flash.json). The latest comparison adds [repeated edit prediction](../../repeated-edits/). For GLM-5.3 Flash the control includes [prompt partitioning](../../prompt-partition/) and [striped reads](../../striped-load/). Other controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
+The optional `control` object records all three series from the paired baseline. For DeepSeek the control uses [overlapping transfers](../../block-schedule/) and [shared reads](../../paired-load/). The [prior retest](../../field-transfer/previous/deepseek-v41-flash.json) isolates loading. Both sides now use [field prediction](../../field-transfer/) from the [previous 72 pairs](../../repeated-edits/previous/deepseek-v41-flash.json). The latest comparison adds [repeated edit prediction](../../repeated-edits/). For GLM-5.3 Flash the control includes [prompt partitioning](../../prompt-partition/) and [striped reads](../../striped-load/). For Qwen3.8 Flash Next Q2 the control loads expert rows locally. Other controls use the pre-patch engine. A fresh comparison requires identical requests, cache counts, response hashes, reasoning hashes, lengths, finish reasons and grades.
 
 ### GLM-5.3 Flash
 

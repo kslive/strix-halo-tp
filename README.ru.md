@@ -23,8 +23,8 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v4a093b8743c8.svg">
-    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v2dfda44d7933.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v6b36e2cea86e.svg">
+    <img alt="Скорость в ток/с. Медиана API на одной и двух станциях и скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-v4844e1b16ec6.svg">
   </picture>
 </a>
 
@@ -38,6 +38,8 @@
 
 **[56 задач](experiments/verified-drafts/README.ru.md)** сравнивают две сборки на тех же двух станциях. Число сгенерированных токенов делим на общее время генерации, включая неудачные ответы. У колонок свои шкалы. Прочерк означает, что парного замера нет.
 
+После смены загрузчика обновляем медиану API. В колонке «56 задач» сохраняем сравнение версий кода генерации. Время запуска и повторные замеры ответов приведены отдельно для [Flash Q2](experiments/paired-rows/README.ru.md) и [Flash Q4](experiments/fast-start/README.ru.md).
+
 У **DeepSeek** в [новом сравнении на 56 задачах](experiments/repeated-edits/results/deepseek.json) к версии с [прогнозом полей](experiments/field-transfer/results/deepseek.json) добавили [прогноз правок](experiments/repeated-edits/README.ru.md). Сохранили предыдущие сравнения [черновиков](experiments/verified-drafts/results/deepseek.json) и [порядка обмена](experiments/block-schedule/results/deepseek.json). Для колонки API проведена [новая серия из 72 запросов](experiments/verified-drafts/api/deepseek-v41-flash.json) со [совместным чтением весов](experiments/paired-load/README.ru.md), [прогнозом полей](experiments/field-transfer/README.ru.md) и [прогнозом правок](experiments/repeated-edits/README.ru.md).
 
 У [GLM‑5.3](experiments/field-transfer/results/glm.json) в тесте на 56 задачах сравниваются две сборки на тех же двух GPU. В новую добавили прогноз полей.
@@ -47,7 +49,7 @@
 | :-- | --: | --: | --: | :-- | --: |
 | [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104,66 | **128,57** | +22,85% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | 208,20 → **228,76** |
 | [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101,32 | **123,52** | +21,91% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 204,45 → **227,11** |
-| [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65,87 | **92,99** | +41,18% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139,58 → **154,79** |
+| [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65,87 | **93,08** | +41,30% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139,58 → **154,79** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56,83 | **76,96** | +35,41% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118,61 → **131,68** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42,80** | — | [DSpark](experiments/deepseek-overlap/) | 60,39 → **61,39** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **40,93** | +30,63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43,09 → **89,24** |
@@ -271,8 +273,8 @@ Flash Q4 загрузилась быстрее в 3 из 4 пар. Замедл�
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-v888e56320a97.svg">
-    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех девяти моделей." src="assets/api-latency-ru-v9264fd2866ce.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-ru-vc975beeb2303.svg">
+    <img alt="Скорость API, прирост к одной станции и время ответа на двух станциях для всех девяти моделей." src="assets/api-latency-ru-v999a883bdcc8.svg">
   </picture>
 </a>
 

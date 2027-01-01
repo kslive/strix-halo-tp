@@ -57,6 +57,15 @@ Reduction in mean time to readiness after leaving out any one pair **48.14% … 
 The calculation uses 100 × (1 − sum B / sum A). Each resample keeps four AB and four BA pairs. It enumerates all 65,536 choices with replacement, keeping both times in a pair together. This describes sensitivity to these starts. It cannot remove changes in disk speed over time.
 <!-- /qrows-table -->
 
+### API retest
+
+After switching to [shared reads](rows.patch), we repeated [72 requests](../verified-drafts/api/qwen38-flash-next-q2.json) on the prior and the installed build. Every response matched. Speed uses 20 streams of 320 tokens. A ran first, then B. Startup is excluded. [Prior API data](previous/qwen38-flash-next-q2.json).
+
+| Build | Median tok/s | First token, ms | Sum to token 320, s | Smoke | Graded |
+|:--|--:|--:|--:|--:|--:|
+| A | 93.049 | 181.288 | 70.863 | 3/4 | 35/48 |
+| B | 93.076 | 180.634 | 71.193 | 3/4 | 35/48 |
+
 ## Long inputs
 
 We [repeated seven requests](depth-ba.json) with the same inputs and seed, starting B before A. The first-token columns sum the two waits for prompts of 36,389 and 48,814 tokens. Overall response time covers all seven requests in each order.
