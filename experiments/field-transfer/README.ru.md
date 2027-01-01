@@ -145,6 +145,9 @@ for v in A B; do
     export BUILD_DIR="$PWD/build/deepseek-fields-$v"
     native/build/prepare --profile deepseek41-q2-pair --out "$SRC_DIR"
     g="$SRC_DIR/gufo-rx4"
+    # Чтобы воспроизвести исходное сравнение, убираем более поздний прогноз правок в обеих сборках.
+    git -C "$g" apply --reverse --check "$D/../edit-cursor/deepseek.patch"
+    git -C "$g" apply --reverse "$D/../edit-cursor/deepseek.patch"
     git -C "$g" apply --reverse --check "$D/../repeated-edits/deepseek.patch"
     git -C "$g" apply --reverse "$D/../repeated-edits/deepseek.patch"
     if [ "$v" = A ]; then

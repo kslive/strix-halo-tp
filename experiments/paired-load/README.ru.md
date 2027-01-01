@@ -71,6 +71,9 @@ for v in A B; do
     export BUILD_DIR="$PWD/build/reads-$v"
     "$BIN/prepare" --profile "$profile" --out "$SRC_DIR"
     g="$SRC_DIR/gufo-rx4"
+    # Чтобы воспроизвести исходное сравнение, убираем более поздний прогноз правок в обеих сборках.
+    git -C "$g" apply --reverse --check "$D/../edit-cursor/deepseek.patch"
+    git -C "$g" apply --reverse "$D/../edit-cursor/deepseek.patch"
     git -C "$g" apply --reverse --check "$D/../repeated-edits/deepseek.patch"
     git -C "$g" apply --reverse "$D/../repeated-edits/deepseek.patch"
     git -C "$g" apply --reverse --check "$D/../field-transfer/deepseek.patch"

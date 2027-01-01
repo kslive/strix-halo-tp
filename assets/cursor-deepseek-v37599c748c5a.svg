@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="755" viewBox="0 0 1160 755" role="img" font-family="Arial, sans-serif">
+<title>DeepSeek V4.1 Flash · Repeated edits</title>
+<defs><linearGradient id="shade" x2="0.7" y2="1"><stop stop-color="#101A2D"/><stop offset="1" stop-color="#14162B"/></linearGradient><linearGradient id="speed"><stop stop-color="#29ADC2"/><stop offset="1" stop-color="#64ECD2"/></linearGradient></defs>
+<rect x="0" y="0" width="1160" height="755" rx="28" fill="url(#shade)"/>
+<text x="47" y="48" font-size="24" font-weight="690" fill="#64ECD2" text-anchor="start">DeepSeek V4.1 Flash</text>
+<text x="1113" y="48" font-size="23" font-weight="580" fill="#BACAE4" text-anchor="end">2 × Strix Halo</text>
+<text x="47" y="100" font-size="41" font-weight="740" fill="#F7FAFF" text-anchor="start">Repeated edits</text>
+<text x="1113" y="101" font-size="47" font-weight="750" fill="#64ECD2" text-anchor="end">−8.52%</text>
+<text x="47" y="151" font-size="25" font-weight="640" fill="#F7FAFF" text-anchor="start">12 edits   ·   83.99 → 76.83 s</text>
+<rect x="550" y="135" width="17" height="17" rx="5" fill="#91A4CB"/>
+<text x="575" y="150" font-size="23" font-weight="550" fill="#BACAE4" text-anchor="start">Baseline</text>
+<rect x="794" y="135" width="17" height="17" rx="5" fill="#64ECD2"/>
+<text x="819" y="150" font-size="23" font-weight="550" fill="#BACAE4" text-anchor="start">Draft edits</text>
+<rect x="47" y="171" width="1066" height="1" rx="0" fill="#394762"/>
+<text x="47" y="207" font-size="27" font-weight="610" fill="#F7FAFF" text-anchor="start">Swift · cases</text>
+<text x="946" y="207" font-size="26" font-weight="560" fill="#BACAE4" text-anchor="end">16.30 → 14.19</text>
+<text x="1113" y="207" font-size="28" font-weight="720" fill="#64ECD2" text-anchor="end">−12.94%</text>
+<rect x="47" y="222" width="957.226" height="7" rx="4" fill="#91A4CB"/>
+<rect x="47" y="235" width="833.321" height="11" rx="6" fill="url(#speed)"/>
+<text x="47" y="288" font-size="27" font-weight="610" fill="#F7FAFF" text-anchor="start">Python · calls</text>
+<text x="946" y="288" font-size="26" font-weight="560" fill="#BACAE4" text-anchor="end">12.79 → 11.84</text>
+<text x="1113" y="288" font-size="28" font-weight="720" fill="#64ECD2" text-anchor="end">−7.43%</text>
+<rect x="47" y="303" width="750.852" height="7" rx="4" fill="#91A4CB"/>
+<rect x="47" y="316" width="695.041" height="11" rx="6" fill="url(#speed)"/>
+<text x="47" y="369" font-size="27" font-weight="610" fill="#F7FAFF" text-anchor="start">TS · routes</text>
+<text x="946" y="369" font-size="26" font-weight="560" fill="#BACAE4" text-anchor="end">10.15 → 10.24</text>
+<text x="1113" y="369" font-size="28" font-weight="720" fill="#FFAC7A" text-anchor="end">+0.86%</text>
+<rect x="47" y="384" width="596.085" height="7" rx="4" fill="#91A4CB"/>
+<rect x="47" y="397" width="601.231" height="11" rx="6" fill="#FFAC7A"/>
+<text x="47" y="450" font-size="27" font-weight="610" fill="#F7FAFF" text-anchor="start">SQL · table names</text>
+<text x="946" y="450" font-size="26" font-weight="560" fill="#BACAE4" text-anchor="end">18.15 → 15.68</text>
+<text x="1113" y="450" font-size="28" font-weight="720" fill="#64ECD2" text-anchor="end">−13.62%</text>
+<rect x="47" y="465" width="1066" height="7" rx="4" fill="#91A4CB"/>
+<rect x="47" y="478" width="920.816" height="11" rx="6" fill="url(#speed)"/>
+<text x="47" y="531" font-size="27" font-weight="610" fill="#F7FAFF" text-anchor="start">Russian labels</text>
+<text x="946" y="531" font-size="26" font-weight="560" fill="#BACAE4" text-anchor="end">12.71 → 12.41</text>
+<text x="1113" y="531" font-size="28" font-weight="720" fill="#64ECD2" text-anchor="end">−2.36%</text>
+<rect x="47" y="546" width="746.199" height="7" rx="4" fill="#91A4CB"/>
+<rect x="47" y="559" width="728.614" height="11" rx="6" fill="url(#speed)"/>
+<text x="47" y="612" font-size="27" font-weight="610" fill="#F7FAFF" text-anchor="start">Kotlin · metrics</text>
+<text x="946" y="612" font-size="26" font-weight="560" fill="#BACAE4" text-anchor="end">13.89 → 12.48</text>
+<text x="1113" y="612" font-size="28" font-weight="720" fill="#64ECD2" text-anchor="end">−10.16%</text>
+<rect x="47" y="627" width="815.836" height="7" rx="4" fill="#91A4CB"/>
+<rect x="47" y="640" width="732.947" height="11" rx="6" fill="url(#speed)"/>
+<rect x="47" y="669" width="1066" height="1" rx="0" fill="#394762"/>
+<text x="47" y="718" font-size="23" font-weight="550" fill="#BACAE4" text-anchor="start">Seconds for two prompts per row</text>
+<text x="1113" y="718" font-size="23" font-weight="640" fill="#64ECD2" text-anchor="end">All 85 outputs matched</text>
+</svg>

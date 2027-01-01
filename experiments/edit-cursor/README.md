@@ -5,15 +5,15 @@
 We compare two builds of each model on identical inputs. When the same substitution recurs in a response, the engine proposes future occurrences. The main model verifies each token. The chart shows total response time, including prompt processing and incorrect answers. We measure open generation separately.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-v99bcc0fb64fb.svg">
-  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="../../assets/cursor-time-ve25e24e9f53a.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-v4435e8821755.svg">
+  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="../../assets/cursor-time-v968bb5f25f51.svg" width="100%">
 </picture>
 
 <!-- cursor-table -->
 | Model | 12 edits, s | Change | 10 controls | 63 mixed prompts | All 85 | Passed |
 |:--|--:|--:|--:|--:|--:|--:|
-| DeepSeek V4.1 Flash | 108.14 → 84.61 | −21.76% | +0.04% | −1.48% | −6.27% | 69/85 |
 | Qwen4 35B A3B | 32.75 → 25.59 | −21.86% | −1.68% | −0.72% | −4.28% | 72/85 |
+| DeepSeek V4.1 Flash | 83.99 → 76.83 | −8.52% | +0.43% | −0.87% | −2.27% | 69/85 |
 | Qwen3.8 Flash Next Q2 | 53.06 → 42.70 | −19.52% | +0.55% | +0.10% | −3.43% | 65/85 |
 | Qwen3.8 Flash Next Q4 | 60.91 → 41.94 | −31.14% | −0.36% | −2.88% | −7.92% | 72/85 |
 
@@ -23,8 +23,8 @@ Each edit type has two inputs. We count wins on total time for each type and win
 
 | Model | Faster in total | Faster on both | Without one type | First token, ms |
 |:--|--:|--:|--:|--:|
-| DeepSeek V4.1 Flash | 6/6 | 4/6 | −24.55% … −17.41% | 737.7 → 714.4 |
 | Qwen4 35B A3B | 6/6 | 6/6 | −24.80% … −19.24% | 435.4 → 434.8 |
+| DeepSeek V4.1 Flash | 5/6 | 4/6 | −9.81% … −7.11% | 696.9 → 683.9 |
 | Qwen3.8 Flash Next Q2 | 6/6 | 6/6 | −22.10% … −17.62% | 667.8 → 669.4 |
 | Qwen3.8 Flash Next Q4 | 6/6 | 6/6 | −34.91% … −29.11% | 690.7 → 690.6 |
 <!-- /cursor-table -->
@@ -45,7 +45,7 @@ For insertions after a variable-length field, a stable boundary to the right can
 
 On Qwen4 and Flash Next the new proposal is eligible only at temperature zero, without a tool or grammar, a reasoning budget or a log probability request. A repetition penalty can change the winning token. The existing GPU verifier applies the request’s penalties to each successive row using the tentative prefix. At the first disagreement the rest of the proposal is discarded. Other sampling modes keep their previous path.
 
-DeepSeek serves as a reference using the [previously published pairs](../repeated-edits/deepseek.json). The other rows measure the extra suffix search.
+For DeepSeek, this comparison starts with the [existing edit predictor](../repeated-edits/README.md) enabled on both builds. The [C++ predictor](deepseek/cursor.hpp) tries to align the current suffix first. When a replacement covers the current token, it can move the alignment back by up to six tokens. All intervening tokens must match, including the current one. A matching proposal can be extended. If two forecasts disagree, the new one can take precedence only when the predictor also reconstructs the last 16 steps through the current token and repeats the disputed continuation without seeing them. Every token still goes through the model. The earlier comparison remains in its own report.
 
 ## Qwen4 35B A3B
 
@@ -75,6 +75,35 @@ DeepSeek serves as a reference using the [previously published pairs](../repeate
 
 Median time per edit 2.61 → 1.96 s. The median paired time change was −25.65%. Removing one edit type at a time gives total time changes from −24.80% to −19.24%. This range describes sensitivity to task selection.
 <!-- /cursor-data-a3b -->
+
+## DeepSeek V4.1 Flash
+
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-deepseek-small-vecd7001f737c.svg">
+  <img alt="DeepSeek V4.1 Flash · time for six types of edits with two prompts per row." src="../../assets/cursor-deepseek-v37599c748c5a.svg" width="100%">
+</picture>
+
+[C++](deepseek.patch) · [85 requests](deepseek.json) · [56 engine measurements](results/deepseek.json)
+
+<!-- cursor-data-deepseek -->
+| Group | Passed | Total seconds A → B | Change | AB | BA | Passing only | B faster |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Edits | 12/12 | 83.991 → 76.835 | −8.52% | −9.01% | −8.03% | −8.52% | 10/12 |
+| Controls | 6/10 | 43.287 → 43.472 | +0.43% | +0.56% | +0.29% | +0.52% | 2/10 |
+| Mixed prompts | 51/63 | 292.395 → 289.855 | −0.87% | −1.67% | +0.57% | −1.02% | 31/63 |
+| All | 69/85 | 419.673 → 410.162 | −2.27% | −2.70% | −1.63% | −2.45% | 43/85 |
+
+| Edit | Passed | Total seconds A → B | Change |
+|---|---:|---:|---:|
+| Swift · cases | 2/2 | 16.301 → 14.191 | −12.94% |
+| Python · calls | 2/2 | 12.786 → 11.836 | −7.43% |
+| TS · routes | 2/2 | 10.151 → 10.238 | +0.86% |
+| SQL · table names | 2/2 | 18.153 → 15.681 | −13.62% |
+| Russian labels | 2/2 | 12.707 → 12.408 | −2.36% |
+| Kotlin · metrics | 2/2 | 13.893 → 12.481 | −10.16% |
+
+Median time per edit 6.58 → 6.24 s. The median paired time change was −8.23%. Removing one edit type at a time gives total time changes from −9.81% to −7.11%. This range describes sensitivity to task selection.
+<!-- /cursor-data-deepseek -->
 
 ## Qwen3.8 Flash Next Q2
 
@@ -144,6 +173,8 @@ For Qwen3.8 Flash Next Q2, both sets were already known before the last change. 
 |:--|:--|--:|--:|--:|--:|--:|--:|
 | [Qwen4 35B A3B](independent/a3b.json) | Retest | 12/12 | 11/12 | 42.36 → 33.32 | -21.33% | -22.86% | -19.83% |
 | [Qwen4 35B A3B](independent/a3b.json) | New | 12/12 | 11/12 | 43.58 → 33.60 | -22.90% | -23.40% | -22.42% |
+| [DeepSeek V4.1 Flash](independent/deepseek.json) | Retest | 12/12 | 12/12 | 111.40 → 103.08 | -7.47% | -8.17% | -6.81% |
+| [DeepSeek V4.1 Flash](independent/deepseek.json) | New | 12/12 | 12/12 | 112.65 → 102.99 | -8.57% | -7.26% | -9.75% |
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | Retest | 12/12 | 9/12 | 67.16 → 58.40 | -13.04% | -14.86% | -11.22% |
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | Retest 2 | 12/12 | 10/12 | 66.34 → 57.94 | -12.66% | -14.04% | -11.28% |
 | [Qwen3.8 Flash Next Q2](independent/flash-q2.json) | New | 12/12 | 9/12 | 67.55 → 57.80 | -14.44% | -15.91% | -12.91% |
@@ -160,6 +191,12 @@ For Qwen3.8 Flash Next Q2, both sets were already known before the last change. 
 | Qwen4 35B A3B | C++ up to a comment | 4/4 | 11.23 → 8.66 | -22.89% | -24.78% |
 | Qwen4 35B A3B | Quoted export | 4/4 | 12.67 → 8.61 | -32.07% | -32.85% |
 | Qwen4 35B A3B | nginx paths | 4/4 | 13.84 → 10.31 | -25.50% | -27.07% |
+| DeepSeek V4.1 Flash | C# | 4/4 | 43.62 → 36.93 | -15.33% | -17.49% |
+| DeepSeek V4.1 Flash | Rust | 4/4 | 32.66 → 32.11 | -1.70% | -2.01% |
+| DeepSeek V4.1 Flash | Unit labels | 4/4 | 61.62 → 61.06 | -0.91% | -0.68% |
+| DeepSeek V4.1 Flash | C++ up to a comment | 4/4 | 22.64 → 22.51 | -0.58% | -0.37% |
+| DeepSeek V4.1 Flash | Quoted export | 4/4 | 25.57 → 24.40 | -4.59% | -8.23% |
+| DeepSeek V4.1 Flash | nginx paths | 4/4 | 37.93 → 29.06 | -23.39% | -22.55% |
 | Qwen3.8 Flash Next Q2 | C# | 6/6 | 34.20 → 27.26 | -20.29% | -25.90% |
 | Qwen3.8 Flash Next Q2 | Rust | 6/6 | 36.53 → 33.89 | -7.22% | -10.44% |
 | Qwen3.8 Flash Next Q2 | Unit labels | 0/6 | 43.15 → 42.79 | -0.83% | -0.53% |
@@ -230,6 +267,40 @@ BIN=native/build
 "$BIN/edit-probe" "$PORT" "$model" "$family" 7883 warm ts_queue en_sky exclude tools flagged sync_events sync_labels sync_query sync_routes sync_python sync_swift
 "$BIN/draft-probe" "$PORT" "$model" "$family" 4681 $(cat experiments/block-schedule/broad.txt)
 "$BIN/draft-probe" "$PORT" "$model" "$family" 7679 $(cat experiments/verified-drafts/mirror.txt)
+~~~
+
+</details>
+
+<details>
+<summary>Reproduce the two builds · DeepSeek V4.1 Flash</summary>
+
+~~~bash
+set -eu
+D="$PWD/experiments/edit-cursor"
+profile=deepseek41-q2-pair
+for v in A B; do
+    export SRC_DIR="$PWD/work/$profile-cursor-$v"
+    export BUILD_DIR="$PWD/build/$profile-cursor-$v"
+    native/build/prepare --profile "$profile" --out "$SRC_DIR"
+    g="$SRC_DIR/gufo-rx4"
+    if [ "$v" = A ]; then
+        git -C "$g" apply --reverse --check "$D/deepseek.patch"
+        git -C "$g" apply --reverse "$D/deepseek.patch"
+    fi
+    bash tools/build.sh gufo-rx4
+done
+~~~
+
+[Launch instructions](../../models/deepseek-v41-flash/). Use the same weights and options on both hosts. Point both ranks at the matching build directory. The server name below matches the public launch preset. The recorded model name was `deepseek41-q2-pair`. The request digest changes if the name differs.
+
+~~~bash
+model=deepseek-v41-flash
+family=deepseek
+BIN=native/build
+"$BIN/edit-probe" "$PORT" "$model" "$family" 3481 warm sync_swift sync_python sync_routes sync_query sync_labels sync_events flagged tools exclude en_sky ts_queue
+"$BIN/edit-probe" "$PORT" "$model" "$family" 7883 warm ts_queue en_sky exclude tools flagged sync_events sync_labels sync_query sync_routes sync_python sync_swift
+"$BIN/draft-probe" "$PORT" "$model" "$family" 2659 $(cat experiments/block-schedule/broad.txt)
+"$BIN/draft-probe" "$PORT" "$model" "$family" 5827 $(cat experiments/verified-drafts/mirror.txt)
 ~~~
 
 </details>

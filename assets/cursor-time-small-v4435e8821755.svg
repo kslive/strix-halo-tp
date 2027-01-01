@@ -9,32 +9,32 @@
 <text x="54" y="154" font-size="22" font-weight="550" fill="#B5C8E7" text-anchor="start">Before</text>
 <rect x="182" y="138" width="17" height="17" rx="5" fill="#63E8CF"/>
 <text x="207" y="154" font-size="22" font-weight="550" fill="#B5C8E7" text-anchor="start">Edit prediction</text>
-<text x="29" y="229" font-size="25" font-weight="640" fill="#F7FAFF" text-anchor="start">DeepSeek V4.1 Flash</text>
-<text x="591" y="229" font-size="26" font-weight="710" fill="#63E8CF" text-anchor="end">−21.76%</text>
-<text x="29" y="264" font-size="23" font-weight="580" fill="#B5C8E7" text-anchor="start">108.14 → 84.61 s</text>
-<rect x="29" y="280" width="562" height="7" rx="4" fill="#8FA7CD"/>
-<rect x="29" y="293" width="439.719" height="11" rx="6" fill="url(#speed)"/>
-<text x="29" y="337" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">63 mixed prompts  −1.48%</text>
-<text x="591" y="337" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 69/85</text>
-<text x="29" y="388" font-size="25" font-weight="640" fill="#F7FAFF" text-anchor="start">Qwen4 35B A3B</text>
-<text x="591" y="388" font-size="26" font-weight="710" fill="#63E8CF" text-anchor="end">−21.86%</text>
-<text x="29" y="423" font-size="23" font-weight="580" fill="#B5C8E7" text-anchor="start">32.75 → 25.59 s</text>
-<rect x="29" y="439" width="170.182" height="7" rx="4" fill="#8FA7CD"/>
-<rect x="29" y="452" width="132.978" height="11" rx="6" fill="url(#speed)"/>
-<text x="29" y="496" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">63 mixed prompts  −0.72%</text>
-<text x="591" y="496" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 72/85</text>
+<text x="29" y="229" font-size="25" font-weight="640" fill="#F7FAFF" text-anchor="start">Qwen4 35B A3B</text>
+<text x="591" y="229" font-size="26" font-weight="710" fill="#63E8CF" text-anchor="end">−21.86%</text>
+<text x="29" y="264" font-size="23" font-weight="580" fill="#B5C8E7" text-anchor="start">32.75 → 25.59 s</text>
+<rect x="29" y="280" width="219.117" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="29" y="293" width="171.215" height="11" rx="6" fill="url(#speed)"/>
+<text x="29" y="337" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">63 mixed prompts  −0.72%</text>
+<text x="591" y="337" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 72/85</text>
+<text x="29" y="388" font-size="25" font-weight="640" fill="#F7FAFF" text-anchor="start">DeepSeek V4.1 Flash</text>
+<text x="591" y="388" font-size="26" font-weight="710" fill="#63E8CF" text-anchor="end">−8.52%</text>
+<text x="29" y="423" font-size="23" font-weight="580" fill="#B5C8E7" text-anchor="start">83.99 → 76.83 s</text>
+<rect x="29" y="439" width="562" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="29" y="452" width="514.117" height="11" rx="6" fill="url(#speed)"/>
+<text x="29" y="496" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">63 mixed prompts  −0.87%</text>
+<text x="591" y="496" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 69/85</text>
 <text x="29" y="547" font-size="25" font-weight="640" fill="#F7FAFF" text-anchor="start">Qwen3.8 Flash Next Q2</text>
 <text x="591" y="547" font-size="26" font-weight="710" fill="#63E8CF" text-anchor="end">−19.52%</text>
 <text x="29" y="582" font-size="23" font-weight="580" fill="#B5C8E7" text-anchor="start">53.06 → 42.70 s</text>
-<rect x="29" y="598" width="275.74" height="7" rx="4" fill="#8FA7CD"/>
-<rect x="29" y="611" width="221.917" height="11" rx="6" fill="url(#speed)"/>
+<rect x="29" y="598" width="355.027" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="29" y="611" width="285.727" height="11" rx="6" fill="url(#speed)"/>
 <text x="29" y="655" font-size="21" font-weight="540" fill="#FFB084" text-anchor="start">63 mixed prompts  +0.10%</text>
 <text x="591" y="655" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 65/85</text>
 <text x="29" y="706" font-size="25" font-weight="640" fill="#F7FAFF" text-anchor="start">Qwen3.8 Flash Next Q4</text>
 <text x="591" y="706" font-size="26" font-weight="710" fill="#63E8CF" text-anchor="end">−31.14%</text>
 <text x="29" y="741" font-size="23" font-weight="580" fill="#B5C8E7" text-anchor="start">60.91 → 41.94 s</text>
-<rect x="29" y="757" width="316.537" height="7" rx="4" fill="#8FA7CD"/>
-<rect x="29" y="770" width="217.977" height="11" rx="6" fill="url(#speed)"/>
+<rect x="29" y="757" width="407.555" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="29" y="770" width="280.655" height="11" rx="6" fill="url(#speed)"/>
 <text x="29" y="814" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">63 mixed prompts  −2.88%</text>
 <text x="591" y="814" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Passed 72/85</text>
 <rect x="29" y="841" width="562" height="1" rx="0" fill="#394762"/>

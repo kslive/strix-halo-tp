@@ -23,8 +23,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-vfb688784cc62.svg">
-    <img alt="Decode speed in tok/s. API medians for eight active profiles and one archived result. Engine rates cover 56 requests per active profile before and after the patch." src="assets/throughput-vc70dcaeed57c.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-vb75a5d0b6686.svg">
+    <img alt="Decode speed in tok/s. API medians for eight active profiles and one archived result. Engine rates cover 56 requests per active profile before and after the patch." src="assets/throughput-v9e207360e017.svg">
   </picture>
 </a>
 
@@ -46,7 +46,7 @@ The table also includes the archived result for [experimental GLM-5.4](models/gl
 
 A loader update refreshes the API median. The 56-task column keeps the comparison that tested the decoder change. See the separate startup and response measurements for [Flash Q2](experiments/paired-rows/) and [Flash Q4](experiments/fast-start/).
 
-For **DeepSeek**, the [latest 56 pairs](experiments/repeated-edits/results/deepseek.json) compare [field prediction](experiments/field-transfer/results/deepseek.json) with the same build plus [repeated edit prediction](experiments/repeated-edits/). Earlier pairs cover [drafts](experiments/verified-drafts/results/deepseek.json) and [transfer order](experiments/block-schedule/results/deepseek.json). The API column uses a fresh [72-request comparison](experiments/verified-drafts/api/deepseek-v41-flash.json) with [shared reads](experiments/paired-load/), [field prediction](experiments/field-transfer/) and [repeated edit prediction](experiments/repeated-edits/).
+For **DeepSeek**, the [prior 56 pairs](experiments/repeated-edits/results/deepseek.json) compare [field prediction](experiments/field-transfer/results/deepseek.json) with the same build plus [repeated edit prediction](experiments/repeated-edits/). Earlier pairs cover [drafts](experiments/verified-drafts/results/deepseek.json) and [transfer order](experiments/block-schedule/results/deepseek.json). The API column uses a fresh [72-request comparison](experiments/verified-drafts/api/deepseek-v41-flash.json) with [shared reads](experiments/paired-load/), [field prediction](experiments/field-transfer/) and [repeated edit prediction](experiments/repeated-edits/).
 
 For [GLM‑5.3](experiments/field-transfer/results/glm.json), the 56-task test compares the previous profile with the same profile plus field prediction. Both use the same pair of GPUs.
 
@@ -57,7 +57,7 @@ For [GLM‑5.3](experiments/field-transfer/results/glm.json), the 56-task test c
 | [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101.32 | **123.84** | +22.22% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 225.98 → **229.28** |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65.87 | **93.04** | +41.26% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 153.06 → **152.69** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56.83 | **76.98** | +35.45% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 123.96 → **131.73** |
-| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42.80** | — | [DSpark](experiments/deepseek-overlap/) | 60.39 → **61.39** |
+| [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42.80** | — | [DSpark](experiments/deepseek-overlap/) | 60.90 → **61.13** |
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31.33 | **40.93** | +30.63% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 43.09 → **89.24** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20.34 | **35.64** | +75.28% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 46.58 → **46.50** |
 | [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26.14 | **33.97** | +29.95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54.55 → **57.47** |
@@ -66,7 +66,7 @@ For [GLM‑5.3](experiments/field-transfer/results/glm.json), the 56-task test c
 
 <!-- cursor-runs -->
 The 56-task column compares each listed model with and without [edit prediction from recent tokens](experiments/edit-cursor/README.md). The separate 12-edit test measures response time.
-[Qwen4 35B A3B](experiments/edit-cursor/results/a3b.json) · [Qwen3.8 Flash Next Q2](experiments/edit-cursor/results/flash-q2.json) · [Qwen3.8 Flash Next Q4](experiments/edit-cursor/results/flash-q4.json)
+[Qwen4 35B A3B](experiments/edit-cursor/results/a3b.json) · [Qwen3.8 Flash Next Q2](experiments/edit-cursor/results/flash-q2.json) · [Qwen3.8 Flash Next Q4](experiments/edit-cursor/results/flash-q4.json) · [DeepSeek V4.1 Flash](experiments/edit-cursor/results/deepseek.json)
 <!-- /cursor-runs -->
 
 [Repeat the chart test in C++](experiments/verified-drafts/api/#repeat-the-chart-test) · `native/build/bench --model glm-pair --family glm --port 8080 --suite api --out glm-api.jsonl`
@@ -93,8 +93,8 @@ Each pair starts from the same random state and produces the same output. Elapse
 We compare two builds of each model on identical inputs. When the same substitution recurs in a response, the engine proposes future occurrences. The main model verifies each token. The chart shows total response time, including prompt processing and incorrect answers. We measure open generation separately.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/cursor-time-small-v99bcc0fb64fb.svg">
-  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="assets/cursor-time-ve25e24e9f53a.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="assets/cursor-time-small-v4435e8821755.svg">
+  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="assets/cursor-time-v968bb5f25f51.svg" width="100%">
 </picture>
 
 [Model comparisons, measurements and C++ source](experiments/edit-cursor/README.md)
@@ -143,7 +143,7 @@ We compare two builds of each model on identical inputs. When the same substitut
 | Qwen4 35B A3B | 45/56 | 80.35 → 79.81 | **0.7%** | 213.3 → 215.6 |
 | Qwen4 35B Uncensored | 44/56 | 82.31 → 77.20 | **6.2%** | 197.6 → 217.0 |
 | GLM-5.3 Flash | 47/56 | 308.65 → 308.75 | **-0.0%** | 45.1 → 45.0 |
-| DeepSeek V4.1 Flash | 44/56 | 199.03 → 194.87 | **2.1%** | 60.1 → 61.1 |
+| DeepSeek V4.1 Flash | 44/56 | 199.01 → 196.52 | **1.3%** | 60.6 → 60.9 |
 
 Both builds produced identical responses in **448/448** comparisons, including failed checks. Each row uses that model’s own baseline.
 <!-- /draft-summary -->
@@ -152,8 +152,8 @@ Both builds produced identical responses in **448/448** comparisons, including f
 
 <a href="experiments/verified-drafts/">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/draft-time-small-ve34a760fc8f6.svg">
-    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-v6746d66bc5b4.svg">
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-ve7ba2de176b2.svg">
+    <img alt="Time for tool calls on Muse and mean time per passing request for each model, before and after the C++ patches." src="assets/draft-time-v44925d0760ba.svg">
   </picture>
 </a>
 
