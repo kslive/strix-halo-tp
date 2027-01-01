@@ -1,6 +1,12 @@
 # Muse Glimmer 1.5 30B · INT4
 
-[Optional C++ patch for tool calls](../../experiments/verified-drafts/) · Parallel verification under mirrored decoding constraints.
+<!-- accelerated-source -->
+**[Build the accelerated profile](../../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `glimmer-pair` · [Patch order and checksums](../../experiments/verified-drafts/profiles.json)
+
+In the build guide, set `profile=glimmer-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile glimmer-pair --check` from the repository root.
+
+[Final C++ patch](../../experiments/edit-cursor/muse.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/muse.json) · [First draft patch](../../experiments/verified-drafts/muse.patch)
+<!-- /accelerated-source -->
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/muse/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 

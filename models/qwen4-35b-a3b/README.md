@@ -1,8 +1,14 @@
 # Qwen4-35B-A3B · UD-Q4_K_XL
 
-[C++ expert row loader and timing data](../../experiments/fast-start/)
+<!-- accelerated-source -->
+**[Build the accelerated profile](../../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `qwen4-gufo-pair` · [Patch order and checksums](../../experiments/verified-drafts/profiles.json)
 
-[Optional C++ patch for structured edits and tool calls](../../experiments/verified-drafts/) · Apply [qwen.patch](../../experiments/verified-drafts/qwen.patch) just before building the paired engine. Use a separate source tree for each build.
+In the build guide, set `profile=qwen4-gufo-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile qwen4-gufo-pair --check` from the repository root.
+
+[Final C++ patch](../../experiments/edit-cursor/a3b.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/a3b.json) · [First draft patch](../../experiments/verified-drafts/qwen.patch)
+<!-- /accelerated-source -->
+
+[C++ expert row loader and timing data](../../experiments/fast-start/)
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md) · [Long answers](../../experiments/gufo-cover/long/)
 

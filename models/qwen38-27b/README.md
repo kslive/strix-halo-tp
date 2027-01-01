@@ -1,6 +1,12 @@
 # Qwen3.8-27B · UD-Q4_K_XL
 
-[Optional verified drafts](../../experiments/verified-drafts/) · Apply [dense.patch](../../experiments/verified-drafts/dense.patch) before compilation, after the sliced loader. Use a separate source tree.
+<!-- accelerated-source -->
+**[Build the accelerated profile](../../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `qwen-27b-pair` · [Patch order and checksums](../../experiments/verified-drafts/profiles.json)
+
+In the build guide, set `profile=qwen-27b-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile qwen-27b-pair --check` from the repository root.
+
+[Final C++ patch](../../experiments/verified-drafts/dense.patch) · [Verified drafts](../../experiments/verified-drafts/README.md)
+<!-- /accelerated-source -->
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 

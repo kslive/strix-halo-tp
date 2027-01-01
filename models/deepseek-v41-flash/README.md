@@ -1,8 +1,14 @@
 # DeepSeek V4.1 Flash 1214 · UD-Q2_K_XL
 
-**[Latest C++ build](../../experiments/repeated-edits/)** · [Source](../../experiments/repeated-edits/rewrite.hpp) · [Engine patch](../../experiments/repeated-edits/deepseek.patch) · [56 paired requests](../../experiments/repeated-edits/results/deepseek.json) · [Previous schedule](../../experiments/block-schedule/) · [Earlier sampling run](../../experiments/block-schedule/sampling/deepseek.json). Use `native/build/prepare --profile deepseek41-q2-pair --out work/deepseek` for the full chain. The earlier recipes below show the components. The current API measurement compares a build with [field prediction](../../experiments/field-transfer/) against the same build with repeated edit prediction enabled.
+<!-- accelerated-source -->
+**[Build the accelerated profile](../../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `deepseek41-q2-pair` · [Patch order and checksums](../../experiments/verified-drafts/profiles.json)
 
-[Optional verified drafts](../../experiments/verified-drafts/) · Apply [deepseek.patch](../../experiments/verified-drafts/deepseek.patch) before compilation, after the combined overlap patch. Use a separate source tree.
+In the build guide, set `profile=deepseek41-q2-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile deepseek41-q2-pair --check` from the repository root.
+
+[Final C++ patch](../../experiments/edit-cursor/deepseek.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/deepseek.json) · [First draft patch](../../experiments/verified-drafts/deepseek.patch)
+<!-- /accelerated-source -->
+
+**[Earlier repeated-edit experiment](../../experiments/repeated-edits/)** · [Source](../../experiments/repeated-edits/rewrite.hpp) · [Engine patch](../../experiments/repeated-edits/deepseek.patch) · [56 paired requests](../../experiments/repeated-edits/results/deepseek.json) · [Previous schedule](../../experiments/block-schedule/) · [Earlier sampling run](../../experiments/block-schedule/sampling/deepseek.json)
 
 [Results](../../README.md) · [Weights](weights.json) · [Settings](preset.json) · [C++ loader](../../experiments/deepseek-load/) · [Current API measurements](../../experiments/verified-drafts/api/deepseek-v41-flash.json) · [Prior 1M run](deployed.json) · [Original 131K run](speed.json) · [Quality checks](checks.json)
 
@@ -76,7 +82,7 @@ The [questions and grader](../../bench/fixed24.json) cover short, verifiable tas
 
 ## Run it
 
-For the latest two-host C++ build use the [accelerated profile](../../experiments/paired-load/#build-and-repeat). It adds [shared SSD reads](../../experiments/paired-load/relay.patch) during startup. The commands below reproduce the earlier transfer experiment.
+The [two-host loader experiment](../../experiments/paired-load/#build-and-repeat) tested [shared SSD reads](../../experiments/paired-load/relay.patch) during startup. The commands below reproduce the earlier transfer experiment.
 
 Build the [GPU transfer patch](../../experiments/deepseek-overlap/#reproduce) on the pinned Gufo RX4 tree. Use `V=combined` and run `bash "$D/combined/apply.sh" "$G"` at the patch step on both hosts. See the [variant and tests](../../experiments/deepseek-overlap/combined/). This includes the sliced loader. Follow [RUN](../../docs/RUN.md) for private control links, permissions and the shared 64-byte session file. Pick the actual RDMA rail on each machine. Use a private, absolute path for `ROOT`.
 

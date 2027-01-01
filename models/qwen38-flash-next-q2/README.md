@@ -1,8 +1,14 @@
 # Qwen3.8 Flash Next · GSQ-RCO Q2_0
 
-[Faster loading on two hosts](../../experiments/paired-rows/) · The `qwen-fast-pair` profile applies the [reader patch](../../experiments/paired-rows/rows.patch) after the draft patch. Follow the [build steps](../../experiments/paired-rows/#reproduce-the-comparison) for the combined build.
+<!-- accelerated-source -->
+**[Build the accelerated profile](../../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `qwen-fast-pair` · [Patch order and checksums](../../experiments/verified-drafts/profiles.json)
 
-[Optional C++ patch for structured edits and tool calls](../../experiments/verified-drafts/) · Apply [qwen.patch](../../experiments/verified-drafts/qwen.patch) just before building the paired engine. Use a separate source tree for each build.
+In the build guide, set `profile=qwen-fast-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile qwen-fast-pair --check` from the repository root.
+
+[Final C++ patch](../../experiments/edit-cursor/flash-q2.patch) · [Edit prediction](../../experiments/edit-cursor/README.md) · [56 paired requests](../../experiments/edit-cursor/results/flash-q2.json) · [First draft patch](../../experiments/verified-drafts/qwen.patch)
+<!-- /accelerated-source -->
+
+[Two-host loader tests](../../experiments/paired-rows/) · [Reader patch](../../experiments/paired-rows/rows.patch) · [Reproduce the loader comparison](../../experiments/paired-rows/#reproduce-the-comparison)
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/gufo/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 

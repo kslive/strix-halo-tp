@@ -1,8 +1,14 @@
 # GLM-5.3 Flash · AJ-IQ2_XXS
 
-[Partial prompt blocks on two GPUs](../../experiments/prompt-partition/)
+<!-- accelerated-source -->
+**[Build the accelerated profile](../../experiments/verified-drafts/README.md#prepare-the-accelerated-engines)** · `glm-pair` · [Patch order and checksums](../../experiments/verified-drafts/profiles.json)
 
-[Optional verified drafts](../../experiments/verified-drafts/) · Apply [glm.patch](../../experiments/verified-drafts/glm.patch) before compilation, after the Laguna read-ahead patch (includes Q6_K kernels). Use a separate source tree.
+In the build guide, set `profile=glm-pair` on both hosts. To verify the patch files locally before you build, run `native/build/prepare --profile glm-pair --check` from the repository root.
+
+[Final C++ patch](../../experiments/field-transfer/glm.patch) · [Field prediction](../../experiments/field-transfer/README.md) · [First draft patch](../../experiments/verified-drafts/glm.patch)
+<!-- /accelerated-source -->
+
+[Partial prompt blocks on two GPUs](../../experiments/prompt-partition/)
 
 [All models](../../README.md) · [Preset](preset.json) · [Weight checksums](weights.json) · [Patch](../../engines/laguna/engine.patch) · [Build](../../docs/BUILD.md) · [Run](../../docs/RUN.md)
 
@@ -157,7 +163,7 @@ native/build/weights plan "$MODEL" "$ROOT"
 native/build/weights verify "$MODEL" "$ROOT"
 ```
 
-Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). To match the current pair, use the [patched build and launch recipe](../../experiments/glm-q6/#reproduce) with `MODE=1` on both machines. Once the server is ready on A, run this check there.
+Follow the [two-host launch guide](../../docs/RUN.md) for the transport setup and role order. The launcher reads [preset.json](preset.json). To reproduce the earlier Q6_K comparison, use the [patched build and launch recipe](../../experiments/glm-q6/#reproduce) with `MODE=1` on both machines. Once the server is ready on A, run this check there.
 
 ```sh
 native/build/bench --model glm53-flash --family glm --port 8080 --suite speed --out glm53-flash.jsonl
