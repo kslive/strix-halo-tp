@@ -1,0 +1,36 @@
+--- a/src/runtime/sampling/sampling.cpp
++++ b/src/runtime/sampling/sampling.cpp
+@@ -1,5 +1,8 @@
++#include <cstdio>
++#include <mutex>
++#include <random>
+ #include "src/runtime/sampling/sampling.hpp"
+ 
+ #include <gufo/logit_sampler.h>
+ 
+ #include <algorithm>
+@@ -209,13 +212,21 @@
+ 
+ [[nodiscard]] std::uint64_t InitialRngState(std::int64_t seed) {
+   if (seed >= 0) {
+     return static_cast<std::uint64_t>(seed);
+   }
+-  std::random_device random_device;
+-  return (static_cast<std::uint64_t>(random_device()) << 32U) ^
+-         static_cast<std::uint64_t>(random_device());
++  // TEST BINARY ONLY. Substitute a different reproducible 64-bit draw
++  // on every unseeded sampler initialization. An explicit seed still wins.
++  static std::mutex lock;
++  const std::lock_guard guard(lock);
++  static std::mt19937_64 starts(7141);
++  static std::uint64_t ordinal = 0;
++  auto v = starts();
++  std::fprintf(stderr, "rng-start %llu %llu\n",
++               static_cast<unsigned long long>(++ordinal),
++               static_cast<unsigned long long>(v));
++  return v;
+ }
+ 
+ }  // namespace
+ 
+ std::optional<TokenLogprobs> CollectLogprobs(

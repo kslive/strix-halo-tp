@@ -30,11 +30,11 @@ bool hash_text(const Json& j){
     auto h=str(j);
     return h.size()==64&&h.find_first_not_of("0123456789abcdef")==Text::npos;
 }
-void response(const Json& obs,u64 limit){
+void response(const Json& obs,u64 limit,u64 expected_cache){
     const auto n=count(obs.at("tokens"));
     require(obs.size()==12&&n&&n<=limit&&obs.at("ok").is_boolean()&&
             hash_text(obs.at("sha256"))&&hash_text(obs.at("reason"))&&
-            count(obs.at("cached"))==0&&count(obs.at("calls"))<=n&&
+            count(obs.at("cached"))==expected_cache&&count(obs.at("calls"))<=n&&
             count(obs.at("reason_chars"))<=(u64(1)<<30)&&
             one_of(str(obs.at("finish")),{"stop","length","tool_calls"}),"bad draft observation");
     auto end=real(obs.at("seconds")),first=real(obs.at("first"));
@@ -43,8 +43,8 @@ void response(const Json& obs,u64 limit){
             dec+prefill<=end*1000+5,"inconsistent draft timers");
 }
 }
-void verify_pair(const Json& a,const Json& b,u64 limit,View name){
-    for(auto* obs:{&a,&b})response(*obs,limit);
+void verify_pair(const Json& a,const Json& b,u64 limit,View name,u64 expected_cache){
+    for(auto* obs:{&a,&b})response(*obs,limit,expected_cache);
     for(auto key:{"sha256","finish","reason","reason_chars","calls","tokens","ok"})
         require(a.at(key)==b.at(key),"mismatch in "+Text(key)+" for "+Text(name));
 }

@@ -23,7 +23,7 @@ struct Study {
     const Pair& at(const Text& name)const{return parts.at(name);}
 };
 using List=std::vector<Study>;
-void verify_pair(const Json& a,const Json& b,u64 limit,View name);
+void verify_pair(const Json& a,const Json& b,u64 limit,View name,u64 expected_cache=0);
 Study verify(const Json& data);
 List published();
 Study verify_depth(const Json& data);

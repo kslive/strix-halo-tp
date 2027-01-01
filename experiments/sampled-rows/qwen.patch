@@ -1,0 +1,49 @@
+diff --git a/src/families/qwen/qwen4exp_engine/engine.cpp b/src/families/qwen/qwen4exp_engine/engine.cpp
+index 7443224d287d31d21fc52e87be712fd5ccd02aee..f4e64eb1ca3a792887b8c36a3695e48dd61b085d 100644
+--- a/src/families/qwen/qwen4exp_engine/engine.cpp
++++ b/src/families/qwen/qwen4exp_engine/engine.cpp
+@@ -2094,7 +2094,23 @@
+   // The target verifies every predicted row through its regular copy path.
+   // A constraint is still checked by CanSelectArgmax and its full
+   // masked-logit fallback, exactly as with the existing lookup path.
+-  if (d2 && gpu_greedy && !sampled && pending->alone && pending->lookup_cap > 1 &&
++  // An unseeded sampled copy is a point-mass proposal. AppendCopied and
++  // AppendGrammarDraft populate q for every row, and VerifyMtpBlock scores
++  // it against the complete target distribution, including any grammar.
++  // The wide verifier advances a tentative copy of the real sampler.
++  // Its penalty history is rebuilt for each draft row, including rows
++  // after a compact group boundary. Reserve space for the full width,
++  // as for the native sampled prompt-lookup path. No penalty is removed.
++  const auto& policy = sampler.config();
++  const bool supported_history = !policy.penalties_enabled() ||
++      (policy.repeat_penalty == 1.0F && policy.frequency_penalty == 0.0F &&
++       policy.presence_penalty > 0.0F &&
++       rocm::Executor::CanCompactWideVerification(sampler, exec.max_copy_rows()));
++  const bool sample_copy = sampled && sampler.config().seed < 0 &&
++      pending->wide && gpu_verification && !batch_drafts && occupancy <= 1 &&
++      supported_history;
++  if (d2 && ((gpu_greedy && !sampled && pending->alone) || sample_copy) &&
++      pending->lookup_cap > 1 &&
+       !sampler.config().logprobs && !sampler.config().reasoning_budget) {
+     const auto slot = lookup_.Save().request_start;
+     const auto rows = pending->wide ? level_rows(std::min<std::size_t>(
+@@ -2102,8 +2118,8 @@
+     // Only the verifier has permission to advance this request. A raw
+     // suggestion does not touch the live sampler or the draft position.
+     if (std::getenv("STRIX_REPEAT_STATS") && tokens_.size() < slot+16)
+-      std::fprintf(stderr,"row-mode gram=%d penal=%d budget=%d slot=%u width=%zu\n",
+-                   int(sampler.HasConstraint()),int(sampler.config().penalties_enabled()),
++      std::fprintf(stderr,"row-mode sample=%d gram=%d penal=%d budget=%d slot=%u width=%zu\n",
++                   int(sampled),int(sampler.HasConstraint()),int(sampler.config().penalties_enabled()),
+                    int(bool(sampler.config().reasoning_budget)),unsigned(slot),std::size_t(rows));
+     if (rows >= 5 && slot <= tokens_.size() &&
+         (sampler.HasConstraint() || ms_tool_active_)) {
+@@ -2141,7 +2157,7 @@
+       auto draft = strix_fields::mapped::predict(*model_, tokens_, anchor,
+                                                 slot, rows - 1);
+       const bool projected=!draft.empty();
+-      if (!projected && !ms_tool_active_) {
++      if (!projected && !ms_tool_active_ && !sampled) {
+         auto plan=strix_repeat::propose(tokens_,anchor,slot,rows-1);
+         // Long, weak periodic extrapolations displace the neural drafter.
+         // Leave those rows to DFlash unless the record structure is known.

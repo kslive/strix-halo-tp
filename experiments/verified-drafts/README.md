@@ -574,13 +574,13 @@ Set `profile` to an ID from the table. The right column links to the C++ changes
 
 | Model | Profile | Final patch |
 | :-- | :-- | :-- |
-| DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) → [span.patch](../block-schedule/span.patch) → [relay.patch](../paired-load/relay.patch) → [fields](../field-transfer/deepseek.patch) → [edits](../repeated-edits/deepseek.patch) |
-| GLM-5.3 Flash | `glm-pair` | [glm.patch](glm.patch) → [interval.patch](../prompt-partition/interval.patch) → [stripes.patch](../striped-load/stripes.patch) → [fields](../field-transfer/glm.patch) |
+| DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) → [span.patch](../block-schedule/span.patch) → [relay.patch](../paired-load/relay.patch) → [deepseek.patch](../field-transfer/deepseek.patch) → [deepseek.patch](../repeated-edits/deepseek.patch) |
+| GLM-5.3 Flash | `glm-pair` | [glm.patch](glm.patch) → [interval.patch](../prompt-partition/interval.patch) → [stripes.patch](../striped-load/stripes.patch) → [glm.patch](../field-transfer/glm.patch) |
 | Muse Glimmer 1.5 30B | `glimmer-pair` | [muse.patch](muse.patch) |
 | Qwen3.8 27B | `qwen-27b-pair` | [dense.patch](dense.patch) |
 | Qwen3.8 Flash Next Q2 | `qwen-fast-pair` | [qwen.patch](qwen.patch) → [rows.patch](../paired-rows/rows.patch) |
 | Qwen3.8 Flash Next Q4 | `qwen-quality-pair` | [flash-q4.patch](flash-q4.patch) → [expert-rows.patch](../fast-start/expert-rows.patch) |
-| Qwen4 35B A3B | `qwen4-gufo-pair` | [qwen.patch](qwen.patch) |
+| Qwen4 35B A3B | `qwen4-gufo-pair` | [qwen.patch](qwen.patch) → [qwen.patch](../sampled-rows/qwen.patch) |
 | Qwen4 35B Uncensored | `qwen4-uncensored-pair` | [qwen.patch](qwen.patch) |
 
 The [C++ command](../../native/cli/prepare.cpp) fetches pinned source revisions, applies dependencies in order and checks the [file hashes](profiles.json). It writes the requested directory only after every check passes. The steps in the manual recipes below are already included. Reapplying them would duplicate patches.

@@ -15,7 +15,7 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 <details>
 <summary>C++ source and patches by model</summary>
 
-**C++ patches** · [Repeated edits](experiments/repeated-edits/README.md) · [Field prediction](experiments/field-transfer/README.md) · [Flash Q2 loader](experiments/paired-rows/rows.patch) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [DeepSeek startup](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [GLM 5.3 startup](experiments/striped-load/stripes.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
+**C++ patches** · [Qwen sampling](experiments/sampled-rows/README.md) · [Repeated edits](experiments/repeated-edits/README.md) · [Field prediction](experiments/field-transfer/README.md) · [Flash Q2 loader](experiments/paired-rows/rows.patch) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [DeepSeek startup](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [GLM 5.3 startup](experiments/striped-load/stripes.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
 
 </details>
 
@@ -31,6 +31,12 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 <!-- current-api -->
 **[Latest API retest](experiments/verified-drafts/api/) on the installed builds** — Qwen4 35B Uncensored, Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, DeepSeek V4.1 Flash, Muse Glimmer 1.5 30B, GLM-5.3 Flash, Qwen3.8 27B.
 <!-- /current-api -->
+
+<!-- sampling-summary -->
+**[Qwen sampling](experiments/sampled-rows/README.md)** · Elapsed time across 52 pairs with matching outputs. A separate set of 196 pairs with default random starts checks quality.
+
+- Qwen4 35B A3B · **79.80 → 71.84 s** (-9.98%) · passed 155 → 156 of 196.
+<!-- /sampling-summary -->
 
 The table also includes the archived result for [experimental GLM-5.4](models/glm54-pair/). See the [text repetition and tool-call tests](experiments/decoding-loops/).
 
@@ -63,6 +69,19 @@ For [GLM‑5.3](experiments/field-transfer/results/glm.json), the 56-task test c
 [**`compare-runs`** · Compare two builds](experiments/verified-drafts/README.md#compare-two-builds) · [Rebuild an SVG from published data on CPU](experiments/verified-drafts/README.md#replay-published-results)
 
 [Single vs pair](RESULTS.md) · [First C++ API benchmark](experiments/serving/) · [Qwen4 long answers](experiments/gufo-cover/long/) · [397B and MiniMax archive](ARCHIVE.md)
+
+## Qwen sampling on two GPUs
+
+Each pair starts from the same random state and produces the same output. Elapsed time includes prompt processing and failed runs. We check ordinary random initialization separately.
+
+<a href="experiments/sampled-rows/">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/sampling-time-small-vd244ae27eef2.svg">
+  <img alt="Qwen on two GPUs. Time and decode speed across sampling modes." src="assets/sampling-time-v04052aefd7f2.svg" width="100%">
+</picture>
+</a>
+
+[**C++ patches, modes and input checks**](experiments/sampled-rows/)
 
 ## Repeated edits with DeepSeek
 

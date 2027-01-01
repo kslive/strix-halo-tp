@@ -16,6 +16,19 @@ Words read_tasks(bool reverse){
     return list;
 }
 }
+void check_response(const Json& a,const Json& b,View alias,u64 prompt,u64 limit,
+                    View name,bool require_identical){
+    const auto reused=count(a.at("cached"));
+    require(prompt>0 && reused<=prompt && reused==count(b.at("cached")),
+            "different cache use within a sampling pair");
+    require(!reused || one_of(alias,{"qwen4-gufo-pair","qwen4-uncensored-pair"}),
+            "unexpected cache use for this sampling profile");
+    if(require_identical)drafts::verify_pair(a,b,limit,name,reused);
+    else{
+        drafts::verify_pair(a,a,limit,name,reused);
+        drafts::verify_pair(b,b,limit,name,reused);
+    }
+}
 drafts::Study verify(const Json& data){
     const auto alias=str(data.at("alias")),model=str(data.at("model")),family=str(data.at("family"));
     const auto& sessions=data.at("runs");
@@ -58,7 +71,7 @@ drafts::Study verify(const Json& data){
                     "changed sampling request " + name);
             const auto& a=sample.at("base");
             const auto& b=sample.at("patch");
-            drafts::verify_pair(a,b,count(body.at("max_tokens")),name);
+            check_response(a,b,alias,count(sample.at("prompt")),count(body.at("max_tokens")),name,true);
             for (const auto& k : {Text("all"),order,mode}) {
                 result.parts[k].append(a,b);
                 auto& limited=result.parts["limit-"+k];

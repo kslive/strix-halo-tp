@@ -40,6 +40,7 @@
     "experiments/read-ahead/sliced/strix_sliced.hpp": "6aa189023d9242014fbaca94472c45684139bb3e8e44803b5a033971513e7659",
     "experiments/repeated-edits/deepseek.patch": "5e66608683b522ead410dca3333a783c49deca35a20148926cd207f406edf9dc",
     "experiments/repeated-edits/rewrite.hpp": "555154b60027e358758375172c278dfdbd7982c03a23b50915af9643b431ce2f",
+    "experiments/sampled-rows/qwen.patch": "1aa305b00ab42a255d4a4618423f62f17d814afb91daaba875e04184f3b17f30",
     "experiments/striped-load/stripe.hpp": "36b277434af86c7d36a6af73cf7c4bfc59998e20b12d98af5eeeb1ea13b9089f",
     "experiments/striped-load/stripes.patch": "e1a4dcdcbefda0a6f662838fcb298286ec14267dd58b72682c7faf7c3528a3eb",
     "experiments/verified-drafts/deepseek.patch": "d359396b5d8da0b7a098e07451ddeee149b6d5a1bb3073360ce15a5e4d2aa4eb",
@@ -378,6 +379,46 @@
         "outputs": {}
       }
     },
+    "qwen-sample": {
+      "gufo-rx4": {
+        "steps": [
+          {
+            "file": "experiments/read-ahead/gufo/hint.patch"
+          },
+          {
+            "file": "experiments/read-ahead/gufo/strix_hint.hpp",
+            "copy": "src/runtime/distributed/strix_hint.hpp"
+          },
+          {
+            "file": "experiments/read-ahead/payload/payload.patch"
+          },
+          {
+            "file": "experiments/read-ahead/payload/strix_payload.hpp",
+            "copy": "src/runtime/distributed/strix_payload.hpp"
+          },
+          {
+            "file": "experiments/verified-drafts/qwen.patch"
+          },
+          {
+            "file": "experiments/sampled-rows/qwen.patch"
+          }
+        ],
+        "outputs": {
+          "src/families/qwen/qwen4exp_engine/engine.cpp": "9b7e4cc7ed165ecefa9f8e29780f0afb6b98a530d9cd313e82285bdd488314cb",
+          "src/families/qwen/qwen4exp_engine/field_draft.hpp": "76d0879d54ff4defde230898a82f71dfb2043d4fdcb5709214bfd18bec90a1b4",
+          "src/families/qwen/qwen4exp_engine/mapped_draft.hpp": "8e0b6b564506e1c6e4f43a163609a24e7b0b238869d01277bc98406128d248e2",
+          "src/families/qwen/qwen4exp_engine/rocm/executor_layers.cpp": "5bdf68f58c45af5d580441de06e6e8c4fcdb21782db996f48834e84d561167dd",
+          "src/families/qwen/qwen4exp_engine/sequence_draft.hpp": "2b87facb6b975df2953982dd040d045d7959207fe67a95240436bfbb6d2c9567",
+          "src/runtime/distributed/strix_hint.hpp": "f3f2ab890ef7eb586768339780d6958e100479aea1c4fd106b8d00559fd48380",
+          "src/runtime/distributed/strix_payload.hpp": "1c44c1f10e376d1751f70d33ab69845ca6c2556c313d0b5ad8cf4b5c95a74199",
+          "src/runtime/distributed/tp_exchange_kernels.hip.cpp": "9af16781dc0febe65252c31118236d8d2292363571d1976f554291d291c7d5d9"
+        }
+      },
+      "muse": {
+        "steps": [],
+        "outputs": {}
+      }
+    },
     "qwen-qrows": {
       "gufo-rx4": {
         "steps": [
@@ -426,7 +467,7 @@
     }
   },
   "aliases": {
-    "qwen4-gufo-pair": "qwen",
+    "qwen4-gufo-pair": "qwen-sample",
     "deepseek41-q2-pair": "deepseek",
     "qwen-27b-pair": "dense",
     "qwen-fast-pair": "qwen-qrows",

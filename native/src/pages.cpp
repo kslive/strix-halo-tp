@@ -30,6 +30,8 @@
 #include "loop_history.hpp"
 #include "transfer_load.hpp"
 #include "../../experiments/paired-load/shared_rows.hpp"
+#include "../../experiments/sampled-rows/chart.hpp"
+#include "../../experiments/sampled-rows/paired.hpp"
 #include "../../experiments/decoding-loops/chart.hpp"
 namespace st::pages {
 Text region(Text doc,View tag,View body){
@@ -548,6 +550,20 @@ void publish(bool edit){
             for(bool phone:{false,true}){
                 const auto stem=Text(phone?"glm-outcomes-small":"glm-outcomes")+suffix;
                 files.image(doc,stem,cycle::matrix(observations,ru,phone),Words{report});
+            }
+        }
+        {
+            const Text path=ru?"experiments/sampled-rows/README.ru.md":"experiments/sampled-rows/README.md";
+            auto& report=files.page(path);
+            const auto stats=sampled_rows::load();
+            doc=region(doc,"sampling-summary",sampled_rows::brief(stats,ru));
+            report=region(report,"sampling-modes",sampled_rows::table(stats,ru));
+            report=region(report,"sampling-edits",sampled_rows::checks(stats,ru));
+            report=region(report,"sampling-pooled",sampled_rows::pooled(stats,ru));
+            report=region(report,"sampling-paired",sampled_rows::paired(stats,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"sampling-time-small":"sampling-time")+suffix;
+                files.image(doc,stem,sampled_rows::chart(stats,ru,phone),Words{path});
             }
         }
         {

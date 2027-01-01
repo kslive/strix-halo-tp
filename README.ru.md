@@ -15,7 +15,7 @@
 <details>
 <summary>Исходный код и патчи C++ для каждой модели</summary>
 
-**Патчи C++** · [Повторяющиеся правки](experiments/repeated-edits/README.ru.md) · [Прогноз полей](experiments/field-transfer/README.ru.md) · [Загрузка Flash Q2](experiments/paired-rows/rows.patch) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [Старт DeepSeek](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [Старт GLM 5.3](experiments/striped-load/stripes.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
+**Патчи C++** · [Семплирование Qwen](experiments/sampled-rows/README.ru.md) · [Повторяющиеся правки](experiments/repeated-edits/README.ru.md) · [Прогноз полей](experiments/field-transfer/README.ru.md) · [Загрузка Flash Q2](experiments/paired-rows/rows.patch) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [Старт DeepSeek](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [Старт GLM 5.3](experiments/striped-load/stripes.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
 
 </details>
 
@@ -31,6 +31,12 @@
 <!-- current-api -->
 **[Повторный тест API](experiments/verified-drafts/api/) на установленных сборках** — Qwen4 35B Uncensored, Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, DeepSeek V4.1 Flash, Muse Glimmer 1.5 30B, GLM-5.3 Flash, Qwen3.8 27B.
 <!-- /current-api -->
+
+<!-- sampling-summary -->
+**[Семплирование Qwen](experiments/sampled-rows/README.ru.md)** · Время на 52 парах с одинаковыми ответами. Качество проверили отдельно на 196 парах с обычным случайным стартом.
+
+- Qwen4 35B A3B · **79,80 → 71,84 с** (-9,98%) · верно 155 → 156 из 196.
+<!-- /sampling-summary -->
 
 Для [экспериментальной GLM-5.4](models/glm54-pair/) в таблице приведён архивный замер. См. [проверку повторов текста и вызовов инструментов](experiments/decoding-loops/README.ru.md).
 
@@ -63,6 +69,19 @@
 [**`compare-runs`** · Сравнить две сборки](experiments/verified-drafts/README.ru.md#сравнение-двух-сборок) · [Построить SVG по опубликованным данным на CPU](experiments/verified-drafts/README.ru.md#пересчёт-опубликованных-результатов)
 
 [Одна и две станции](RESULTS.md) · [Первый замер API на C++](experiments/serving/README.ru.md) · [Длинные ответы Qwen4](experiments/gufo-cover/long/README.ru.md) · [Архив 397B и MiniMax](ARCHIVE.md)
+
+## Семплирование Qwen на двух GPU
+
+Фиксируем начальное состояние генератора для каждой пары. Две сборки дают одинаковые ответы. Время включает обработку запроса и все ошибки. Обычная случайная генерация проверена отдельно.
+
+<a href="experiments/sampled-rows/README.ru.md">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/sampling-time-small-ru-vb08aa64125b8.svg">
+  <img alt="Qwen на двух GPU. Время и скорость генерации в разных режимах семплирования." src="assets/sampling-time-ru-v44d3335ddd61.svg" width="100%">
+</picture>
+</a>
+
+[**Патчи C++, режимы и проверка качества**](experiments/sampled-rows/README.ru.md)
 
 ## Повторяющиеся правки в DeepSeek
 
