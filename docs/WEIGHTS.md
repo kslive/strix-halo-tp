@@ -4,6 +4,8 @@
 
 [File layout](#directory-layout) · [Inputs by model](#engine-specific-inputs) · [Download and verify](#pinned-downloads) · [Qwen4](#qwen4-tool-draft) · [Flash Next Q2](#flash-next-q2-auxiliary-tensors) · [Archive](#archived-conversions)
 
+[How DeepSeek splits memory and SSD reads between the two stations](../MODELS.md#deepseek-memory-on-two-stations)
+
 Every model directory has a `weights.json` manifest. The registry name, commit, file path, byte count and checksum identify each input. Obtain the files from the publisher under its terms. The repository contains source code and numeric measurements only.
 
 Build the [native tools](BUILD.md#build-the-local-tools) first. Run the examples from the repository root.

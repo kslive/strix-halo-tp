@@ -15,6 +15,7 @@
 // Content-addressed URLs prevent a stale screenshot hiding a newly measured model.
 #include "pages.hpp"
 #include "scoreboard.hpp"
+#include "../../models/deepseek-v41-flash/memory.hpp"
 #include "../../models/glm54-pair/allocations.hpp"
 #include "replay.hpp"
 #include "routes.hpp"
@@ -119,6 +120,9 @@ void update_profiles(Files& files,const List& reference,const List& entries,cons
             s<<"## Current two-GPU API\n\n"
              <<"**"<<fmt(item.pair.central())<<" tok/s median** · "<<fmt(item.pair.pooled())
              <<" pooled · "<<fixed(item.pair.first_ms(),0)<<" ms to first token · "<<item.window()<<" context\n\n";
+            if(item.id==muse)
+                s<<"The chart uses the reference build. The [branch cache and early-edit patch]"
+                 <<"(../../experiments/dialogue/README.md#return-to-a-branch-with-1-gib) have a separate comparison.\n\n";
             auto url=[&](bool narrow){
                 auto svg=profile_chart(*prior,item,narrow);
                 auto path=fingerprint("api-"+id+(narrow?"-small":""),svg);
@@ -183,13 +187,13 @@ Text highlights(bool ru,const Entry& ds,const Focus& f){
     const auto med=fmt(ds.pair.central(),ru),code=fmt(f.code,ru),prose=fmt(f.prose,ru),all=fmt(ds.pair.pooled(),ru);
     const auto ms=std::to_string(std::lround(ds.pair.first_ms()));
     const auto code_hits=std::to_string(f.fast),prose_hits=std::to_string(f.pass);
-    if(ru)return "[Рабочий API](experiments/verified-drafts/api/deepseek-v41-flash.json) · **"+med+
+    if(ru)return "[Основной замер API](experiments/verified-drafts/api/deepseek-v41-flash.json) · **"+med+
         " ток/с** по медиане 20 ответов. Окно 1М, температура 0, рассуждение выключено. Первый токен за "+ms+
         " мс по медиане.\n\nПо общему времени генерации код дал **"+code+
         "** ток/с, обычный текст **"+prose+"**, весь набор **"+all+
         "**. Порог 50 ток/с достигнут в "+code_hits+" из 8 ответов с кодом и "+prose_hits+
         " из 12 текстовых ответов.";
-    return "[Deployed API](experiments/verified-drafts/api/deepseek-v41-flash.json) · **"+med+
+    return "[Reference API test](experiments/verified-drafts/api/deepseek-v41-flash.json) · **"+med+
         " tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was "+ms+
         " ms.\n\nPooled throughput reached **"+code+"** tok/s on code, **"+prose+
         "** on prose and **"+all+"** overall. The 50 tok/s threshold was reached by "+code_hits+
@@ -690,14 +694,12 @@ void publish(bool edit){
                 files.image(files.page(path),stem,relay::chart(stats,ru,phone));
             }
         }
-        Text names;
-        for(const auto& item:list)if(snapshots.contains(item.id)){
-            if(!names.empty())names+=", ";
-            names+=item.name;
-        }
-        results=region(results,"current-api",Text(tr(ru,
-            "**[Latest API retest](experiments/verified-drafts/api/) on the installed builds** — ",
-            "**[Повторный тест API](experiments/verified-drafts/api/) на установленных сборках** — "))+names+".");
+        for(const auto& item:list)require(snapshots.contains(item.id),"missing reference API series");
+        results=region(results,"current-api",tr(ru,
+            "[API test and data](experiments/verified-drafts/api/) · The table uses the same 320-token test for each build. "
+            "The [later dialogue tests](experiments/dialogue/README.md#return-to-a-branch-with-1-gib) cover the 1 GiB branch cache for DeepSeek and Muse and the extra C++ patch for Muse.",
+            "[Методика и данные API](experiments/verified-drafts/api/) · Таблица основана на едином тесте с ответами по 320 токенов. "
+            "В [отдельных замерах диалогов](experiments/dialogue/README.ru.md#возврат-к-ветке-с-1-гиб) проверили кэш веток в 1 ГиБ для DeepSeek и Muse и дополнительный патч C++ для Muse."));
         {
             Text location=ru?"experiments/verified-drafts/README.ru.md":"experiments/verified-drafts/README.md";
             auto& report_doc=files.page(location);
@@ -781,10 +783,11 @@ void publish(bool edit){
         }
         auto& index=files.page(ru?"MODELS.ru.md":"MODELS.md");
         index=region(index,"model-index",model_index(list,selected,ru));
+        index=region(index,"device-memory",memory_table(ru));
         auto& lab=files.page(ru?"LAB.ru.md":"LAB.md");
         const auto speed=fmt(ds.pair.central(),ru);
-        const auto api=ru?"[Текущий API](models/deepseek-v41-flash/) · **"+speed+" ток/с** по медиане 20 ответов. [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) · [Выборка и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md).":
-            "[Current API](models/deepseek-v41-flash/) · **"+speed+" tok/s** median over 20 answers. [GPU transfers](experiments/deepseek-overlap/) · [Sampling and first-token latency](experiments/deepseek-overlap/SAMPLING.md).";
+        const auto api=ru?"[Основной замер API](models/deepseek-v41-flash/) · **"+speed+" ток/с** по медиане 20 ответов. [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) · [Выборка и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md).":
+            "[Reference API test](models/deepseek-v41-flash/) · **"+speed+" tok/s** median over 20 answers. [GPU transfers](experiments/deepseek-overlap/) · [Sampling and first-token latency](experiments/deepseek-overlap/SAMPLING.md).";
         lab=region(lab,"current-api",api);
         results=region(region(results,"models",table(list,ru)),"deepseek",highlights(ru,ds,f));
         auto cover="strix-halo"+suffix;

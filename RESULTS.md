@@ -6,7 +6,7 @@
 
 ## One stream on two machines
 
-The rates are **API medians in tok/s**, measured after the first token. The single-host reference comes from the earlier model runs. The pair uses the latest published retest. Both runs use the same fixed-length prompts for each comparable profile. Gain compares the two configurations using unrounded medians. DeepSeek has no single-host measurement.
+The rates are **API medians in tok/s**, measured after the first token. The single-host reference comes from the earlier model runs. The pair uses the 320-token reference run. Both runs use the same fixed-length prompts for each comparable profile. Gain compares the two configurations using unrounded medians. DeepSeek has only a [two-station measurement](MODELS.md#deepseek-memory-on-two-stations).
 
 <!-- results -->
 | Model | Quant | Window | One | Two | Gain | Pair TTFT |
@@ -24,7 +24,7 @@ The rates are **API medians in tok/s**, measured after the first token. The sing
 The context column shows configured capacity. The last column gives the median time to the first token on the pair. Each model links to its settings and measurement files.
 
 <!-- current-api -->
-**[Latest API retest](experiments/verified-drafts/api/) on the installed builds** — Qwen4 35B Uncensored, Qwen4 35B A3B, Qwen3.8 Flash Next Q2, Qwen3.8 Flash Next Q4, Muse Glimmer 1.5 30B, DeepSeek V4.1 Flash, GLM-5.3 Flash, Qwen3.8 27B.
+[API test and data](experiments/verified-drafts/api/) · The table uses the same 320-token test for each build. The [later dialogue tests](experiments/dialogue/README.md#return-to-a-branch-with-1-gib) cover the 1 GiB branch cache for DeepSeek and Muse and the extra C++ patch for Muse.
 <!-- /current-api -->
 
 ## Response time
@@ -87,7 +87,7 @@ The long-input run measures decode near the configured limit. DeepSeek retrieved
 ## DeepSeek at two context sizes
 
 <!-- deepseek -->
-[Deployed API](experiments/verified-drafts/api/deepseek-v41-flash.json) · **42.68 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 250 ms.
+[Reference API test](experiments/verified-drafts/api/deepseek-v41-flash.json) · **42.68 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 250 ms.
 
 Pooled throughput reached **61.97** tok/s on code, **39.18** on prose and **45.94** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
 <!-- /deepseek -->

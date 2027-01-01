@@ -5,6 +5,9 @@
 <details>
 <summary>On this page</summary>
 
+- [API and timings](#current-two-gpu-api)
+- [Accelerated build](#accelerated-build)
+- [Memory per GPU](../../MODELS.md#deepseek-memory-on-two-stations)
 - [Does the model return a working patch?](#does-the-model-return-a-working-patch)
 - [Window comparison on the original engine](#window-comparison-on-the-original-engine)
 - [Baseline at 131,072 tokens](#baseline-at-131072-tokens)
@@ -21,10 +24,12 @@
 ![Throughput by prompt family and time until the API is ready](../../assets/deepseek-1214-vff5f80defca0.svg)
 
 <!-- api-snapshot -->
-[Deployed API](../../experiments/verified-drafts/api/deepseek-v41-flash.json) · **42.68 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 250 ms.
+[Reference API test](../../experiments/verified-drafts/api/deepseek-v41-flash.json) · **42.68 tok/s** median across 20 responses, with a 1M window, temperature zero and reasoning off. Median time to the first token was 250 ms.
 
 Pooled throughput reached **61.97** tok/s on code, **39.18** on prose and **45.94** overall. The 50 tok/s threshold was reached by 8 of 8 code replies and 0 of 12 prose replies.
 <!-- /api-snapshot -->
+
+This chart uses the reference launch. [Branch cache timings](../../experiments/dialogue/README.md#return-to-a-branch-with-1-gib) and [memory at load completion](../../MODELS.md#deepseek-memory-on-two-stations) come from a separate replay.
 
 ## Accelerated build
 

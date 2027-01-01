@@ -11,6 +11,8 @@
 
 **43.81 tok/s median** · 44.04 pooled · 396 ms to first token · 1M context
 
+The chart uses the reference build. The [branch cache and early-edit patch](../../experiments/dialogue/README.md#return-to-a-branch-with-1-gib) have a separate comparison.
+
 <picture>
   <source media="(max-width: 600px)" srcset="../../assets/api-muse-glimmer-15-30b-small-v4cf2ca6490a5.svg">
   <img alt="Earlier and current two-GPU API decode rates by prompt" src="../../assets/api-muse-glimmer-15-30b-v7c1cc1ffc223.svg">

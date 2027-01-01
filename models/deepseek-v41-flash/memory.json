@@ -1,0 +1,70 @@
+{
+  "profile": "deepseek41-q2-pair",
+  "event": "load_completed",
+  "context_tokens": 1048576,
+  "sessions": 1,
+  "rank_order": [
+    0,
+    1
+  ],
+  "gpu_device_total_mib": [
+    124928,
+    124928
+  ],
+  "gguf_tensor_counts": [
+    0,
+    305,
+    265,
+    231,
+    233,
+    8,
+    1
+  ],
+  "engram": {
+    "shard": 7,
+    "tensor": "per_layer_token_embd.weight",
+    "type": "Q5_K",
+    "dimensions": [
+      256,
+      768022850
+    ]
+  },
+  "launches": [
+    {
+      "order": "AB",
+      "seed": 8161,
+      "branch_cache_gib": 0,
+      "gpu_device_used_mib": [
+        109603,
+        105206
+      ]
+    },
+    {
+      "order": "AB",
+      "seed": 8161,
+      "branch_cache_gib": 1,
+      "gpu_device_used_mib": [
+        110507,
+        106110
+      ]
+    },
+    {
+      "order": "BA",
+      "seed": 2551,
+      "branch_cache_gib": 1,
+      "gpu_device_used_mib": [
+        110507,
+        106110
+      ]
+    },
+    {
+      "order": "BA",
+      "seed": 2551,
+      "branch_cache_gib": 0,
+      "gpu_device_used_mib": [
+        109603,
+        105206
+      ]
+    }
+  ]
+}

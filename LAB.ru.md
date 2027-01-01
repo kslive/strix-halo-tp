@@ -42,7 +42,7 @@
 ## DeepSeek
 
 <!-- current-api -->
-[Текущий API](models/deepseek-v41-flash/) · **42,68 ток/с** по медиане 20 ответов. [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) · [Выборка и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md).
+[Основной замер API](models/deepseek-v41-flash/) · **42,68 ток/с** по медиане 20 ответов. [Обмен между GPU](experiments/deepseek-overlap/README.ru.md) · [Выборка и первый токен](experiments/deepseek-overlap/SAMPLING.ru.md).
 <!-- /current-api -->
 
 - [Предсказание и проверка очередной правки](experiments/repeated-edits/README.ru.md)

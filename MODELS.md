@@ -2,11 +2,11 @@
 
 **[Русский](MODELS.ru.md) · [Home](README.md) · [Setup](docs/README.md) · [C++ & HIP](PATCHES.md) · [Results](RESULTS.md) · [Experiments](LAB.md) · [Archive](ARCHIVE.md)**
 
-[Build](docs/BUILD.md) · [Weights](docs/WEIGHTS.md) · [Launch](docs/RUN.md) · [Native client](native/) · [Engine revisions](engines/lock.json)
+[Two-station memory](#deepseek-memory-on-two-stations) · [Build](docs/BUILD.md) · [Weights](docs/WEIGHTS.md) · [Launch](docs/RUN.md) · [Native client](native/) · [Engine revisions](engines/lock.json)
 
 ## Builds and results
 
-Start with the model page for its weight manifest and launch flags. The API column is the current median. The final column links to a separate tuning test on the pair, usually read-ahead. For DeepSeek it links to repeated edits. See [the full patch comparison](PATCHES.md#patch-order-by-model) for the combined software effect.
+Start with the model page for its weight manifest and launch flags. The API column reports the median of the [320-token reference test](RESULTS.md). The final column links to a separate tuning test on the pair, usually read-ahead. For DeepSeek it links to repeated edits. See [the full patch comparison](PATCHES.md#patch-order-by-model) for the combined software effect.
 
 <!-- model-index -->
 | Model · window | API, tok/s | Serving settings | Controlled test |
@@ -22,6 +22,23 @@ Start with the model page for its weight manifest and launch flags. The API colu
 <!-- /model-index -->
 
 [Start with Qwen4](docs/README.md) · [Per-model patch order](PATCHES.md) · [GLM-5.4, Qwen3.5 397B and MiniMax](ARCHIVE.md)
+
+## DeepSeek memory on two stations
+
+Keeping the same files on both SSDs lets the stations read in parallel. Each GPU stores and computes on its own slice of the expert matrices. [During loading](experiments/paired-load/), the first station also reads some of its peer’s data and sends it over RDMA.
+
+<!-- device-memory -->
+Each SSD has **317.29 GiB** for the [seven model files, draft and optional projector](models/deepseek-v41-flash/weights.json). The last shard holds the **125.89 GiB** Engram table. Gufo reads rows on demand.
+
+| GPU · GiB | HIP capacity | Branch cache off | 1 GiB limit |
+| :-- | --: | --: | --: |
+| A · rank 0 | 122.00 | 107.03 | **107.92** |
+| B · rank 1 | 122.00 | 102.74 | **103.62** |
+<!-- /device-memory -->
+
+Each GPU has its own HIP limit. The last two columns show device-wide use at the end of loading, including weights, the draft and buffers. Running the two configurations in reverse order gave the same readings. Usage can change as the context fills.
+
+[HIP readings](models/deepseek-v41-flash/memory.json) · [Branch cache results](experiments/dialogue/README.md#return-to-a-branch-with-1-gib) · [C++ calculation](models/deepseek-v41-flash/memory.hpp)
 
 ## Base engine changes
 

@@ -42,7 +42,7 @@ Use [results](RESULTS.md) for the current API and [the patch map](PATCHES.md) fo
 ## DeepSeek
 
 <!-- current-api -->
-[Current API](models/deepseek-v41-flash/) · **42.68 tok/s** median over 20 answers. [GPU transfers](experiments/deepseek-overlap/) · [Sampling and first-token latency](experiments/deepseek-overlap/SAMPLING.md).
+[Reference API test](models/deepseek-v41-flash/) · **42.68 tok/s** median over 20 answers. [GPU transfers](experiments/deepseek-overlap/) · [Sampling and first-token latency](experiments/deepseek-overlap/SAMPLING.md).
 <!-- /current-api -->
 
 - [Predicting the next edit and checking it against the model](experiments/repeated-edits/README.md)

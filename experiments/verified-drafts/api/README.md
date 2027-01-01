@@ -4,6 +4,8 @@
 
 The [main chart](../../../README.md#models) uses the median of the per-answer rates in these snapshots. The single-host reference is unchanged. For the controlled benchmark of code, tools and prose, see the [full engine comparison](../../engine-pairs/). Timings across different measurement dates can drift. Use the matched controls for estimates of the patch effect.
 
+**Which build to use.** To reproduce the main chart, use the [standard patch order](../../../PATCHES.md#patch-order-by-model) without the optional `--branch-cache 1` or `--defer-short-forks` switches. The [separate dialogue comparison](../../dialogue/README.md#return-to-a-branch-with-1-gib) measures those changes on DeepSeek and Muse.
+
 ## Measurement
 
 Run the installed engine on an isolated loopback port with the same weights, two-station split, prompt template, context size and read-ahead profile. Use one client at a time. Start a fresh engine for each model, warm it up once, then run the speed, smoke and quality suites in order. The API stream excludes OMP startup, routing and the client network. Cache hits remain in the data.

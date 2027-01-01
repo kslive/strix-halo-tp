@@ -8,7 +8,7 @@
 
 # One reply, two GPUs
 
-Two **MS-S1 MAX** stations generate one reply over USB4. Each has a Radeon 8060S and 128 GB of unified memory. Compare [one station with two](#models) and [the effect of the C++ and HIP patches](#what-the-patches-changed) across eight configurations.
+Two **MS-S1 MAX** stations generate one reply over USB4. Each has a Radeon 8060S and [128 GB of unified memory](MODELS.md#deepseek-memory-on-two-stations). Compare [one station with two](#models) and [the effect of the C++ and HIP patches](#what-the-patches-changed) across eight configurations.
 
 ## Models
 
