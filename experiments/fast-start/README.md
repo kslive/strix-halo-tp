@@ -42,6 +42,8 @@ The chart measures weight loading on the slower host. [These timings](readiness.
 | Qwen4 35B A3B | BA | 5109 | 14.9 | 11.7 | -3.2 |
 <!-- /start-table -->
 
+**Qwen4 35B A3B** · [Two pairs of 28 requests](results/a3b.json) and [two more pairs of 2 requests](retests/a3b.json).
+
 ### Flash Q4 · repeated cold starts
 
 Flash Q4 includes the [two original pairs](results/flash-q4.json) and [two more pairs](retests/flash-q4.json) with the same binaries. B saved 30.1% on average in the first two pairs and 5.9% in the next two. For seed 4379, B took 43.84 s against 38.71 s on A despite reading fewer bytes. In the reverse order, B took 29.21 s against 38.93 s. All four pairs count equally. Four observations per build cannot predict how long the next switch will take.
@@ -98,6 +100,7 @@ Two fresh runs per model use the same verified draft. The control reads the whol
 
 | Model | Median tok/s | First token, ms | Total, s | Smoke | Graded | Prior file |
 | :-- | --: | --: | --: | --: | --: | :-- |
+| [Qwen4 35B A3B](../verified-drafts/api/qwen4-35b-a3b.json) | 122.11 → 122.14 | 68.56 → 68.21 | 50.35 → 50.08 | 3/4 | 27/48 | [JSON](previous/qwen4-35b-a3b.json) |
 | [Qwen3.8 Flash Next Q4](../verified-drafts/api/qwen38-flash-next-q4.json) | 70.98 → 76.08 | 178.67 → 176.15 | 86.34 → 82.84 | 3/4 | 38/48 | [JSON](previous/qwen38-flash-next-q4.json) |
 
 On Flash Q4, the change in median decode speed was +11.81% for the first ten prompts and −1.28% when repeated in reverse. Each build started once, with the control first. The loader reduces startup time. These two passes do not establish a sustained gain during generation.

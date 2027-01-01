@@ -70,7 +70,7 @@ After deployment we repeated the [API test](../verified-drafts/api/) at temperat
 
 | Model | Median tok/s | First token, ms | Total, s | Smoke | Graded | Prior file |
 |:--|--:|--:|--:|--:|--:|:--|
-| [Qwen4 35B A3B](../verified-drafts/api/qwen4-35b-a3b.json) | 124.993 → 122.083 | 68.486 → 68.943 | 51.873 → 50.784 | 3/4 | 27/48 | [JSON](previous/qwen4-35b-a3b.json) |
+| [Qwen4 35B A3B](../fast-start/previous/qwen4-35b-a3b.json) | 124.993 → 122.083 | 68.486 → 68.943 | 51.873 → 50.784 | 3/4 | 27/48 | [JSON](previous/qwen4-35b-a3b.json) |
 
 In the second comparison we remove the diagnostic random-state changes and logging. Paired inputs can produce different lengths. We compare grades and output counts separately. Lost means A passed and B failed, gained means the reverse. The greedy checks at temperature zero are a separate set of requests.
 
