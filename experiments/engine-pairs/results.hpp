@@ -260,6 +260,7 @@ inline Text chart(const drafts::List& input,bool ru,bool phone){
     label(pad,end+65,phone?18:19,500,crossed?violet:sky,
           crossed?tr("Purple marks an interval that includes zero","Фиолетовый — интервал включает ноль"):
                   tr("Right of zero means less time","Правее нуля — меньше времени"));
+    s<<"</svg>\n";
     return s.str();
 }
 } // namespace st::engine_pairs

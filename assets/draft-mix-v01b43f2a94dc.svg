@@ -13,8 +13,8 @@
 <text x="1113" y="124" font-size="32" fill="#F3F4FF" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace">8</text>
 <text x="48" y="215" font-size="22" fill="#B6C1D9" font-weight="600" text-anchor="start">MODEL</text>
 <text x="526" y="215" font-size="24" fill="#F3F4FF" font-weight="650" text-anchor="middle">Tool calls</text>
-<text x="811" y="215" font-size="24" fill="#F3F4FF" font-weight="650" text-anchor="middle">Data & edits</text>
-<text x="1096" y="215" font-size="24" fill="#F3F4FF" font-weight="650" text-anchor="middle">Text & code</text>
+<text x="811" y="215" font-size="24" fill="#F3F4FF" font-weight="650" text-anchor="middle">Data &amp; edits</text>
+<text x="1096" y="215" font-size="24" fill="#F3F4FF" font-weight="650" text-anchor="middle">Text &amp; code</text>
 <rect x="48" y="235" width="1184" height="1" rx="0" fill="#303751"/>
 <text x="48" y="294" font-size="25" fill="#F6F7FF" font-weight="700" text-anchor="start">Muse Glimmer 1.5 30B</text>
 <rect x="392" y="247" width="269" height="84" rx="11" fill="url(#win)"/>

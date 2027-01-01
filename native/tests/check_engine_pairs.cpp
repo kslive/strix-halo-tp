@@ -97,6 +97,9 @@ int main(){return command([]{
         require(table.find(ru?"Без одной группы":"Excluding one group")!=Text::npos,"missing breakdown");
         for(bool phone:{false,true}){
             const auto body=engine_pairs::chart(now,ru,phone);
+            require(body.starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\"") &&
+                    body.ends_with("</svg>\n") && body.find("</svg>")==body.size()-7,
+                    "engine comparison must be a complete standalone SVG");
             require(body.find("95%")!=Text::npos,"missing uncertainty");
             for(const auto& s:now){
                 require(table.find("results/"+s.id+".json")!=Text::npos &&

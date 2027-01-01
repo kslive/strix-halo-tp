@@ -9,8 +9,8 @@ We ran 28 tasks on A and then B. On the second pass we reversed task order and r
 All 448 pairs matched, including errors. We also checked the reasoning hash, finish reason, token count and number of tool calls. No input tokens came from the cache. We generated fresh data for the variable inputs. The task families appeared in earlier tests. The measurements apply to these decoding settings.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/engine-time-small-vf72b24645b2c.svg">
-  <img alt="End-to-end time for 56 paired requests per model. Dots show time saved and lines show the interval across tasks." src="../../assets/engine-time-vb70f5f6fdccd.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="../../assets/engine-time-small-v008619b36490.svg">
+  <img alt="End-to-end time for 56 paired requests per model. Dots show time saved and lines show the interval across tasks." src="../../assets/engine-time-vc2e796040c4e.svg" width="100%">
 </picture>
 
 ## Reading the results

@@ -18,7 +18,7 @@ struct Canvas {
         s<<"<text x=\""<<x<<"\" y=\""<<y<<"\" font-size=\""<<size<<"\" fill=\""<<fill
          <<"\" font-weight=\""<<weight<<"\" text-anchor=\""<<anchor<<"\"";
         if(mono)s<<" font-family=\"ui-monospace,Menlo,Consolas,monospace\"";
-        s<<">"<<value<<"</text>\n";
+        s<<">"<<escape_xml(value)<<"</text>\n";
     }
     void rect(double x,double y,double w,double h,View fill,double r=0){
         s<<"<rect x=\""<<x<<"\" y=\""<<y<<"\" width=\""<<w<<"\" height=\""<<h

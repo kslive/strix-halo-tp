@@ -59,8 +59,8 @@ The dense Qwen engine uses its own tokenizer. A field prediction is capped at 32
 The tables include all requests and failures. The chart includes only passing requests. Text and code must be nonempty and match the original output. The two long-input tasks and short questions with known answers appear separately in the tables.
 
 <picture>
-    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-v2a9c192f8376.svg">
-    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-v91c1df22eb48.svg">
+    <source media="(max-width: 600px)" srcset="../../assets/draft-mix-small-vb5af315aa9f6.svg">
+    <img alt="Total seconds spent on passing tasks per model and request family, before and after the patch." src="../../assets/draft-mix-v01b43f2a94dc.svg">
 </picture>
 
 <!-- draft-table -->

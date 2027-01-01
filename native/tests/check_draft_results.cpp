@@ -67,6 +67,9 @@ int main(){return command([]{
             const auto matrix=drafts::by_task(all,ru,narrow);
             require(matrix.starts_with("<svg") && matrix.ends_with("</svg>\n") &&
                     matrix.find(ru?"Экономия":"Time saved")!=Text::npos,"missing task matrix");
+            if(!ru)require(matrix.find("Data &amp; edits")!=Text::npos &&
+                           matrix.find("Text &amp; code")!=Text::npos &&
+                           matrix.find(" & ")==Text::npos,"unescaped SVG label");
             const auto body=drafts::chart(all,ru,narrow);
             require(body.starts_with("<svg") && body.find(all.front().model)!=Text::npos &&
                     body.ends_with("</svg>\n"),"incomplete draft image");

@@ -1,77 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1120" height="966" viewBox="0 0 1120 966" aria-labelledby="head desc" font-family="Arial,Helvetica,sans-serif"><title id="head">Экономия времени на 56 запросах</title><desc id="desc">Одинаковые запросы и ответы. Точки показывают экономию времени, линии показывают 95% интервалы парной повторной выборки.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="1120" height="966" viewBox="0 0 1120 966" aria-labelledby="head desc" font-family="Arial,Helvetica,sans-serif"><title id="head">Time saved on 56 requests</title><desc id="desc">Same requests and matching outputs. Dots show time saved. Lines show 95% paired bootstrap intervals.</desc>
 <rect width="100%" height="100%" rx="24" fill="#111528"/>
-<text x="39" y="49" font-size="36" font-weight="700" text-anchor="start" fill="#f5f7ff">Экономия времени на 56 запросах</text>
-<text x="39" y="86" font-size="23" font-weight="500" text-anchor="start" fill="#bac8df">Первая → текущая сборка  ·  Два GPU</text>
-<text x="39" y="135" font-size="19" font-weight="600" text-anchor="start" fill="#bac8df">Общее время в секундах</text>
-<text x="1081" y="135" font-size="19" font-weight="600" text-anchor="end" fill="#bac8df">Экономия</text>
+<text x="39" y="49" font-size="36" font-weight="700" text-anchor="start" fill="#f5f7ff">Time saved on 56 requests</text>
+<text x="39" y="86" font-size="23" font-weight="500" text-anchor="start" fill="#bac8df">Initial → deployed build  ·  Two GPUs</text>
+<text x="39" y="135" font-size="19" font-weight="600" text-anchor="start" fill="#bac8df">Total time in seconds</text>
+<text x="1081" y="135" font-size="19" font-weight="600" text-anchor="end" fill="#bac8df">Time saved</text>
 <text x="424" y="135" font-size="18" font-weight="700" text-anchor="middle" fill="#f5f7ff">0%</text>
 <text x="578" y="135" font-size="18" font-weight="500" text-anchor="middle" fill="#bac8df">20%</text>
 <text x="732" y="135" font-size="18" font-weight="500" text-anchor="middle" fill="#bac8df">40%</text>
 <text x="886" y="135" font-size="18" font-weight="500" text-anchor="middle" fill="#bac8df">60%</text>
 <line x1="39" y1="158" x2="1081" y2="158" stroke="#303750" stroke-linecap="round" stroke-width="1"/>
 <text x="39" y="192" font-size="22" font-weight="700" text-anchor="start" fill="#f5f7ff">Muse Glimmer 1.5 30B</text>
-<text x="39" y="224" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">359,91 → 205,37 с</text>
-<text x="1081" y="210" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+42,94%</text>
+<text x="39" y="224" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">359.91 → 205.37 s</text>
+<text x="1081" y="210" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+42.94%</text>
 <line x1="385" y1="202" x2="925" y2="202" stroke="#28334c" stroke-linecap="round" stroke-width="4"/>
 <line x1="424" y1="186" x2="424" y2="218" stroke="#ced8ed" stroke-linecap="round" stroke-width="2"/>
 <line x1="558" y1="202" x2="889" y2="202" stroke="#54e3cf" stroke-linecap="round" stroke-width="8"/>
 <circle cx="755" cy="202" r="9" fill="#54e3cf" stroke="#111528" stroke-width="3"/>
 <line x1="39" y1="248" x2="1081" y2="248" stroke="#303750" stroke-linecap="round" stroke-width="1"/>
 <text x="39" y="282" font-size="22" font-weight="700" text-anchor="start" fill="#f5f7ff">Qwen3.8 Flash Next Q4</text>
-<text x="39" y="314" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">152,00 → 140,56 с</text>
-<text x="1081" y="300" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+7,53%</text>
+<text x="39" y="314" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">152.00 → 140.56 s</text>
+<text x="1081" y="300" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+7.53%</text>
 <line x1="385" y1="292" x2="925" y2="292" stroke="#28334c" stroke-linecap="round" stroke-width="4"/>
 <line x1="424" y1="276" x2="424" y2="308" stroke="#ced8ed" stroke-linecap="round" stroke-width="2"/>
 <line x1="442" y1="292" x2="537" y2="292" stroke="#54e3cf" stroke-linecap="round" stroke-width="8"/>
 <circle cx="482" cy="292" r="9" fill="#54e3cf" stroke="#111528" stroke-width="3"/>
 <line x1="39" y1="338" x2="1081" y2="338" stroke="#303750" stroke-linecap="round" stroke-width="1"/>
 <text x="39" y="372" font-size="22" font-weight="700" text-anchor="start" fill="#f5f7ff">Qwen4 35B A3B</text>
-<text x="39" y="404" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">95,52 → 88,62 с</text>
-<text x="1081" y="390" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+7,22%</text>
+<text x="39" y="404" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">95.52 → 88.62 s</text>
+<text x="1081" y="390" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+7.22%</text>
 <line x1="385" y1="382" x2="925" y2="382" stroke="#28334c" stroke-linecap="round" stroke-width="4"/>
 <line x1="424" y1="366" x2="424" y2="398" stroke="#ced8ed" stroke-linecap="round" stroke-width="2"/>
 <line x1="448" y1="382" x2="524" y2="382" stroke="#54e3cf" stroke-linecap="round" stroke-width="8"/>
 <circle cx="479" cy="382" r="9" fill="#54e3cf" stroke="#111528" stroke-width="3"/>
 <line x1="39" y1="428" x2="1081" y2="428" stroke="#303750" stroke-linecap="round" stroke-width="1"/>
 <text x="39" y="462" font-size="22" font-weight="700" text-anchor="start" fill="#f5f7ff">DeepSeek V4.1 Flash</text>
-<text x="39" y="494" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">224,23 → 208,83 с</text>
-<text x="1081" y="480" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+6,87%</text>
+<text x="39" y="494" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">224.23 → 208.83 s</text>
+<text x="1081" y="480" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+6.87%</text>
 <line x1="385" y1="472" x2="925" y2="472" stroke="#28334c" stroke-linecap="round" stroke-width="4"/>
 <line x1="424" y1="456" x2="424" y2="488" stroke="#ced8ed" stroke-linecap="round" stroke-width="2"/>
 <line x1="446" y1="472" x2="512" y2="472" stroke="#54e3cf" stroke-linecap="round" stroke-width="8"/>
 <circle cx="477" cy="472" r="9" fill="#54e3cf" stroke="#111528" stroke-width="3"/>
 <line x1="39" y1="518" x2="1081" y2="518" stroke="#303750" stroke-linecap="round" stroke-width="1"/>
 <text x="39" y="552" font-size="22" font-weight="700" text-anchor="start" fill="#f5f7ff">Qwen3.8 Flash Next Q2</text>
-<text x="39" y="584" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">135,55 → 127,19 с</text>
-<text x="1081" y="570" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+6,17%</text>
+<text x="39" y="584" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">135.55 → 127.19 s</text>
+<text x="1081" y="570" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+6.17%</text>
 <line x1="385" y1="562" x2="925" y2="562" stroke="#28334c" stroke-linecap="round" stroke-width="4"/>
 <line x1="424" y1="546" x2="424" y2="578" stroke="#ced8ed" stroke-linecap="round" stroke-width="2"/>
 <line x1="436" y1="562" x2="519" y2="562" stroke="#54e3cf" stroke-linecap="round" stroke-width="8"/>
 <circle cx="471" cy="562" r="9" fill="#54e3cf" stroke="#111528" stroke-width="3"/>
 <line x1="39" y1="608" x2="1081" y2="608" stroke="#303750" stroke-linecap="round" stroke-width="1"/>
 <text x="39" y="642" font-size="22" font-weight="700" text-anchor="start" fill="#f5f7ff">GLM-5.3 Flash</text>
-<text x="39" y="674" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">345,73 → 328,10 с</text>
-<text x="1081" y="660" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+5,10%</text>
+<text x="39" y="674" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">345.73 → 328.10 s</text>
+<text x="1081" y="660" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+5.10%</text>
 <line x1="385" y1="652" x2="925" y2="652" stroke="#28334c" stroke-linecap="round" stroke-width="4"/>
 <line x1="424" y1="636" x2="424" y2="668" stroke="#ced8ed" stroke-linecap="round" stroke-width="2"/>
 <line x1="436" y1="652" x2="498" y2="652" stroke="#54e3cf" stroke-linecap="round" stroke-width="8"/>
 <circle cx="463" cy="652" r="9" fill="#54e3cf" stroke="#111528" stroke-width="3"/>
 <line x1="39" y1="698" x2="1081" y2="698" stroke="#303750" stroke-linecap="round" stroke-width="1"/>
 <text x="39" y="732" font-size="22" font-weight="700" text-anchor="start" fill="#f5f7ff">Qwen4 35B Uncensored</text>
-<text x="39" y="764" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">92,84 → 88,34 с</text>
-<text x="1081" y="750" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+4,84%</text>
+<text x="39" y="764" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">92.84 → 88.34 s</text>
+<text x="1081" y="750" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+4.84%</text>
 <line x1="385" y1="742" x2="925" y2="742" stroke="#28334c" stroke-linecap="round" stroke-width="4"/>
 <line x1="424" y1="726" x2="424" y2="758" stroke="#ced8ed" stroke-linecap="round" stroke-width="2"/>
 <line x1="430" y1="742" x2="504" y2="742" stroke="#54e3cf" stroke-linecap="round" stroke-width="8"/>
 <circle cx="461" cy="742" r="9" fill="#54e3cf" stroke="#111528" stroke-width="3"/>
 <line x1="39" y1="788" x2="1081" y2="788" stroke="#303750" stroke-linecap="round" stroke-width="1"/>
 <text x="39" y="822" font-size="22" font-weight="700" text-anchor="start" fill="#f5f7ff">Qwen3.8 27B</text>
-<text x="39" y="854" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">328,59 → 314,80 с</text>
-<text x="1081" y="840" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+4,20%</text>
+<text x="39" y="854" font-size="20" font-weight="500" text-anchor="start" fill="#bac8df">328.59 → 314.80 s</text>
+<text x="1081" y="840" font-size="25" font-weight="700" text-anchor="end" fill="#54e3cf">+4.20%</text>
 <line x1="385" y1="832" x2="925" y2="832" stroke="#28334c" stroke-linecap="round" stroke-width="4"/>
 <line x1="424" y1="816" x2="424" y2="848" stroke="#ced8ed" stroke-linecap="round" stroke-width="2"/>
 <line x1="428" y1="832" x2="499" y2="832" stroke="#54e3cf" stroke-linecap="round" stroke-width="8"/>
 <circle cx="456" cy="832" r="9" fill="#54e3cf" stroke="#111528" stroke-width="3"/>
 <line x1="39" y1="878" x2="1081" y2="878" stroke="#303750" stroke-linecap="round" stroke-width="1"/>
-<text x="39" y="912" font-size="21" font-weight="500" text-anchor="start" fill="#bac8df">Линия — интервал 95% по задачам</text>
-<text x="39" y="943" font-size="19" font-weight="500" text-anchor="start" fill="#bac8df">Правее нуля — меньше времени</text>
+<text x="39" y="912" font-size="21" font-weight="500" text-anchor="start" fill="#bac8df">Line = 95% interval across tasks</text>
+<text x="39" y="943" font-size="19" font-weight="500" text-anchor="start" fill="#bac8df">Right of zero means less time</text>
+</svg>
