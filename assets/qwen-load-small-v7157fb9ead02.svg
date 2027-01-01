@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" width="660" height="1315" viewBox="0 0 660 1315" font-family="Inter,Arial,sans-serif"><title>Qwen3.8 Flash Q2 · time to ready</title><desc>Seconds to a ready API for each launch pair. The two SSDs have different read speeds.</desc>
+<defs><linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1A2442"/><stop offset="1" stop-color="#0A1528"/></linearGradient><linearGradient id="run"><stop stop-color="#41B6D7"/><stop offset="1" stop-color="#60EBD1"/></linearGradient></defs>
+<rect x="0" y="0" width="660" height="1315" rx="28" fill="url(#shade)"/>
+<text x="28" y="49" fill="#F2F6FC" font-size="30" font-weight="740" text-anchor="start">Qwen3.8 Flash Q2 · time to ready</text>
+<text x="28" y="92" fill="#B3C5E0" font-size="22" font-weight="550" text-anchor="start">API ready · mean across launch pairs</text>
+<text x="28" y="156" fill="#F2F6FC" font-size="46" font-weight="750" text-anchor="start">24.99 → 12.10 s</text>
+<text x="632" y="156" fill="#5CE6CE" font-size="45" font-weight="760" text-anchor="end">−51.6%</text>
+<rect x="28" y="200" width="17" height="17" rx="5" fill="#91A4CA"/>
+<text x="57" y="215" fill="#F2F6FC" font-size="22" font-weight="550" text-anchor="start">A   Local SSDs</text>
+<rect x="282" y="200" width="17" height="17" rx="5" fill="#5CE6CE"/>
+<text x="311" y="215" fill="#F2F6FC" font-size="22" font-weight="550" text-anchor="start">B   Shared reads</text>
+<text x="28" y="274" fill="#B3C5E0" font-size="21" font-weight="550" text-anchor="start">Launch order</text>
+<text x="632" y="274" fill="#B3C5E0" font-size="21" font-weight="550" text-anchor="end">A  →  B, seconds</text>
+<rect x="28" y="299" width="604" height="1" rx="0" fill="#304060"/>
+<text x="28" y="331" fill="#B3C5E0" font-size="25" font-weight="670" text-anchor="start">1    A › B</text>
+<text x="632" y="331" fill="#F2F6FC" font-size="26" font-weight="660" text-anchor="end">31.9 → 11.8</text>
+<rect x="28" y="351" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="351" width="481.69" height="15" rx="7" fill="#91A4CA"/>
+<rect x="28" y="375" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="375" width="178.18" height="15" rx="7" fill="url(#run)"/>
+<rect x="28" y="412" width="604" height="1" rx="0" fill="#304060"/>
+<text x="28" y="444" fill="#B3C5E0" font-size="25" font-weight="670" text-anchor="start">2    B › A</text>
+<text x="632" y="444" fill="#F2F6FC" font-size="26" font-weight="660" text-anchor="end">36.2 → 11.9</text>
+<rect x="28" y="464" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="464" width="546.62" height="15" rx="7" fill="#91A4CA"/>
+<rect x="28" y="488" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="488" width="179.69" height="15" rx="7" fill="url(#run)"/>
+<rect x="28" y="525" width="604" height="1" rx="0" fill="#304060"/>
+<text x="28" y="557" fill="#B3C5E0" font-size="25" font-weight="670" text-anchor="start">3    A › B</text>
+<text x="632" y="557" fill="#F2F6FC" font-size="26" font-weight="660" text-anchor="end">20.4 → 12.0</text>
+<rect x="28" y="577" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="577" width="308.04" height="15" rx="7" fill="#91A4CA"/>
+<rect x="28" y="601" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="601" width="181.2" height="15" rx="7" fill="url(#run)"/>
+<rect x="28" y="638" width="604" height="1" rx="0" fill="#304060"/>
+<text x="28" y="670" fill="#B3C5E0" font-size="25" font-weight="670" text-anchor="start">4    B › A</text>
+<text x="632" y="670" fill="#F2F6FC" font-size="26" font-weight="660" text-anchor="end">20.1 → 12.2</text>
+<rect x="28" y="690" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="690" width="303.51" height="15" rx="7" fill="#91A4CA"/>
+<rect x="28" y="714" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="714" width="184.22" height="15" rx="7" fill="url(#run)"/>
+<rect x="28" y="751" width="604" height="1" rx="0" fill="#304060"/>
+<text x="28" y="783" fill="#B3C5E0" font-size="25" font-weight="670" text-anchor="start">5    A › B</text>
+<text x="632" y="783" fill="#F2F6FC" font-size="26" font-weight="660" text-anchor="end">20.7 → 11.9</text>
+<rect x="28" y="803" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="803" width="312.57" height="15" rx="7" fill="#91A4CA"/>
+<rect x="28" y="827" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="827" width="179.69" height="15" rx="7" fill="url(#run)"/>
+<rect x="28" y="864" width="604" height="1" rx="0" fill="#304060"/>
+<text x="28" y="896" fill="#B3C5E0" font-size="25" font-weight="670" text-anchor="start">6    B › A</text>
+<text x="632" y="896" fill="#F2F6FC" font-size="26" font-weight="660" text-anchor="end">30.5 → 12.6</text>
+<rect x="28" y="916" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="916" width="460.55" height="15" rx="7" fill="#91A4CA"/>
+<rect x="28" y="940" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="940" width="190.26" height="15" rx="7" fill="url(#run)"/>
+<rect x="28" y="977" width="604" height="1" rx="0" fill="#304060"/>
+<text x="28" y="1009" fill="#B3C5E0" font-size="25" font-weight="670" text-anchor="start">7    A › B</text>
+<text x="632" y="1009" fill="#F2F6FC" font-size="26" font-weight="660" text-anchor="end">20.1 → 12.2</text>
+<rect x="28" y="1029" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="1029" width="303.51" height="15" rx="7" fill="#91A4CA"/>
+<rect x="28" y="1053" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="1053" width="184.22" height="15" rx="7" fill="url(#run)"/>
+<rect x="28" y="1090" width="604" height="1" rx="0" fill="#304060"/>
+<text x="28" y="1122" fill="#B3C5E0" font-size="25" font-weight="670" text-anchor="start">8    B › A</text>
+<text x="632" y="1122" fill="#F2F6FC" font-size="26" font-weight="660" text-anchor="end">20.0 → 12.2</text>
+<rect x="28" y="1142" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="1142" width="302" height="15" rx="7" fill="#91A4CA"/>
+<rect x="28" y="1166" width="604" height="15" rx="7" fill="#263854"/>
+<rect x="28" y="1166" width="184.22" height="15" rx="7" fill="url(#run)"/>
+<text x="28" y="1234" fill="#5CE6CE" font-size="21" font-weight="650" text-anchor="start">76.1 → 46.3 GB read   ·   8/8 faster starts</text>
+<text x="28" y="1272" fill="#B3C5E0" font-size="21" font-weight="550" text-anchor="start">New processes each time. Shorter is faster.</text>
+</svg>

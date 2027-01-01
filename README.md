@@ -15,7 +15,7 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 <details>
 <summary>C++ source and patches by model</summary>
 
-**C++ patches** · [Repeated edits](experiments/repeated-edits/README.md) · [Field prediction](experiments/field-transfer/README.md) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [DeepSeek startup](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [GLM 5.3 startup](experiments/striped-load/stripes.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
+**C++ patches** · [Repeated edits](experiments/repeated-edits/README.md) · [Field prediction](experiments/field-transfer/README.md) · [Flash Q2 loader](experiments/paired-rows/rows.patch) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [DeepSeek startup](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [GLM 5.3 startup](experiments/striped-load/stripes.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [How to apply](experiments/verified-drafts/#reproduce-the-test)
 
 </details>
 
@@ -208,6 +208,19 @@ Each column represents one exercise. Several signals can occur together. The lin
 </a>
 
 [**Exercises, results and C++ commands**](experiments/decoding-loops/)
+
+## Qwen3.8 Flash Q2 · shared loading of expert rows
+
+<!-- qrows-ready -->
+Mean time until the API was ready **24.99 → 12.10 s** (down 51.6%) across 8 launch pairs. Combined process reads **76.07 → 46.34 GB**. All 93 responses matched, with 69 passing checks. After startup, the 56 main requests took **129.28 → 128.92 s**. Decode rate **154.34 → 154.62 tok/s**.
+<!-- /qrows-ready -->
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/qwen-load-small-v7157fb9ead02.svg">
+  <img alt="Qwen3.8 Flash Q2 time to ready in eight paired launches." src="assets/qwen-load-v36ecb841142b.svg" width="100%">
+</picture>
+
+[All starts, three fractions and the long-input check](experiments/paired-rows/README.md) · [C++](experiments/paired-rows/rows.patch)
 
 ## GLM-5.3 Flash · reading large tensors once
 

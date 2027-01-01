@@ -598,6 +598,17 @@ void publish(bool edit){
             }
         }
         {
+            const Text path=ru?"experiments/paired-rows/README.ru.md":"experiments/paired-rows/README.md";
+            auto& report=files.page(path);
+            const auto stats=relay::verify_qwen(json(root()/"experiments/paired-rows/starts.json"));
+            report=region(report,"qrows-table",relay::table(stats,ru));
+            doc=region(doc,"qrows-ready",relay::intro(stats,ru));
+            for(bool phone:{false,true}){
+                const auto stem=Text(phone?"qwen-load-small":"qwen-load")+suffix;
+                files.image(doc,stem,relay::chart(stats,ru,phone),Words{path});
+            }
+        }
+        {
             const Text path=ru?"experiments/striped-load/README.ru.md":"experiments/striped-load/README.md";
             auto& report=files.page(path);
             const auto stats=relay::verify_stripes(json(root()/"experiments/striped-load/starts.json"));

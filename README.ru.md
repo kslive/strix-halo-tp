@@ -15,7 +15,7 @@
 <details>
 <summary>Исходный код и патчи C++ для каждой модели</summary>
 
-**Патчи C++** · [Повторяющиеся правки](experiments/repeated-edits/README.ru.md) · [Прогноз полей](experiments/field-transfer/README.ru.md) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [Старт DeepSeek](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [Старт GLM 5.3](experiments/striped-load/stripes.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
+**Патчи C++** · [Повторяющиеся правки](experiments/repeated-edits/README.ru.md) · [Прогноз полей](experiments/field-transfer/README.ru.md) · [Загрузка Flash Q2](experiments/paired-rows/rows.patch) · [Qwen4 / Flash Q2](experiments/verified-drafts/qwen.patch) · [Flash Q4](experiments/verified-drafts/flash-q4.patch) · [Qwen3.8 27B](experiments/verified-drafts/dense.patch) · [Muse](experiments/verified-drafts/muse.patch) · [DeepSeek TP](experiments/deepseek-overlap/combined/) · [DeepSeek A](experiments/verified-drafts/deepseek.patch) · [DeepSeek B](experiments/block-schedule/span.patch) · [Старт DeepSeek](experiments/paired-load/relay.patch) · [Q6_K](experiments/glm-q6/) · [GLM 5.3 A](experiments/verified-drafts/glm.patch) · [GLM 5.3 B](experiments/prompt-partition/interval.patch) · [Старт GLM 5.3](experiments/striped-load/stripes.patch) · [GLM 5.4](engines/llama-glm/engine.patch) · [Как применить](experiments/verified-drafts/README.ru.md#как-повторить)
 
 </details>
 
@@ -208,6 +208,19 @@
 </a>
 
 [**Задачи, результаты и запуск на C++**](experiments/decoding-loops/README.ru.md)
+
+## Qwen3.8 Flash Q2 · совместная загрузка строк экспертов
+
+<!-- qrows-ready -->
+До готовности API в среднем **24,99 → 12,10 с** (−51,6%) за 8 пар запусков. Суммарное чтение с дисков **76,07 → 46,34 ГБ**. Все 93 ответа совпали. Проверки прошли 69. После загрузки 56 основных запросов заняли **129,28 → 128,92 с**. Скорость генерации **154,34 → 154,62 ток/с**.
+<!-- /qrows-ready -->
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/qwen-load-small-ru-vf2fe86f0775f.svg">
+  <img alt="Время до готовности Qwen3.8 Flash Q2. Восемь пар запусков." src="assets/qwen-load-ru-va42975a70df6.svg" width="100%">
+</picture>
+
+[Все запуски, три доли и проверка на длинном вводе](experiments/paired-rows/README.ru.md) · [C++](experiments/paired-rows/rows.patch)
 
 ## GLM-5.3 Flash · одно чтение больших тензоров
 

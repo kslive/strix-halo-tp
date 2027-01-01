@@ -1,0 +1,301 @@
+{
+  "schema": 1,
+  "alias": "qwen-fast-pair",
+  "selected": 7,
+  "candidates": [
+    {
+      "eighths": 5,
+      "diagnostic": {
+        "ready": 23.1,
+        "load_ms": 20295,
+        "read": [
+          59279138816,
+          38038974464
+        ],
+        "counts": [
+          144,
+          432,
+          10616832000,
+          16986931200
+        ],
+        "checked": 10616832000,
+        "requests": 5,
+        "correct": 3
+      },
+      "pairs": [
+        {
+          "order": "BA",
+          "seed": 3699,
+          "base": {
+            "ready": 36.7,
+            "load_ms": 34309,
+            "read": [
+              38037237760,
+              38037204992
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "checked": 0,
+            "requests": 5,
+            "correct": 3
+          },
+          "trial": {
+            "ready": 11.9,
+            "load_ms": 9832,
+            "read": [
+              38039007232,
+              16798842880
+            ],
+            "counts": [
+              144,
+              432,
+              10616832000,
+              16986931200
+            ],
+            "checked": 0,
+            "requests": 5,
+            "correct": 3
+          }
+        },
+        {
+          "order": "AB",
+          "seed": 8158,
+          "base": {
+            "ready": 20.0,
+            "load_ms": 17982,
+            "read": [
+              38037237760,
+              38037204992
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "checked": 0,
+            "requests": 5,
+            "correct": 3
+          },
+          "trial": {
+            "ready": 13.8,
+            "load_ms": 10973,
+            "read": [
+              38039007232,
+              16798842880
+            ],
+            "counts": [
+              144,
+              432,
+              10616832000,
+              16986931200
+            ],
+            "checked": 0,
+            "requests": 5,
+            "correct": 3
+          }
+        }
+      ]
+    },
+    {
+      "eighths": 7,
+      "diagnostic": {
+        "ready": 26.2,
+        "load_ms": 23700,
+        "read": [
+          67775168512,
+          38039359488
+        ],
+        "counts": [
+          144,
+          576,
+          14863564800,
+          16986931200
+        ],
+        "checked": 14863564800,
+        "requests": 5,
+        "correct": 3
+      },
+      "pairs": [
+        {
+          "order": "BA",
+          "seed": 3699,
+          "base": {
+            "ready": 20.5,
+            "load_ms": 17483,
+            "read": [
+              38037237760,
+              38037204992
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "checked": 0,
+            "requests": 5,
+            "correct": 3
+          },
+          "trial": {
+            "ready": 12.1,
+            "load_ms": 9847,
+            "read": [
+              38039392256,
+              8303583232
+            ],
+            "counts": [
+              144,
+              576,
+              14863564800,
+              16986931200
+            ],
+            "checked": 0,
+            "requests": 5,
+            "correct": 3
+          }
+        },
+        {
+          "order": "AB",
+          "seed": 8158,
+          "base": {
+            "ready": 30.3,
+            "load_ms": 27788,
+            "read": [
+              38037237760,
+              38037204992
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "checked": 0,
+            "requests": 5,
+            "correct": 3
+          },
+          "trial": {
+            "ready": 12.3,
+            "load_ms": 9715,
+            "read": [
+              38039392256,
+              8303583232
+            ],
+            "counts": [
+              144,
+              576,
+              14863564800,
+              16986931200
+            ],
+            "checked": 0,
+            "requests": 5,
+            "correct": 3
+          }
+        }
+      ]
+    },
+    {
+      "eighths": 3,
+      "diagnostic": {
+        "ready": 34.4,
+        "load_ms": 32418,
+        "read": [
+          50781937664,
+          38037991424
+        ],
+        "counts": [
+          144,
+          288,
+          6370099200,
+          16986931200
+        ],
+        "checked": 6370099200,
+        "requests": 5,
+        "correct": 3
+      },
+      "pairs": [
+        {
+          "order": "BA",
+          "seed": 3699,
+          "base": {
+            "ready": 31.1,
+            "load_ms": 28894,
+            "read": [
+              38037237760,
+              38037204992
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "checked": 0,
+            "requests": 5,
+            "correct": 3
+          },
+          "trial": {
+            "ready": 14.5,
+            "load_ms": 12170,
+            "read": [
+              38038024192,
+              25294077952
+            ],
+            "counts": [
+              144,
+              288,
+              6370099200,
+              16986931200
+            ],
+            "checked": 0,
+            "requests": 5,
+            "correct": 3
+          }
+        },
+        {
+          "order": "AB",
+          "seed": 8158,
+          "base": {
+            "ready": 22.1,
+            "load_ms": 20193,
+            "read": [
+              38037237760,
+              38037204992
+            ],
+            "counts": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "checked": 0,
+            "requests": 5,
+            "correct": 3
+          },
+          "trial": {
+            "ready": 15.1,
+            "load_ms": 12169,
+            "read": [
+              38038024192,
+              25294077952
+            ],
+            "counts": [
+              144,
+              288,
+              6370099200,
+              16986931200
+            ],
+            "checked": 0,
+            "requests": 5,
+            "correct": 3
+          }
+        }
+      ]
+    }
+  ]
+}
