@@ -12,9 +12,9 @@
 <text x="1085" y="99" text-anchor="end" font-size="19" font-weight="500" fill="#b4c1d9">Time to token 320</text>
 <text x="32" y="148" text-anchor="start" font-size="23" font-weight="700" fill="#f4f7ff">Qwen4 35B Uncensored</text>
 <text x="391" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">104.66</text>
-<text x="500" y="148" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">128.57</text>
-<text x="632" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+22.85%</text>
-<text x="782" y="148" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">69 ms</text>
+<text x="500" y="148" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">128.72</text>
+<text x="632" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">+22.99%</text>
+<text x="782" y="148" text-anchor="end" font-size="21" font-weight="500" fill="#b4c1d9">68 ms</text>
 <rect x="805" y="134" width="183" height="12" rx="5" fill="#29334d"/>
 <rect x="805" y="134" width="14" height="12" rx="5" fill="#53e3d3"/>
 <text x="1085" y="148" text-anchor="end" font-size="22" font-weight="500" fill="#f4f7ff">2.55 s</text>

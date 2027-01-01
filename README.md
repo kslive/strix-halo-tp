@@ -23,8 +23,8 @@ Two **128 GB MS-S1 MAX** systems generate one answer together. The engines split
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-v789a2c0e43a2.svg">
-    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-v86e4bbb254db.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-vca2006621aed.svg">
+    <img alt="Decode speed in tok/s. API medians on one and two hosts, then pooled engine rates on 56 requests before and after each patch." src="assets/throughput-v99e736e23827.svg">
   </picture>
 </a>
 
@@ -53,7 +53,7 @@ For [GLM‑5.3](experiments/field-transfer/results/glm.json), the 56-task test c
 <!-- models -->
 | Model · context | Single | Pair | Gain | Source | 56 tasks · before → after |
 | :-- | --: | --: | --: | :-- | --: |
-| [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104.66 | **128.57** | +22.85% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | 208.20 → **228.76** |
+| [Qwen4 35B Uncensored](models/qwen4-35b-a3b-uncensored/) · 1M | 104.66 | **128.72** | +22.99% | [Gufo](engines/gufo/engine.patch) · [size3](models/qwen4-35b-a3b-uncensored/#matched-engine-tests) | 208.20 → **228.76** |
 | [Qwen4 35B A3B](models/qwen4-35b-a3b/) · 1M | 101.32 | **122.14** | +20.55% | [RX4](engines/gufo/rx4.patch) · [line8](models/qwen4-35b-a3b/#matched-engine-tests) | 204.45 → **227.11** |
 | [Qwen3.8 Flash Next Q2](models/qwen38-flash-next-q2/) · 256K | 65.87 | **93.08** | +41.30% | [RX4](engines/gufo/rx4.patch) · [line6](models/qwen38-flash-next-q2/#matched-engine-tests) | 139.58 → **154.79** |
 | [Qwen3.8 Flash Next Q4](models/qwen38-flash-next-q4/) · 256K | 56.83 | **76.08** | +33.86% | [RX4](engines/gufo/rx4.patch) · [width-fixed](models/qwen38-flash-next-q4/#matched-engine-tests) | 118.61 → **131.68** |
@@ -296,8 +296,8 @@ The rates and gains come from the same API calls as the [model table](#models). 
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/api-latency-small-v8e14c85cbdc0.svg">
-    <img alt="API speed, gain over one host and response times on two hosts for all nine models." src="assets/api-latency-v7fef2ea6fa3d.svg">
+    <source media="(max-width: 600px)" srcset="assets/api-latency-small-v743c1eac713b.svg">
+    <img alt="API speed, gain over one host and response times on two hosts for all nine models." src="assets/api-latency-v816b1f5ffbdf.svg">
   </picture>
 </a>
 
