@@ -1,6 +1,6 @@
 # Reading each GPU’s share of the weights
 
-[Русский](README.ru.md) · [Home](../../README.md) · [Drafts](../verified-drafts/)
+[Русский](README.ru.md) · [Home](../../README.md) · [Drafts](../verified-drafts/) · [C++ patch](expert-rows.patch)
 
 <picture>
     <source media="(max-width: 600px)" srcset="../../assets/load-time-small-v8dffb6fc1c3f.svg">

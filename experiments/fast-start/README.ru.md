@@ -1,6 +1,6 @@
 # Загрузка своей части весов на каждой станции
 
-[English](README.md) · [Обзор](../../README.ru.md) · [Черновики](../verified-drafts/README.ru.md)
+[English](README.md) · [Обзор](../../README.ru.md) · [Черновики](../verified-drafts/README.ru.md) · [Патч C++](expert-rows.patch)
 
 <picture>
     <source media="(max-width: 600px)" srcset="../../assets/load-time-small-ru-vb5f9d8610d8e.svg">
