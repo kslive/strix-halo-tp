@@ -70,3 +70,15 @@ esac
 if [ "${ORDER:-AB}" = BA ]; then tasks=experiments/verified-drafts/mirror.txt; fi
 native/build/draft-probe "$PORT" "$MODEL" qwen "$SEED" $(cat "$tasks")
 ~~~
+
+<!-- loader-api -->
+### API after switching the loader
+
+Two fresh runs per model use the same verified draft. The control reads the whole weight blocks first. Then the deployed build loads only the required slices. Each pair matched on all 72 responses, including identical failures. Rates refer to 20 streams of 320 tokens. The final time column sums the 20 durations. All values exclude startup.
+
+| Model | Median tok/s | First token, ms | Total, s | Smoke | Graded | Prior file |
+| :-- | --: | --: | --: | --: | --: | :-- |
+| [Qwen3.8 Flash Next Q4](../verified-drafts/api/qwen38-flash-next-q4.json) | 70.98 → 76.08 | 178.67 → 176.15 | 86.34 → 82.84 | 3/4 | 38/48 | [JSON](previous/qwen38-flash-next-q4.json) |
+
+On Flash Q4, the change in median decode speed was +11.81% for the first ten prompts and −1.28% when repeated in reverse. Each build started once, with the control first. The loader reduces startup time. These two passes do not establish a sustained gain during generation.
+<!-- /loader-api -->

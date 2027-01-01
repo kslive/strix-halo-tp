@@ -12,62 +12,62 @@
 <rect x="30" y="137" width="1060" height="1" rx="0" fill="#2b3653"/>
 <text x="32" y="165" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">LRU cache</text>
 <text x="976" y="165" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">102.97</text>
-<text x="1088" y="165" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">105.96</text>
-<rect x="239" y="147" width="493" height="6" rx="3" fill="#7887af"/>
+<text x="1088" y="165" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">106.02</text>
+<rect x="239" y="147" width="492" height="6" rx="3" fill="#7887af"/>
 <rect x="239" y="158" width="507" height="10" rx="3" fill="#53e3d3"/>
 <rect x="30" y="183" width="1060" height="1" rx="0" fill="#2b3653"/>
 <text x="32" y="211" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Task queue</text>
 <text x="976" y="211" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">106.32</text>
-<text x="1088" y="211" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">110.45</text>
-<rect x="239" y="193" width="509" height="6" rx="3" fill="#7887af"/>
+<text x="1088" y="211" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">110.78</text>
+<rect x="239" y="193" width="508" height="6" rx="3" fill="#7887af"/>
 <rect x="239" y="204" width="529" height="10" rx="3" fill="#53e3d3"/>
 <rect x="30" y="229" width="1060" height="1" rx="0" fill="#2b3653"/>
 <text x="32" y="257" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Worker pool</text>
 <text x="976" y="257" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">100.86</text>
-<text x="1088" y="257" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">105.34</text>
-<rect x="239" y="239" width="483" height="6" rx="3" fill="#7887af"/>
-<rect x="239" y="250" width="504" height="10" rx="3" fill="#53e3d3"/>
+<text x="1088" y="257" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">106.08</text>
+<rect x="239" y="239" width="482" height="6" rx="3" fill="#7887af"/>
+<rect x="239" y="250" width="507" height="10" rx="3" fill="#53e3d3"/>
 <rect x="30" y="275" width="1060" height="1" rx="0" fill="#2b3653"/>
 <text x="32" y="303" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">CSV reader</text>
 <text x="976" y="303" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">121.67</text>
-<text x="1088" y="303" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">125.94</text>
-<rect x="239" y="285" width="583" height="6" rx="3" fill="#7887af"/>
+<text x="1088" y="303" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">126.17</text>
+<rect x="239" y="285" width="582" height="6" rx="3" fill="#7887af"/>
 <rect x="239" y="296" width="603" height="10" rx="3" fill="#53e3d3"/>
 <rect x="30" y="321" width="1060" height="1" rx="0" fill="#2b3653"/>
 <text x="32" y="349" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Sky colour</text>
 <text x="976" y="349" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">80.83</text>
-<text x="1088" y="349" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">83.39</text>
-<rect x="239" y="331" width="387" height="6" rx="3" fill="#7887af"/>
-<rect x="239" y="342" width="399" height="10" rx="3" fill="#53e3d3"/>
+<text x="1088" y="349" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">82.87</text>
+<rect x="239" y="331" width="386" height="6" rx="3" fill="#7887af"/>
+<rect x="239" y="342" width="396" height="10" rx="3" fill="#53e3d3"/>
 <rect x="30" y="367" width="1060" height="1" rx="0" fill="#2b3653"/>
 <text x="32" y="395" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Short story</text>
 <text x="976" y="395" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">67.74</text>
-<text x="1088" y="395" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">69.67</text>
+<text x="1088" y="395" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">70.64</text>
 <rect x="239" y="377" width="324" height="6" rx="3" fill="#7887af"/>
-<rect x="239" y="388" width="334" height="10" rx="3" fill="#53e3d3"/>
+<rect x="239" y="388" width="338" height="10" rx="3" fill="#53e3d3"/>
 <rect x="30" y="413" width="1060" height="1" rx="0" fill="#2b3653"/>
 <text x="32" y="441" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">City essay</text>
 <text x="976" y="441" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">63.23</text>
-<text x="1088" y="441" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">65.02</text>
-<rect x="239" y="423" width="303" height="6" rx="3" fill="#7887af"/>
-<rect x="239" y="434" width="311" height="10" rx="3" fill="#53e3d3"/>
+<text x="1088" y="441" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">65.29</text>
+<rect x="239" y="423" width="302" height="6" rx="3" fill="#7887af"/>
+<rect x="239" y="434" width="312" height="10" rx="3" fill="#53e3d3"/>
 <rect x="30" y="459" width="1060" height="1" rx="0" fill="#2b3653"/>
 <text x="32" y="487" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Clockwork</text>
 <text x="976" y="487" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">69.01</text>
-<text x="1088" y="487" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">70.78</text>
+<text x="1088" y="487" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">70.99</text>
 <rect x="239" y="469" width="330" height="6" rx="3" fill="#7887af"/>
 <rect x="239" y="480" width="339" height="10" rx="3" fill="#53e3d3"/>
 <rect x="30" y="505" width="1060" height="1" rx="0" fill="#2b3653"/>
 <text x="32" y="533" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Railways</text>
 <text x="976" y="533" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">58.42</text>
-<text x="1088" y="533" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">60.71</text>
-<rect x="239" y="515" width="280" height="6" rx="3" fill="#7887af"/>
+<text x="1088" y="533" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">60.96</text>
+<rect x="239" y="515" width="279" height="6" rx="3" fill="#7887af"/>
 <rect x="239" y="526" width="291" height="10" rx="3" fill="#53e3d3"/>
 <rect x="30" y="551" width="1060" height="1" rx="0" fill="#2b3653"/>
 <text x="32" y="579" text-anchor="start" font-size="22" font-weight="500" fill="#f4f7ff">Weather</text>
 <text x="976" y="579" text-anchor="end" font-size="22" font-weight="500" fill="#b4c1d9">57.82</text>
-<text x="1088" y="579" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">60.52</text>
-<rect x="239" y="561" width="277" height="6" rx="3" fill="#7887af"/>
+<text x="1088" y="579" text-anchor="end" font-size="24" font-weight="700" fill="#53e3d3">60.58</text>
+<rect x="239" y="561" width="276" height="6" rx="3" fill="#7887af"/>
 <rect x="239" y="572" width="290" height="10" rx="3" fill="#53e3d3"/>
 <text x="32" y="626" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">Two measured responses per prompt</text>
 </g>

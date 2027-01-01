@@ -61,10 +61,10 @@
 <rect x="40" y="517" width="1200" height="2" rx="0" fill="#26324C"/>
 <text x="40" y="562" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">Qwen3.8 Flash Next Q4</text>
 <text x="40" y="595" text-anchor="start" font-size="20" font-weight="500" fill="#b4c1d9">256K context</text>
-<text x="453" y="557" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">76.96</text>
-<text x="817" y="554" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+35.41%</text>
+<text x="453" y="557" text-anchor="start" font-size="34" font-weight="700" fill="#53e3d3">76.08</text>
+<text x="817" y="554" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+33.86%</text>
 <rect x="453" y="569" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="453" y="569" width="218" height="9" rx="4" fill="url(#api)"/>
+<rect x="453" y="569" width="215" height="9" rx="4" fill="url(#api)"/>
 <rect x="453" y="583" width="161" height="4" rx="2" fill="#8698BB"/>
 <text x="453" y="612" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Single  56.83</text>
 <text x="876" y="557" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">131.68</text>
