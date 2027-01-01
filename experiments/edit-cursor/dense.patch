@@ -1,0 +1,185 @@
+diff --git a/src/models/qwen/hip/batched_decode.cpp b/src/models/qwen/hip/batched_decode.cpp
+--- a/src/models/qwen/hip/batched_decode.cpp
++++ b/src/models/qwen/hip/batched_decode.cpp
+@@ -34,7 +34,7 @@
+          detail::IsNativeWmmaQuant(type);
+ }
+ 
+-void LaunchProjection(const models::QwenTensorRef& weight, const float* input,
++void LaunchTile(const models::QwenTensorRef& weight, const float* input,
+                       float* output, std::size_t batch_size,
+                       std::size_t output_size, std::size_t input_size,
+                       hipStream_t stream) {
+@@ -56,6 +56,29 @@
+     LaunchGEMV(weight.data, weight.type, input + (row * input_size),
+                output + (row * output_size), output_size, input_size, stream);
+   }
++}
++
++bool UseTwoTiles(std::size_t rows) {
++  static const bool enabled = [] {
++    const char* opt = std::getenv("GUFO_MS_TP_TILED27");
++    return opt && std::string_view(opt) == "1";
++  }();
++  return rows == 2 * kMaxDecodeBatch && enabled;
++}
++
++// The specialized projections cover eight positions. Preserve the full
++// input reduction axis and tile only independent, contiguous output rows.
++void LaunchProjection(const models::QwenTensorRef& weight, const float* input,
++                      float* output, std::size_t batch_size,
++                      std::size_t output_size, std::size_t input_size,
++                      hipStream_t stream) {
++  if (!UseTwoTiles(batch_size)) {
++    LaunchTile(weight,input,output,batch_size,output_size,input_size,stream);
++    return;
++  }
++  for (std::size_t start=0; start<batch_size; start+=kMaxDecodeBatch)
++    LaunchTile(weight,input+start*input_size,output+start*output_size,
++               kMaxDecodeBatch,output_size,input_size,stream);
+ }
+ 
+ // A verification batch has no concurrent FFN. Reuse its gate scratch to hold
+@@ -202,7 +225,7 @@
+   if (trace && !layer) std::fprintf(stderr,"MS_BLOCK %zu\n",rows);
+   const auto& shard=pair.local.at(layer);
+   constexpr std::size_t hidden=5120, width=8704;
+-  if (pair.ms_pack && shard.ffn_gate.type==shard.ffn_up.type && rows>1 && rows<=8) {
++  if (pair.ms_pack && shard.ffn_gate.type==shard.ffn_up.type && rows>1 && (rows<=8 || UseTwoTiles(rows))) {
+     auto* a=scratch.ffn.gate.data();
+     auto* b=scratch.ffn.activation.data();
+     if(scratch.ffn.gate.size()<2*width*rows ||
+@@ -1223,6 +1246,46 @@
+       std::fprintf(stderr, "MS_VOCAB %u %zu %zu exact\n",
+                    pair.comm->rank, std::size_t(batch_size), count);
+     }
++  } else if (!Adapted && weights_.pair && weights_.pair->head_scratch &&
++             items.size()==1 && UseTwoTiles(batch_size)) {
++    // Reuse the eight-row shard buffer after each stream-ordered gather.
++    // Materialize the full vocabulary for all sixteen rows. Leave the
++    // short path's winner indices and pending-row mask inactive.
++    const auto& pair = *weights_.pair;
++    auto half = weights_.output;
++    constexpr std::size_t part = 124160;
++    const auto bytes = core::EncodedSizeBytes(half.type, part * hidden_size);
++    if (!pair.comm || pair.comm->rank > 1 || !bytes || bytes % 16 ||
++        vocab_size != 2 * part || hidden_size != 5120 ||
++        half.EncodedSizeBytes() != bytes * 2 || !half.FitsAvailableStorage())
++      throw std::logic_error("27B tiled output partition");
++    half.data=static_cast<const std::byte*>(half.data) + bytes * pair.comm->rank;
++    half.available_bytes=bytes;
++    half.num_elements=part * hidden_size;
++    for (std::size_t start=0; start<batch_size; start+=kMaxDecodeBatch) {
++      LaunchTile(half,scratch.decode.normed.data()+start*hidden_size,
++                 pair.head_scratch,kMaxDecodeBatch,part,hidden_size,arena_.stream);
++      std::string error;
++      if (!pair.comm->gather(pair.head_scratch, logits_buffer+start*vocab_size,
++                             kMaxDecodeBatch,part,arena_.stream,&error))
++        throw std::runtime_error("27B tile exchange: "+error);
++    }
++    if (pair.check_head && !(pair.checked_widths & (1u << 16))) {
++      const auto count = batch_size * vocab_size;
++      std::vector<std::uint32_t> gathered(count), reference(count);
++      HIP_CHECK(hipMemcpyAsync(gathered.data(), logits_buffer, count*4,
++                              hipMemcpyDeviceToHost, arena_.stream));
++      LaunchProjection(weights_.output,scratch.decode.normed.data(),logits_buffer,
++                       batch_size,vocab_size,hidden_size,arena_.stream);
++      HIP_CHECK(hipMemcpyAsync(reference.data(), logits_buffer, count*4,
++                              hipMemcpyDeviceToHost, arena_.stream));
++      HIP_CHECK(hipStreamSynchronize(arena_.stream));
++      if (reference != gathered)
++        throw std::runtime_error("27B tiled logits differ");
++      pair.checked_widths |= 1u << 16;
++      std::fprintf(stderr, "MS_VOCAB %u %zu %zu exact\n",
++                   pair.comm->rank,std::size_t(batch_size),count);
++    }
+   } else {
+     LaunchProjection(weights_.output, scratch.decode.normed.data(), logits_buffer,
+                      batch_size, vocab_size, hidden_size, arena_.stream);
+diff --git a/src/models/qwen/hip/dflash/backend.cpp b/src/models/qwen/hip/dflash/backend.cpp
+--- a/src/models/qwen/hip/dflash/backend.cpp
++++ b/src/models/qwen/hip/dflash/backend.cpp
+@@ -3,6 +3,39 @@
+ #include <cstdlib>
+ #include <cstdio>
+ #include <array>
++#include "cursor.hpp"
++#include "paired.hpp"
++namespace strix_rewrite::joined {
++// Recover a proposal when the current suffix includes a rewritten token.
++// Start at several earlier points, each with a shorter observed answer.
++// Require a replay through the verified anchor. Keep only a whole block.
++// Every returned token still goes through ordinary target verification.
++inline candidate overlap(span ids, token anchor, size boundary, size width) noexcept {
++    if (ids.size() > 1048576 || boundary > ids.size() || anchor < 0 ||
++        width < 6 || width > max_block/2 || ids.size()-boundary < 31) return {};
++    candidate choice;
++    unsigned votes = 0;
++    for (size back : {8U, 12U, 16U, 24U, 32U}) {
++        if (ids.size()-boundary < 23 + back) break;
++        const auto cut = ids.size()-back;
++        const auto old = linked(ids.first(cut), ids[cut], boundary, back+width);
++        if (old.n != back+width || old.ids[back-1] != anchor) continue;
++        if (!std::equal(old.ids.begin(), old.ids.begin()+back-1, ids.begin()+cut+1)) continue;
++        const auto next = old.ids.begin()+back;
++        if (votes && !std::equal(next, next+width, choice.ids.begin())) return {};
++        if (!votes) {
++            std::copy_n(next, width, choice.ids.begin());
++            choice.n = width;
++            // A replacement in the replayed portion counts as an edit
++            // resumed at the start of this block.
++            choice.first = old.first > back ? old.first-back : 0;
++            choice.changes = old.changes;
++        }
++        ++votes;
++    }
++    return votes >= 2 ? choice : candidate{};
++}
++} // namespace strix_rewrite::joined
+ #include "mapped_draft.hpp"
+ #include <bit>
+ #include <cmath>
+@@ -563,7 +596,10 @@
+     return std::nullopt;
+   const auto committed = tokens.first(position);
+   lookup_.Extend(committed, sampled);
+-  const auto cap = std::min(limit, copy_limit);
++  // The batch caller passes the ordinary width. Preserve the old limit
++  // for literal copies and record proposals in both paths.
++  const auto cap = std::min({limit, copy_limit,
++                             std::max(copy_rows_, OrdinaryRows()) - 1U});
+   // Match a verified record or an edit in the current request. The
+   // drafts are offered through the existing copy verifier. These proposals
+   // do not train either the neural estimator or its copy-resume cursor.
+@@ -594,6 +630,18 @@
+     const auto width=std::min(cap,32U);
+     auto plan=strix_fields::mapped::predict(codec,ids,anchor,start,width);
+     if(plan.empty())plan=strix_fields::suggest(codec,ids,anchor,start,width);
++    if(plan.empty()){
++      // Recurring edits can run past a short literal match. Bound each
++      // proposal by the request, the row budget (less a correction)
++      // and a pair of eight-row tiles. The target checks every ID.
++      const auto edit_width = std::min({limit, copy_limit, 15U});
++      const auto fix = edit_width == 15 ?
++          strix_rewrite::joined::overlap(ids, anchor, start, edit_width) :
++          strix_rewrite::candidate{};
++      if(fix.n){
++        plan.assign(fix.ids.begin(),fix.ids.begin()+fix.n);
++      }
++    }
+     if(!plan.empty() && std::ranges::all_of(plan,[&](auto v){
+          return v>=0 && std::size_t(v)<executor_->GetModel().GetConfig().vocab_size &&
+              std::ranges::find(lookup_boundaries_,tokenization::TokenId(v))==lookup_boundaries_.end();
+@@ -807,9 +855,9 @@
+   // A copy needs no draft forward; its cost is the verification rows, whose
+   // shared projections a wider pass reads once (kMaxWideVerificationRows).
+   wide = wide && config_.max_copy_rows > OrdinaryRows();
+-  const auto copy_rows = wide ? std::min(std::max(copy_rows_, OrdinaryRows()),
+-                                         config_.max_copy_rows)
+-                              : OrdinaryRows();
++  // Only a lone request can use the negotiated wide row budget.
++  // Leave the adaptive width of exact copies inside TryLookup.
++  const auto copy_rows = wide ? config_.max_copy_rows : OrdinaryRows();
+   if (auto copied = TryLookup(prompt_tokens, current_pos,
+                               std::min(max_tokens, context_budget),
+                               temperature > 0.0F, copy_rows - 1)) {

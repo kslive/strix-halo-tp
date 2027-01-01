@@ -5,8 +5,8 @@
 We compare two builds of each model on identical inputs. When the same substitution recurs in a response, the engine proposes future occurrences. The main model verifies each token. The chart shows total response time, including prompt processing and incorrect answers. We measure open generation separately.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-vf4d01830892b.svg">
-  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="../../assets/cursor-time-v7f39e97949b6.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-time-small-v5878a286dfda.svg">
+  <img alt="Time on 12 repeated edits before and after the engine change, with a separate comparison on 63 mixed prompts." src="../../assets/cursor-time-vff35a0799281.svg" width="100%">
 </picture>
 
 <!-- cursor-table -->
@@ -17,6 +17,7 @@ We compare two builds of each model on identical inputs. When the same substitut
 | Qwen3.8 Flash Next Q2 | 53.06 → 42.70 | −19.52% | +0.55% | +0.10% | −3.43% | 65/85 |
 | GLM-5.3 Flash | 144.98 → 111.58 | −23.04% | +0.14% | −0.55% | −4.98% | 73/85 |
 | Muse Glimmer 1.5 30B | 42.26 → 38.79 | −8.21% | −0.11% | +0.12% | −0.79% | 75/85 |
+| Qwen3.8 27B | 117.00 → 106.52 | −8.96% | 0.00% | +0.51% | −1.14% | 65/85 |
 | Qwen3.8 Flash Next Q4 | 60.91 → 41.94 | −31.14% | −0.36% | −2.88% | −7.92% | 72/85 |
 
 ### How much does one type of edit matter?
@@ -30,6 +31,7 @@ Each edit type has two inputs. We count wins on total time for each type and win
 | Qwen3.8 Flash Next Q2 | 6/6 | 6/6 | −22.10% … −17.62% | 667.8 → 669.4 |
 | GLM-5.3 Flash | 6/6 | 6/6 | −24.07% … −20.79% | 1588.3 → 1593.7 |
 | Muse Glimmer 1.5 30B | 6/6 | 6/6 | −8.59% … −7.77% | 1169.6 → 1177.8 |
+| Qwen3.8 27B | 5/6 | 5/6 | −10.81% … −7.42% | 1526.0 → 1524.4 |
 | Qwen3.8 Flash Next Q4 | 6/6 | 6/6 | −34.91% … −29.11% | 690.7 → 690.6 |
 <!-- /cursor-table -->
 
@@ -48,6 +50,12 @@ For insertions after a variable-length field, a stable boundary to the right can
 **Muse** can lose its place when a block ends inside a changed phrase. The [C++ runner](muse.patch) reconstructs the continuation from 8, 12, 16, 24 and 32 tokens back. Each reconstruction must match every token already emitted since that position, including the current anchor. At least two forecasts must supply the same complete next block. Any disagreement among complete replays cancels the forecast. This allows up to 15 draft tokens per GPU verification on one unconstrained greedy request.
 
 **GLM 5.3 Flash** also uses five overlapping forecasts. The [C++ patch](glm.patch) needs two matching continuations and an exact replay of each intervening token. Only the normal greedy path without penalties, forced tokens or a grammar may use them. A reasoning limit stays in force. Its sampler still checks each proposed token and can override the proposal at any step.
+
+**Qwen3.8 27B** uses a [separate limit for repeated edits](dense.patch) on a single request. A trial with up to 31 proposals took 62.75% longer on 12 edits. Above eight rows several specialized kernels were unavailable. The new version needs two matching forecasts and adds 15 proposals to the verified token. It sends contiguous groups of eight rows through the existing projection kernels. It preserves the full reduction dimension and reuses the same eight-row buffer to gather the two vocabulary shards. Copies and neural drafts retain their limits. Projection tiling also applies to other 16-row calls in this profile. The comparison measures these changes together.
+
+In a separate diagnostic run both ranks recorded 183 proposals. One crossed message boundaries and was discarded before verification. For each of the 182 remaining blocks each rank compared all 16 × 248,320 output values after the gather with a full-vocabulary projection of the same hidden states. All 723,107,840 values per rank matched bit for bit. The check covers the output projection. Answer equality is tested separately.
+
+To check the row offsets on a CPU, run `native/build/check_edit_cursor` after the build. Its recording projection checks both input and output strides at 1–64 rows. For a GPU spot check, set `GUFO_MS_TP_VOCAB=check` for both ranks of the Qwen3.8 27B profile. After the first 16-row block, each rank should log `MS_VOCAB` with its rank and `16 3973120 exact`. The shipped check runs once per width. The diagnostic above repeated it on every 16-row block. Restore `GUFO_MS_TP_VOCAB=1` for timings.
 
 **Qwen3.8 Flash Next Q2** adds one more check. On a 42-line file an earlier version dropped one line. That version matched 108 of 109 responses and lost one correct result. We rejected it. Before proposing the next block, the replacement now hides the last 63 committed tokens, predicts them from the earlier context and checks every token. A mismatch leaves the existing decoder in charge. The CPU check reads only this request and runs no extra model pass. The GPU still verifies every new proposal. Matching the test set cannot guarantee equality for all inputs.
 
@@ -200,6 +208,35 @@ Median time per edit 12.34 → 9.77 s. The median paired time change was −20.8
 Median time per edit 3.28 → 3.05 s. The median paired time change was −8.23%. Removing one edit type at a time gives total time changes from −8.59% to −7.77%. This range describes sensitivity to task selection.
 <!-- /cursor-data-muse -->
 
+## Qwen3.8 27B
+
+<picture>
+  <source media="(max-width: 600px)" srcset="../../assets/cursor-dense-small-v1fc298d88345.svg">
+  <img alt="Qwen3.8 27B · time for six types of edits with two prompts per row." src="../../assets/cursor-dense-v5b6ff1553844.svg" width="100%">
+</picture>
+
+[C++](dense.patch) · [85 requests](dense.json) · [56 engine measurements](results/dense.json)
+
+<!-- cursor-data-dense -->
+| Group | Passed | Total seconds A → B | Change | AB | BA | Passing only | B faster |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Edits | 12/12 | 117.003 → 106.521 | −8.96% | −9.11% | −8.81% | −8.96% | 11/12 |
+| Controls | 4/10 | 54.234 → 54.234 | 0.00% | 0.00% | −0.01% | −0.05% | 4/10 |
+| Mixed prompts | 49/63 | 514.526 → 517.175 | +0.51% | +0.71% | +0.07% | +0.48% | 13/63 |
+| All | 65/85 | 685.763 → 677.931 | −1.14% | −0.63% | −2.08% | −1.32% | 28/85 |
+
+| Edit | Passed | Total seconds A → B | Change |
+|---|---:|---:|---:|
+| Swift · cases | 2/2 | 20.007 → 20.011 | +0.02% |
+| Python · calls | 2/2 | 17.506 → 15.570 | −11.06% |
+| TS · routes | 2/2 | 16.445 → 14.981 | −8.91% |
+| SQL · table names | 2/2 | 25.323 → 21.646 | −14.52% |
+| Russian labels | 2/2 | 20.312 → 18.409 | −9.37% |
+| Kotlin · metrics | 2/2 | 17.410 → 15.904 | −8.65% |
+
+Median time per edit 9.40 → 8.59 s. The median paired time change was −9.26%. Removing one edit type at a time gives total time changes from −10.81% to −7.42%. This range describes sensitivity to task selection.
+<!-- /cursor-data-dense -->
+
 ## Qwen3.8 Flash Next Q4
 
 <picture>
@@ -248,6 +285,8 @@ For Qwen3.8 Flash Next Q2, both sets were already known before the last change. 
 | [GLM-5.3 Flash](independent/glm.json) | New | 12/12 | 12/12 | 169.73 → 136.77 | -19.42% | -20.41% | -18.42% |
 | [Muse Glimmer 1.5 30B](independent/muse.json) | Retest | 12/12 | 11/12 | 49.31 → 47.71 | -3.26% | -2.61% | -3.91% |
 | [Muse Glimmer 1.5 30B](independent/muse.json) | New | 12/12 | 10/12 | 49.56 → 47.17 | -4.82% | -5.51% | -4.11% |
+| [Qwen3.8 27B](independent/dense.json) | Retest | 12/12 | 12/12 | 157.27 → 137.64 | -12.49% | -13.67% | -11.26% |
+| [Qwen3.8 27B](independent/dense.json) | New | 12/12 | 12/12 | 155.32 → 139.95 | -9.90% | -7.87% | -11.72% |
 | [Qwen3.8 Flash Next Q4](independent/flash-q4.json) | Retest | 12/12 | 9/12 | 76.28 → 57.27 | -24.92% | -25.57% | -24.27% |
 | [Qwen3.8 Flash Next Q4](independent/flash-q4.json) | New | 12/12 | 10/12 | 74.92 → 57.52 | -23.23% | -24.93% | -21.53% |
 
@@ -285,6 +324,12 @@ For Qwen3.8 Flash Next Q2, both sets were already known before the last change. 
 | Muse Glimmer 1.5 30B | C++ up to a comment | 4/4 | 14.08 → 13.51 | -4.09% | -3.45% |
 | Muse Glimmer 1.5 30B | Quoted export | 4/4 | 12.96 → 11.73 | -9.51% | -9.95% |
 | Muse Glimmer 1.5 30B | nginx paths | 4/4 | 14.71 → 13.95 | -5.17% | -3.25% |
+| Qwen3.8 27B | C# | 4/4 | 50.61 → 45.21 | -10.67% | -11.49% |
+| Qwen3.8 27B | Rust | 4/4 | 52.65 → 47.45 | -9.89% | -9.77% |
+| Qwen3.8 27B | Unit labels | 4/4 | 68.14 → 63.73 | -6.47% | -4.37% |
+| Qwen3.8 27B | C++ up to a comment | 4/4 | 51.78 → 46.30 | -10.59% | -7.36% |
+| Qwen3.8 27B | Quoted export | 4/4 | 42.45 → 33.42 | -21.26% | -18.93% |
+| Qwen3.8 27B | nginx paths | 4/4 | 46.97 → 41.48 | -11.69% | -10.91% |
 | Qwen3.8 Flash Next Q4 | C# | 4/4 | 25.89 → 17.93 | -30.73% | -26.18% |
 | Qwen3.8 Flash Next Q4 | Rust | 4/4 | 27.58 → 18.37 | -33.40% | -32.87% |
 | Qwen3.8 Flash Next Q4 | Unit labels | 0/4 | 32.75 → 31.66 | -3.31% | -3.66% |
@@ -476,6 +521,38 @@ BIN=native/build
 "$BIN/edit-probe" "$PORT" "$model" "$family" 7883 warm ts_queue en_sky exclude tools flagged sync_events sync_labels sync_query sync_routes sync_python sync_swift
 "$BIN/draft-probe" "$PORT" "$model" "$family" 4679 $(cat experiments/block-schedule/broad.txt)
 "$BIN/draft-probe" "$PORT" "$model" "$family" 7297 $(cat experiments/verified-drafts/mirror.txt)
+~~~
+
+</details>
+
+<details>
+<summary>Reproduce the two builds · Qwen3.8 27B</summary>
+
+~~~bash
+set -eu
+profile=qwen-27b-pair
+for v in A B; do
+    export SRC_DIR="$PWD/work/$profile-cursor-$v"
+    export BUILD_DIR="$PWD/build/$profile-cursor-$v"
+    if [ "$v" = A ]; then
+        native/build/prepare --profile "$profile" --before edit-cursor --out "$SRC_DIR"
+    else
+        native/build/prepare --profile "$profile" --through edit-cursor --out "$SRC_DIR"
+    fi
+    bash tools/build.sh gufo-rx4
+done
+~~~
+
+[Launch instructions](../../models/qwen38-27b/). Use the same weights and options on both hosts. Point both ranks at the matching build directory. The server name below matches the public launch preset. The recorded model name was `qwen-27b-pair`. The request digest changes if the name differs.
+
+~~~bash
+model=qwen38-27b
+family=qwen
+BIN=native/build
+"$BIN/edit-probe" "$PORT" "$model" "$family" 3481 warm sync_swift sync_python sync_routes sync_query sync_labels sync_events flagged tools exclude en_sky ts_queue
+"$BIN/edit-probe" "$PORT" "$model" "$family" 7883 warm ts_queue en_sky exclude tools flagged sync_events sync_labels sync_query sync_routes sync_python sync_swift
+"$BIN/draft-probe" "$PORT" "$model" "$family" 4241 $(cat experiments/block-schedule/broad.txt)
+"$BIN/draft-probe" "$PORT" "$model" "$family" 8863 $(cat experiments/verified-drafts/mirror.txt)
 ~~~
 
 </details>

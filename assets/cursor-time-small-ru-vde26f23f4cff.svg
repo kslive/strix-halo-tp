@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="1268" viewBox="0 0 620 1268" role="img" font-family="Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="1427" viewBox="0 0 620 1427" role="img" font-family="Arial, sans-serif">
 <title>Время на 12 правок</title>
 <defs><linearGradient id="shade" x2="0.7" y2="1"><stop stop-color="#101C30"/><stop offset="1" stop-color="#17172A"/></linearGradient><linearGradient id="speed"><stop stop-color="#2CB4D1"/><stop offset="1" stop-color="#63E8CF"/></linearGradient></defs>
-<rect x="0" y="0" width="620" height="1268" rx="28" fill="url(#shade)"/>
+<rect x="0" y="0" width="620" height="1427" rx="28" fill="url(#shade)"/>
 <text x="29" y="45" font-size="22" font-weight="690" fill="#63E8CF" text-anchor="start">Повторяющиеся правки</text>
 <text x="591" y="45" font-size="21" font-weight="580" fill="#B5C8E7" text-anchor="end">2 × Strix Halo</text>
 <text x="29" y="99" font-size="39" font-weight="740" fill="#F7FAFF" text-anchor="start">Время на 12 правок</text>
@@ -44,14 +44,21 @@
 <rect x="29" y="929" width="150.349" height="11" rx="6" fill="url(#speed)"/>
 <text x="29" y="973" font-size="21" font-weight="540" fill="#FFB084" text-anchor="start">63 обычных запроса  +0,12%</text>
 <text x="591" y="973" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Верно 75/85</text>
-<text x="29" y="1024" font-size="25" font-weight="640" fill="#F7FAFF" text-anchor="start">Qwen3.8 Flash Next Q4</text>
-<text x="591" y="1024" font-size="26" font-weight="710" fill="#63E8CF" text-anchor="end">−31,14%</text>
-<text x="29" y="1059" font-size="23" font-weight="580" fill="#B5C8E7" text-anchor="start">60,91 → 41,94 с</text>
-<rect x="29" y="1075" width="236.106" height="7" rx="4" fill="#8FA7CD"/>
-<rect x="29" y="1088" width="162.59" height="11" rx="6" fill="url(#speed)"/>
-<text x="29" y="1132" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">63 обычных запроса  −2,88%</text>
-<text x="591" y="1132" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Верно 72/85</text>
-<rect x="29" y="1159" width="562" height="1" rx="0" fill="#394762"/>
-<text x="29" y="1197" font-size="21" font-weight="640" fill="#63E8CF" text-anchor="start">Все 85 ответов совпали</text>
-<text x="29" y="1236" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">Учтено и время ошибочных ответов</text>
+<text x="29" y="1024" font-size="25" font-weight="640" fill="#F7FAFF" text-anchor="start">Qwen3.8 27B</text>
+<text x="591" y="1024" font-size="26" font-weight="710" fill="#63E8CF" text-anchor="end">−8,96%</text>
+<text x="29" y="1059" font-size="23" font-weight="580" fill="#B5C8E7" text-anchor="start">117,00 → 106,52 с</text>
+<rect x="29" y="1075" width="453.545" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="29" y="1088" width="412.916" height="11" rx="6" fill="url(#speed)"/>
+<text x="29" y="1132" font-size="21" font-weight="540" fill="#FFB084" text-anchor="start">63 обычных запроса  +0,51%</text>
+<text x="591" y="1132" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Верно 65/85</text>
+<text x="29" y="1183" font-size="25" font-weight="640" fill="#F7FAFF" text-anchor="start">Qwen3.8 Flash Next Q4</text>
+<text x="591" y="1183" font-size="26" font-weight="710" fill="#63E8CF" text-anchor="end">−31,14%</text>
+<text x="29" y="1218" font-size="23" font-weight="580" fill="#B5C8E7" text-anchor="start">60,91 → 41,94 с</text>
+<rect x="29" y="1234" width="236.106" height="7" rx="4" fill="#8FA7CD"/>
+<rect x="29" y="1247" width="162.59" height="11" rx="6" fill="url(#speed)"/>
+<text x="29" y="1291" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">63 обычных запроса  −2,88%</text>
+<text x="591" y="1291" font-size="21" font-weight="550" fill="#B5C8E7" text-anchor="end">Верно 72/85</text>
+<rect x="29" y="1318" width="562" height="1" rx="0" fill="#394762"/>
+<text x="29" y="1356" font-size="21" font-weight="640" fill="#63E8CF" text-anchor="start">Все 85 ответов совпали</text>
+<text x="29" y="1395" font-size="21" font-weight="540" fill="#B5C8E7" text-anchor="start">Учтено и время ошибочных ответов</text>
 </svg>

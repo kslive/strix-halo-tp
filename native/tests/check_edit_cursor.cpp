@@ -238,7 +238,74 @@ void check_right_boundary(){
              <<withheld<<" conflicting cases\n";
 }
 
+namespace tile_test {
+// Dry run of the projection loop in experiments/edit-cursor/dense.patch.
+// Both halves must see all input channels. Strides can differ. The mock
+// records offsets before writing so a bad offset fails before any store.
+constexpr std::size_t kMaxDecodeBatch=8;
+bool enabled=false;
+struct Shape {std::size_t rows, inputs, outputs;};
+struct Trace {
+    const float* begin;
+    float* dest;
+    std::size_t next=0, calls=0;
+};
+void LaunchTile(const Shape& s,const float* input,float* output,
+                std::size_t rows,std::size_t out,std::size_t in,Trace& t){
+    check(rows>0 && t.next<=s.rows && rows<=s.rows-t.next);
+    check(in==s.inputs && out==s.outputs);
+    check(input==t.begin+t.next*in && output==t.dest+t.next*out);
+    if(enabled && s.rows==16)check(rows==8);
+    for(std::size_t i=0;i<rows;++i)
+        for(std::size_t j=0;j<out;++j)
+            output[i*out+j]=input[i*in+j%in]+static_cast<float>(j);
+    t.next+=rows;
+    ++t.calls;
+}
+bool UseTwoTiles(std::size_t rows) {
+  return rows == 2 * kMaxDecodeBatch && enabled;
+}
+
+// The specialized projections cover eight positions. Preserve the full
+// input reduction axis and tile only independent, contiguous output rows.
+void LaunchProjection(const Shape& weight, const float* input,
+                      float* output, std::size_t batch_size,
+                      std::size_t output_size, std::size_t input_size,
+                      Trace& stream) {
+  if (!UseTwoTiles(batch_size)) {
+    LaunchTile(weight,input,output,batch_size,output_size,input_size,stream);
+    return;
+  }
+  for (std::size_t start=0; start<batch_size; start+=kMaxDecodeBatch)
+    LaunchTile(weight,input+start*input_size,output+start*output_size,
+               kMaxDecodeBatch,output_size,input_size,stream);
+}
+
+void offsets(){
+    std::size_t verified=0;
+    for(bool tiled:{false,true}){
+        enabled=tiled;
+        for(std::size_t n=1;n<=64;++n)for(std::size_t in:{1,7,32,93})
+            for(std::size_t out:{1,3,13,64,127}){
+                const Shape s{n,in,out};
+                std::vector<float> x(n*in),y(n*out+2,-1.f);
+                for(std::size_t i=0;i<x.size();++i)x[i]=static_cast<float>(i);
+                Trace t{x.data(),y.data()+1};
+                LaunchProjection(s,x.data(),y.data()+1,n,out,in,t);
+                check(t.next==n && t.calls==(tiled && n==16 ? 2u : 1u));
+                check(y.front()==-1.f && y.back()==-1.f);
+                for(std::size_t i=0;i<n;++i)for(std::size_t j=0;j<out;++j){
+                    check(y[1+i*out+j]==x[i*in+j%in]+static_cast<float>(j));
+                    ++verified;
+                }
+            }
+    }
+    std::cout<<verified<<" projection offsets checked\n";
+}
+} // namespace tile_test
+
 int main(){
+    tile_test::offsets();
     check_right_boundary();
     check_joined();
     using namespace strix_rewrite;

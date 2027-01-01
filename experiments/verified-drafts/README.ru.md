@@ -577,7 +577,7 @@ fi
 | DeepSeek V4.1 Flash | `deepseek41-q2-pair` | [deepseek.patch](deepseek.patch) → [span.patch](../block-schedule/span.patch) → [relay.patch](../paired-load/relay.patch) → [field-transfer/deepseek.patch](../field-transfer/deepseek.patch) → [repeated-edits/deepseek.patch](../repeated-edits/deepseek.patch) → [edit-cursor/deepseek.patch](../edit-cursor/deepseek.patch) |
 | GLM-5.3 Flash | `glm-pair` | [glm.patch](glm.patch) → [interval.patch](../prompt-partition/interval.patch) → [stripes.patch](../striped-load/stripes.patch) → [field-transfer/glm.patch](../field-transfer/glm.patch) → [edit-cursor/glm.patch](../edit-cursor/glm.patch) |
 | Muse Glimmer 1.5 30B | `glimmer-pair` | [muse.patch](muse.patch) → [edit-cursor/muse.patch](../edit-cursor/muse.patch) |
-| Qwen3.8 27B | `qwen-27b-pair` | [dense.patch](dense.patch) |
+| Qwen3.8 27B | `qwen-27b-pair` | [dense.patch](dense.patch) → [edit-cursor/dense.patch](../edit-cursor/dense.patch) |
 | Qwen3.8 Flash Next Q2 | `qwen-fast-pair` | [qwen.patch](qwen.patch) → [rows.patch](../paired-rows/rows.patch) → [flash-q2.patch](../edit-cursor/flash-q2.patch) |
 | Qwen3.8 Flash Next Q4 | `qwen-quality-pair` | [flash-q4.patch](flash-q4.patch) → [expert-rows.patch](../fast-start/expert-rows.patch) → [paired-rows/flash-q4.patch](../paired-rows/flash-q4.patch) → [edit-cursor/flash-q4.patch](../edit-cursor/flash-q4.patch) |
 | Qwen4 35B A3B | `qwen4-gufo-pair` | [qwen.patch](qwen.patch) → [expert-rows.patch](../fast-start/expert-rows.patch) → [sampled-rows/qwen.patch](../sampled-rows/qwen.patch) → [a3b.patch](../paired-rows/a3b.patch) → [edit-cursor/a3b.patch](../edit-cursor/a3b.patch) |

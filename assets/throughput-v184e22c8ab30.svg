@@ -126,12 +126,12 @@
 <rect x="453" y="985" width="96" height="9" rx="4" fill="url(#api)"/>
 <rect x="453" y="999" width="74" height="4" rx="2" fill="#8698BB"/>
 <text x="453" y="1028" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Single  26.14</text>
-<text x="876" y="973" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">57.47</text>
-<text x="1240" y="970" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">+5.35%</text>
+<text x="876" y="973" text-anchor="start" font-size="34" font-weight="700" fill="#bca7ff">56.86</text>
+<text x="1240" y="970" text-anchor="end" font-size="24" font-weight="700" fill="#f4f7ff">-0.74%</text>
 <rect x="876" y="985" width="364" height="9" rx="4" fill="#26324C"/>
-<rect x="876" y="985" width="91" height="9" rx="4" fill="url(#mix)"/>
-<rect x="876" y="999" width="87" height="4" rx="2" fill="#8698BB"/>
-<text x="876" y="1028" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Before  54.55</text>
+<rect x="876" y="985" width="90" height="9" rx="4" fill="url(#mix)"/>
+<rect x="876" y="999" width="91" height="4" rx="2" fill="#8698BB"/>
+<text x="876" y="1028" text-anchor="start" font-size="19" font-weight="500" fill="#b4c1d9">Before  57.29</text>
 <rect x="40" y="1037" width="1200" height="2" rx="0" fill="#26324C"/>
 <text x="40" y="1082" text-anchor="start" font-size="27" font-weight="700" fill="#f4f7ff">GLM-5.4</text>
 <rect x="190" y="1058" width="111" height="32" rx="8" fill="#303750"/>

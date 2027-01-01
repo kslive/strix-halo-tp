@@ -23,8 +23,8 @@
 
 <a href="RESULTS.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v048acb448319.svg">
-    <img alt="Скорость в ток/с. Медиана API для восьми активных профилей и одного архивного результата. Для активных профилей приведена скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-vb3a7e9d833af.svg">
+    <source media="(max-width: 600px)" srcset="assets/throughput-small-ru-v1c01a4d967ac.svg">
+    <img alt="Скорость в ток/с. Медиана API для восьми активных профилей и одного архивного результата. Для активных профилей приведена скорость движка на 56 запросах до и после патча." src="assets/throughput-ru-va378cb1ab4cc.svg">
   </picture>
 </a>
 
@@ -60,13 +60,13 @@
 | [Muse Glimmer 1.5 30B](models/muse-glimmer-15-30b/) · 1M | 31,33 | **43,81** | +39,83% | [Muse](engines/muse/engine.patch) · [stride-draft](models/muse-glimmer-15-30b/#matched-engine-tests) | 87,78 → **88,58** |
 | [DeepSeek V4.1 Flash](models/deepseek-v41-flash/) · 1M | — | **42,68** | — | [DSpark](experiments/deepseek-overlap/) | 60,90 → **61,13** |
 | [GLM-5.3 Flash](models/glm53-flash/) · 1M | 20,34 | **35,64** | +75,26% | [Laguna](engines/laguna/engine.patch) · [read8](models/glm53-flash/#matched-engine-tests) | 46,70 → **47,45** |
-| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,97** | +29,95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 54,55 → **57,47** |
+| [Qwen3.8 27B](models/qwen38-27b/) · 256K | 26,14 | **33,97** | +29,95% | [Gufo](engines/gufo/engine.patch) · [both-full](models/qwen38-27b/#matched-engine-tests) | 57,29 → **56,86** |
 | [GLM-5.4](models/glm54-pair/) · 32K | — | **10,31** | — | [llama.cpp](engines/llama-glm/engine.patch) | — |
 <!-- /models -->
 
 <!-- cursor-runs -->
 Для этих моделей колонка «56 задач» сравнивает сборки до и после добавления [прогноза правок по последним токенам](experiments/edit-cursor/README.ru.md). Время на 12 правках измерено отдельно.
-[Qwen4 35B A3B](experiments/edit-cursor/results/a3b.json) · [Qwen3.8 Flash Next Q2](experiments/edit-cursor/results/flash-q2.json) · [Qwen3.8 Flash Next Q4](experiments/edit-cursor/results/flash-q4.json) · [DeepSeek V4.1 Flash](experiments/edit-cursor/results/deepseek.json) · [Muse Glimmer 1.5 30B](experiments/edit-cursor/results/muse.json) · [GLM-5.3 Flash](experiments/edit-cursor/results/glm.json)
+[Qwen4 35B A3B](experiments/edit-cursor/results/a3b.json) · [Qwen3.8 Flash Next Q2](experiments/edit-cursor/results/flash-q2.json) · [Qwen3.8 Flash Next Q4](experiments/edit-cursor/results/flash-q4.json) · [DeepSeek V4.1 Flash](experiments/edit-cursor/results/deepseek.json) · [Muse Glimmer 1.5 30B](experiments/edit-cursor/results/muse.json) · [GLM-5.3 Flash](experiments/edit-cursor/results/glm.json) · [Qwen3.8 27B](experiments/edit-cursor/results/dense.json)
 <!-- /cursor-runs -->
 
 [Повторить замер для графика на C++](experiments/verified-drafts/api/#repeat-the-chart-test) · `native/build/bench --model glm-pair --family glm --port 8080 --suite api --out glm-api.jsonl`
@@ -93,8 +93,8 @@
 Для каждой модели сравниваем две сборки на одних и тех же входных данных. Когда в ответе повторяется одна замена, движок предлагает её следующие вхождения. Основная модель проверяет каждый предложенный токен. На графике указано суммарное время ответа, включая чтение входа и ошибки. Скорость свободной генерации измеряется отдельно.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/cursor-time-small-ru-v2d63cbdcf2ba.svg">
-  <img alt="Время на 12 повторяющихся правок до и после изменения движка. Приведены результаты на 63 обычных запросах." src="assets/cursor-time-ru-vbd86e68f3836.svg" width="100%">
+  <source media="(max-width: 600px)" srcset="assets/cursor-time-small-ru-vde26f23f4cff.svg">
+  <img alt="Время на 12 повторяющихся правок до и после изменения движка. Приведены результаты на 63 обычных запросах." src="assets/cursor-time-ru-v36a3988f61bd.svg" width="100%">
 </picture>
 
 [Сравнение моделей, данные и исходники C++](experiments/edit-cursor/README.ru.md)
@@ -137,7 +137,7 @@
 | Модель | Пройдено | Время успешных запросов, с | Экономия | Генерация, т/с |
 | :-- | --: | --: | --: | --: |
 | Muse Glimmer 1.5 30B | 48/56 | 196,20 → 195,14 | **0,5%** | 84,3 → 85,1 |
-| Qwen3.8 27B | 42/56 | 286,22 → 275,96 | **3,6%** | 50,3 → 53,0 |
+| Qwen3.8 27B | 42/56 | 270,27 → 272,32 | **-0,8%** | 52,6 → 52,3 |
 | Qwen3.8 Flash Next Q2 | 42/56 | 109,23 → 109,56 | **-0,3%** | 143,6 → 143,2 |
 | Qwen3.8 Flash Next Q4 | 47/56 | 142,55 → 135,87 | **4,7%** | 123,7 → 131,7 |
 | Qwen4 35B A3B | 45/56 | 80,35 → 79,81 | **0,7%** | 213,3 → 215,6 |
@@ -152,8 +152,8 @@
 
 <a href="experiments/verified-drafts/README.ru.md">
   <picture>
-    <source media="(max-width: 600px)" srcset="assets/draft-time-small-ru-va39e068674d2.svg">
-    <img alt="Время вызовов инструментов на Muse и средняя длительность успешного запроса каждой модели до и после патчей C++." src="assets/draft-time-ru-vef12d491c49a.svg">
+    <source media="(max-width: 600px)" srcset="assets/draft-time-small-ru-vf55d1ca6c16f.svg">
+    <img alt="Время вызовов инструментов на Muse и средняя длительность успешного запроса каждой модели до и после патчей C++." src="assets/draft-time-ru-v86b6ac660712.svg">
   </picture>
 </a>
 

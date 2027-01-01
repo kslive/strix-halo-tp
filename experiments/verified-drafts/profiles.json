@@ -16,6 +16,7 @@
     "experiments/edit-cursor/cursor.hpp": "df8cc0ab73c9b06c80b7085922094e8b2578945de340bf755772a3b4698e52a7",
     "experiments/edit-cursor/deepseek.patch": "b6a6f7179cd84052c12eaaccf5d203435b0cc8c1ad85be85e0d79a42cafcf417",
     "experiments/edit-cursor/deepseek/cursor.hpp": "5f56a471dad12f5092daed8a55e4334ccbc6913a3311a721b852513a9c42f452",
+    "experiments/edit-cursor/dense.patch": "40840e9073976abc4fea9ad0d7f91127b35647b35687ea8d9efeeb28e8265d4f",
     "experiments/edit-cursor/flash-q2.patch": "20dbf87cbeb6903f4b8b0a81fbef881a216390ac3f6ead7ab622a082733d5ba6",
     "experiments/edit-cursor/flash-q4.patch": "e15db4bc3cf7f0d2566ecc76b2053408a7d6f2504a7036a622138745fe798fdd",
     "experiments/edit-cursor/glm.patch": "1afa31d42f3b1fe5081be47b4c59b818a021a31c9248b89ce7beac06a8354ae9",
@@ -161,15 +162,34 @@
           },
           {
             "file": "experiments/verified-drafts/dense.patch"
+          },
+          {
+            "file": "experiments/edit-cursor/dense.patch"
+          },
+          {
+            "file": "experiments/edit-cursor/cursor.hpp",
+            "copy": "src/models/qwen/hip/dflash/cursor.hpp"
+          },
+          {
+            "file": "experiments/repeated-edits/rewrite.hpp",
+            "copy": "src/models/qwen/hip/dflash/rewrite.hpp"
+          },
+          {
+            "file": "experiments/edit-cursor/paired.hpp",
+            "copy": "src/models/qwen/hip/dflash/paired.hpp"
           }
         ],
         "outputs": {
           "src/families/qwen/kernels/prefill_quant_gemm.hip": "af96db1cbb0adfd614f01e9fc7ae1039b21dcb2a598ed7322a4cb4d532307818",
           "src/families/qwen/kernels/strix_sliced.hpp": "6aa189023d9242014fbaca94472c45684139bb3e8e44803b5a033971513e7659",
           "src/families/qwen/kernels/verify_gemm_27b.hip": "89dec7ba42fb0fb29947b744670617469fc83c1c0fe1fe10fd69783be254dde3",
-          "src/models/qwen/hip/dflash/backend.cpp": "b17e5c16ceb33148da08c434ab77269c3277c19e80a9fb2f79a0b25bf47ce47f",
+          "src/models/qwen/hip/dflash/backend.cpp": "2b42ea89600856062f274bf5e780e664f49bdd482fd4d990f13b0ad698e5ae21",
           "src/models/qwen/hip/dflash/field_draft.hpp": "76d0879d54ff4defde230898a82f71dfb2043d4fdcb5709214bfd18bec90a1b4",
-          "src/models/qwen/hip/dflash/mapped_draft.hpp": "8e0b6b564506e1c6e4f43a163609a24e7b0b238869d01277bc98406128d248e2"
+          "src/models/qwen/hip/dflash/mapped_draft.hpp": "8e0b6b564506e1c6e4f43a163609a24e7b0b238869d01277bc98406128d248e2",
+          "src/models/qwen/hip/batched_decode.cpp": "e0d079cc80fee0991c55a7628d0e1ac3e844e31b1138022a89428c193ed2d43d",
+          "src/models/qwen/hip/dflash/cursor.hpp": "df8cc0ab73c9b06c80b7085922094e8b2578945de340bf755772a3b4698e52a7",
+          "src/models/qwen/hip/dflash/paired.hpp": "74db8b054077f4d6825377e233ce43933aa5b2553c9f86a76de3d8f3e5056191",
+          "src/models/qwen/hip/dflash/rewrite.hpp": "555154b60027e358758375172c278dfdbd7982c03a23b50915af9643b431ce2f"
         }
       },
       "muse": {
